@@ -25,6 +25,9 @@ Status: draft for EGM review, 2026-11-29. Nothing in Sections 4 to 7 is built. S
 | The command menu is a small preview | `prototypes/02-combat/command-menu.js` is 55 dense lines. Home, Contracts and Fleet are static placeholders that say "not connected". Hangar lists the player's ships and their state. Market and Manifest are data-bound to the authoritative snapshot (parts, holds, extracted ships) through `command-menu-model.js` (34 lines, `project`, `allowed`). Filters are labelled but have no ids or data bindings |
 | Weather never reached the durable simulation | `circular/checkpoint.js` refuses a simulation with weather hooks; the durable conductor never called `resetWeather()` (fixed in build 7, untested live); ships are not affected |
 | Workers already own weather sampling in the non-durable path | `shared/wx/geo/ship-client.js` (`shipWeather`) leases tiles around a worker's own ships; `play-shard-worker.js` line 28 creates the hooks |
+| A pilot's roster is one dropship plus Rooks; there is no miner class (code read) | `circular/deployment.js` lines 18 to 20: roles `dropship` and `rook`, classes `capital` and `fighter`, `rooksPerPilot` 1 to 8 |
+| A Rook mines into its own hold and cannot hand crystals to the dropship on the surface; crystals reach orbit storage only after the carrier arrives and `orbitUnload` runs in orbit (code read) | `circular/mining.js` line 6 (`holdCapacity` 60) and line 27 (one hold asset per ship); `circular/sortie.js` lines 13 and 87 to 88 |
+| Rooks dock by flying into the open rear bay or by `dockOwn`; there is no command to launch a docked ship during a sortie (code read) | `circular/sortie.js` lines 39 to 49 and 59 to 70 (state `aboard`); ships leave a bay only at the start of a drop (`circular/deployment.js` lines 82 to 93) or by `redeploy` |
 | Command buffers and limits exist, tested on Linux only | `circular/intake.js`, `circular/coordinator.js` (buffered intake); not run against a live broker |
 
 ## 3. Problems to review
@@ -35,6 +38,7 @@ Status: draft for EGM review, 2026-11-29. Nothing in Sections 4 to 7 is built. S
 4. **Garage economy.** All existing ships should come into the garage; buy ships; repair ships; charge returning dropships and ships (energy and repair). Costs cheap.
 5. **Home screen and menus.** Make the menu real: labelled, dynamic fields bound to data.
 6. **Tests.** Buffers and limits, and whatever else the review judges relevant.
+7. **Launching, docking and crystal transfer.** Added by the owner at the Stage 5 checkpoint: launch docked ships; Rooks (the only fighter and miner today) keep their crystals and must get their fill and leave orbit to sell; dedicated miners with miner docks can unload on the surface and head out for more fills. See 4.6.
 
 ## 4. Proposals (for the review to attack)
 
@@ -53,6 +57,18 @@ Reuse the worker-side weather client. The conductor carries only a weather versi
 ### 4.5 Menu
 Bind Home to live data (pilot, wallet, ship counts by state, world status); Hangar becomes the garage; every field gets an id or name and a data source; pages without a service keep an explicit "not connected" state.
 
+### 4.6 Docking, launching and crystal transfer (owner requirement)
+Owner's words: "add in the ability to launch docked ships, rooks the only fighter/miner cannot unload its crystals into the dropship - it has to get its fill and leave orbit to sell.. dedicated miners with miner docks can unload and head out for more fills."
+
+Requirement as understood (owner to confirm):
+1. **Launch.** A docked ship (state `aboard`) can be launched from the carrier's open bay while the carrier is on the surface, using the existing bay launch geometry. Today a docked ship stays aboard until the carrier ascends.
+2. **Rooks.** A Rook keeps its crystals in its own hold. Docking does not transfer them. A full Rook rides up with the dropship and the crystals are unloaded and sold in orbit, as today.
+3. **Dedicated miner.** A new ship class with a larger hold and little or no armament. It can dock at a miner dock on the dropship, transfer its crystals into the dropship's hold on the surface, and launch again for another fill. The dropship hold has a capacity, so the total hauled per sortie is bounded.
+
+Fit with MassDrift and the economy: all of one pilot's ships belong to one worker (`worker: pilot%2`), so a transfer is local to that worker, not a cross-worker claim. A transfer moves custody between two hold assets, so it is a cargo-store transaction with an idempotent receipt and a full fsync, rate limited like other economic commands. Launch is a movement command and can use the buffered path.
+
+Interactions the review should test: the miner class needs roster slots (open roster 4.2, buying ships 4.3: a miner is something a pilot buys); the extraction effect at carrier arrival must include miner holds and the dropship hold without double counting (`circular/mining.js` line 94); what happens to a miner still outside when the carrier ascends or is lost; the window-closing and carrier-loss rules; checkpoint roster validation of a new class.
+
 ## 5. Open questions for the owner
 
 - Cheap prices: repair, recharge, new ship, per-use or per-drop?
@@ -61,10 +77,14 @@ Bind Home to live data (pilot, wallet, ship counts by state, world status); Hang
 - Open roster limit (total pilots) and how new players are admitted mid-world.
 - Weather effects: existing gas effects or the new radiation rules, and the numbers.
 - Bots: do they count against the 8 seats?
+- Miner: hold size, speed, any weapons, price. How many miner docks per dropship. The dropship hold capacity.
+- A miner or Rook still outside when the carrier ascends: left behind, lost, or recalled automatically.
+- Can Rooks also use a miner dock, or only miners.
+- Does a transfer take time (a short docking delay), and is it free.
 
 ## 6. Tests the review should require
 
-Buffers and limits: flood of movement commands (no disk growth beyond one commit per tick); economic commands stay durable after a kill; limit values do not block normal play; slow-client memory growth at the gateway. Crash and power loss at every durable boundary with no duplicated or lost cargo. Dupe test: kill between credit and receipt. Two pilots selling at once. Garage actions repeated after a crash (idempotent receipts). Bot join and leave during play. Roster claim races. Weather versions in replay. Long idle in station. Live run with the NATS broker (not yet run on this build). Simulated pilots (`tools/sim-players.cjs`) at 8 pilots with command floods and a slow network.
+Buffers and limits: flood of movement commands (no disk growth beyond one commit per tick); economic commands stay durable after a kill; limit values do not block normal play; slow-client memory growth at the gateway. Crash and power loss at every durable boundary with no duplicated or lost cargo. Dupe test: kill between credit and receipt. Two pilots selling at once. Garage actions repeated after a crash (idempotent receipts). Bot join and leave during play. Roster claim races. Weather versions in replay. Long idle in station. Live run with the NATS broker (not yet run on this build). Simulated pilots (`tools/sim-players.cjs`) at 8 pilots with command floods and a slow network. Launch, dock and transfer: repeated transfers are idempotent after a crash; a crash between the debit and the credit of a transfer leaves no lost or doubled crystals; dock, launch and bay-close races; ascent with miners outside; dropship hold full; transfer rate limit.
 
 ## 7. Acceptance gates
 
