@@ -34,3 +34,7 @@ Three construction systems share one catalogue: external LEGO-style blocks (max 
 3. Component-driven stats for a first small set (battery, charger, engine type) so charge slots, rate and effects come from components.
 4. Internal grid, hidden layout, directional internal damage.
 5. Adjacency, then conveyors and pipes.
+
+## 6. Update: build 13
+Built: orbital recharge and repair for credits (flat $5, only when needed) with the order, effect, marker, worker, acknowledgement protocol; recharge all, repair all, both; hull and energy colours; hangar door glow (battle view and Hangar page); six hangar type shapes (small, medium, large, small miner, medium miner, large miner) with door widths (miner = 1.5 x fighter hangar); three miner hull outlines in the renderer.
+Not built: surface repair from crystals, component-driven rates and slots, price rule, repair of Rook parts (Rooks have none), internal grid and hidden interiors, adjacency, conveyors, engine effects, miner ships in the roster, garage buy/replace.
