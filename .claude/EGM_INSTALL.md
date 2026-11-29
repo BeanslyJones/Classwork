@@ -1,11 +1,11 @@
 # Elephant-Goldfish Model (EGM) — project install
 
-Source: `docs/egm-notes/current-review/protocol/` from the 2026-11-29 handoff (Apache-2.0 skills/agents, unmodified).
+Source: google/elephant-goldfish-model v0.1.1 (Apache-2.0), full plugin, unmodified skills/agents/resources/docs (docs/site, assets, designs trimmed).
 
 - Skills: `skills/egm-review`, `skills/egm-review-loop` (invoke as `/egm-review`, `/egm-review-loop`; model auto-invocation is disabled by the skill).
 - Goldfish agents: `agents/*.md` (egm-zoom-out, egm-comprehension, egm-design, egm-structural, egm-style, egm-codebase-details, egm-implementation-readiness, egm-inventive-catalyst, egm-synthesizer, egm-bootstrap-orchestrator).
 - `${CLAUDE_PLUGIN_ROOT}` in the skills means this `.claude/` directory.
 
-Not in the supplied package (referenced but absent): `docs/claude.md`, `docs/harnesses.md`, `skills/egm-resolve`.
-Without them the skills fall back to their inline rules; the Elephant must still delegate to real subagents —
-a review in the same context is not a Goldfish review.
+
+Skills: egm-bootstrap, egm-brainstorm, egm-draft, egm-drift-report, egm-lite, egm-resolve, egm-review, egm-review-loop.
+Upstream Claude Code plugin install (needs network): `claude plugin marketplace add google/elephant-goldfish-model` then `claude plugin install egm@egm`.
