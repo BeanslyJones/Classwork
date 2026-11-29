@@ -9,3 +9,5 @@ Source: google/elephant-goldfish-model v0.1.1 (Apache-2.0), full plugin, unmodif
 
 Skills: egm-bootstrap, egm-brainstorm, egm-draft, egm-drift-report, egm-lite, egm-resolve, egm-review, egm-review-loop.
 Upstream Claude Code plugin install (needs network): `claude plugin marketplace add google/elephant-goldfish-model` then `claude plugin install egm@egm`.
+
+Note: `agents/*.md` are thin Claude Code adapters; the canonical personas live in `egm-plugin/agents/` (adapters point there, relative to the repo root).
