@@ -91,23 +91,23 @@ Options:
 - (a) Pre-allocate a larger pool of dormant ship slots at world start and let players claim them.
 - (b) Allow the roster to grow.
 Corrected claim: (a) is not free. It touches the manifest, `ownerFor` and its stride (F5), the settings immutability rule and seat range (F4, F6), and the cargo fixture and grant identity (F6, F19). It needs a dormant unit state (the simulation has none), a post-start claim path in the lobby, a wallet and station created at claim time, and a manifest version bump (F21). Every pre-allocated unit is a real simulated unit unless made dormant.
-Recommendation for review: (a) with dormant slots, 8 pilots maximum, new worlds only, and a slot generation counter in the uid for reuse (see 7.3). (b) rejected for this phase because it needs worker ownership changes at runtime, which is outside the reuse directive.
-Gate: the tick budget is measured at the full pool size, not only the four-ship fixture (Section 9).
-Open: Q4.
+Owner answer: the pilot limit must be changeable in game for stress tests. Recommendation for review: (a) with dormant slots, a pilot limit that is a runtime setting (default 8, raised for stress tests), new worlds only, and a slot generation counter in the uid for reuse (see 7.3). A runtime limit above 8 still hits the seat range, `MAX_SEATS` and the 128 asset cap (F3, F6, F19), so raising it is a measured change, not a free one. (b) rejected for this phase because it needs worker ownership changes at runtime, which is outside the reuse directive.
+Bot behaviour (owner answer, 7.1): bots land in dropships, get out and try to get minerals; if players are near they attack when they think they can win, and if they have no miner ships they do that instead of mining. Gate: the tick budget is measured at the full pool size, not only the four-ship fixture (Section 9).
+Open: Q4 (answered: adjustable in game; the admission path is still to be specified).
 
 ### 7.3 Garage as an orbital service
 Summary: ships are in the orbit manifest after extraction. A garage action is an economic command (durable, fsynced, per-seat economic limit): repair ship, recharge ship, buy ship (activate a dormant slot), replace a destroyed ship.
 Protocol (resolves the "applied by the worker" contradiction): follow the existing pattern order, effect, committed snapshot, worker consumes. The pilot's order is journaled; the conductor derives a service effect and commits a debit with a receipt through the cargo store and records a "service owed" marker keyed by an effect id; the owning worker applies the repair or recharge to its own ship in APPLY and reports an ack in its frame; the conductor then clears the marker. A crash between payment and application replays the marker and the worker applies it once (the ack makes it idempotent); the worker never repairs without a committed marker. Repairing a ship without a receipt, or paying without a marker, is the loss and duplication case the tests in Section 10 must kill.
 Reuse: repair and recharge reuse the existing parts and wallet path (`buyPart`, `installPart`, components). `cargo-service.js` legacy actions are not reused (F19).
 Slot reuse: a destroyed ship ends `crystallized` and its hold is terminally `LOST` (`mining.js` line 62). A replacement must be a new generation: a new uid (`${roundId}:ship:${id}:g${n}`), a new hold and a new grant, so receipts do not collide with the first ship's loss.
-Prices: all values are owner decisions (Q1). Default for the review: manual, per use, and a small fee against a typical sale.
+Prices (owner answer, 2026-11-29): dynamic, not a fixed table. Every service starts at $5 and moves with a price rule (demand, ship size or damage; rule to be specified at implementation). The pilot may pick manual or automatic servicing; automatic runs only when the wallet and resources cover it, otherwise the ship is left unserviced and the pilot is told why.
 Alternatives considered: separate garage service worker; rejected, more processes on the critical path. Conductor-only effect applying HP directly; rejected, only the owning worker mutates its ship.
 Open: Q1, Q2, Q3.
 
 ### 7.4 Weather on ships
 Summary: ship multipliers only, applied by the owning worker. Hooks for projectile launch, impact, detonation and traverse stay off in durable mode. The conductor carries only a weather version or clock number.
 Determinism contract (proposed): the sample is a pure function of (seed, tick, x, y), for example the existing `sampleWeather(seed, tick, ...)` in `shared/inventory/mission.js`, or a recorded sample hashed into the worker input before APPLY. A worker output frame is not an input, so "reported in the frame" does not give replay. The tile-lease sampler (F13) depends on the wall clock and cannot be used unmodified. The assertions that refuse weather hooks (F12) are replaced by a guard on the multiplier values only (a per-unit `weather` value is already saved in checkpoints). Weather schedule: last, after the garage.
-Effect choice: existing gas effects (energy cost, range, speed, lock quality) versus new radiation rules (matched 100%, adjacent minus 33%, opposite minus 66%, unresolved 16% versus 17%). The radiation rules need a ship "type" to match, which circular ships do not have (the code requires `settings.radiation==='uniform-matched-v1'`). Default for the review: existing gas effects. Needs owner decision Q6.
+Effect choice (owner answer): the gas display is a way to visualise the radiation, so they are the same thing. One weather field drives both the picture and the ship multipliers. The existing gas effects (energy cost, range, speed, lock quality) are the effect model, with the radiation rules (matched 100%, adjacent minus 33%, opposite minus 66%, unresolved 16% versus 17%) as the numbers. Circular ships still have no radiation "type" to match (the code requires `settings.radiation==='uniform-matched-v1'`), so the type per ship is new work.
 Alternatives considered: weather as workers sampling leased tiles (non-deterministic); weather resolved in the conductor (rejected by the owner: the conductor must stay fast).
 
 ### 7.5 Menu
@@ -118,9 +118,9 @@ Field inventory (to be written during implementation): a test walks the menu mod
 Owner's words: "add in the ability to launch docked ships, rooks the only fighter/miner cannot unload its crystals into the dropship - it has to get its fill and leave orbit to sell.. dedicated miners with miner docks can unload and head out for more fills." Requirement as understood; owner to confirm in Q7.
 1. Launch: a docked ship (state `aboard`) can be launched from the open bay while the carrier is on the surface. Launch is an economic command, because it flips the hold status through the fsynced cargo path (the `deploy` effect) and its siblings are economic (F17). Implementation: reuse the release queue: launch moves the id from `sortie.docked` to `deployment.queue`; validation (F16) must accept the transition. A launch is a movement of custody state, not a buffered command.
 2. Rooks: keep crystals in their own hold. Docking does not transfer them. A full Rook rides to orbit and its crystals are unloaded and sold there, as today.
-3. Dedicated miner: keep `cls: 'fighter'`, add `role: 'miner'` in the manifest, bump the deployment config version (`minersPerPilot`), and drive differences from a role-capability table (can mine, can use a miner dock, can transfer, has weapons). This also answers whether Rooks may use a miner dock. An unarmed hull needs a weapon-disable flag.
+3. Dedicated miner: keep `cls: 'fighter'`, add `role: 'miner'` in the manifest, bump the deployment config version (`minersPerPilot`). Differences between Rook and miner use a plain role check (Stage 8 advice: a capability table is premature for two roles). Owner answers: miner stats are three times a Rook's; the ship is modular, so its hold depends on its internal layout, namely how much storage is attached to its miner docks; a miner dock is 1.5 times the size of a small fighter hangar. So hold size is derived from attached storage modules, not a constant (the Fleet Lab block model is the place to express it). An unarmed hull needs a weapon-disable flag.
 4. Transfer: a state-derived effect, like `dock`, `deploy` and `mine` in `mining.effects()`: a miner docked at a miner dock with the carrier on the surface transfers a bounded amount per tick, idempotent through the deterministic effect id, with no pilot command. A hold-to-hold move in one cargo-store transaction already exists in the `unload` effect and cannot split a debit from a credit. The transfer still goes through the conductor and journal (one fsynced commit, not worker-local). Transfers are free; the dropship hold (240) bounds a sortie, so a full dropship hold must be sold directly (station hold is 120).
-5. Ascent with miners outside: proposed rule, use the existing 12-second ascending phase as a deadline: a miner within dock radius is recalled into `docked`; one beyond it falls under the existing `loss` path (converted to a recoverable crystal asset). `abortAscent` remains the escape. Owner decision Q8.
+5. Ship left behind (owner answer): it keeps going in its last direction until it runs out of energy, then crashes and crystallises. This matches the existing `loss` and crystal path (a recoverable crystal asset); the new work is coasting without a pilot until energy is zero. A miner within dock radius at ascent can still dock before the deadline; `abortAscent` remains the escape.
 Stated code changes: `mining.initialize` (line 35), the `mine` effect assert (line 116), loss value, `dockOwn` (Rook-only), `manifest`, `ownerFor`, `validateCheckpoints`, and the `effects()` effect kinds. Start miner stats from the Fleet Lab "cutter" or "hauler" preset.
 Interactions to test: Section 10.
 
@@ -169,15 +169,15 @@ Simulated pilots (`tools/sim-players.cjs`) at 8 pilots with command floods and a
 
 | Id | Question | Blocks | Default if unanswered |
 |---|---|---|---|
-| Q1 | Prices: repair, recharge, new ship, replacement; per use or per drop | 7.3 | Per use, small fee relative to a sale |
-| Q2 | Automatic servicing on dock or pilot chooses | 7.3 | Manual |
+| Q1 | ANSWERED: dynamic prices, start at $5 each. Still open: the price rule (what moves the price) | 7.3 | Rise with damage and demand, floor $5 |
+| Q2 | ANSWERED: pilot chooses manual or automatic; automatic only if funds and resources allow | 7.3 | n/a |
 | Q3 | Does a destroyed ship get replaced for a fee, and where does it appear | 7.3 | Yes, at the dropship, new generation |
-| Q4 | Total pilot limit and how players are admitted mid-world | 7.2 | 8 pilots, claim a dormant slot |
-| Q5 | Do bots count against the 8 seats | 7.1 | Yes |
-| Q6 | Weather effects: existing gas effects or radiation rules, and the numbers | 7.4 | Existing gas effects |
+| Q4 | ANSWERED: limit adjustable in game for stress tests. Still open: how a player is admitted mid-world | 7.2 | Claim a dormant slot |
+| Q5 | Do bots count against the seat limit (now adjustable) | 7.1 | Yes |
+| Q6 | ANSWERED: gas is the visual of the radiation, one field. Still open: the per-ship radiation type | 7.4 | One type per ship hull |
 | Q7 | Confirm the launch, Rook and miner requirement as written in 7.6 | 7.6 | As written |
-| Q8 | Miner or Rook outside at ascent: recall, loss, or left behind | 7.6 | Recall inside dock radius, loss beyond |
-| Q9 | Miner hold size, speed, weapons, price; miner docks per dropship; may Rooks use a miner dock | 7.6 | Start from the "hauler" preset, 2 docks, miners only |
+| Q8 | ANSWERED: left-behind ship coasts on its last heading until energy runs out, then crashes and crystallises | 7.6 | n/a |
+| Q9 | PARTLY ANSWERED: stats 3 times a Rook, hold from attached storage, miner dock 1.5 times a small fighter hangar. Still open: price, docks per dropship, whether Rooks may use miner docks | 7.6 | 2 docks, miners only |
 | Q10 | Does a transfer take time (docking delay), and is it free | 7.6 | Short delay, free |
 | Q11 | Re-pin the baseline from build 3 to a later build after a longer run | Gates | Re-pin after the owner's build 6/7 run |
 
