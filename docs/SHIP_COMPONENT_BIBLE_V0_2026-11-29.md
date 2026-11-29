@@ -104,3 +104,6 @@ The V2 art pack is used as delivered: four 128-square layers per asset (base, ra
 - Wiring: component-driven stats in combat (charge slots, charge rate, engine effects), hidden-layout snapshot filtering, saving blueprints, the Hangar page reading this catalogue (its hangar-type gallery still has its own copy of the shapes).
 - Balance: every number in the packs.
 - Whether a component bigger than its hull class is allowed (nothing forbids it today; the footprint just has to fit the grid).
+
+## 12. Update: first wiring (build 15)
+Charging is now component-driven: a carrier's layout (`loadouts` in packs, or `settings.loadouts` per world) decides charge slots and rate through its recharge bays and their neighbours; no bay means no charging; nothing caps the numbers. The Hangar types gallery reads the catalogue. Both stay editable data: change a pack, restart the world, and the numbers change with no code edit.
