@@ -20,3 +20,6 @@ Even at 60 fps the weather looks clunky. Add an interpolation pass: weather is s
 - On the surface, repair needs only materials (matching crystals from the dropship inventory); recharge needs energy moved from the dropship batteries. No credits on the surface.
 - In orbit, servicing is better, and credits can speed it up.
 - Details are in `docs/NEXT_PHASE_REVIEW_TARGET_2026-11-29.md`, section 7.3.
+
+## Update (build 10)
+Both UIs are now in the game (surface HUD and Orbital Command overlay, fed from the server snapshot by `aa-orbital-bridge.js`). Still to connect on the Orbital page: repair and recharge from the Hangar, ship sale and purchase, layout editing, contracts, fleet, hiring, radiation and weather values, ship condition, reputation. The lobby still uses the earlier menu shell.
