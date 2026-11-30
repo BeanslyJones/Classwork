@@ -110,3 +110,13 @@ Charging is now component-driven: a carrier's layout (`loadouts` in packs, or `s
 
 ## 13. Update: install, loot and the repair bay (build 16)
 Parts carry a type and any-real-number rank rolled from data loot tables. A carrier's layout is its base layout plus the parts installed in its hold (the cargo store is the record; the worker re-derives capabilities when it changes). Charging and repair come from the bays in that layout; prices fall with bay efficiency, speed rises with bay rate; nothing is capped in code. The Hangar page draws the hull's own grid and installs and removes parts. Interiors are now private: the gateway keeps layouts and part positions out of the shared snapshot and sends each captain only its own. Parts can be sold in the market at the seller's price. Still open: rotating parts in the UI, installing into Rooks' own layouts, and the wider catalogue wiring (engine effects, weapons).
+
+## 14. Update: inside view on real hull outlines (build 17) and recorded requirements
+
+Built: hulls as data (15 imported from the old garage), placement and totals driven by the outline, the large inside-view editor (square grid, preview, rotate, place, remove, total output), per-ship layouts for every ship class, private delivery to the owning seat only. Parts are bought on the Market page from player listings (priced, name and rarity shown).
+
+Recorded, not built (owner requirements, 2026-11-30):
+
+1. **Crew inside view and movement.** The captain and multicrew players can toggle the inside view. Crew can leave their post and walk around the ship, fire guns, open and close doors and hatches, and repair broken parts. Interior visibility then extends from the captain's seat to each crew seat aboard (the private channel is per seat, so this is a recipient-set change, not a new channel).
+2. **Interior scanner.** A scanner part that sees inside a ship like a flashlight cone, but only so far. A weak scanner reveals only the outermost square of cells; a stronger one reaches deeper. Range is data on the part (a rank-scaled stat, no fixed ceiling) and is cut short by bulkheads, doors and hatches, using the same wall and contact data the layout already has. The result is a per-viewer reveal set of cells, computed server-side and sent only to the scanning seat, so the privacy rule (interiors are not shared) holds. Open questions: whether a scanner needs line of sight from outside the hull, and whether the target gets a warning.
+3. Station shop that creates new parts at a price (market currently trades only parts already in the world).
