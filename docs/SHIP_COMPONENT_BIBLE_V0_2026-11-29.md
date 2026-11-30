@@ -107,3 +107,6 @@ The V2 art pack is used as delivered: four 128-square layers per asset (base, ra
 
 ## 12. Update: first wiring (build 15)
 Charging is now component-driven: a carrier's layout (`loadouts` in packs, or `settings.loadouts` per world) decides charge slots and rate through its recharge bays and their neighbours; no bay means no charging; nothing caps the numbers. The Hangar types gallery reads the catalogue. Both stay editable data: change a pack, restart the world, and the numbers change with no code edit.
+
+## 13. Update: install, loot and the repair bay (build 16)
+Parts carry a type and any-real-number rank rolled from data loot tables. A carrier's layout is its base layout plus the parts installed in its hold (the cargo store is the record; the worker re-derives capabilities when it changes). Charging and repair come from the bays in that layout; prices fall with bay efficiency, speed rises with bay rate; nothing is capped in code. The Hangar page draws the hull's own grid and installs and removes parts. Still open: the per-seat privacy filter for layouts, rotating parts in the UI, installing into Rooks' own layouts, and the wider catalogue wiring (engine effects, weapons).
