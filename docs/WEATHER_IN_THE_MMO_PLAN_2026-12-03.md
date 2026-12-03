@@ -68,3 +68,7 @@ The earlier `spin` only bent motion sideways. New handles in `global.js`: `rotat
 ## The weather turns with the planet (build 24)
 
 Owner: "I wanted to see the weather spinning like it's rotating like Jupiter... not scripted... the planet's rotation applied to the weather; it spun right to left; storms still crossed the bands; there were weather patterns" (the R12 geographic model did this). Now: the sky streams right to left under rotation, storms are carried round by it while drifting across bands, the lab opens rotating, and the globe camera is separate and still by default. Screenshot pair 20 seconds apart: `docs/fleet-mockups/weather_turning.png`.
+
+## Coriolis (build 25)
+
+Owner asked for the Coriolis effect from the planetary rotation. `coriolis` turns moving gas sideways by strength x rotation x sin(latitude): poles strongest, equator none, opposite ways in the two hemispheres; storms spin with their hemisphere and fade near the equator. Measured: with Coriolis the north and south curl opposite ways (+1014 / -1161); without it both curl the same way. The Storm Lab is published as a web page: https://claude.ai/artifact/BcUxRYgehFXuw5bBpnh7mf (private to the owner). Screenshot: `docs/fleet-mockups/weather_coriolis.png`.
