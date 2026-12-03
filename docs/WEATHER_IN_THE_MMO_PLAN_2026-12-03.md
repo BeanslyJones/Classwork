@@ -56,3 +56,11 @@ Open: should each colour rain equally often (each seam judged against its own no
 - `shared/wx/global.js`: stir handles (spin, vortices, gusts), off by default.
 - Headless 20-minute runs (seed 42): no stir, shared scale: 24 storms, two seams never stormed. Spin 0.6 with 4 vortices: 42 storms, all six seams. Stirred plus gusts, relative mode: 99 storms, colours 168/234/186/171 (cinder/bloom/brine/halo).
 - Next: tune in the lab, paste the chosen settings back, then step 1 of the plan (sky and storms inside the durable MMO) and storm crystals as real minable crystals.
+
+## Shelved: absorbed pockets drop crystals (owner, 2026-12-03)
+
+Idea: when a pocket of one gas is enveloped and absorbed by another, it drops crystals too. Finding: the sky forms pockets often (hundreds in 20 minutes) but never absorbs them; a gas's parcels always re-merge with their main body, so there is nothing to detect. It needs a consumption rule first (an enveloped pocket weakens and shrinks; when used up it is absorbed and its gas re-emerges in its main body so the four gases stay balanced). Detection code is in `storms.js`, switched off (`pockets: 0`). Shelved by the owner.
+
+## Planetary rotation (owner, 2026-12-03)
+
+The earlier `spin` only bent motion sideways. New handles in `global.js`: `rotation` (the whole sky streams east-west), `differential` (speed changes with latitude; above 1 neighbouring bands flow opposite ways, like jet streams), `bands`, `rotationGrip`. All off by default. The lab gets a globe view that turns with the planet.
