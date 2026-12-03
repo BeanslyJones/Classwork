@@ -24,6 +24,23 @@ Status: plan, 2026-12-03. Polish item from `POLISH_AUDIT_AND_PLAN_2026-11-30.md`
 - Tick cost: sky step plus seam check measured with the per-stage timings; expected well under 1 ms.
 - Owner sees zones moving on the surface map and crystals appearing along the chosen seam.
 
-## Decision needed
+## Decisions (owner, 2026-12-03)
 
-Which seam pair rains crystals (and whether it takes one of the ten event names).
+- **Four crystal types, one per radiation.**
+- **Victor's crystal:** each neighbour seam rains the winner's colour: cinder + bloom gives cinder, bloom + brine gives bloom, brine + halo gives brine, halo + cinder gives halo. Opposite seams (cinder + brine, bloom + halo) make nothing for now; rare mixed crystals there are a later idea.
+- Natural and wreck crystals stay untyped for now (owner earlier: leave the crystals as they are); only rain crystals carry a colour.
+
+## High-strength events only (owner, 2026-12-03)
+
+Crystals form only during a high-strength event, not whenever a seam exists. Measured on the existing sky (one seed, about 10 minutes of sky time): seams are almost always present, but the **push** between two gases along a seam (closing speed, weighted by distance) sits near zero most of the time and spikes now and then.
+
+| Neighbour seam | Seam length typical | Push typical / top 10% / top 1% |
+|---|---|---|
+| cinder + bloom | 1250 | 5 / 20 / 43 |
+| bloom + brine | 925 | 0.4 / 11 / 21 |
+| brine + halo | 625 | 0 / 3 / 11 |
+| halo + cinder | 400 | 0 / 0.5 / 5 |
+
+Proposed rule (charge and break): each neighbour seam builds charge while its push is high and loses it slowly otherwise; when charge passes a threshold the storm breaks, rains the winner's crystals along the seam (more for more charge), resets and cools down. Deterministic from the seed. Options also on the table: simple threshold, sustained push for N seconds, and requiring both gases to be big enough at the seam.
+
+Open: should each colour rain equally often (each seam judged against its own normal level), or should rarity follow the sky (cinder common, halo rare)?
