@@ -44,3 +44,15 @@ Crystals form only during a high-strength event, not whenever a seam exists. Mea
 Proposed rule (charge and break): each neighbour seam builds charge while its push is high and loses it slowly otherwise; when charge passes a threshold the storm breaks, rains the winner's crystals along the seam (more for more charge), resets and cools down. Deterministic from the seed. Options also on the table: simple threshold, sustained push for N seconds, and requiring both gases to be big enough at the seam.
 
 Open: should each colour rain equally often (each seam judged against its own normal level), or should rarity follow the sky (cinder common, halo rare)?
+
+## Drops decision (owner, 2026-12-03)
+
+**Both gases drop, and opposite seams storm too.** When any seam's storm breaks (all six pairs: four neighbours and two opposites), both gases drop crystals of their own colour. This replaces "Victor's crystal". Every colour then has three sources. Counts per storm and thresholds must be tuned so the economy does not flood; the owner wants handles for all of it, and the sky stirred up (rotation) so storms keep happening.
+
+## Built (build 22): Storm Lab and storms
+
+- `prototypes/08-weather/storm-lab.html`: live sky and storms with 36 handles; copy settings out and paste them back. Screenshot: `docs/fleet-mockups/storm_lab.png`.
+- `shared/wx/storms.js`: charge, break, drops for all six seams; deterministic; about 0.1 ms per sky step.
+- `shared/wx/global.js`: stir handles (spin, vortices, gusts), off by default.
+- Headless 20-minute runs (seed 42): no stir, shared scale: 24 storms, two seams never stormed. Spin 0.6 with 4 vortices: 42 storms, all six seams. Stirred plus gusts, relative mode: 99 storms, colours 168/234/186/171 (cinder/bloom/brine/halo).
+- Next: tune in the lab, paste the chosen settings back, then step 1 of the plan (sky and storms inside the durable MMO) and storm crystals as real minable crystals.
