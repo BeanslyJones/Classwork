@@ -123,6 +123,10 @@ Rules, all server-side:
   2. *Structural:* part silhouettes and rough condition, no crew, no live detail.
   3. *Life and crew:* blips for who is aboard.
   The deepest grade shows the actual layout cells, and costs the most and goes the shortest range.
+- **Sightlines and facing (owner, 2026-12-03).** A person aboard sees only what is in their view cone: a facing direction, a cone width, and a range that walls, closed doors and bulkheads cut off (the same line-blocking the scanner cone needs). Each crew member and boarder has a **turn speed**, so looking one way means not seeing another, and turning to check a corridor takes time. Data per actor: `viewAngle`, `viewRange`, `turnSpeed`; armour, helmets or cybernetic parts could change them later.
+- **Boarders do not know the layout.** They start with no map of the target. Tiles they have seen are remembered on their own seat's map (walls and doors as last seen, parts as silhouettes); everything else stays dark. A scanner used before boarding fills in part of that map.
+- **Defenders use the ship's own sensors.** Crew of the ship see the whole interior through an internal sensor network. That network is made of parts, so it can be damaged: if the internal sensors (or the power to them) are knocked out, defenders fall back to their own sightlines too. Boarders sabotaging sensors becomes a real objective.
+- **How it is computed.** All on the server, per seat, only while someone aboard is looking: a line walk from the viewer across the tile grid inside the cone, stopping at blocking tiles. On a small craft that is a few dozen tile steps per viewer, recomputed only when the viewer moves, turns or a door changes, and sent as changed tiles at the existing low view rate. The outcome of the fight never depends on it: it only decides what each seat is sent.
 - Delivery uses the existing private channel (it already sends only the owner's interior to the owner). It extends by recipient set: crew seats aboard, and scanning seats for their reveal. It is event-based and low rate (about 2 to 4 Hz while a view is open), not per tick.
 
 ## 8. Workers: who manages the inside
@@ -158,6 +162,8 @@ Today each ship is owned by one combat worker (two workers, ships split by pilot
 - Do crew repair too, or only droids? (Suggest both: crew slower, no battery, and they can be shot.)
 - Does a captured ship come over with its droids?
 - How far does a thermal scan reach compared with a structural one?
+- Sightlines: cone width and turn speed per role (crew, boarder, droid); does sound (footsteps, gunfire) reveal positions outside the cone?
+- Defenders' sensors: one network part per ship, or several that each cover part of the interior?
 
 ## 11. In the repository now
 
