@@ -64,3 +64,7 @@ Idea: when a pocket of one gas is enveloped and absorbed by another, it drops cr
 ## Planetary rotation (owner, 2026-12-03)
 
 The earlier `spin` only bent motion sideways. New handles in `global.js`: `rotation` (the whole sky streams east-west), `differential` (speed changes with latitude; above 1 neighbouring bands flow opposite ways, like jet streams), `bands`, `rotationGrip`. All off by default. The lab gets a globe view that turns with the planet.
+
+## The weather turns with the planet (build 24)
+
+Owner: "I wanted to see the weather spinning like it's rotating like Jupiter... not scripted... the planet's rotation applied to the weather; it spun right to left; storms still crossed the bands; there were weather patterns" (the R12 geographic model did this). Now: the sky streams right to left under rotation, storms are carried round by it while drifting across bands, the lab opens rotating, and the globe camera is separate and still by default. Screenshot pair 20 seconds apart: `docs/fleet-mockups/weather_turning.png`.
