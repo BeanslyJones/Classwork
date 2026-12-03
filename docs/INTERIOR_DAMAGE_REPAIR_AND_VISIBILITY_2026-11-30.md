@@ -71,6 +71,8 @@ Wakes on any of: a hit that penetrates the skin; a crew seat or droid inside; an
 
 Sleeps when: no penetrations, no occupants, no repairs, all parts below their limits and cooled. A quiet ship costs nothing; a ship being boarded costs the most.
 
+**Correction (2026-12-03, from code review):** in the current durable pipeline a sleeping interior is *not* free if its data lives in the simulation. Every tick each worker saves its whole simulation into a checkpoint, and the conductor stores both checkpoints with a full disk sync and then restores and compares them (`circular/checkpoint.js` 33-47, `circular/coordinator.js` 64-84 and 211-216). Those are already the two largest tick stages. So interior state must be kept **outside** the per-tick checkpoint (a side record owned by the same worker, saved on a slower rolling schedule), with only a small fixed-size capability summary inside it. Value changes stay durable effects.
+
 No spreading fires (owner's decision): damage is applied where it is dealt, plus what an explosion's own radius reaches. Nothing advances on its own across the ship.
 
 ## 5. Getting outside damage inside
@@ -136,7 +138,7 @@ Today each ship is owned by one combat worker (two workers, ships split by pilot
 **Phase 1 (recommended): the interior lives in the ship's own combat worker.**
 - Outside state and inside state have one owner, so no cross-worker handoff and no extra latency.
 - Lazy and asleep, so the cost is proportional to *awake* interiors, not to ships.
-- The interface is already event-shaped: *in*: hit events (point, direction, energy, class), orders (repair, restart), crew moves; *out*: a capability summary (thrust %, weapons %, power %, shield %) which the outside simulation already consumes through `capabilities`, plus view diffs for subscribed seats.
+- The interface should be event-shaped: *in*: hit events (point, direction, energy, class), orders (repair, restart), crew moves; *out*: a capability summary (thrust %, weapons %, power %, shield %), plus view diffs for subscribed seats. **Correction (2026-12-03):** this summary does not exist yet. `capabilities()` in `circular/sortie.js` only derives charging and repair figures, for dropships, and only when installed parts change; connecting thrust, weapons, power and shield is new simulation work.
 - Persistence follows the owner's two models: interior condition is recovered from rolling worker frames (no fsync per tick); anything that changes ownership or value (parts destroyed, materials spent, capture) is a durable effect through the cargo store.
 
 **Phase 2 (only if measured need): interior workers.** A separate worker role owns *interior entities* (part conditions, droids, crew positions) for a set of ships; combat workers send them hit events and get capability summaries back one tick later. This stays within one-owner-per-entity because the split is by entity (outside vs inside), and shards by ship id like the combat workers. Measure first: the tick budget per awake ship, the worst case of a boarding fight, and the conductor's critical path. Do not build it before a number says it is needed.
