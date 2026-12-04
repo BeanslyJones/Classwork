@@ -208,3 +208,14 @@ Owner: "a big game part is what rad you're in. And it's important the map is the
 - **Cost:** about 4 KB a map (3 KB compressed), 33 ms to build, 0.3 microseconds a lookup. Sending a map every 2 seconds is about 2 KB a second per player; sending only changed shapes is a later saving.
 - **Zoom:** the shapes stay sharp at every zoom. The section 14 detail layers become decoration only (swirls and grain inside a shape), and never change which rad you are in.
 - **Open:** how often to send a map (every tick, or every 2 to 4 seconds); whether the edge between two radiations should have a thin "mixed" margin with its own rules; whether the server should run the band model now (it currently refuses weather in durable mode).
+
+## 17. Moving shapes, the shell observation and the gate lens (build 32, 2026-12-04)
+
+Owner: "It has to be fast, should we interpolate when it's that critical? Can multiple clients interpolate at the same speed and accuracy?" Then: fast storms can move quickly and cause panic; grid on the server "for now"; keep the pre-rendered globe; let the gateway do the clearing up.
+- **Interpolation, safely:** each outline point carries a move from the wind. Where it is at tick t is whole-number maths on (map, tick), so a 30 fps client, a 144 fps client and the server give the same answer at every tick. Ticks outside the map's span clamp.
+- **The swap jump:** when the next map arrives, an edge still jumps by however wrong the wind guess was. Measured: 2.27% of points (about 4.5 km) versus 4.35% (about 8.6 km) with still shapes. Rebuild wobble is 0%. **Dial:** sending maps more often shrinks it (about 4x as often gives about 1 km at about 2% of a server core).
+- **Shell observation:** the globe on every menu is a pre-rendered, hazed picture of the rad map, labelled as an observation through the planet's outer shell. It is not what you are judged on.
+- **Gate lens:** through the gateway ring the live vector shapes show at the current tick. That is where the view changes from observation to truth.
+- **Planned descent sequence:** enter the gateway, it seals behind the ship, the camera turns around the ship, and below the gateway everything is vector. Optional: a second of screen shake and smoke at entry. Line-up rule: the cut happens while the gateway fills the screen, so the haze and the vectors are never both visible at full size.
+- **Fallback:** an all-vector simulation (the owner's first instinct: lighter, easy to interpolate) stays recorded if the grid-on-server route proves too slow or too heavy.
+- **Open:** how often to send a map (the swap-jump dial); the server running the band model (durable mode still refuses weather); fuel changing the ring size; "call in supplies" as a contract; diameter versus circumference for the 1,000-mile planet.
