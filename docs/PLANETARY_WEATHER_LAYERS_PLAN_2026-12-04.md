@@ -1,0 +1,131 @@
+# Planetary weather layers: plan (performance first)
+
+Status: plan, 2026-12-04, for the owner (Kurt). The weather itself is frozen as it is in the Storm Lab (owner: "leave the weather as is for now"). Numbers marked *measured* come from the audit tools in this build; everything else is a proposal.
+
+## 1. The goal in one paragraph
+
+On the planet you see only the weather, the ground, crystals and other players. Before dropping you read the **planetary weather radar** (global, then regional, then your drop point), choose a radiation zone and kit your fleet for it, and drop. Weather then drives choices: stay in favourable radiation, follow a front of your own colour to ambush, give up a task when it turns bad, pull ships inside and hunker down, move power to shields. Storms where radiations meet block radar, damage ships and drain energy. Sensors work best in their own colour and worse in others. The owner's full play-through ("the red drop", section 8) is the reference scenario.
+
+## 2. Are the three levels doing the right thing? (audit, *measured*)
+
+The game has **two** three-level weather systems. Both were checked with new, re-runnable tools: `tools/weather-levels-audit.cjs` and `tools/weather-geo-audit.cjs`.
+
+**A. The Storm Lab sky** (`shared/wx`: global sky, regional baked grid, local nudge; a flat wrap-around world).
+
+| Check | Calm sky | Stirred (rotation, Coriolis, 4 storms) | Extreme (fast rotation, strong Coriolis, 8 storms) |
+|---|---|---|---|
+| Regional differs from global, away from seams | 0% | 0% | 0% (after fix) |
+| Jumps at region borders | 0 of 3000 | 0 of 3000 | 0 of 3000 |
+| Flicker between keyframes, away from seams | 0 | 0 | 0 (after fix; was 666) |
+| Local nudge within its limit | yes (18.9 of 24) | yes | yes |
+| Cost | whole-sky bake 4.6 ms; one sample 0.06 µs | same | same |
+
+**Bug found and fixed:** at high rotation with strong Coriolis the sky blew up (parcels moving 921 units per half-second, positions outside the world). Coriolis was added as a push each step and overshot. It is now an exact turn of each parcel's velocity, which cannot overshoot; top speed now stays near 200, everything stays inside the world, and a new test locks it in.
+
+**B. The planet model** (`shared/wx/geo`, the R12 sphere: storms on a globe, a regional lattice, 48 by 24 local tiles, real poles).
+
+| Check | Result |
+|---|---|
+| Local tile agrees with regional level | 91%; every disagreement is a near-tie between two gases (intended local variety) |
+| Jumps across tile edges | 0 of 3000 |
+| Crossing a pole | consistent at all 48 longitudes |
+| Flicker back and forth | none |
+| Cost | regional frame 0.07 ms; all 1,152 tiles 3.9 ms |
+
+**What is not right yet: scale, not correctness.**
+- **Too fast for your 10-minute read.** A fixed spot changes radiation every 20 to 50 seconds (median calm spell 20 to 26 seconds in the sky; about 1.2 changes a minute on the planet model). You described judging "a good 10 minutes" from the radar.
+- **Local detail is the wrong size.** The local level nudges seams by up to 24 sky units. On a planet that is about 120 km, but a ground battle area is about 1 km across, so a battle area today is all one colour except when a seam crosses it.
+- **Two systems.** The sky has the emergent physics (rotation, Coriolis, storms) but lives on a flat wrap-around world with fake poles. The planet model has real poles and cheap tiles but its storms are scripted paths.
+
+## 3. Planet size and scale (proposal)
+
+Assumption to confirm: **1,000 miles is the planet's diameter**, and one game unit is one metre (a fighter at 150 units a second is 540 km/h).
+
+| Quantity | Value |
+|---|---|
+| Diameter | 1,000 mi (1,609 km) |
+| Circumference | 3,142 mi (5,056 km) |
+| Surface | 3.1 million sq mi (8.1 million km²) |
+| One ground battle area today (arena radius 560 m) | about 1 km², so the planet holds about 8 million of them |
+| Weather sky unit | about 5 km (sky width 1,000 units = the circumference) |
+| Regional cell | about 40 km (sky) or 105 km (planet tiles) |
+
+If 1,000 miles is meant as the circumference, divide distances by about 3 and areas by about 10; nothing else in the plan changes.
+
+**Weather clock.** The weather runs on its own clock, slower than battle time: one sky second per about 23 game seconds turns today's 26-second median calm spell into about **10 minutes**. It is a handle (`weatherTimeScale`), set by watching the lab, not by a formula. It also makes the global weather almost free (section 5).
+
+## 4. The layers
+
+**Three weather levels (horizontal detail)**
+1. **Global (planet):** the sky simulation. One authority, deterministic from the world seed, stepped on the weather clock. Players see it as the planetary radar.
+2. **Regional (zoom):** a baked grid for a region, rebuilt only where someone is looking or playing. Players see it when they zoom to their drop region.
+3. **Local (battle area):** seam shape and storm detail at metre scale inside a battle area, re-scaled from today's 24 sky units to a few hundred metres. Ships sample it every tick.
+
+**Four altitude layers (where ships fly)**
+1. **Orbit:** station, market, garage (exists).
+2. **Upper atmosphere:** atmosphere-rated ships, dropship descent and ascent. Weather here is **wind**: the sky's own motion, including the rotation bands, pushes ships and costs energy to fight.
+3. **Shared band:** a few seconds of climb (about 4 to 5 seconds) where a ship can be seen and shot from both the ground and the upper atmosphere.
+4. **Ground:** crystals, Rooks, dropships landed. Weather here is **radiation**: drain, shelter, sensor range, storms.
+
+Each altitude layer is its own set of simulations. A ship belongs to one layer at a time; in the shared band it is simulated by its own layer and shown as a ghost in the other, using the same ghost mechanism the two combat workers already use between themselves. Cost of the band grows with ships in the band, not with ships in the world.
+
+**Ground and air are split by area too.** Simulations run only where players are (battle areas of a few km), merging when players approach each other. The empty planet costs nothing.
+
+## 5. Performance budget (proposal, using measured costs)
+
+| Work | Cost | How often | Scales with |
+|---|---|---|---|
+| Global sky step (incl. storms) | 0.1 ms (*measured*) | about 0.4 steps per game second on the weather clock | nothing (one per planet) |
+| Planetary radar to each player | 1.6 KB keyframe (*measured*) | every 5 s | players |
+| Regional bake | 0.5 ms per region (server only where play is; clients bake their own view) | when the weather clock steps | active regions |
+| Local sample per ship | 0.06 µs (*measured*) | every tick | ships (1,000 ships = 0.06 ms) |
+| Storm effects | check each ship against a handful of active storm areas | every tick | ships × active storms (small) |
+| Radar and scanners | per sensor, through a spatial grid | at each sensor's own rate (for example every 2 minutes for an atmospheric radar) | sensors × nearby ships, not every tick |
+| Shared band | ghosts of ships in the band | every tick | ships in the band |
+
+**Rules that keep it cheap:** the weather is computed identically by every worker from the seed (no messages, no new worker); nothing per tile or per parcel is sent to players except the 1.6 KB keyframe; sensors run on their own schedules, never every tick; empty areas and empty layers do not exist until someone is there.
+
+**One risk to settle:** because the sky is deterministic, a modified client that has its full state could run it forward and see the future exactly. Either send players only the coarse picture (not the parcel state), or add a server-only secret to the sky. Decide before the radar ships.
+
+## 6. Radiation, sensors and storms (from the owner's story)
+
+- **Wheel (owner's numbers):** your own colour 100%, the two neighbours 33% worse, the opposite 66% worse. The wheel order in the code is cinder, bloom, brine, halo; the opposites are cinder and brine, bloom and halo. "Red" is taken to be cinder; to confirm.
+- **Sensors:** detection range = base × wheel factor for the radiation the target is in × storm factor. Some sensors see only a set distance into other radiations. Directional sensors (a down-facing radar on ascent) see only their cone. Storms where radiations meet can blank radar (factor 0).
+- **Storm effects:** radar blackout, damage over time, fast energy loss; more types later, each as data, on the existing storm events.
+- **Hunkering down:** ships inside a closed dropship are not affected by the outside radiation; moving power to shields costs other systems (power allocation is a later system).
+
+## 7. Order of work (each step measured with the audit tools before the next)
+
+1. **Scale and clock:** confirm diameter versus circumference; add the weather clock handle; tune in the lab until a spot holds its radiation for about 10 minutes (add a "calm spell" readout to the lab).
+2. **One planet model:** move the emergent sky onto the sphere (parcels on a globe, real Coriolis from latitude), and reuse the planet model's regional lattice and tiles, which already handle poles and tile edges. Re-scale the local level to metres. Re-run both audits.
+3. **Weather in the durable game:** both workers step the same sky from the seed; storms create real, minable crystals once (from the earlier weather plan).
+4. **Altitude layers:** ground and upper atmosphere as separate simulations, the shared band with ghosts.
+5. **Sensors by radiation and storm effects.**
+6. **Descent and ascent:** wind from the sky, landing rings, safe-landing and safe-ascent burns as toggles with an energy cap, the energy-to-clear-atmosphere readout.
+
+## 8. Reference scenario: "the red drop" (owner, 2026-12-04, condensed)
+
+1. Read the planetary radar, zoom to a region, judge about 10 minutes of stable weather by eye (no forecast numbers), pick a red zone and a drop point near known crystals. Fit red cores and a red-tuned dropship.
+2. Drop: camera behind the dropship, fly through landing rings, fight a strong upper wind, choose to save energy and drift; an automatic safety burn lands softly; legs extend.
+3. Deploy four Rooks; the camera keeps all your ships in frame (look ahead with a key only if the dropship has the technology). The plain dropship has no scanners or emitters.
+4. An enemy alert to the north; recall the Rooks; a fast Needle harasses one Rook; the dropship's two autonomous cannons (north and south) cover only their own sides.
+5. Load each Rook (they cannot unload cargo without a mining bay; they recharge inside), close the doors, lift off with a countdown, flame and dust.
+6. Climb: a few seconds ground-only, then the shared band, then upper atmosphere only; a down-facing radar sees one contact; ground cannons do not work in the air; two light atmosphere fighters make passes; the shield holds; escape to orbit.
+7. Orbit: return to the last station, sell, repair, recharge, gain a level; the market filters by level and colour; buy two atmosphere-and-ground cannons (slower tracking, less damage).
+8. Post an **escort contract** (start in 5 minutes, end in 10), reputation filter high (8 eligible atmosphere players at that reputation, 60 without). Rearrange the dropship: two of four bays out for more energy storage; fit a ground-only atmospheric radar (updates every 2 minutes) between fuel cells.
+9. Ten bids, sorted by price; below-reputation bids greyed out; two carry modifications (time, salvage) shown by an icon. Accept a mid bid; the contractor joins the drop group (placeholder replaced; his fleet shown); chat; launch early.
+10. Escorted drop: his radar sees the threat first; he screens with his dropship and turrets; a fighter banks into the owner's shot; an enemy fighter destroys the owner's south cannon in one pass; at the layer change his ship fades out.
+11. Ground: an atmospheric scan every 2 minutes shows ships above; a bomber from a green zone drops a bomb and leaves before entering red ("it does not want to fly in red"); the inside view shows damage that did not penetrate deep; relocate (ground engines are weak and drain the battery; no engines with the bay open); escape past a battle of 20 fighters and 5 dropships.
+12. After: components encased in red crystal go into the station's extractor (hours); the destroyed cannon is scrapped; an after-action report from both sides with damage by who and how; ratings both ways; final payout approved; insurance replaces the contractor's lost ships.
+
+## 9. Not weather: systems the story needs (backlog, not started)
+
+Escort contracts with bids, reputation filters, contract modifications, timers and drop-group joining; after-action reports, ratings and a damage breakdown; insurance; the component extractor; experience levels and a market filtered by level and colour; atmosphere-rated turrets; ground-only and directional sensors; safe-burn toggles; the camera rule (all ships in frame, look-ahead as technology). These are new features; the owner's earlier direction was to polish first, so each should be scheduled deliberately.
+
+## 10. Decisions for the owner
+
+1. Is 1,000 miles the diameter or the circumference?
+2. Is about 10 minutes the right "calm spell" for a typical spot?
+3. Is "red" cinder?
+4. Which planet model to keep: move the emergent sky onto the sphere (recommended), or keep the scripted storm paths of the planet model?
+5. How to stop clients forecasting the deterministic sky: send only the coarse picture, or add a server secret?
