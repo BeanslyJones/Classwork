@@ -154,3 +154,11 @@ Escort contracts with bids, reputation filters, contract modifications, timers a
 3. Is "red" cinder?
 4. Which planet model to keep: move the emergent sky onto the sphere (recommended), or keep the scripted storm paths of the planet model?
 5. How to stop clients forecasting the deterministic sky: send only the coarse picture, or add a server secret?
+
+## 11. Jupiter-style bands (owner, 2026-12-04; built as the Band Lab, build 27)
+
+Owner: "bands mixing, joining up, getting pulled away from the friction of other bands. Not one front moving across the map. More like Jupiter than Earth." And: bands must not be re-supplied; gas is absorbed and converted to crystal; where pressure is very low the lowest radiation spawns and makes a storm.
+
+Model (`shared/wx/bands.js`): longitude/latitude grid, four gases as amounts, alternating jets plus planet drift, eddies born where jets rub (limited reach, merging, fading). Mixing uses gas up into crystal; a cell's total is its pressure; very low pressure spawns the planet's rarest gas there and a storm. Measured over an hour: gas level steady near 74%, the four gases 21-30% each, bands about 79% intact at 10 minutes and about 61% at an hour, about 4 storms and 100 crystals a minute, 12 ms per weather step. Web page: https://claude.ai/artifact/RXq271ZLxtrBdXA2uC1WTm (private). Screenshot: `docs/fleet-mockups/band_lab_globe.png`.
+
+This is the candidate for the global level (section 4) in place of the blob sky: it runs on a real latitude grid with poles, and it is built on the conservation rule the owner asked for. The regional and local levels and the high-resolution turbulence layer (section 5b) sit on top of it unchanged.
