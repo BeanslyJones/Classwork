@@ -182,11 +182,19 @@ One simulation plus one shared detail formula; the three levels are three viewin
 
 | View | Across the screen | Per pixel | Sim cells on screen | Detail layers |
 |---|---|---|---|---|
-| Whole planet (orbit, radar) | 1,600 km | about 1.6 km | the whole grid | 4 |
-| Region (choosing a drop) | about 400 km | about 400 m | about 20 across | 6 |
-| Drop point (descent) | about 20 km | about 20 m | 1 cell fills the screen | 10 |
-| Ground battle | 1 to 2 km | 1 to 2 m | part of one cell | 10 (capped) |
+| Whole planet (orbit, radar) | 1,600 km | about 1.6 km | the whole grid | 3 (measured, build 30) |
+| Region (choosing a drop) | about 400 km | about 400 m | about 20 across | 5 |
+| Drop point (descent) | about 20 km | about 20 m | 1 cell fills the screen | 9 |
+| Ground battle | 1 to 2 km | 1 to 2 m | part of one cell | 10 (capped at 25 m) |
 
 - **Motion:** clients blend between weather ticks, so nothing jumps.
 - **Data (estimate, to measure):** planet grid at one byte per gas is about 128 KB before compression; send it whole every 30 seconds for the radar and the player's own region every weather tick: about 3 to 5 KB a second per player.
 - **Forecasting risk (section 5) settled:** players receive only the grid, not the eddies or the random state, so a modified client cannot run the weather forward.
+
+## 15. Built: zoom slider, live planet, orbital gateway (build 30, 2026-12-04)
+
+- **Zoom** works as section 14 describes, in `bands.js` (`sampleDetail`). Each layer also sharpens edges, so blended zones split into patches and bubbles instead of turning a muddy average; the local amount of each gas stays within 6%. Band Lab has the slider. Picture: `fleet-mockups/band_zoom_levels.png`.
+- **The planet behind every menu:** Orbital Command runs the band model in a worker and draws the planet behind all pages. It is a local preview: until the server runs the band model, two players see the same pattern only if they start from the same seed at the same time.
+- **Orbital gateway and descent** (owner's video storyboard): the gateway is fixed and the planet turns under it. The dotted ring is the landing range (land and return on one tank). The mission + drifts left. The window is the time it spends inside the ring: open at 20 minutes, closing at 5, closed at 0; at -5 the target is out of reach and players still on the ground must call in supplies. Rings shrink from the gateway down to the target. Pictures: `fleet-mockups/orbital_descent_globe.png`, `orbital_window_stages.png`, `orbital_planet_background.png`.
+- **Rule that ties them together:** the planet turns 80 degrees per 20-minute window (a full turn in 90 minutes), so the server's existing 40-minute window cycle and the picture agree. The landing range is 40 degrees of arc around the point under the gateway, about 560 km on the 1,000-mile planet.
+- **Still to decide:** whether fuel (per ship) should change the ring size; whether "call in supplies" is a supply-drop contract other players can take; when the server takes over the band weather (then the worker is replaced by the grid the server sends).
