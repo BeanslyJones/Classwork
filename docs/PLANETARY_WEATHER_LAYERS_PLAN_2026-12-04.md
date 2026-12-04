@@ -173,3 +173,20 @@ Owner: the more surface exposed, the more reaction; discourage vapour and sprays
 ## 13. Vertical mixing across the bands (owner, 2026-12-04; build 29)
 
 Overturning cells (Hadley-like rolls, built so they never pile up or empty gas, with a second irregular set) and storms that wander north and south carry gas across bands. Measured over 10 minutes: bands 83% intact (90% without), spray 1.0%, 30 bubbles averaging about 180 km across, about 11 storms a minute, 27 ms per weather step. Picture (top without, bottom with): `docs/fleet-mockups/band_vertical_mixing.png`.
+
+## 14. How zoom works (proposal, 2026-12-04)
+
+One simulation plus one shared detail formula; the three levels are three viewing distances, not three simulations.
+- **Simulation:** the band model, 256 x 128 cells (about 20 km each), on the server, on the weather clock.
+- **Detail formula:** a pure function of position, time and seed adding one layer of finer swirls and edges per 2x zoom; drawn per pixel by the graphics card and evaluated by the server only at ship positions, so what players see is what affects them. Detail stops at about 25 m (smooth below that).
+
+| View | Across the screen | Per pixel | Sim cells on screen | Detail layers |
+|---|---|---|---|---|
+| Whole planet (orbit, radar) | 1,600 km | about 1.6 km | the whole grid | 4 |
+| Region (choosing a drop) | about 400 km | about 400 m | about 20 across | 6 |
+| Drop point (descent) | about 20 km | about 20 m | 1 cell fills the screen | 10 |
+| Ground battle | 1 to 2 km | 1 to 2 m | part of one cell | 10 (capped) |
+
+- **Motion:** clients blend between weather ticks, so nothing jumps.
+- **Data (estimate, to measure):** planet grid at one byte per gas is about 128 KB before compression; send it whole every 30 seconds for the radar and the player's own region every weather tick: about 3 to 5 KB a second per player.
+- **Forecasting risk (section 5) settled:** players receive only the grid, not the eddies or the random state, so a modified client cannot run the weather forward.
