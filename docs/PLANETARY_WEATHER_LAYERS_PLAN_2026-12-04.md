@@ -162,3 +162,10 @@ Owner: "bands mixing, joining up, getting pulled away from the friction of other
 Model (`shared/wx/bands.js`): longitude/latitude grid, four gases as amounts, alternating jets plus planet drift, eddies born where jets rub (limited reach, merging, fading). Mixing uses gas up into crystal; a cell's total is its pressure; very low pressure spawns the planet's rarest gas there and a storm. Measured over an hour: gas level steady near 74%, the four gases 21-30% each, bands about 79% intact at 10 minutes and about 61% at an hour, about 4 storms and 100 crystals a minute, 12 ms per weather step. Web page: https://claude.ai/artifact/RXq271ZLxtrBdXA2uC1WTm (private). Screenshot: `docs/fleet-mockups/band_lab_globe.png`.
 
 This is the candidate for the global level (section 4) in place of the blob sky: it runs on a real latitude grid with poles, and it is built on the conservation rule the owner asked for. The regional and local levels and the high-resolution turbulence layer (section 5b) sit on top of it unchanged.
+
+## 12. Sprays are eaten, gas condenses into bubbles (owner, 2026-12-04; build 28)
+
+Owner: the more surface exposed, the more reaction; discourage vapour and sprays for gameplay; sprays and fluff condense into bubbles that drift together so play can happen inside them.
+- Reaction scales with exposed edge, so wisps are used up and round bubbles survive.
+- Neighbouring cells swap gas toward where each gas's smoothed share is higher (over about 3 cells), exactly balanced so nothing is made or lost.
+- Measured (10 min): spray 1.9% to 1.5%, bands 80% to 90% intact, crystals 498 to 102 a minute, storms 26 to 16 a minute, 20 ms per weather step. Pockets that break off average about 21 cells (about 90 km across), far larger than a 1 km battle area, so play fits inside them. Before and after picture: `docs/fleet-mockups/band_rules_before_after.png`.
