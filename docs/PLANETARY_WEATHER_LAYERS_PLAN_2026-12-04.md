@@ -87,6 +87,31 @@ Each altitude layer is its own set of simulations. A ship belongs to one layer a
 
 **One risk to settle:** because the sky is deterministic, a modified client that has its full state could run it forward and see the future exactly. Either send players only the coarse picture (not the parcel state), or add a server-only secret to the sky. Decide before the radar ships.
 
+## 5b. High resolution at every zoom (owner, 2026-12-04)
+
+Owner: zoomed out it should look high-resolution, and the cells should be much smaller, like a real planet's weather.
+
+*Measured:* more parcels alone is not the answer.
+
+| Parcels | Sky step | Whole-planet 512 by 512 picture on the CPU | Keyframe |
+|---|---|---|---|
+| 48 (today) | 0.24 ms | 161 ms | 1.6 KB |
+| 200 | 1.3 ms | 216 ms | 6.6 KB |
+| 500 | 7.3 ms | 439 ms | 16.4 KB |
+| 1,000 | 28 ms | 958 ms | 32.7 KB |
+
+The step cost grows with the square of the parcel count, and even 1,000 parcels gives features of about 150 km.
+
+Plan:
+1. **Big shapes simulated, sharper:** a few hundred parcels, each compared only with its neighbours (cost grows in a straight line); on the weather clock this is well under a millisecond per game second.
+2. **Fine detail as a deterministic turbulence layer:** a pure function of (position, weather time, seed) that bends seams into filaments, curls them around storms by their Coriolis spin and streaks them along the rotation bands, at every scale from hundreds of km to metres.
+   - Drawn per pixel on the graphics card at any zoom: high resolution on the planetary radar with no server cost and no extra data.
+   - Run by the server at each ship's position (about a microsecond per ship), so what a player sees is what affects them.
+   - Identical for everyone (seed plus weather clock).
+3. Resolution targets: whole planet about 2 to 3 km per screen pixel; regional zoom about 200 m; battle area metres.
+
+This replaces "cells" as the unit of detail: the authority keeps a few hundred moving parcels, everything finer is the shared formula. The client-forecasting risk (section 5) applies to the formula too, so it needs the same answer.
+
 ## 6. Radiation, sensors and storms (from the owner's story)
 
 - **Wheel (owner's numbers):** your own colour 100%, the two neighbours 33% worse, the opposite 66% worse. The wheel order in the code is cinder, bloom, brine, halo; the opposites are cinder and brine, bloom and halo. "Red" is taken to be cinder; to confirm.
