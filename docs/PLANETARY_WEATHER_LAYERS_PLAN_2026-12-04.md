@@ -169,3 +169,7 @@ Owner: the more surface exposed, the more reaction; discourage vapour and sprays
 - Reaction scales with exposed edge, so wisps are used up and round bubbles survive.
 - Neighbouring cells swap gas toward where each gas's smoothed share is higher (over about 3 cells), exactly balanced so nothing is made or lost.
 - Measured (10 min): spray 1.9% to 1.5%, bands 80% to 90% intact, crystals 498 to 102 a minute, storms 26 to 16 a minute, 20 ms per weather step. Pockets that break off average about 21 cells (about 90 km across), far larger than a 1 km battle area, so play fits inside them. Before and after picture: `docs/fleet-mockups/band_rules_before_after.png`.
+
+## 13. Vertical mixing across the bands (owner, 2026-12-04; build 29)
+
+Overturning cells (Hadley-like rolls, built so they never pile up or empty gas, with a second irregular set) and storms that wander north and south carry gas across bands. Measured over 10 minutes: bands 83% intact (90% without), spray 1.0%, 30 bubbles averaging about 180 km across, about 11 storms a minute, 27 ms per weather step. Picture (top without, bottom with): `docs/fleet-mockups/band_vertical_mixing.png`.
