@@ -39,7 +39,7 @@ The game has **two** three-level weather systems. Both were checked with new, re
 
 ## 3. Planet size and scale (proposal)
 
-Assumption to confirm: **1,000 miles is the planet's diameter**, and one game unit is one metre (a fighter at 150 units a second is 540 km/h).
+Confirmed (owner, 2026-12-05): **1,000 miles is the planet's diameter**, and one game unit is one metre (a fighter at 150 units a second is 540 km/h).
 
 | Quantity | Value |
 |---|---|
@@ -149,7 +149,7 @@ Escort contracts with bids, reputation filters, contract modifications, timers a
 
 ## 10. Decisions for the owner
 
-1. Is 1,000 miles the diameter or the circumference?
+1. ~~Is 1,000 miles the diameter or the circumference?~~ Diameter (owner, 2026-12-05).
 2. Is about 10 minutes the right "calm spell" for a typical spot?
 3. Is "red" cinder?
 4. Which planet model to keep: move the emergent sky onto the sphere (recommended), or keep the scripted storm paths of the planet model?
@@ -218,4 +218,12 @@ Owner: "It has to be fast, should we interpolate when it's that critical? Can mu
 - **Gate lens:** through the gateway ring the live vector shapes show at the current tick. That is where the view changes from observation to truth.
 - **Planned descent sequence:** enter the gateway, it seals behind the ship, the camera turns around the ship, and below the gateway everything is vector. Optional: a second of screen shake and smoke at entry. Line-up rule: the cut happens while the gateway fills the screen, so the haze and the vectors are never both visible at full size.
 - **Fallback:** an all-vector simulation (the owner's first instinct: lighter, easy to interpolate) stays recorded if the grid-on-server route proves too slow or too heavy.
-- **Open:** how often to send a map (the swap-jump dial); the server running the band model (durable mode still refuses weather); fuel changing the ring size; "call in supplies" as a contract; diameter versus circumference for the 1,000-mile planet.
+- **Open at build 32:** all five answered in section 18.
+
+## 18. Decisions (owner, 2026-12-05)
+
+- **Planet size:** 1,000 miles across (diameter), so about 5,056 km round the equator. The code already uses this; nothing changes.
+- **How often to send a map (owner: "your call"):** a map every quarter of a weather step, about every 3 game seconds. The jump at each swap drops to about 1 km, which is hard to see even on the ground view. Cost: about 2% of one server core per planet and about 3 KB a second per player before compression. Sending only the changed shapes is the later saving if bandwidth matters.
+- **The server runs the weather before the game starts:** the band weather starts with the server, warms up, and is already running when the first player joins. Every player joins a sky that is already moving. This is the next weather build: the server takes over from the browser stand-in, and durable mode stops refusing weather.
+- **Fuel, cargo and the landing ring:** the ring stays a fixed guide, sized for an empty ship on one tank, and gets distance ticks so it works as a measuring stick. Cargo is tracked: the descent panel shows "your range with this cargo" as a mark on that stick. Heavier lift-offs read shorter against the same ruler, and the ring never changes size.
+- **"Call in supplies" is a contract:** someone posts it, someone else flies the supplies in for a reward. Its shape (who can post it, the reward, what happens if no one takes it) belongs with the contracts design.
