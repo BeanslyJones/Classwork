@@ -238,7 +238,7 @@ The owner has bigger changes coming, so everything below is paused.
 - the owner's verdict on whether 30 Hz looks smooth enough (raise or lower `minResampleMs`);
 - ~~the CHANGELOG entry, the zip and the pack index~~ done.
 
-### Build 62: interior of owned ships at zoom (not started; first planned as build 57)
+### Build 63: interior of owned ships at zoom (not started; first planned as build 57)
 The plan is in the session plan file, section "Build 57". Key facts:
 - the layouts already reach the battle screen as `priv`;
 - `catalogue.js`, `layout.js` and `crew.js` are not loaded in `combat.html`;
@@ -246,7 +246,7 @@ The plan is in the session plan file, section "Build 57". Key facts:
 
 The walker is local-only, and its state is kept per ship and keyed by seat, so other crew and boarders can be added later.
 
-### Build 63: buy ships (carrier first), unlimited test money, hangar placement (design not started)
+### Build 64: buy ships (carrier first), unlimited test money, hangar placement (design not started)
 The roster is fixed per world and checked by checkpoints. The recommended approach is pre-reserved stored ship slots per pilot, plus `AMANN_TEST_CREDITS=unlimited`, plus hangar-bay placement by footprint.
 
 ### Other shelved items
@@ -405,3 +405,14 @@ Both tools stopped at their first step: the server is already over budget there.
   - **Same run, the old journal path:** the tick got slower, from 139–166 ms in build 60 to a median of 275 ms (2.7 ticks/s). The cause is `jCommandCompleteMs` at 118 ms: `coordinator.js` marks each command COMPLETED with its own autocommit, and `coordinator.sqlite` uses `synchronous=FULL`, so every command costs one full disk sync. Pilots send at a fixed rate (5 per second each), so slower ticks carry more commands each, which makes ticks slower still. That is a feedback loop.
   - **Load ladder, 72 ships:** 140 ms against 95 ms in build 60. The ladder has no recorder in it, and the CPU stages are unchanged (validate 25 ms, calculate 24 ms), but every disk-sync stage roughly doubled. So the disk was slower during these runs; the recorder code did not cause it.
   - **Fix:** put the per-command COMPLETED updates in one transaction (one sync per tick). This goes into the R2 build. R3 then removes these per-tick commits entirely.
+
+## Build 62 (R2): the conductor stops its per-tick checkpoint check (2026-12-07, zipped as `Amann_Mini_MMO_V1_Master_62.zip`)
+- **What changed from the design:** recovery still restores from the conductor's latest committed proposal until R3. So R2 keeps writing the checkpoints in the per-tick proposal, but slimmed down to what recovery reads: no frame and no worker inputs. Checkpoints still travel in the CALCULATED reply. Removing them is R3, together with recovery from the recorder.
+- **With `AMANN_RECORDER=on` (the new default):**
+  - `validateCheckpoints` runs every `AMANN_FRAME_CHECK_EVERY` ticks (default 100, including the frame comparison), and always on recovery;
+  - the proposal is slim (`coordinator.js`, `LEAN`).
+- **All modes:** COMPLETED updates run in one transaction.
+- **Checked here (in-process):** 30 ticks with orders. The proposal was 42% smaller, the check ran every 10th tick (test setting), all commands were COMPLETED, and a fresh coordinator recovered to the same state and kept stepping. The off mode was checked the same way.
+- **Backup:** `scratchpad/egm_baseline/pre-r2/`. The save format is unchanged.
+- **Renumbered:** interior view is build 63, buying ships is build 64.
+- **Next:** the owner's numbers (virtual LAN and ladder), then R3, where the journal leaves the tick path and recovery reads the recorder.
