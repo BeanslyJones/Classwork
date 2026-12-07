@@ -51,7 +51,8 @@ These are the owner's answers to the questions left open after build 47.
     - *Built in build 49:* the parts (master AI core, sub-AI module, data cable) and the wiring and heat check (`Layout.automation`). Automation runs a station at 60% of crew; each hot neighbour costs 0.35 of an AI part's quality, and cooling adds 0.1.
     - *Built in build 50:* AI parts lose efficiency per status level (heat, radiation, damage). Statuses and each part's loss per level are data, so new statuses (for example EMP) need no code. Live levels from battle or weather can be fed in.
     - *Built in build 51:* the ship builder shows which stations the AI runs and at what quality, with warnings. A sub-AI runs only one station.
-    - *Still to do:* use it in battle (feed live heat, weather radiation and damage), and require operated stations on large ships (A2).
+    - *Built in build 52:* stations and AI reach battle (design: [STATIONS_IN_BATTLE_DESIGN_2026-12-07.md](STATIONS_IN_BATTLE_DESIGN_2026-12-07.md)). Large ships need their stations operated; medium ships get the bonus scaled by quality. Battle feeds radiation level and a damage level into AI efficiency.
+    - *Still to do:* live heat in battle, a numeric battle radiation level, server crew leases feeding `sim.sortie.crew`, and wiring `crewStation` to the gateway.
 
 Defaults from build 39 that still stand:
 - Ships nobody holds follow standing orders.
