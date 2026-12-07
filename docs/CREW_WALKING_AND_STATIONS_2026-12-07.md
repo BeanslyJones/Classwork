@@ -115,3 +115,34 @@ All rules only act on touching parts. A test now fails if any part is left with 
 
    On the titan, a reactor is 26 × 26 cells and a hangar is 39 × 39.
 2. **Part stats don't reach battle yet.** In battle, only recharge and repair come from the layout. Thrust, fire rate, heat and the neighbour effects show in the ship builder's totals, but battle does not use them.
+
+## Build 41: bigger ships hold more parts; the ship builder reaches battle (2026-12-07)
+
+The owner said "keep going", so both recommended fixes from build 40 went in.
+
+**Part growth.** A part's cells, and its stats that scale with area, now grow with the square root of the hull's size factor. This is the data setting `defaults.partGrowth`, now 0.5; the old rule was 1.
+
+| Hull | Room for reactor-sized parts, before | After |
+|---|---|---|
+| Fighter | about 17 | about 17 |
+| Capital | about 8 | about 15 |
+| Carrier | about 7 | about 16 |
+| Battleship | about 9 | about 53 |
+| Titan | about 5 | about 71 |
+
+Output per grid cell stays about the same. A big ship's total output is similar to before; it just comes from more, smaller parts, so where you put each one matters more.
+
+**Battle fit.** `Layout.fit` turns the neighbour pros and cons into two multipliers:
+- speed: engine thrust after the effects ÷ thrust before them;
+- fire rate: weapon fire rate after the effects ÷ fire rate before them.
+
+Both are kept between 0.5 and 1.6. They are worked out only when a ship's installed parts change, and kept in the saved checkpoint. In the battle tick this costs one multiplication per moving ship and per firing gun, and nothing is added to the network snapshots. The ship builder shows the result as "In battle: speed ±%, fire rate ±%".
+
+**New engine rules:**
+- a radiation core beside an engine: +8% thrust;
+- engines packed side by side: −5% thrust;
+- cooling beside an engine: +4% thrust.
+
+**Still to do:**
+- Crew station bonuses (build 39) don't reach battle yet; crew walk only while docked.
+- Heat, power and armour from the layout don't reach battle yet.
