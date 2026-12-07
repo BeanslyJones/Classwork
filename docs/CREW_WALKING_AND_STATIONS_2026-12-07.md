@@ -171,3 +171,8 @@ The battle fit gains a third multiplier, armour: the damage a ship takes from sh
 - Breach leaks are not affected.
 - A new rule: armour beside a reactor, battery or core gives that part +15% hit points.
 - The ship builder shows "damage taken ±%" next to speed and fire rate.
+
+## Build 45: crew repair reach; the starter interior can be rebuilt (2026-12-07)
+
+- **Repair reach.** The Walk aboard view marks every part that crew can't reach for repairs: one with no corridor beside it that joins a hatch. Those parts get a red outline, and the panel lists them.
+- **Rebuild the starter interior.** The owner can take up any corridor, door, hatch or locker tile, including the starter's built-in ones, and redesign the interior. Built-in parts can't be removed as tiles.
