@@ -176,3 +176,11 @@ The battle fit gains a third multiplier, armour: the damage a ship takes from sh
 
 - **Repair reach.** The Walk aboard view marks every part that crew can't reach for repairs: one with no corridor beside it that joins a hatch. Those parts get a red outline, and the panel lists them.
 - **Rebuild the starter interior.** The owner can take up any corridor, door, hatch or locker tile, including the starter's built-in ones, and redesign the interior. Built-in parts can't be removed as tiles.
+
+## Build 46: every non-live test passes (2026-12-07)
+
+Two long-standing failures were stale tests, not game bugs:
+- **Server test.** Its 3 spectator checks were written for a 2-seat match. The server now defaults to 8 seats, so a third player gets a seat instead of spectating. The test now runs as a 2-seat match.
+- **Performance overlay test.** Its sandbox was missing newer graphics settings.
+
+All 179 non-live combat tests now pass.
