@@ -308,3 +308,10 @@ This is the first P1 step of the engineering handoff, chosen from the build 57 n
 - **Renumbered again:** the interior view is now build 60, and buying ships is build 61.
 - **Next, owner:** a 2-minute run. Expect `ticksPerSec` of about 13.3.
 - **NATS monitor note:** live broker mode reads only varz/connz, so it shows no per-message bus traffic. The bus view needs trace captures: `ENABLE_TRACE.cmd`, then `set AMANN_TRACE_SECONDS=120` (the default of 30 s from process start mostly records start-up), then the launcher from the same prompt. `bus-nats.js` uses callback subscriptions, which the adapter hooks.
+
+### Build 59 result (owner run, Windows, 4 ships, 2026-12-07 21:00–21:02, 249 samples)
+The export also holds 12 minutes of build 58 from the same browser session (20:47–20:59, 12.41 ticks/s). Only the part after the world restart (tick 1 at 21:00:35) is build 59.
+- **Ticks per second: 13.33**, both as the median and counted from completed ticks over the whole run. The target is met; build 58 ran 12.41.
+- **Tick cost unchanged, as expected:** median 38.8 ms, p95 51.6 ms of 75. `behind` was 0 at the median and p95.
+- **Slow ticks:** only in the first 20 s after start (tick 1 at 557 ms, then a few at 75–107 ms up to tick 283). They look like warm-up: first-time compile and cold database caches. None after that.
+- **Client:** 60 fps. The samples near 0 fps have frame gaps of 8–488 s, which is the browser tab in the background, not a game stall.
