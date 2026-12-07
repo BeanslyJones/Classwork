@@ -215,7 +215,7 @@ The owner has bigger changes coming, so everything below is paused.
 - **Game tree:** the working copy lives in the session scratchpad at `scratchpad/master/Amann_Mini_MMO_V1`. It is not in git, so a new session needs the build 55 zip or the owner's copy.
 - **Backups:** `scratchpad/egm_baseline/pre-56/{02-combat,shared}`.
 
-### Build 56: smooth battle weather (code done, not zipped)
+### Build 56: smooth battle weather (FINISHED and zipped as `Amann_Mini_MMO_V1_Master_56.zip`, 2026-12-07; the owner still has to test it on Windows)
 **Done:**
 - **"Interpolate weather" option**, on by default. It sits in Network display and the Graphics menu, is saved in the settings export, and `settings-ui.js` validates it.
 - **`02-combat/weather-time.js`** (new): `weatherTick` spreads the last tick step across the gap between frames. `combat.html` feeds the weather that fractional time and never lets it run backwards.
@@ -236,7 +236,7 @@ The owner has bigger changes coming, so everything below is paused.
 - the other-folder suite (`scratchpad/others.txt`, about 3.5 min) was stopped before it finished, so re-run it;
 - a check on the real durable Mini MMO with NATS that the weather keeps moving (look at `wx.stats`);
 - the owner's verdict on whether 30 Hz looks smooth enough (raise or lower `minResampleMs`);
-- the CHANGELOG entry, the `Amann_Mini_MMO_V1_Master_56.zip`, and the pack index (`node tools/write-pack-index.cjs`).
+- ~~the CHANGELOG entry, the zip and the pack index~~ done.
 
 ### Build 57: interior of owned ships at zoom (not started)
 The plan is in the session plan file, section "Build 57". Key facts:
