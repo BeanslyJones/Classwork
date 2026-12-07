@@ -120,63 +120,109 @@ The owner answered the open questions:
   - they die: enough damage from enemy fire or a boarder (needs crew health, which comes with boarding); or
   - the station is destroyed: its damage reaches its hp (applies once parts take hits in battle).
 
-## 10. Boarding at its own frame rate (intended direction; owner question, 2026-12-07)
-The owner asked whether a boarding action could run the docked ships' interiors in a separate worker, at a different frame rate, still tied to the main world. Yes: this is multi-rate simulation. Physics engines sub-step inside a game step, and engineering co-simulation joins subsystems at different step sizes at shared sync points. Intended shape:
-- **One owner:** a boarding worker owns the interior entities (crew, boarders, stations), following the one-owner-per-entity rule of our MassDrift-style architecture.
-- **Fixed sub-steps:** it runs a fixed whole number of sub-steps per main tick, for example 4 × about 19 ms inside a 75 ms tick.
-- **Results at the tick boundary:** at each main tick it publishes its results to the other workers as ordinary inputs: who holds which station, part damage, deaths, hacked stations.
-- **Saves at the boundary:** it is checkpointed only at main-tick boundaries.
-- **Rules:**
-  - the sub-step count must be fixed, so replay and restore stay identical;
-  - interior player inputs are recorded with their sub-step number.
-- **Scaling:** the battle interior view (build 57) keeps walker state per ship, keyed by seat. Other crew and boarders can then come from this worker's data later.
+## 10. Boarding: intended direction (owner decisions 2026-12-07; revised after the EGM light review)
+**Status:** direction only, not scheduled. The owner has decided:
+- the HARD RULE in 10.1;
+- the phase order in 10.2;
+- the skills rule, which now lives in section 7a.
 
-## 11. Boarding traffic on its own sub-bus (owner question, 2026-12-07; design note only)
-Only the players on the ships involved subscribe to the boarding sub-bus. The main bus carries only a summary: boarding is active, who holds each station, part damage, deaths. Other players never receive interior traffic.
+Everything else here is intended design, to be confirmed when boarding gameplay is built. Review: `docs/egm_review_stations_2026-12-07/`.
 
-Four rules keep the two buses from duplicating or conflicting:
-1. **One owner per thing.** The boarding worker owns only the interior (walkers, boarders, the fight over stations). The main world owns the hull and the exterior. Neither writes to the other's data.
-2. **One way in.** Results enter the main world once per main tick, as one committed input keyed by (boarding id, main tick, sequence). The journal rejects a key it has already seen, so a resend or a replay cannot apply twice.
-3. **Same clock.** The sub-bus runs a fixed number of sub-steps per main tick and is checkpointed only on main-tick boundaries. The main checkpoint records the last boarding tick it took in, so a restore rolls both sides back to the same tick.
-4. **Explicit hand-over.** Starting and ending a boarding action are main-world commands. They move ownership of the interior there and back, so there is never a moment with two owners.
+### 10.1 HARD RULE
+Everything is modular and scalable. There are 2 battle workers for now, but no code may hardcode the worker count, or where a system runs (which core, process or machine). Placement is configuration.
 
-## 12. Boarding as its own world; owner rules (2026-12-07)
-- **HARD RULE:** everything is modular and scalable. There are 2 battle workers for now, but nothing may hardcode that count or where a system runs.
-- **Skills:** last for one mission and are earned by commands actually given at the station's terminal. This replaces the build 53 timer (+16 XP per 16 ticks), which is not changed yet.
-- **Boarding world:** it owns the boarded ship's interior, plus the docked boarding ships and every player attached to it. It runs fast and keeps all the detailed state to itself. It reports to the main world slowly, for example a summary every 5 seconds.
-- **Events that cannot wait** are sent at the next main tick, in both directions:
-  - from the main world: the boarded or a docked ship is destroyed, shot through the hull, or undocks;
-  - from the boarding world: the pilot station is taken, the ship is captured, the boarding ends.
+### 10.2 Problem and phases
+**Problem:** a boarding fight needs fast, detailed interior play (walkers, boarders, stations changing hands) for a few players. The rest of the battle needs only its outside effects. Running that detail for everyone, or sending it to everyone, would cost tick time and bandwidth for nothing.
 
-  Everything else waits for the slow summary.
-- **Distant skirmishes:** the same pattern applies. A small fight far from the main fleet battle runs as its own world. Players who are not nearby never receive it. Ships moving between worlds are handed over at a tick boundary with a single owner.
+**Phases (owner-approved order):**
+1. **Phase 1: boarding runs inside the ship's own battle worker.** This follows `INTERIOR_DAMAGE_REPAIR_AND_VISIBILITY_2026-11-30.md` section 8. It needs no new worker and no new bus. The rest of this section is written so that Phase 1 already respects its contract.
+2. **Phase 2: boarding moves to its own boarding world** (a separate worker, at its own sub-step rate), when measurements show the need:
+   - the main tick budget is exceeded with boarding active;
+   - or the boarding pace needs steps shorter than the main tick.
 
-### 12a. What the boarding world tells the main world (owner, 2026-12-07)
-Only things that change how the ship behaves outside:
-- **Weapons:** which turrets can fire, and how well they're crewed.
-- **Engines:** thrust and turning.
-- **Piloting:** who controls the ship (crew, boarders, or nobody).
-- **Shields, sensors and targeting**, if a station runs them.
-- **Hangar:** whether ships can launch or dock.
-- **Ship-level outcomes:** captured, destroyed from inside, boarding ended.
+   The HARD RULE keeps this move a placement change, not a rewrite.
 
-**Format:** the per-role quality the main game already uses (`operations` in `shared/components/layout.js`, built from the crew quality of build 53). It is sent **only when it changes**, at the next main tick. A fight that changes nothing outside sends nothing.
+**Alternatives considered:**
+- **Boarding at the main tick rate in the main world for everyone:** rejected for the long term, because everyone would pay for detail that only the attached players need. It is acceptable as Phase 1.
+- **A formula-only boarding** (no walkers): rejected, because the owner wants walkabout and crew control.
+- **A separate bus:** not needed. "Sub-bus" means a subject on the existing bus (see 10.3).
 
-**Detail:** start per role, since that's what exists. List stations individually later if boarders should knock out specific turrets.
+### 10.3 Terms and what is reused
+- **Boarding world:** the state and simulation of one boarding action. It covers the boarded ship's interior, the docked boarding ships' interiors, and every player attached to them. In Phase 1 it lives inside the ship's battle worker; in Phase 2 it gets its own worker.
+- **Sub-bus:** subjects `boarding.<id>.*` on the existing bus (`shared/bus.js`, `shared/bus-nats.js`). The server authorises each subscription, and only attached players are allowed.
+- **Main world:** the battle simulation, owned by the battle workers and the conductor. It owns hulls, positions and the exterior.
+- **Journal:** the existing durable journal in the game tree (`circular/journal.js`, SQLite).
+- **Capability values:** the existing per-role quality from `operations` in `shared/components/layout.js` (builds 50–53).
+- **Main tick:** 75 ms. **Sub-step:** one boarding-world step. The number of sub-steps per main tick is fixed per battle and set in configuration (for example 4).
+- **Attached player:** a player whose seat has been handed to a boarding world (see 10.5).
 
-**Slow summary:** the roughly 5-second summary carries only details nobody outside acts on, such as boarder and crew counts and casualties, for display and saving.
+### 10.4 The one boundary contract (replaces the earlier lists)
+Two kinds of message cross from the boarding world to the main world, applied at main-tick boundaries:
+1. **Capability changes, sent only when they change:** the per-role capability values for the boarded and docked ships.
+2. **Ship-level events:** pilot control changed, captured, ended, destroyed from inside.
 
-### 12b. Ship interior view: normal vs boarded
-One interior renderer (build 57), fed from one of two sources. Walker state is kept per ship and per person, so the boarded mode needs no rewrite.
+On the main world's side:
+- the boarding world's values **replace** what the main world computes for those ships;
+- events are applied in a fixed precedence (10.6).
+
+From the main world to the boarding world, the events are: a ship destroyed, hull damage at a position, and undocked. They take effect at the next tick boundary.
+
+A **slow summary**, about every 5 s and rounded to a whole number of main ticks, carries display and saving details only: boarder and crew counts, casualties. Nothing outside acts on it.
+
+A **full capability snapshot** is sent at boarding start and after any restore.
+
+Example key: (boarding id, main tick, sequence). The journal takes each key once. A repeated key with **different** content is refused and flagged.
+
+### 10.5 Ownership and hand-over
+- **Start:** the main world validates the start-boarding command (the ships are docked, and the boarding team is allowed to board) and commits it. It then hands to the boarding world:
+  - the interiors;
+  - the attached seats, with their station claims and skills.
+- **While attached:** the main world refuses `crewTake` and `crewLeave` for those seats. This keeps the one-station rule (section 9) with a single owner.
+- **End:** the boarding world **requests** the end (captured, repelled, or everyone gone). The main world commits it and gets the seats and results back.
+- **Saves:** both sides checkpoint only at main-tick boundaries. The main checkpoint records the last boarding input it took in, so a restore rolls both back to the same tick.
+- **Inputs:** interior player inputs are recorded with their main tick and sub-step.
+
+### 10.6 Failure and precedence
+- **Late or dead boarding world:** the main world keeps using the last capability values it received. After a configured number of missed ticks, it forces a "boarding ended" from the last tick boundary and journals it, so a replay matches.
+- **Same-tick conflicts:** applied in this order:
+  1. destroyed;
+  2. captured;
+  3. pilot control changed;
+  4. other capability changes.
+
+### 10.7 What the capability values can say
+They hold per-role quality only. The roles are those of section 1: Pilot, Gunner, Command, Engineer, Hangar and Security. "Who controls the ship" and "captured" are events (10.4), not values.
+
+Start per role; list stations individually later, if boarders should knock out specific turrets. Shields and sensors are not roles yet. If they become roles, they join this list.
+
+Ship size tiers still apply: on small and medium ships, boarders affect only the station bonus, unless a later design changes that.
+
+### 10.8 Ship interior view: normal vs boarded (build 57 onward)
+One interior renderer fed from one of two sources. Walker state is kept per ship and keyed by the player's seat for this battle, so the boarded mode needs no rewrite.
 - **Not boarded:**
   - data comes from the main world: layout, stations and who holds them, damage;
-  - your walker exists on your screen only; only take and leave a station go to the server;
-  - no extra worker and no extra traffic.
+  - the player's walker exists only on that player's screen; only take and leave a station go to the server;
+  - no boarding traffic and no extra worker. That is why this local mode exists.
 - **Boarded:**
-  - data comes from the boarding world's sub-bus: every walker and boarder, fights, stations changing hands, at the boarding rate;
-  - only attached players receive it: the boarded ship's crew and the docked boarding ships' crews;
-  - your walker is simulated in the boarding world.
-- **Switch, at the boarding start and end hand-over:**
-  - at the start, the screen subscribes to the boarding sub-bus, and your walker is placed where it stood locally, so nothing jumps;
-  - at the end, it unsubscribes and goes back to the main world's data, with the boarding results applied.
-- **Everyone else** sees the ship normally, plus a "being boarded" marker and the capability changes from 12a.
+  - data comes from the boarding world: every walker and boarder, fights, stations changing hands;
+  - only attached players receive it;
+  - the walker is simulated by the boarding world.
+- **Switch:**
+  - at start, the screen subscribes and sends its local walker position; the server checks it against the layout and snaps it to a valid cell;
+  - a full snapshot of everyone follows, then changes;
+  - at end, the screen unsubscribes and returns to the main world's data.
+- **Everyone else** sees the ship normally, plus a "being boarded" marker and the capability changes from 10.4.
+
+### 10.9 Not now
+- **Distant skirmishes as their own worlds:** the same pattern could apply later. No design until a second world exists.
+- **Rounding of capability values and hysteresis:** no rounding or flap-damping until a real boarding shows flapping.
+- **Resend protocol:** none.
+- **Reserved per-turret field:** none.
+- **A boarding that started before the restore point:** this belongs with the rolling-window restore design.
+
+## 7a. Skills rule (owner, 2026-12-07; replaces the build 53 timer when skills are next changed)
+- Skills last for one mission. They are earned from commands accepted at the station: for example a gunner's fire order, or a pilot's move order.
+- They are not earned from holding a station over time.
+- While a player is attached to a boarding, the boarding world counts their commands and returns the XP at the end.
+- Guard against spam: count XP only for accepted commands, with a per-role cap per minute.
+- The current code still gives +16 XP every 16 ticks; it has not been changed yet.
