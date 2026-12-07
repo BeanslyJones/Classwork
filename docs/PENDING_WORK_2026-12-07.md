@@ -450,3 +450,10 @@ Both tools stopped at their first step: the server is already over budget there.
   4. Still hard-coded for 2 workers (hard rule, pre-existing): `calculationGhosts=[applied[1].owners,applied[0].owners]` in `coordinator.js`, and `workerInputHashes {'worker-0','worker-1'}` in the old step. `stepR3` uses `SHARDS` for the input hashes.
 - **Renumbered:** interior view is build 64, buying ships is build 65.
 - **Next:** the owner's run, then R4 (ledger: settle mining per restore point, the restore-point age warning, command status), then the R5 crash tests with the owner.
+- **Owner's first build 63 run (in-game, 4 ships, 2,012 ticks, export 2026-12-07 23:39):**
+  - median tick 12.9 ms (build 62: 39 ms), p95 17.7 ms, 13.33 ticks/s;
+  - recorder: 154 points checked, 0 failed, 0 missing, newest point at most 12 ticks old;
+  - no tick moved value (no mining), so the journal never ran. That is why `journalAllocatePrepareMs` is missing from the log (owner question).
+- **Owner question: track the other services where they run?** Proposed as part of R4:
+  - a `services` section in `sim.perf` and in the performance panel, with one row per service: conductor, each worker, recorder, cargo store and NATS. Each row shows whether it is running, its process id, its heartbeat age, its own timings and its restarts;
+  - value-tick numbers: how many ticks moved value, and the journal + cargo time on those ticks only. Today these are averaged over all ticks or left out.
