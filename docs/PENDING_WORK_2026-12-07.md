@@ -393,3 +393,10 @@ Both tools stopped at their first step: the server is already over budget there.
 - **Load ladder:** it runs everything in one process, so it does not include the recorder. Use the virtual-LAN tool for R1 numbers.
 - **Renumbered:** interior view is build 62, buying ships is build 63.
 - **Next: R2**, after the owner's R1 numbers show the recorder keeps up with 0 failed and 0 missing.
+- **Owner's first R1 result** (performance export 2026-12-07 22:57, 4 ships, 1,121 ticks, about 84 s):
+  - the conductor sent all 1,121 tick records, with 0 refused, 0 lost and no recorder restarts;
+  - 86 restore points were checked (one every 13 ticks), with 0 failed and 0 missing;
+  - 5 points were kept, and the newest was a median of 6 ticks old (max 12, under 1 s);
+  - the recorder's check took at most 21.6 ms and its write at most 24 ms, in its own process;
+  - the tick was unchanged (median 40.7 ms, p95 53 ms, 13.33 ticks/s).
+  - Not yet seen at high ship counts.
