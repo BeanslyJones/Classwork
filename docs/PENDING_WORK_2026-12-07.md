@@ -238,7 +238,7 @@ The owner has bigger changes coming, so everything below is paused.
 - the owner's verdict on whether 30 Hz looks smooth enough (raise or lower `minResampleMs`);
 - ~~the CHANGELOG entry, the zip and the pack index~~ done.
 
-### Build 60: interior of owned ships at zoom (not started; first planned as build 57)
+### Build 61: interior of owned ships at zoom (not started; first planned as build 57)
 The plan is in the session plan file, section "Build 57". Key facts:
 - the layouts already reach the battle screen as `priv`;
 - `catalogue.js`, `layout.js` and `crew.js` are not loaded in `combat.html`;
@@ -246,7 +246,7 @@ The plan is in the session plan file, section "Build 57". Key facts:
 
 The walker is local-only, and its state is kept per ship and keyed by seat, so other crew and boarders can be added later.
 
-### Build 61: buy ships (carrier first), unlimited test money, hangar placement (design not started)
+### Build 62: buy ships (carrier first), unlimited test money, hangar placement (design not started)
 The roster is fixed per world and checked by checkpoints. The recommended approach is pre-reserved stored ship slots per pilot, plus `AMANN_TEST_CREDITS=unlimited`, plus hangar-bay placement by footprint.
 
 ### Other shelved items
@@ -343,3 +343,13 @@ The redesign must not be called reliable until these pass. The owner decides whe
   - an older world instance is refused by the ledger.
 - Retry storms: the same command sent many times across a restart.
 - The recorder falls far behind, then the conductor crashes: the restore uses the older point, and reconciliation still balances.
+
+## Build 60: seats and workers as settings, virtual LAN players, load ladder (2026-12-07, zipped as `Amann_Mini_MMO_V1_Master_60.zip`)
+- **Needs a fresh data folder** (`sim.js`, `deployment.js` and `worker-runtime.js` are in the save fingerprint).
+- **`circular/scale.js`:** `AMANN_MAX_SEATS` (2–256, default 8) and `AMANN_WORKERS` (1–16, default 2; only 2 has been run, and other values warn). Every 8-seat and 2-worker literal in the coordinator, workers, deployment, sim (`held`/`aim`), conductor, older worker and gateway now reads these. Backups: `scratchpad/egm_baseline/pre-60/`.
+- **Virtual LAN players:** `START_VIRTUAL_PLAYERS.bat` runs `tools/virtual-lan.cjs`. Each step starts a fresh throwaway game (port 8093, NATS 4433, temporary folder) and runs `tools/sim-players.cjs` (up to 256 pilots, new `fight` behaviour). It reports per pilot and records the server's `sim.perf` for the same window, skipping the warm-up.
+- **Load ladder:** `START_LOAD_TEST.bat` runs `tools/load-ladder.cjs`. It drives the real coordinator, journal and workers in-process, up to 112 pilots × 9 = 1,008 ships, as stationary, cruise or mixed. Its workers run serially, so they overstate the real game's worker time.
+- **Checked here:** syntax; a 3-second ladder run with 2 and 12 pilots; a 6-second virtual LAN run with 2 and 10 pilots (Linux NATS). No test suites (owner's choice).
+- **Not yet:** the browser screens (lobby and HUD lists) still assume at most 8 people. More real players need UI work. `AMANN_WORKERS` other than 2 is untested.
+- **Renumbered:** the interior view is now build 61, and buying ships is build 62.
+- **Next, owner:** close the game, run `START_VIRTUAL_PLAYERS.bat` (about 6 min) and `START_LOAD_TEST.bat` (about 5 min), then send both JSON files.
