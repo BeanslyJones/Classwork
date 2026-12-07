@@ -150,3 +150,33 @@ Four rules keep the two buses from duplicating or conflicting:
 
   Everything else waits for the slow summary.
 - **Distant skirmishes:** the same pattern applies. A small fight far from the main fleet battle runs as its own world. Players who are not nearby never receive it. Ships moving between worlds are handed over at a tick boundary with a single owner.
+
+### 12a. What the boarding world tells the main world (owner, 2026-12-07)
+Only things that change how the ship behaves outside:
+- **Weapons:** which turrets can fire, and how well they're crewed.
+- **Engines:** thrust and turning.
+- **Piloting:** who controls the ship (crew, boarders, or nobody).
+- **Shields, sensors and targeting**, if a station runs them.
+- **Hangar:** whether ships can launch or dock.
+- **Ship-level outcomes:** captured, destroyed from inside, boarding ended.
+
+**Format:** the per-role quality the main game already uses (`operations` in `shared/components/layout.js`, built from the crew quality of build 53). It is sent **only when it changes**, at the next main tick. A fight that changes nothing outside sends nothing.
+
+**Detail:** start per role, since that's what exists. List stations individually later if boarders should knock out specific turrets.
+
+**Slow summary:** the roughly 5-second summary carries only details nobody outside acts on, such as boarder and crew counts and casualties, for display and saving.
+
+### 12b. Ship interior view: normal vs boarded
+One interior renderer (build 57), fed from one of two sources. Walker state is kept per ship and per person, so the boarded mode needs no rewrite.
+- **Not boarded:**
+  - data comes from the main world: layout, stations and who holds them, damage;
+  - your walker exists on your screen only; only take and leave a station go to the server;
+  - no extra worker and no extra traffic.
+- **Boarded:**
+  - data comes from the boarding world's sub-bus: every walker and boarder, fights, stations changing hands, at the boarding rate;
+  - only attached players receive it: the boarded ship's crew and the docked boarding ships' crews;
+  - your walker is simulated in the boarding world.
+- **Switch, at the boarding start and end hand-over:**
+  - at the start, the screen subscribes to the boarding sub-bus, and your walker is placed where it stood locally, so nothing jumps;
+  - at the end, it unsubscribes and goes back to the main world's data, with the boarding results applied.
+- **Everyone else** sees the ship normally, plus a "being boarded" marker and the capability changes from 12a.
