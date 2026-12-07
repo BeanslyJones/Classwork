@@ -1,0 +1,92 @@
+# Crew walking, stations, suits and taking over ships (build 39, 2026-12-07)
+
+Owner request: walk around inside the ships; pick up guns and suits; leave one ship and take over another. It must tie into the ship builder: tiles go edge to edge on the builder's grid, keep the real shapes, and crew walk the corridors. It must not slow the main game.
+
+This build starts the parked brainstorm (branch `claude/crew-stations-interiors-brainstorm`, 9 open decisions). The owner said "just put it in", so the brainstorm's recommended defaults were used. Each one is listed below so it can be changed.
+
+## How it ties into the ship builder
+
+- Corridors, doors, hatches and lockers are **structure tiles** laid on the ship builder's own grid. On a ship's Inside view they are under "Corridors, doors and lockers"; drag one onto the hull and press R to rotate it.
+- Each tile takes one grid cell. A tile must be **inside the hull outline** and must not overlap any part's **real footprint**. The footprints come from the part pictures (build 37), so an L-shaped part stays an L, and its empty corner is free floor.
+- **Shapes are shown on the grid.** Each corridor, door or hatch draws a floor arm to every edge it opens on:
+  - green: the arm meets a matching arm on the next tile, so crew can step across;
+  - orange: the arm opens onto nothing, a dead end to fix;
+  - cyan: a hatch's way out.
+
+  The tile list shows each tile's shape as well.
+- **Edge to edge:** crew can step from one tile to the next only where both tiles have a corridor opening on the shared edge. A gap, a corner turned the wrong way, or a straight laid across the corridor stops them.
+- On a real ship, the server places tiles (`placeTile` / `removeTile`). Only the owner can do this, and only while the ship is docked in orbit. The server checks each tile against the real layout. In the sandbox, tiles are draft items like parts.
+
+## Walking, suits, guns, stations
+
+- The new **Walk aboard** view:
+  - board through a hatch;
+  - walk by clicking a corridor tile, or with the arrow keys or WASD;
+  - press E to use the station, locker or hatch you are touching.
+- **Suit sizes:** each suit needs room. Ship fatigues fit everywhere. An engineer rig needs a bit more room. A heavy suit needs a wide corridor, or a big hull where ordinary corridors are already wide enough. A mech needs a mech bay.
+- **Lockers:**
+  - suit locker: fatigues, engineer rig, heavy suit;
+  - armory: sidearm, rifle, breach cutter;
+  - mech bay: mech suits.
+- **Stations make parts better, never make them work.** A ship flies and fights without crew. Each role counts once per ship:
+
+  | Station | Bonus |
+  |---|---|
+  | Pilot | +10% thrust |
+  | Gunner | +15% fire rate, +5% range |
+  | Engineering | +15% cooling, +15% repair, +10% power throughput |
+  | Command | +15% sensor range, +10% recharge |
+
+- **Leave one ship and take over another.** Each player holds one thing at a time. Taking a ship's pilot seat means you are flying that ship. To switch ships:
+  1. Walk to a hatch.
+  2. Leave the ship.
+  3. Board another of your ships.
+  4. Take its helm.
+
+  Ships you are not holding follow **standing orders**. The owner can grant a station on their ship to another player and take it back.
+
+## Why it does not slow the main game
+
+- Walking is each player's own interior view, outside the battle tick and the per-tick checkpoint.
+- Tiles are ordinary layout data, changed only while docked, like installing parts.
+- No walking happens during battle in this build.
+
+## Defaults taken (owner can change)
+
+1. Walking while docked comes first; walking during battle comes later.
+2. A station makes a part better, never makes it work.
+3. Ships nobody holds follow standing orders.
+4. Interior state is kept outside the per-tick checkpoint.
+5. Crew interiors apply to new worlds only.
+6. The owner grants stations and can take them back.
+
+## Still open
+
+- Walking during battle: how boarding and interior fights reach the server.
+- Battle-scale weather (from build 38): whether the whole arena takes its landing site's radiation, or battles get their own finer weather.
+
+## Files
+
+- `prototypes/shared/components/crew.js`: walking rules (deck, path, edge-to-edge joins, suits, lockers, stations, bonus, leases).
+- `prototypes/shared/components/data/core-structure-crew.pack.json`: suit locker, armory, mech bay.
+- `prototypes/shared/components/data/core-types6-stations.pack.json`: station roles and bonuses.
+- `prototypes/02-combat/aa-garage-editor.js`: the Walk aboard view, the tile list, tile shapes and tile dragging.
+- `prototypes/02-combat/circular/sortie.js`, `intake.js`, `server.js`, `aa-orbital-bridge.js`, `command-menu-model.js`, `orbital-command.html`: tile commands from the page to the server.
+
+## Tests
+
+56 pass:
+
+| Suite | Tests | Covers |
+|---|---|---|
+| crew | 8 | includes hull outline and L-shaped footprints |
+| tiles | 4 | server-side tile placement |
+| garage editor | 4 | includes tile shapes and the walk view |
+| components, command menu, install, sortie | 40 | existing suites, still passing |
+
+The browser check on the demo carrier worked end to end, with no page errors:
+1. Board through the hatch.
+2. Put on the engineer rig.
+3. Take a rifle.
+4. Walk to the helm.
+5. Take the helm: thrust shows 38.73 → 42.61.
