@@ -119,3 +119,14 @@ The owner answered the open questions:
 - The crew member leaves only when:
   - they die: enough damage from enemy fire or a boarder (needs crew health, which comes with boarding); or
   - the station is destroyed: its damage reaches its hp (applies once parts take hits in battle).
+
+## 10. Boarding at its own frame rate (intended direction; owner question, 2026-12-07)
+The owner asked whether a boarding action could run the docked ships' interiors in a separate worker, at a different frame rate, still tied to the main world. Yes: this is multi-rate simulation. Physics engines sub-step inside a game step, and engineering co-simulation joins subsystems at different step sizes at shared sync points. Intended shape:
+- **One owner:** a boarding worker owns the interior entities (crew, boarders, stations), following the one-owner-per-entity rule of our MassDrift-style architecture.
+- **Fixed sub-steps:** it runs a fixed whole number of sub-steps per main tick, for example 4 × about 19 ms inside a 75 ms tick.
+- **Results at the tick boundary:** at each main tick it publishes its results to the other workers as ordinary inputs: who holds which station, part damage, deaths, hacked stations.
+- **Saves at the boundary:** it is checkpointed only at main-tick boundaries.
+- **Rules:**
+  - the sub-step count must be fixed, so replay and restore stay identical;
+  - interior player inputs are recorded with their sub-step number.
+- **Scaling:** the battle interior view (build 57) keeps walker state per ship, keyed by seat. Other crew and boarders can then come from this worker's data later.

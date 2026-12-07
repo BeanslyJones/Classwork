@@ -146,6 +146,16 @@ Each task names its outcome and how to tell it is done.
 - **I2. Crash and power-loss tests.**
 - **I3. A station and ledger service** with an idle throttle.
 
+### L. Shelved: network bandwidth (MassDrift "Overcoming Fan-Out", video 2026-12-02)
+**Testing checkpoint (owner, 2026-12-07): "make this a clear demarcation point for testing, do not do it now."** The current network format (JSON over SSE, gzip per screen, full frames every 75 ms in the Mini MMO) is the baseline to test against.
+
+When it resumes:
+1. Measure that baseline first.
+2. Then trim the durable frame: layouts and mining only on change, and deltas.
+3. Then a shared binary ship frame: quantised absolute positions, presence flags, ships in id order with no repeated ids.
+
+Relative-to-viewer positions do not fit: they would give each player different data. The plan was saved in the session plan file, 2026-12-07.
+
 ### J. Smaller follow-ups
 - **J1. Crew repair reach (build 45) is display only.** Decide whether unreachable parts cost more to repair or cannot be repaired in the field.
 - **J2. Heat and power from the layout do not reach battle yet.**
@@ -154,6 +164,7 @@ Each task names its outcome and how to tell it is done.
 None of these stops the current tests from passing. Each one is either a real fault or something never checked.
 
 **Faults seen:**
+- **K0. The server tick is nearly full at 8 ships (owner play test, build 55, 2026-12-07).** A 75 ms tick takes about 48 ms (p95 66, max 94) and ticks run 12.3/s against 13.3/s (about 8% slow, up to 4 behind). The sim is only 0.6 ms; the time is durability: checkpoint validation 13 ms, worker calculate 9, journal allocate 7, proposal write 5. Source: `amann-performance-2026-12-07T15-40-30` report.
 - **K1. Proposal write spikes.** Proposal writes have a p95 of 33 ms, against about 18 ms for validate plus calculate. The suspected cause is the write-ahead log flush. Source: the 2026-11-29 baseline.
 - **K2. The 1,000-ship benchmark in `03-architecture/bench.js` times out.** It was set aside and never fixed. Source: HANDOFF, known issues.
 - **K3. The first `hello` message has no seed or mode.** Settings reach a screen only after something changes. This is harmless today. Source: HANDOFF.
