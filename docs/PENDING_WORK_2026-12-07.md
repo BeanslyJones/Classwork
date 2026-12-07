@@ -317,6 +317,8 @@ The export also holds 12 minutes of build 58 from the same browser session (20:4
 - **Client:** 60 fps. The samples near 0 fps have frame gaps of 8–488 s, which is the browser tab in the background, not a game stall.
 
 ## Persistence redesign: conductor, recorder, ledger (owner direction 2026-12-07; not started)
+
+**Design written 2026-12-07:** `docs/RECORDER_LEDGER_DESIGN_2026-12-07.md` (recorder, ledger, anti-dupe rules, build steps R1–R5, owner questions Q1–Q4). Awaiting owner review; no code yet.
 The owner chose this over merging the journal's 5 per-tick transactions. Merging would save about 8 ms, but it removes the in-between crash states that recovery relies on.
 - **Conductor:** runs the live tick and never waits on disk.
 - **Recorder (own service, lags behind):** writes restore points every few seconds (configurable; the owner accepts a rollback point 5–10 s old), the batched input log and the checkpoint cross-check. If it falls behind or dies, the battle continues and the restore point just ages. Expected saving: about 20 ms of the current ~39 ms tick (journal, proposal write and check).
