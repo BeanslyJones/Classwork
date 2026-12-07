@@ -50,7 +50,8 @@ These are the owner's answers to the questions left open after build 47.
 13. **Automation (2026-12-07):** a solo owner can run stations without crew. A sub-AI module plugs into each station and is wired to a master AI core. The AI parts are large, less efficient than crew, and very sensitive to heat.
     - *Built in build 49:* the parts (master AI core, sub-AI module, data cable) and the wiring and heat check (`Layout.automation`). Automation runs a station at 60% of crew; each hot neighbour costs 0.35 of an AI part's quality, and cooling adds 0.1.
     - *Built in build 50:* AI parts lose efficiency per status level (heat, radiation, damage). Statuses and each part's loss per level are data, so new statuses (for example EMP) need no code. Live levels from battle or weather can be fed in.
-    - *Still to do:* show it in the ship builder, use it in battle (feed live heat, weather radiation and damage), and allow only one station per sub-AI module.
+    - *Built in build 51:* the ship builder shows which stations the AI runs and at what quality, with warnings. A sub-AI runs only one station.
+    - *Still to do:* use it in battle (feed live heat, weather radiation and damage), and require operated stations on large ships (A2).
 
 Defaults from build 39 that still stand:
 - Ships nobody holds follow standing orders.
