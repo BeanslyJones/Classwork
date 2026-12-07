@@ -238,7 +238,7 @@ The owner has bigger changes coming, so everything below is paused.
 - the owner's verdict on whether 30 Hz looks smooth enough (raise or lower `minResampleMs`);
 - ~~the CHANGELOG entry, the zip and the pack index~~ done.
 
-### Build 57: interior of owned ships at zoom (not started)
+### Build 59: interior of owned ships at zoom (not started; first planned as build 57)
 The plan is in the session plan file, section "Build 57". Key facts:
 - the layouts already reach the battle screen as `priv`;
 - `catalogue.js`, `layout.js` and `crew.js` are not loaded in `combat.html`;
@@ -246,7 +246,7 @@ The plan is in the session plan file, section "Build 57". Key facts:
 
 The walker is local-only, and its state is kept per ship and keyed by seat, so other crew and boarders can be added later.
 
-### Build 58: buy ships (carrier first), unlimited test money, hangar placement (design not started)
+### Build 60: buy ships (carrier first), unlimited test money, hangar placement (design not started)
 The roster is fixed per world and checked by checkpoints. The recommended approach is pre-reserved stored ship slots per pilot, plus `AMANN_TEST_CREDITS=unlimited`, plus hangar-bay placement by footprint.
 
 ### Other shelved items
@@ -262,7 +262,7 @@ This is step P0 of the engineering handoff: measurement only.
 - **Switch:** `AMANN_DETAIL_TIMING=0` turns them off.
 - **Not tested here, at the owner's request:** only a syntax check was run.
 - **Next, owner:** a 2-minute Windows run with these timers. If wanted, a second run with the NATS monitor V3.1 trace on. Send the performance JSON.
-- **Renumbered:** the interior view is now build 58, and buying ships and hangar placement is now build 59.
+- **Renumbered:** the interior view became build 58, then build 59 once build 58 went to the checkpoint fix (below). Buying ships and hangar placement is now build 60.
 
 ### First detail-timing result (owner run, build 57, 4 ships, 2026-12-07 19:53, 530 samples)
 - **The tick overall:** median 56 ms of 75 ms (p95 74 ms), 12.5 ticks per second.
@@ -275,3 +275,14 @@ This is step P0 of the engineering handoff: measurement only.
 - **Journal:** 5 synchronous transactions (allocate 2.9, prepare 2.2, outcome 2.3, decision 2.4, ack 2.3) plus the proposal insert (2.8) come to about 15 ms. These are probably the disk syncs. Merging them changes what survives a crash, so it needs the owner's approval and crash tests first.
 - **Proposal canonical form:** 2.0 ms.
 - **NATS monitor:** the "Live broker unavailable" message came from the broker starting without its monitoring port. Fixed in the build 57 zip with `-m 8222`, on 127.0.0.1 only.
+
+## Build 58: smaller checkpoints, legacy folder (2026-12-07, done and zipped as `Amann_Mini_MMO_V1_Master_58.zip`)
+This is the first P1 step of the engineering handoff, chosen from the build 57 numbers above.
+- **What changed:** only `circular/checkpoint.js`. A checkpoint now saves the pool size and only the projectile slots that differ from a fresh slot. The restore rebuilds the full pool and puts those slots back at their own index. The schema is now `circular-worker-checkpoint-v3`.
+- **Needs a fresh data folder:** old saves are refused with `INCOMPATIBLE_CHECKPOINT`.
+- **Measured here (Linux, 2 ships):** raw checkpoint 162 KB → 11 KB; deserialize about 0.03 ms.
+- **Checked here:** one short save → restore check. The restored content matches and still matches after 50 more ticks. Test suites were not run (owner's choice).
+- **Known, not new:** saving again right after a restore gives the same content but not byte-identical data, in build 57 as well. The game compares content.
+- **Legacy folder:** 16 old launchers and 7 old readmes moved to `legacy\` in the game folder. Each launcher changes to the game folder first, so it still runs. `READ_FIRST_MASTER.txt` is rewritten for build 58 (it still said build 7).
+- **Next, owner:** a 2-minute Windows run on a new data folder. Send the performance JSON. Expect `vDeserializeMs` and `validateCheckpointsMs` to fall sharply, and probably `workerCalculateMs` too.
+- **After that (P1 candidates, waiting on the numbers):** the journal's 5 synchronous transactions (about 15 ms; merging them needs owner approval and crash tests), and the 2 ms proposal canonical form.
