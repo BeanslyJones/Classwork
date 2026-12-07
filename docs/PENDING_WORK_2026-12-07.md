@@ -263,3 +263,15 @@ This is step P0 of the engineering handoff: measurement only.
 - **Not tested here, at the owner's request:** only a syntax check was run.
 - **Next, owner:** a 2-minute Windows run with these timers. If wanted, a second run with the NATS monitor V3.1 trace on. Send the performance JSON.
 - **Renumbered:** the interior view is now build 58, and buying ships and hangar placement is now build 59.
+
+### First detail-timing result (owner run, build 57, 4 ships, 2026-12-07 19:53, 530 samples)
+- **The tick overall:** median 56 ms of 75 ms (p95 74 ms), 12.5 ticks per second.
+- **Checkpoint check: 17.3 ms median.**
+  - **`v8.deserialize`: 12.0 ms. This is the main cost.**
+  - Gunzip 1.0 ms. Pool 0.1 ms. Everything else in the restore 0.9 ms. The 8 field comparisons together come to about 2.3 ms.
+
+  The bytes being deserialized are mostly the empty projectile slots, so the biggest P1 win is to stop saving empty slots.
+- **Workers:** `workerCalculateMs` is 11.1 ms, while the simulation step itself is only 0.2–0.3 ms. The rest is the workers' own checkpoint save and the bus round trip. The same fix should help here too.
+- **Journal:** 5 synchronous transactions (allocate 2.9, prepare 2.2, outcome 2.3, decision 2.4, ack 2.3) plus the proposal insert (2.8) come to about 15 ms. These are probably the disk syncs. Merging them changes what survives a crash, so it needs the owner's approval and crash tests first.
+- **Proposal canonical form:** 2.0 ms.
+- **NATS monitor:** the "Live broker unavailable" message came from the broker starting without its monitoring port. Fixed in the build 57 zip with `-m 8222`, on 127.0.0.1 only.
