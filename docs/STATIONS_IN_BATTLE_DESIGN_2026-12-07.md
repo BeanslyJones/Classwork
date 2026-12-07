@@ -139,3 +139,14 @@ Four rules keep the two buses from duplicating or conflicting:
 2. **One way in.** Results enter the main world once per main tick, as one committed input keyed by (boarding id, main tick, sequence). The journal rejects a key it has already seen, so a resend or a replay cannot apply twice.
 3. **Same clock.** The sub-bus runs a fixed number of sub-steps per main tick and is checkpointed only on main-tick boundaries. The main checkpoint records the last boarding tick it took in, so a restore rolls both sides back to the same tick.
 4. **Explicit hand-over.** Starting and ending a boarding action are main-world commands. They move ownership of the interior there and back, so there is never a moment with two owners.
+
+## 12. Boarding as its own world; owner rules (2026-12-07)
+- **HARD RULE:** everything is modular and scalable. There are 2 battle workers for now, but nothing may hardcode that count or where a system runs.
+- **Skills:** last for one mission and are earned by commands actually given at the station's terminal. This replaces the build 53 timer (+16 XP per 16 ticks), which is not changed yet.
+- **Boarding world:** it owns the boarded ship's interior, plus the docked boarding ships and every player attached to it. It runs fast and keeps all the detailed state to itself. It reports to the main world slowly, for example a summary every 5 seconds.
+- **Events that cannot wait** are sent at the next main tick, in both directions:
+  - from the main world: the boarded or a docked ship is destroyed, shot through the hull, or undocks;
+  - from the boarding world: the pilot station is taken, the ship is captured, the boarding ends.
+
+  Everything else waits for the slow summary.
+- **Distant skirmishes:** the same pattern applies. A small fight far from the main fleet battle runs as its own world. Players who are not nearby never receive it. Ships moving between worlds are handed over at a tick boundary with a single owner.
