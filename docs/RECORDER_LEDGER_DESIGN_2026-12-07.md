@@ -1,6 +1,6 @@
 # Recorder and Ledger: moving durability off the conductor (design, 2026-12-07)
 
-Status: **design only, not started.** No code until the owner approves.
+Status: **R1 built (build 61, shadow mode); R2–R5 not started.** Owner answers to Q1–Q4 are in section 6.
 Game tree: `Amann_Mini_MMO_V1` (session scratchpad, not in git). Paths below are under `prototypes/02-combat/`.
 
 ## 1. Goal
@@ -121,7 +121,8 @@ That is roughly 50–75 ms of the 95 ms per tick at 72 ships. What remains is th
 
 ## 6. Risks and open questions
 
-- **Owner decisions needed:**
+- **Owner answers (2026-12-07):** Q1: one restore point per second, keep 5 (so `AMANN_RECORDER_EVERY_TICKS` defaults to 1 s of ticks and `AMANN_RECORDER_KEEP` to 5). Q2: check every restore point; the recorder also logs every tick's inputs for replay. Q3: yes. Q4: add inventory, crystals, crystallized parts and items on the planet.
+- **Original questions:**
   - **Q1:** ring size: is `AMANN_RECORDER_KEEP` = 200 ticks (about 15 s) right?
   - **Q2:** check every slice, or every Nth?
   - **Q3:** is losing commands after T acceptable for now, or do you want the command-log replay sooner?

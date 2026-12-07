@@ -238,7 +238,7 @@ The owner has bigger changes coming, so everything below is paused.
 - the owner's verdict on whether 30 Hz looks smooth enough (raise or lower `minResampleMs`);
 - ~~the CHANGELOG entry, the zip and the pack index~~ done.
 
-### Build 61: interior of owned ships at zoom (not started; first planned as build 57)
+### Build 62: interior of owned ships at zoom (not started; first planned as build 57)
 The plan is in the session plan file, section "Build 57". Key facts:
 - the layouts already reach the battle screen as `priv`;
 - `catalogue.js`, `layout.js` and `crew.js` are not loaded in `combat.html`;
@@ -246,7 +246,7 @@ The plan is in the session plan file, section "Build 57". Key facts:
 
 The walker is local-only, and its state is kept per ship and keyed by seat, so other crew and boarders can be added later.
 
-### Build 62: buy ships (carrier first), unlimited test money, hangar placement (design not started)
+### Build 63: buy ships (carrier first), unlimited test money, hangar placement (design not started)
 The roster is fixed per world and checked by checkpoints. The recommended approach is pre-reserved stored ship slots per pilot, plus `AMANN_TEST_CREDITS=unlimited`, plus hangar-bay placement by footprint.
 
 ### Other shelved items
@@ -318,7 +318,7 @@ The export also holds 12 minutes of build 58 from the same browser session (20:4
 
 ## Persistence redesign: conductor, recorder, ledger (owner direction 2026-12-07; not started)
 
-**Design written 2026-12-07:** `docs/RECORDER_LEDGER_DESIGN_2026-12-07.md` (recorder, ledger, anti-dupe rules, build steps R1–R5, owner questions Q1–Q4). Awaiting owner review; no code yet.
+**Design written 2026-12-07:** `docs/RECORDER_LEDGER_DESIGN_2026-12-07.md` (recorder, ledger, anti-dupe rules, build steps R1–R5, owner questions Q1–Q4). Owner answered Q1–Q4; R1 built as build 61 (see the Build 61 section).
 The owner chose this over merging the journal's 5 per-tick transactions. Merging would save about 8 ms, but it removes the in-between crash states that recovery relies on.
 - **Conductor:** runs the live tick and never waits on disk.
 - **Recorder (own service, lags behind):** writes restore points every few seconds (configurable; the owner accepts a rollback point 5–10 s old), the batched input log and the checkpoint cross-check. If it falls behind or dies, the battle continues and the restore point just ages. Expected saving: about 20 ms of the current ~39 ms tick (journal, proposal write and check).
@@ -375,3 +375,21 @@ Both tools stopped at their first step: the server is already over budget there.
 - **Clients are fine:** they follow the slow server (5–6 frames/s). About 11 KB/s on the wire per pilot (156 KB/s decoded), command round trip p95 under 10 ms, and no reconnects.
 - **Seat limit is not the bottleneck:** the virtual LAN raised seats to 64 automatically and nothing broke.
 - **Interim option (not done):** validate checkpoints every Nth tick (`AMANN_VALIDATE_EVERY`). It is a divergence check, not durability, so skipping ticks only delays detection. It would save about 25 ms at 72 ships.
+
+## Build 61 (R1): the recorder in shadow mode (2026-12-07, zipped as `Amann_Mini_MMO_V1_Master_61.zip`)
+- **Owner answers to the design questions:**
+  - Q1: one restore point per second, keep 5.
+  - Q2: replay means every tick's inputs plus a starting picture, not a picture per tick. Every restore point is checked, since there is only one per second.
+  - Q3: losing commands after the restore point is acceptable.
+  - Q4: the ledger also covers inventory, crystals, crystallized parts and items on the planet.
+- **Built:**
+  - new files `circular/recorder-config.js`, `circular/recorder.js` and `circular/recorder-worker.js`;
+  - hooks in `worker-host.js` (send own slice on restore-point ticks), `coordinator.js` (`onCommitted`), `runtime-host.js` (spawn, send tick records, status) and `play-shard-conductor.js` (`recorder` in `sim.perf`);
+  - `AMANN_RECORDER=shadow` in `START_MINI_MMO.bat` and `tools/virtual-lan.cjs`, and the virtual-LAN report prints the recorder line.
+  - Backup: `scratchpad/egm_baseline/pre-r1/`. The save format is unchanged.
+- **Checked here:** a short in-process check made, checked and pruned restore points, refused a forged slice and refused an old epoch.
+- **Not checked here:** the multi-process NATS path, because there is no Linux broker. The owner's virtual-LAN run is its first real test.
+- **Duplicate to remove in R2:** the per-slice checks now exist in both `recorder.js` `checkSlice` and `coordinator.js` `validateCheckpoints`. R2 removes the conductor's copy.
+- **Load ladder:** it runs everything in one process, so it does not include the recorder. Use the virtual-LAN tool for R1 numbers.
+- **Renumbered:** interior view is build 62, buying ships is build 63.
+- **Next: R2**, after the owner's R1 numbers show the recorder keeps up with 0 failed and 0 missing.
