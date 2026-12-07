@@ -209,3 +209,48 @@ Suggested order: the smallest working crew test first, each step on its own buil
 9. **The polish list (H) and persistence (I)** go on in parallel where they do not touch the same files.
 
 Each step is checked with the full non-live test set, which runs in under 3 minutes, and a 1,000-ship tick timing. No step may add more than 0.5 ms per tick at 1,000 ships.
+
+## Shelved 2026-12-07: continuation notes (owner: "stop here, save note to continue")
+The owner has bigger changes coming, so everything below is paused.
+- **Game tree:** the working copy lives in the session scratchpad at `scratchpad/master/Amann_Mini_MMO_V1`. It is not in git, so a new session needs the build 55 zip or the owner's copy.
+- **Backups:** `scratchpad/egm_baseline/pre-56/{02-combat,shared}`.
+
+### Build 56: smooth battle weather (code done, not zipped)
+**Done:**
+- **"Interpolate weather" option**, on by default. It sits in Network display and the Graphics menu, is saved in the settings export, and `settings-ui.js` validates it.
+- **`02-combat/weather-time.js`** (new): `weatherTick` spreads the last tick step across the gap between frames. `combat.html` feeds the weather that fractional time and never lets it run backwards.
+- **`shared/wx/agents.js`:** the client has `fieldRevision`, which changes when time changes.
+- **`shared/wx/gpu.js`:** re-samples when the revision changes, capped by `minResampleMs`, default 33 ms (30 Hz). A re-sample is about 4–5 ms of CPU, so re-sampling every frame was too slow.
+- **CPU renderer:** shades every frame when the option is on.
+- **`play-shard-conductor.js`:** the durable branch now publishes `wx.clock`, and the weather base stays 0 on the durable path.
+- **`server.js`:** serves `/weather-time.js`. Without it the battle page threw `AAWeatherTime is not defined`; the browser check caught this.
+- **Tests:** `02-combat/weather-smooth.test.js`, 9 tests.
+
+**Verified:**
+- the 02-combat editor, HUD and server tests: 26 pass;
+- components: 33 pass;
+- circular: 182 pass, 3 skipped;
+- browser check (`scratchpad/wx56/run.cjs`): weather time changes every frame, never goes backwards, no page errors.
+
+**Not done:**
+- the other-folder suite (`scratchpad/others.txt`, about 3.5 min) was stopped before it finished, so re-run it;
+- a check on the real durable Mini MMO with NATS that the weather keeps moving (look at `wx.stats`);
+- the owner's verdict on whether 30 Hz looks smooth enough (raise or lower `minResampleMs`);
+- the CHANGELOG entry, the `Amann_Mini_MMO_V1_Master_56.zip`, and the pack index (`node tools/write-pack-index.cjs`).
+
+### Build 57: interior of owned ships at zoom (not started)
+The plan is in the session plan file, section "Build 57". Key facts:
+- the layouts already reach the battle screen as `priv`;
+- `catalogue.js`, `layout.js` and `crew.js` are not loaded in `combat.html`;
+- weak points are at `sim.js:152-167` and drawn around `combat.html:1855-1870`.
+
+The walker is local-only, and its state is kept per ship and keyed by seat, so other crew and boarders can be added later.
+
+### Build 58: buy ships (carrier first), unlimited test money, hangar placement (design not started)
+The roster is fixed per world and checked by checkpoints. The recommended approach is pre-reserved stored ship slots per pilot, plus `AMANN_TEST_CREDITS=unlimited`, plus hangar-bay placement by footprint.
+
+### Other shelved items
+- **Shield glow by radiation zone:** the shield's original colour must stay easy to see. Battle has no shield visual yet.
+- **Server tick cost (K0):** a second report (16 minutes, 13,000 ticks) shows the cost is not growing: 32–71 ms of the 75 ms per tick. Checkpoint validation takes 8–24 ms, and the save written every tick is about 70 KB (about 0.9 MB/s of disk writes). To try: validate every Nth checkpoint, and save per-tick changes rather than a full copy.
+- **Boarding on its own sub-bus:** see `STATIONS_IN_BATTLE_DESIGN_2026-12-07.md` section 11.
+- **MassDrift bandwidth plan:** shelved (section L).

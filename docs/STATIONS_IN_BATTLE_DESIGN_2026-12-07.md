@@ -130,3 +130,12 @@ The owner asked whether a boarding action could run the docked ships' interiors 
   - the sub-step count must be fixed, so replay and restore stay identical;
   - interior player inputs are recorded with their sub-step number.
 - **Scaling:** the battle interior view (build 57) keeps walker state per ship, keyed by seat. Other crew and boarders can then come from this worker's data later.
+
+## 11. Boarding traffic on its own sub-bus (owner question, 2026-12-07; design note only)
+Only the players on the ships involved subscribe to the boarding sub-bus. The main bus carries only a summary: boarding is active, who holds each station, part damage, deaths. Other players never receive interior traffic.
+
+Four rules keep the two buses from duplicating or conflicting:
+1. **One owner per thing.** The boarding worker owns only the interior (walkers, boarders, the fight over stations). The main world owns the hull and the exterior. Neither writes to the other's data.
+2. **One way in.** Results enter the main world once per main tick, as one committed input keyed by (boarding id, main tick, sequence). The journal rejects a key it has already seen, so a resend or a replay cannot apply twice.
+3. **Same clock.** The sub-bus runs a fixed number of sub-steps per main tick and is checkpointed only on main-tick boundaries. The main checkpoint records the last boarding tick it took in, so a restore rolls both sides back to the same tick.
+4. **Explicit hand-over.** Starting and ending a boarding action are main-world commands. They move ownership of the interior there and back, so there is never a moment with two owners.
