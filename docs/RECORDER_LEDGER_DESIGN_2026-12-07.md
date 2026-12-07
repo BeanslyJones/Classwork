@@ -1,6 +1,6 @@
 # Recorder and Ledger: moving durability off the conductor (design, 2026-12-07)
 
-Status: **R1 built (build 61, shadow mode); R2 built (build 62, see the note under the R2 row); R3–R5 not started.** Owner answers to Q1–Q4 are in section 6.
+Status: **R1 built (build 61), R2 built (build 62), R3 built (build 63); see the notes under the R2 and R3 rows. R4–R5 not started.** Owner answers to Q1–Q4 are in section 6.
 Game tree: `Amann_Mini_MMO_V1` (session scratchpad, not in git). Paths below are under `prototypes/02-combat/`.
 
 ## 1. Goal
@@ -144,6 +144,7 @@ That is roughly 50–75 ms of the 95 ms per tick at 72 ships. What remains is th
 | **R2** | Conductor stops validating checkpoints and stops writing proposals; the recorder checks instead. Checkpoints are no longer sent in the CALCULATED reply. | `AMANN_RECORDER=on` | Tick time drops by the validate and proposal costs; the recorder reports no failed checks. |
 | | *As built (build 62):* recovery still reads the conductor's proposal until R3, so checkpoints stay in the CALCULATED reply and in a slimmed proposal (no frame, no worker inputs). The full check runs every 100 ticks (`AMANN_FRAME_CHECK_EVERY`) and on recovery. Commands are completed in one transaction per tick. | | |
 | **R3** | Per-tick journal commits leave the tick path. Command binding moves into conductor memory, and the tick record goes to the recorder. Recovery reads the restore point from the recorder. | same | A normal stop and start resumes from the recorder. |
+| | *As built (build 63):* `AMANN_RECORDER=on`. Ticks that move value still run the full journal and cargo path; with mining that is most ticks, so R4 adds settling mining once per restore point. Recovery restores from `recorder.sqlite`, or from tick 0 if there is no point yet. See the pending-work notes for the known limits. | | |
 | **R4** | Ledger: keyed effects, epoch fencing on every request, economy parts of the journal moved in, reconcile on restore (section 4). | `AMANN_LEDGER=keyed` | Unit checks show a replayed effect is refused and a restore patches holds from the ledger. |
 | **R5** | Crash tests with the owner. Remove the old path only after they pass. | none | Owner signs off. |
 

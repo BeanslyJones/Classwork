@@ -238,7 +238,7 @@ The owner has bigger changes coming, so everything below is paused.
 - the owner's verdict on whether 30 Hz looks smooth enough (raise or lower `minResampleMs`);
 - ~~the CHANGELOG entry, the zip and the pack index~~ done.
 
-### Build 63: interior of owned ships at zoom (not started; first planned as build 57)
+### Build 64: interior of owned ships at zoom (not started; first planned as build 57)
 The plan is in the session plan file, section "Build 57". Key facts:
 - the layouts already reach the battle screen as `priv`;
 - `catalogue.js`, `layout.js` and `crew.js` are not loaded in `combat.html`;
@@ -246,7 +246,7 @@ The plan is in the session plan file, section "Build 57". Key facts:
 
 The walker is local-only, and its state is kept per ship and keyed by seat, so other crew and boarders can be added later.
 
-### Build 64: buy ships (carrier first), unlimited test money, hangar placement (design not started)
+### Build 65: buy ships (carrier first), unlimited test money, hangar placement (design not started)
 The roster is fixed per world and checked by checkpoints. The recommended approach is pre-reserved stored ship slots per pilot, plus `AMANN_TEST_CREDITS=unlimited`, plus hangar-bay placement by footprint.
 
 ### Other shelved items
@@ -426,3 +426,27 @@ Both tools stopped at their first step: the server is already over budget there.
     - The recorder checked 34 points, with 0 failed, 0 missing and 0 refused; its check took at most 113 ms in its own process.
     - Remaining stages: workers 19 + 11 ms, journal 18 ms, and **cargo prepare 11 ms + delivery 8.6 ms as a median**. So most ticks carry an economy transaction in fight mode. To investigate in R3/R4: which `mining.effects` kinds repeat every tick.
   - **In-game, 4 ships:** median 39 ms, 13.3 ticks/s, 14 of 2,214 samples over 100 ms. The slow ticks are journal disk waits that roughly doubled.
+
+## Build 63 (R3): the journal leaves the normal tick; crash restore from the recorder (2026-12-07, zipped as `Amann_Mini_MMO_V1_Master_63.zip`)
+- **Needs a fresh data folder:** `worker-runtime.js` changed, and it is part of the save fingerprint.
+- **Modes:** `AMANN_RECORDER=on` is now R3, and `r2` is the build 62 behaviour (`recorder-config.js` `SLIM`, `R3`).
+- **Built:**
+  - `coordinator.js` `stepR3` (`step` dispatches to it); the old step is kept as `stepOld`, unchanged.
+  - On ticks with no value: no journal, no proposal, and movement and combat commands are not written to disk.
+  - On ticks with value: the full journal and cargo path, under the journal's own attempt number. Effects are recomputed with that number, so effect ids stay unique.
+  - Recovery reads `recorder.sqlite` through `readRestorePoint` and the economy from cargo.
+  - `journal.js`: in R3, ticks need not follow each other (a restore repeats tick numbers). Attempt and economic sequence numbers still only grow.
+  - `worker-runtime.js`: the checkpoint is saved only on restore-point ticks; no "before" copy.
+  - `recorder.js`: restore points also hold `global` and `deferred` (table `rec_points2`); a new authority epoch truncates the recorder's data from its first tick onward.
+  - Backup: `scratchpad/egm_baseline/pre-r3/`.
+- **Checked here (in-process):**
+  - mining round with a crash and restore: kept value, crystals plus holds = 600 throughout, the recorder continued with 0 failures;
+  - `r2` and `off` modes passed the same check;
+  - 5-second ladder at 72 ships on the Linux box: R2 median 15.2 ms, R3 7.0 ms.
+- **Known limits, to handle in R4/R5:**
+  1. With mining, most ticks still move value, so they still take the journal and cargo path every tick. R4: settle mining into the ledger once per restore point.
+  2. If the recorder is not running, there is no restore point, and a crash restarts the round from tick 0. The ledger keeps value, so nothing is duplicated, but play is lost. The warning when the restore point is too old (design 3.2, `AMANN_RECORDER_WARN_S`) is not built yet.
+  3. In R3 an economic command bound to a tick that crashed mid-way is marked REJECTED even if its value effect committed. Its value is still correct in the ledger. Only the command's result status is wrong. R4.
+  4. Still hard-coded for 2 workers (hard rule, pre-existing): `calculationGhosts=[applied[1].owners,applied[0].owners]` in `coordinator.js`, and `workerInputHashes {'worker-0','worker-1'}` in the old step. `stepR3` uses `SHARDS` for the input hashes.
+- **Renumbered:** interior view is build 64, buying ships is build 65.
+- **Next:** the owner's run, then R4 (ledger: settle mining per restore point, the restore-point age warning, command status), then the R5 crash tests with the owner.
