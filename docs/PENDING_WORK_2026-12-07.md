@@ -353,3 +353,23 @@ The redesign must not be called reliable until these pass. The owner decides whe
 - **Not yet:** the browser screens (lobby and HUD lists) still assume at most 8 people. More real players need UI work. `AMANN_WORKERS` other than 2 is untested.
 - **Renumbered:** the interior view is now build 61, and buying ships is build 62.
 - **Next, owner:** close the game, run `START_VIRTUAL_PLAYERS.bat` (about 6 min) and `START_LOAD_TEST.bat` (about 5 min), then send both JSON files.
+
+### First build 60 load results (owner, Windows, 8 cores, Node 22.14, 2026-12-07 22:04–22:08)
+Both tools stopped at their first step: the server is already over budget there.
+
+| | Ships | Tick median / p95 | Ticks/s | Checkpoint check | Workers' calc | Proposal write | Journal |
+|---|---|---|---|---|---|---|---|
+| Real game (build 59, earlier) | 4 | 39 / 52 ms | 13.3 | 4.6 | 7.3 | 4.4 | ~10 |
+| Virtual LAN, 8 pilots, fighting (2 runs) | 32 | 139–166 / 164–214 ms | 4.7–5.8 | 24–29 | 18–22 | 17–21 | 18–23 alloc + 12–20 ack |
+| Load ladder, 8 pilots, cruise | 72 | 95 / 107 ms | 10.2 | 25 | 24 (serial) | 14 (canonical 11) | ~15 |
+
+- **The simulation itself is tiny:** 0.33 ms per worker step at 72 ships. Almost all of the tick is per-tick durability work, and it grows with ship count, at roughly 1 ms of tick per ship:
+  - the checkpoint cross-check: restore 6, deployment validate 3, compare owners 7 / units 3.5 / deployment 2.8;
+  - the workers' own checkpoint saves;
+  - the proposal's canonical JSON (123 KB at 72 ships);
+  - the journal.
+- **Conclusion:** the per-tick full checkpoint, validation and proposal design cannot reach hundreds of ships. This is measured support for the recorder redesign (checkpoint and validate every few seconds, off the tick).
+- **Commands cost journal time:** with 8 fighting pilots at 5 commands/s, `jCommandCompleteMs` reached 16 ms and `journalAckMs` 12–20 ms.
+- **Clients are fine:** they follow the slow server (5–6 frames/s). About 11 KB/s on the wire per pilot (156 KB/s decoded), command round trip p95 under 10 ms, and no reconnects.
+- **Seat limit is not the bottleneck:** the virtual LAN raised seats to 64 automatically and nothing broke.
+- **Interim option (not done):** validate checkpoints every Nth tick (`AMANN_VALIDATE_EVERY`). It is a divergence check, not durability, so skipping ticks only delays detection. It would save about 25 ms at 72 ships.
