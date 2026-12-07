@@ -71,6 +71,8 @@ Each task names its outcome and how to tell it is done.
   | Hangar | Hangars |
 
   *Done when:* every advanced module names one role, and a test fails if one does not.
+
+  *Progress (build 48):* the security and hangar station parts exist, so every role now has a placeable station. Marking each advanced module with its role is still to do.
 - **A2. Apply the rule only on medium ships and above.** On a medium or larger ship, an advanced module works only if the ship has a station of its role and someone operates that station. Small ships have no stations, and their modules work as they do now.
 
   *Done when:* the ship builder marks each advanced module as working, needs operator, or no station on ship, and battle uses the same rule.
