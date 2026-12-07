@@ -28,9 +28,11 @@ Builds 39 to 47 used one rule that the owner has now replaced: "a station makes 
 
 These are the owner's answers to the questions left open after build 47.
 
-1. **Stations are required for advanced modules, on medium ships and above.**
+1. **Stations by ship size (updated 2026-12-07):**
    - Small ships have no stations.
-   - With a station, an advanced module works when a crew player operates it, or when the ship carries an automation module (decision 13). A scanner can be pointed, a defence cannon battery fired, a missile launcher targeted.
+   - Medium ships: stations make parts better, as in build 39. Every module works without them.
+   - Large ships and above: advanced modules need their station operated.
+   - On large ships, with a station, an advanced module works when a crew player operates it, or when the ship carries an automation module (decision 13). A scanner can be pointed, a defence cannon battery fired, a missile launcher targeted.
    - The other crew roles are scanners, internal security, large weapons, engineering and hangars.
 2. **Crew is optional and makes a ship better.**
    - Not every medium ship needs crew.
@@ -53,6 +55,8 @@ Defaults from build 39 that still stand:
 - Crew interiors apply to new worlds only.
 - The owner grants stations and can take them back.
 
+Still to confirm: on large ships, does decision 13's automation module count as operating a station, or must it be crew? This build assumes the module counts.
+
 Answered 2026-12-07: Security and Hangar get their own new station parts. Sensors use the existing command station, Weapons the gunner station, and Engineering the engineering station.
 
 ## 3. Open tasks
@@ -73,7 +77,7 @@ Each task names its outcome and how to tell it is done.
   *Done when:* every advanced module names one role, and a test fails if one does not.
 
   *Progress (build 48):* the security and hangar station parts exist, so every role now has a placeable station. Marking each advanced module with its role is still to do.
-- **A2. Apply the rule only on medium ships and above.** On a medium or larger ship, an advanced module works only if the ship has a station of its role and someone operates that station. Small ships have no stations, and their modules work as they do now.
+- **A2. Apply the rule only on large ships and above.** On a large or bigger ship, an advanced module works only if the ship has a station of its role and someone operates it. Medium ships keep the build 39 rule: stations make parts better, and every module works without them. Small ships have no stations.
 
   *Done when:* the ship builder marks each advanced module as working, needs operator, or no station on ship, and battle uses the same rule.
 - **A3. Automation module (decision 13).** Add a large catalogue part that lets the owner run the ship's stations through in-game menus while piloting. It takes a lot of grid space, and the stations it runs work less well than crewed ones; the exact penalty is a balance number to set. Crew operating a station replaces the module's weaker operation for that station.
@@ -82,7 +86,7 @@ Each task names its outcome and how to tell it is done.
 - **A4. Change the size step from 5 to 4 times the area (decision 5).** The step is already data (`sizeScale`, allowed range 4 to 6). Apply it to new worlds only. Keep part growth (build 41) unless the room-for-parts table changes a lot.
 
   *Done when:* the size step is 4 in the data, new worlds use it, and the hull grid and part tests pass with the new numbers.
-- **A5. Replace the "make better" station bonuses.** Today each station gives a flat bonus while manned (pilot +10% thrust, and so on). Decide whether those bonuses stay on top of the new required-station rule, or are removed.
+- **A5. Station bonuses (answered 2026-12-07).** The "make better" bonuses stay for medium ships. Still to do: carry them into battle, since today they show only in the ship builder.
 
 ### B. Walking during battle (decision 6)
 - **B1. Interior service outside the battle tick.** Crew positions and walking are kept on the server, outside the per-tick checkpoint, so they cost the battle tick nothing. After a crash they may be a few frames behind.
@@ -168,7 +172,7 @@ None of these stops the current tests from passing. Each one is either a real fa
 
 Suggested order: the smallest working crew test first, each step on its own build.
 
-1. **A1 and A2:** the catalogue marks advanced modules with their roles, and the ship builder and battle sim gate them on medium ships and above.
+1. **A1 and A2:** the catalogue marks advanced modules with their roles, and the ship builder and battle sim gate them on large ships and above. Medium ships keep the make-better bonuses.
    - Battle reads a per-ship set of operated roles, `u.ops`, kept the same way as `u.fit`.
    - The set changes only when a lease changes, so the battle tick does one check per advanced module.
 2. **B2 and A3:** server station leases, with new durable commands `takeStation` and `leaveStation`.
@@ -182,7 +186,7 @@ Suggested order: the smallest working crew test first, each step on its own buil
 5. **D1:** small ships stop AI steering.
 6. **F1 and G2:** carry the landing site's weather in the durable tick and apply the meter's three effects.
 7. **E1:** crew count visible through scanners.
-8. **A4 and A5:** the size step becomes 4; whether the old station bonuses stay is still open.
+8. **A4 and A5:** the size step becomes 4, and the medium-ship station bonuses reach battle.
 9. **The polish list (H) and persistence (I)** go on in parallel where they do not touch the same files.
 
 Each step is checked with the full non-live test set, which runs in under 3 minutes, and a 1,000-ship tick timing. No step may add more than 0.5 ms per tick at 1,000 ships.
