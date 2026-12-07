@@ -162,3 +162,12 @@ Both are kept between 0.5 and 1.6. They are worked out only when a ship's instal
 - **Drag preview.**
   - A corridor tile shows its turned shape and how many neighbours it joins edge to edge.
   - Any part shows how it would change battle speed and fire rate.
+
+## Build 44: armour reaches battle (2026-12-07)
+
+The battle fit gains a third multiplier, armour: the damage a ship takes from shots.
+- It equals the ship's total part hit points before neighbour effects ÷ after them, kept between 0.6 and 1.4.
+- A tougher layout takes less damage. A fragile one takes more, for example with heat beside a fuel tank.
+- Breach leaks are not affected.
+- A new rule: armour beside a reactor, battery or core gives that part +15% hit points.
+- The ship builder shows "damage taken ±%" next to speed and fire rate.
