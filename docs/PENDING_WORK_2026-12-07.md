@@ -252,5 +252,5 @@ The roster is fixed per world and checked by checkpoints. The recommended approa
 ### Other shelved items
 - **Shield glow by radiation zone:** the shield's original colour must stay easy to see. Battle has no shield visual yet.
 - **Server tick cost (K0):** a second report (16 minutes, 13,000 ticks) shows the cost is not growing: 32–71 ms of the 75 ms per tick. Checkpoint validation takes 8–24 ms, and the save written every tick is about 70 KB (about 0.9 MB/s of disk writes). To try: validate every Nth checkpoint, and save per-tick changes rather than a full copy.
-- **Boarding on its own sub-bus:** see `STATIONS_IN_BATTLE_DESIGN_2026-12-07.md` section 11.
+- **Boarding on its own sub-bus:** see `STATIONS_IN_BATTLE_DESIGN_2026-12-07.md` section 10 (revised after the EGM review).
 - **MassDrift bandwidth plan:** shelved (section L).
