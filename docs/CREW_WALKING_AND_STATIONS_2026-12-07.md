@@ -90,3 +90,28 @@ The browser check on the demo carrier worked end to end, with no page errors:
 3. Take a rifle.
 4. Walk to the helm.
 5. Take the helm: thrust shows 38.73 → 42.61.
+
+## Build 40: smart part interactions and the grid (2026-12-07)
+
+The owner asked for parts with smart interactions, parts that fit the grid, and more things found to do.
+
+**Interactions.** 17 placeable parts had no neighbour effect. A new pack (`core-types7-smart-links.pack.json`) adds 20 rules, so every placeable part now has at least one. Some are cons, which makes placement a trade-off:
+- heat beside a fuel tank makes the tank fragile;
+- a radiation vault beside crew quarters or sensors weakens them;
+- engines beside crew quarters ruin rest.
+
+All rules only act on touching parts. A test now fails if any part is left with no effect, or if any rule matches no real parts.
+
+**The grid.** Every hull outline fills its grid. Every part fits at least one hull of a size it is allowed on.
+
+**Found, waiting on the owner:**
+1. **Parts outgrow the grid on big hulls.** Parts scale with hull size faster than the hull grids grow, so bigger ships hold fewer big parts:
+
+   | Hull | Room for reactor-sized parts |
+   |---|---|
+   | Fighter | about 17 |
+   | Capital | about 8 |
+   | Titan | about 5 |
+
+   On the titan, a reactor is 26 × 26 cells and a hangar is 39 × 39.
+2. **Part stats don't reach battle yet.** In battle, only recharge and repair come from the layout. Thrust, fire rate, heat and the neighbour effects show in the ship builder's totals, but battle does not use them.
