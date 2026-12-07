@@ -238,7 +238,7 @@ The owner has bigger changes coming, so everything below is paused.
 - the owner's verdict on whether 30 Hz looks smooth enough (raise or lower `minResampleMs`);
 - ~~the CHANGELOG entry, the zip and the pack index~~ done.
 
-### Build 59: interior of owned ships at zoom (not started; first planned as build 57)
+### Build 60: interior of owned ships at zoom (not started; first planned as build 57)
 The plan is in the session plan file, section "Build 57". Key facts:
 - the layouts already reach the battle screen as `priv`;
 - `catalogue.js`, `layout.js` and `crew.js` are not loaded in `combat.html`;
@@ -246,7 +246,7 @@ The plan is in the session plan file, section "Build 57". Key facts:
 
 The walker is local-only, and its state is kept per ship and keyed by seat, so other crew and boarders can be added later.
 
-### Build 60: buy ships (carrier first), unlimited test money, hangar placement (design not started)
+### Build 61: buy ships (carrier first), unlimited test money, hangar placement (design not started)
 The roster is fixed per world and checked by checkpoints. The recommended approach is pre-reserved stored ship slots per pilot, plus `AMANN_TEST_CREDITS=unlimited`, plus hangar-bay placement by footprint.
 
 ### Other shelved items
@@ -300,3 +300,11 @@ This is the first P1 step of the engineering handoff, chosen from the build 57 n
 - **Ticks per second are still 12.4, not 13.3**, although a tick now uses half its 75 ms budget. The conductor sleeps `interval - wall` after each tick (`play-shard-conductor.js:197`). On Windows a timer wakes late (often by several ms), and the lateness is never made up, so each tick takes about 80 ms. **Fix candidate:** pace against an absolute deadline (`nextAt += interval`, sleep until `nextAt`), and catch up when it falls behind. Small, and no save-format change.
 - **One stall:** a single tick of 240 ms (proposal insert 108 ms, worker finalize 106 ms, both at once). It is probably the disk or a garbage collection pause. It happened once in 87 s, so keep watching it.
 - **Biggest remaining costs:** the journal's 5 synchronous transactions (about 2 ms each) and the 2.2 ms proposal insert, then the workers' 8.4 ms. Merging the journal transactions needs owner approval and crash tests.
+
+## Build 59: tick pacing fix (2026-12-07, done and zipped as `Amann_Mini_MMO_V1_Master_59.zip`)
+- **What changed:** only `play-shard-conductor.js`. Ticks are paced against an absolute timeline (`pace(period)`), not "sleep period minus work". A late tick is caught up; more than 3 ticks behind (`PLAY_PACE_MAX_BEHIND`, 0–20) restarts the timeline. Both loops use it. Backup: `scratchpad/egm_baseline/pre-59/`.
+- **Save format unchanged:** the build 58 data folder still works.
+- **Checked here:** syntax, plus a few-second pacing check with simulated 4 ms-late timers: old 12.8, new 13.2 ticks/s. No test suites (owner's choice).
+- **Renumbered again:** the interior view is now build 60, and buying ships is build 61.
+- **Next, owner:** a 2-minute run. Expect `ticksPerSec` of about 13.3.
+- **NATS monitor note:** live broker mode reads only varz/connz, so it shows no per-message bus traffic. The bus view needs trace captures: `ENABLE_TRACE.cmd`, then `set AMANN_TRACE_SECONDS=120` (the default of 30 s from process start mostly records start-up), then the launcher from the same prompt. `bus-nats.js` uses callback subscriptions, which the adapter hooks.
