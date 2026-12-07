@@ -47,7 +47,9 @@ These are the owner's answers to the questions left open after build 47.
 10. **Crew on missions:** a player who crews another ship does not bring their own fleet on the mission. Crew die when the ship dies.
 11. **Front danger:** all the proposed effects apply: damage, fuel drain and scrambled instruments.
 12. **Battle weather:** the whole battle arena takes the same weather as its landing site (confirmed 2026-12-07).
-13. **Automation module (2026-12-07):** a solo owner can run stations by fitting a module that does it for them. The module is large and less efficient than crew. The starter dropship follows the same rule: it can fit this module instead of carrying crew.
+13. **Automation (2026-12-07):** a solo owner can run stations without crew. A sub-AI module plugs into each station and is wired to a master AI core. The AI parts are large, less efficient than crew, and very sensitive to heat.
+    - *Built in build 49:* the parts (master AI core, sub-AI module, data cable) and the wiring and heat check (`Layout.automation`). Automation runs a station at 60% of crew; each hot neighbour costs 0.35 of an AI part's quality, and cooling adds 0.1.
+    - *Still to do:* show it in the ship builder, use it in battle, and allow only one station per sub-AI module.
 
 Defaults from build 39 that still stand:
 - Ships nobody holds follow standing orders.
@@ -55,7 +57,7 @@ Defaults from build 39 that still stand:
 - Crew interiors apply to new worlds only.
 - The owner grants stations and can take them back.
 
-Still to confirm: on large ships, does decision 13's automation module count as operating a station, or must it be crew? This build assumes the module counts.
+On large ships, a station run by a wired sub-AI module counts as operated (decision 13).
 
 Answered 2026-12-07: Security and Hangar get their own new station parts. Sensors use the existing command station, Weapons the gunner station, and Engineering the engineering station.
 
