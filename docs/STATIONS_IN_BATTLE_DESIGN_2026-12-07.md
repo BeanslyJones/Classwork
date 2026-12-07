@@ -91,3 +91,24 @@ Rules by tier:
 3. Radiation: the setting is a mode name today. A numeric level, or one per zone, has to be defined. Until then, radiation counts as 0.
 4. Security has no battle effect until boarding exists.
 5. Very large titan layouts may take over 0.1 ms per automation run. The per-tick budget bounds this but can delay an update by up to about 0.5 s.
+
+## 7. Build 53 additions: crew claims, skills, access (2026-12-07)
+
+The owner answered the open questions:
+- **Carrier:** large. Tiers now come from data (`core-scales` defaults `tiers {medium: 0.5, large: 1.4}`): small below 0.5, medium below 1.4, large from 1.4. The dropship (0.98) and hauler (0.73) stay medium.
+- **Access:** a per-ship policy in `sim.sortie.crewPolicy`:
+  - `grant` (default): the owner grants stations;
+  - `team`: any teammate may take a free station;
+  - `invite`: invited players take free stations themselves.
+- **Claims:** `crew[ship][station] = {seat, q}`, `holds[seat]` (one station per seat), `crewGrants[ship]`. Commands: `crewTake`, `crewLeave`, `crewPolicy`, `crewGrant`. A damaged station cannot be taken. Taking another station releases the first, so crew switch stations from a menu.
+- **Disconnect:** the server sends `crewRelease {seat}`. The station falls back to its wired sub-AI, or stays free for other crew.
+- **Ship death:** clears that ship's claims.
+- **Skills, earned by use:** XP per role in `sim.sortie.skills`, added every 16 ticks while holding a station. Levels from `core-types6` defaults `skills`: quality 0.7, 0.8, 0.9, 0.95, 1.0 for levels 1–5. A station uses the better of crew and AI quality. Skills last one battle until the player-identity refactor (C2).
+
+## 8. Hacking enemy stations (design only, waits for boarding)
+
+- **Who:** a boarding crew member who reaches an enemy station that is **unused** (no crew, no running AI) and **undamaged**.
+- **What:** they take it with the same claim as crewing. The crew entry also stores the hacker's team: `{seat, q, team}`.
+- **Effect:** `operations` treats the station as run for the hacker's side. For example, a hacked gunner station's guns pick the hacker's enemies; a hacked pilot station steers the ship.
+- **Counter:** security crew or a security AI on the target ship can remove the hacker. The station then returns to free.
+- **No code** until boarding exists. The claim data already has room for the team field.
