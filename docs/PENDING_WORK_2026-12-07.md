@@ -416,3 +416,13 @@ Both tools stopped at their first step: the server is already over budget there.
 - **Backup:** `scratchpad/egm_baseline/pre-r2/`. The save format is unchanged.
 - **Renumbered:** interior view is build 63, buying ships is build 64.
 - **Next:** the owner's numbers (virtual LAN and ladder), then R3, where the journal leaves the tick path and recovery reads the recorder.
+- **Owner's build 62 runs (2026-12-07 23:18–23:22):**
+  - **Load ladder, 72 ships:** median tick 61 ms (build 61: 140 ms), p95 78 ms, full 13.33 ticks/s.
+    - `validateCheckpointsMs` was 0 and the proposal was 55 KB (was 123 KB); `proposalWriteMs` was 5.5 ms (was 18).
+    - The journal stages were also much lower (`jCommandCompleteMs` 1.6 ms), partly because the disk was not as slow as in the build 61 run.
+    - The ladder stopped at 72 ships because p95 was 3 ms over the 75 ms budget.
+    - The largest remaining stage is `workerCalculateMs` at 25 ms. In the ladder the two workers run one after another, in the same process.
+  - **Virtual LAN, 8 pilots (32 ships, everything on one PC):** median tick 101 ms (build 61: 275 ms), p95 254 ms, 8.7 ticks/s; clients 7.7 frames/s.
+    - The recorder checked 34 points, with 0 failed, 0 missing and 0 refused; its check took at most 113 ms in its own process.
+    - Remaining stages: workers 19 + 11 ms, journal 18 ms, and **cargo prepare 11 ms + delivery 8.6 ms as a median**. So most ticks carry an economy transaction in fight mode. To investigate in R3/R4: which `mining.effects` kinds repeat every tick.
+  - **In-game, 4 ships:** median 39 ms, 13.3 ticks/s, 14 of 2,214 samples over 100 ms. The slow ticks are journal disk waits that roughly doubled.
