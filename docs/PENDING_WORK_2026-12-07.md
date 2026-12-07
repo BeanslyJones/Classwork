@@ -315,3 +315,31 @@ The export also holds 12 minutes of build 58 from the same browser session (20:4
 - **Tick cost unchanged, as expected:** median 38.8 ms, p95 51.6 ms of 75. `behind` was 0 at the median and p95.
 - **Slow ticks:** only in the first 20 s after start (tick 1 at 557 ms, then a few at 75–107 ms up to tick 283). They look like warm-up: first-time compile and cold database caches. None after that.
 - **Client:** 60 fps. The samples near 0 fps have frame gaps of 8–488 s, which is the browser tab in the background, not a game stall.
+
+## Persistence redesign: conductor, recorder, ledger (owner direction 2026-12-07; not started)
+The owner chose this over merging the journal's 5 per-tick transactions. Merging would save about 8 ms, but it removes the in-between crash states that recovery relies on.
+- **Conductor:** runs the live tick and never waits on disk.
+- **Recorder (own service, lags behind):** writes restore points every few seconds (configurable; the owner accepts a rollback point 5–10 s old), the batched input log and the checkpoint cross-check. If it falls behind or dies, the battle continues and the restore point just ages. Expected saving: about 20 ms of the current ~39 ms tick (journal, proposal write and check).
+- **Ledger (own service):** the single authority for fungible value (credits, cargo, parts, ownership). It fsyncs every transaction, which keeps the owner's 2026-11-29 rule. The conductor forwards trade commands; the ledger commits and replies; the conductor applies the result at the next tick boundary (the receipt arrives about 1–2 ticks later). The existing durable cargo worker is the starting point.
+- **Anti-dupe rules (all required):**
+  1. **One owner per item:** an item is in the world or in the ledger, never both. A transfer moves it in one ledger transaction.
+  2. **Unique key per command:** the ledger ignores a key it has already committed, so retries are safe.
+  3. **Fencing:** a world-instance number goes up on each restart, and the ledger refuses transfers from an older instance. This stops split brain.
+  4. **Reconcile on restore:** after rolling back, the world applies every ledger transfer committed after its restore point again, in both directions. This does not depend on deterministic replay.
+- **Accepted loss:** unbanked in-world gains from the last 5–10 s (ore mined, cargo picked up). Never a dupe.
+- **Industry precedent:** an authoritative item/currency database separate from the simulation servers, idempotency keys and an outbox are common in MMOs and payment systems.
+- **Order:** the durable load test first (baseline), then a design doc with a light review, then the build, then the load test again.
+
+### Deferred: crash tests for the persistence redesign (owner 2026-12-07: "lets not run those tests but put it on the notes to do later")
+The redesign must not be called reliable until these pass. The owner decides where they run (the owner's machine via a script, or here with approval, since they are expensive).
+- Kill each service (conductor, recorder, ledger, workers) at each step:
+  - mid-trade, before and after the ledger commit;
+  - mid-restore and mid-reconcile;
+  - two at once (for example the conductor and the ledger).
+- **After each crash, check:**
+  - total credits, cargo and parts are unchanged, apart from the accepted unbanked loss;
+  - no item has two owners;
+  - no command key applied twice;
+  - an older world instance is refused by the ledger.
+- Retry storms: the same command sent many times across a restart.
+- The recorder falls far behind, then the conductor crashes: the restore uses the older point, and reconciliation still balances.
