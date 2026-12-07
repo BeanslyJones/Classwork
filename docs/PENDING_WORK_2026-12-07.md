@@ -1,0 +1,156 @@
+# Pending work: Amann Mini MMO (2026-12-07, after build 47)
+
+This document lists all the work still open on the Mini MMO, so it can be reviewed and scheduled in one place. It combines:
+- the owner's new crew and station rules (given 2026-12-07);
+- the open items from the polish audit;
+- the weather plan;
+- the persistence decisions.
+
+Related documents:
+- [Crew walking and stations, builds 39 to 47](CREW_WALKING_AND_STATIONS_2026-12-07.md)
+- [Polish audit and plan](POLISH_AUDIT_AND_PLAN_2026-11-30.md)
+- [Planetary weather plan](PLANETARY_WEATHER_LAYERS_PLAN_2026-12-04.md)
+- [Interior damage, repair and visibility](INTERIOR_DAMAGE_REPAIR_AND_VISIBILITY_2026-11-30.md)
+- [Fleet doctrine](FLEET_DOCTRINE_V0_2026-11-30.md)
+
+## 1. Where things stand
+
+Builds 39 to 47 added the following. Each is tested, and all 290 non-live tests pass.
+- **Interiors:** crew walk ship interiors on corridor tiles laid on the ship builder grid, docked only. Tiles join edge to edge. Hatches work only on the hull skin.
+- **Crew items and seats:** suits and guns come from lockers. Players can leave one ship and take another's pilot seat.
+- **Part effects:** every placeable part has neighbour effects. Parts grow with the square root of hull size.
+- **Battle:** a ship's layout sets three battle multipliers: speed, fire rate and damage taken.
+
+Builds 39 to 47 used one rule that the owner has now replaced: "a station makes a part better, never makes it work."
+
+## 2. Owner decisions (2026-12-07)
+
+These are the owner's answers to the questions left open after build 47.
+
+1. **Stations are required for advanced modules, on medium ships and above.**
+   - Small ships have no stations.
+   - With a station, an advanced module works, with another player's help. A scanner can be pointed, a defence cannon battery fired, a missile launcher targeted.
+   - The other crew roles are scanners, internal security, large weapons, engineering and hangars.
+2. **Crew is optional and makes a ship better.**
+   - Not every medium ship needs crew.
+   - One player can run every station alone through in-game menus, but it is better when several players work stations at the same time.
+3. **The pilot steers by clicking, by clicking and holding, or with a controller,** and usually has one weapon.
+4. **Small ships are steered by remote control, and their AI only shoots.** The planet disrupts advanced AI.
+5. **Ship sizes:** a medium ship is 4 times bigger than a small one, and so on up each size. Bigger ships have more area to cover.
+6. **Walking during battle must work.**
+7. **Crew goes in now.** It does not wait for the polish list to be finished.
+8. **The first crew test fits inside today's 8 player seats.**
+9. **Crew count is visible to outsiders only through scanners,** depending on which scanners they have and their range.
+10. **Crew on missions:** a player who crews another ship does not bring their own fleet on the mission. Crew die when the ship dies.
+11. **Front danger:** all the proposed effects apply: damage, fuel drain and scrambled instruments.
+12. **Battle weather:** the owner answered "Are a?". This is read as "arena": the whole arena takes the weather of its landing site. **This reading needs the owner's confirmation.**
+
+Defaults from build 39 that still stand:
+- Ships nobody holds follow standing orders.
+- Interior state lives outside the per-tick checkpoint.
+- Crew interiors apply to new worlds only.
+- The owner grants stations and can take them back.
+
+## 3. Open tasks
+
+Each task names its outcome and how to tell it is done.
+
+### A. Stations required for advanced modules (decisions 1, 2, 5)
+- **A1. Mark advanced modules in the catalogue,** each with the station role it needs:
+
+  | Station role | Modules |
+  |---|---|
+  | Sensors | Scanners |
+  | Weapons | Defence batteries, missile launchers, large weapons |
+  | Security | Internal security |
+  | Engineering | Engineering parts |
+  | Hangar | Hangars |
+
+  *Done when:* every advanced module names one role, and a test fails if one does not.
+- **A2. Apply the rule only on medium ships and above.** On a medium or larger ship, an advanced module works only if the ship has a station of its role and someone operates that station. Small ships have no stations, and their modules work as they do now.
+
+  *Done when:* the ship builder marks each advanced module as working, needs operator, or no station on ship, and battle uses the same rule.
+- **A3. Solo operation through menus.** A ship's owner can operate one station at a time from an in-game menu, as well as piloting. Crew can operate several stations at the same time.
+
+  *Done when:* a solo owner can switch the operated station in battle, and two players on one ship can operate two stations at once.
+- **A4. Reconcile ship size with decision 5.** The catalogue's size scale is 5 times per size step; the owner says 4 times. Decide whether that changes the size factor to 4, and what happens to the part growth rule from build 41.
+
+  *Done when:* the scale matches the owner's number, and the hull grids and part tests are updated.
+- **A5. Replace the "make better" station bonuses.** Today each station gives a flat bonus while manned (pilot +10% thrust, and so on). Decide whether those bonuses stay on top of the new required-station rule, or are removed.
+
+### B. Walking during battle (decision 6)
+- **B1. Interior service outside the battle tick.** Crew positions and walking are kept on the server, outside the per-tick checkpoint, so they cost the battle tick nothing. After a crash they may be a few frames behind.
+
+  *Done when:* 8 crew walking on several ships adds no measurable time to the battle tick.
+- **B2. Station leases on the server.** Taking and leaving a station becomes a server command, and the server stores who holds what. A lease is small, changes rarely, and decides whether a module works, so it lives in the durable simulation.
+
+  *Done when:* a lease survives a restart, and only the ship's owner or a granted player can take it.
+- **B3. Battle view for crew.** A crew player sees the ship's interior in battle, walks it, and works the station they hold: pointing a scanner, firing a battery, targeting a launcher.
+
+  *Done when:* a crew player on a live ship fires a battery that does not fire without them.
+- **B4. Ship death.** When a ship dies, its crew die. Their seat goes back to the lobby with no fleet on the field.
+
+### C. Crew seats and fleets (decisions 7, 8, 10)
+- **C1. Crew uses one of the 8 player seats.** A player who joins as crew does not bring their own fleet.
+
+  *Done when:* a lobby with 1 owner and 3 crew runs on one ship, and the crew have no ships of their own on the field.
+- **C2. Separate player identity from seat and team.** This is the planned refactor, needed so a crew member can sit on another team's ship.
+
+### D. Small ships and AI (decision 4)
+- **D1. Small ships: remote steering only.** Their AI may shoot, but never steer.
+
+  *Done when:* an unsteered small ship holds its course and still fires at targets in its cone.
+- **D2. The planet disrupts advanced AI.** Standing orders stay simple, predictable rules. Nothing adaptive runs in the durable simulation.
+
+### E. Crew count seen through scanners (decision 9)
+- **E1. Crew count visibility.** Another player sees a ship's crew count only when their scanners can see it, based on scanner type and range.
+
+  *Done when:* a ship out of scanner range shows no crew count.
+
+### F. Front danger effects (decision 11)
+- **F1. Make the meter act on ships in battle.** Over the meter's limit, a ship takes damage, drains fuel, and has its instruments scrambled (sensor range and lock reduced).
+
+  *Done when:* each effect is tested, and all three run in the durable tick.
+
+### G. Battle weather (decision 12)
+- **G1. Confirm "arena" with the owner.**
+- **G2. Carry weather in the durable tick.** The arena takes the radiation and front danger of its landing site. Durable mode must stop refusing weather.
+
+### H. Polish list (from the polish audit)
+- **H1. A live two-pilot market sale,** using a test fixture that starts a world with a part in each pilot's orbit storage.
+- **H2. A real shot-down ship crashes and becomes crystals,** plus the out-of-energy crash rule and what happens to the parts and cargo.
+- **H3. Crystal rain.** Needs an owner decision on which weather combination rains crystals.
+- **H4. Very large grids** (cruiser and up) may need canvas drawing instead of SVG.
+- **H5. The live runs never done:** installing an owned part into a Rook, and restarting in the middle of a repair.
+
+### I. Persistence (owner decisions 2026-11-29)
+- **I1. A deterministic input log** plus a separate anti-cheat log, with keyframes.
+- **I2. Crash and power-loss tests.**
+- **I3. A station and ledger service** with an idle throttle.
+
+### J. Smaller follow-ups
+- **J1. Crew repair reach (build 45) is display only.** Decide whether unreachable parts cost more to repair or cannot be repaired in the field.
+- **J2. Heat and power from the layout do not reach battle yet.**
+
+## Detailed Implementation Plan
+
+Suggested order: the smallest working crew test first, each step on its own build.
+
+1. **A1 and A2:** the catalogue marks advanced modules with their roles, and the ship builder and battle sim gate them on medium ships and above.
+   - Battle reads a per-ship set of operated roles, `u.ops`, kept the same way as `u.fit`.
+   - The set changes only when a lease changes, so the battle tick does one check per advanced module.
+2. **B2 and A3:** server station leases, with new durable commands `takeStation` and `leaveStation`.
+   - A solo owner's menu choice is a lease on one station.
+   - Leases are stored in `sim.sortie.crew`, which is checkpointed.
+3. **B1:** the interior service.
+   - Walking commands go on a fast, rate-limited path that is not durable.
+   - Positions are kept outside the checkpoint.
+   - The browser view from build 39 is reused, with the server judging each step using `crew.js`.
+4. **B3, B4 and C1:** a crew player joins a ship from the lobby (a seat with no fleet), sees and walks the interior in battle, works a station, and dies with the ship.
+5. **D1:** small ships stop AI steering.
+6. **F1 and G2:** confirm the arena reading, then carry the landing site's weather in the durable tick and apply the meter's three effects.
+7. **E1:** crew count visible through scanners.
+8. **A4 and A5:** the size scale and the old station bonuses, once the owner confirms.
+9. **The polish list (H) and persistence (I)** go on in parallel where they do not touch the same files.
+
+Each step is checked with the full non-live test set, which runs in under 3 minutes, and a 1,000-ship tick timing. No step may add more than 0.5 ms per tick at 1,000 ships.
