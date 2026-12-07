@@ -182,6 +182,32 @@ Example key: (boarding id, main tick, sequence). The journal takes each key once
 - **Saves:** both sides checkpoint only at main-tick boundaries. The main checkpoint records the last boarding input it took in, so a restore rolls both back to the same tick.
 - **Inputs:** interior player inputs are recorded with their main tick and sub-step.
 
+### 10.5a Warm-up before boarding (owner, 2026-12-07)
+A boarding world is prepared in two steps, so the hand-over is ready the moment boarding starts.
+
+1. **Warm, when a boarding ship carrying troops comes within distance X of a ship it can board.**
+   - **What it does:**
+     - claim a boarding worker from a small pool (Phase 2), or a slot in the ship's own battle worker (Phase 1);
+     - load both ships' layouts and the catalogue data;
+     - build the walkable interior maps;
+     - subscribe to nothing yet.
+   - **Ownership:** none moves. No gameplay effect and no journal entry.
+   - **Configuration:** X is set in configuration. Choose it so the approach takes longer than the warm-up.
+2. **Prep, when the board command is issued.**
+   - **What it does:**
+     - copy the current interior state (crew, stations, damage) as of the latest tick;
+     - get the sub-bus subjects and subscriptions ready;
+     - wait for the start-boarding commit (10.5).
+   - **Ownership:** still none until that commit.
+3. **Release:**
+   - if the boarding ship moves back beyond X plus a margin (to stop flapping);
+   - or after a set time with no board command;
+   - or if the board command is refused.
+
+   Release discards the warm state.
+- **Limits:** a configured maximum of warm and prepared boarding worlds at once. If more ships qualify, the closest pairs warm first. A boarding is never blocked by warm-up: a cold start just takes longer.
+- **Determinism:** warm-up and prep only read state and copy it. The game result is the same whether a world was warm or cold. Only the start commit is journaled.
+
 ### 10.6 Failure and precedence
 - **Late or dead boarding world:** the main world keeps using the last capability values it received. After a configured number of missed ticks, it forces a "boarding ended" from the last tick boundary and journals it, so a replay matches.
 - **Same-tick conflicts:** applied in this order:
