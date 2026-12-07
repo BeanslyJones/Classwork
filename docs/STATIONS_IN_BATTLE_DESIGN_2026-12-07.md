@@ -112,3 +112,10 @@ The owner answered the open questions:
 - **Effect:** `operations` treats the station as run for the hacker's side. For example, a hacked gunner station's guns pick the hacker's enemies; a hacked pilot station steers the ship.
 - **Counter:** security crew or a security AI on the target ship can remove the hacker. The station then returns to free.
 - **No code** until boarding exists. The claim data already has room for the team field.
+
+## 9. Who stays at a station (owner rules, build 55)
+- A player is one person in the world: one station at a time, across the whole battle. Taking a station on a ship run by the other server section first leaves the old station.
+- A damaged station keeps its crew. It can be repaired with them in it, and they can leave at any time.
+- The crew member leaves only when:
+  - they die: enough damage from enemy fire or a boarder (needs crew health, which comes with boarding); or
+  - the station is destroyed: its damage reaches its hp (applies once parts take hits in battle).
