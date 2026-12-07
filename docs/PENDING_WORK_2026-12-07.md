@@ -286,3 +286,17 @@ This is the first P1 step of the engineering handoff, chosen from the build 57 n
 - **Legacy folder:** 16 old launchers and 7 old readmes moved to `legacy\` in the game folder. Each launcher changes to the game folder first, so it still runs. `READ_FIRST_MASTER.txt` is rewritten for build 58 (it still said build 7).
 - **Next, owner:** a 2-minute Windows run on a new data folder. Send the performance JSON. Expect `vDeserializeMs` and `validateCheckpointsMs` to fall sharply, and probably `workerCalculateMs` too.
 - **After that (P1 candidates, waiting on the numbers):** the journal's 5 synchronous transactions (about 15 ms; merging them needs owner approval and crash tests), and the 2 ms proposal canonical form.
+
+### First build 58 result (owner run, Windows, 4 ships, 1 screen, 87 s, 156 samples, 2026-12-07 20:48)
+| Stage (median) | Build 57 | Build 58 |
+|---|---|---|
+| Whole tick | 56 ms (p95 74) | **36.6 ms (p95 55)** |
+| Checkpoint check | 17.3 ms | **4.6 ms** |
+| v8 deserialize | 12.0 ms | **1.0 ms** |
+| Workers' calculation | 11.1 ms | 8.4 ms |
+| Journal + proposal (unchanged) | about 15 ms | about 14 ms |
+
+- Checkpoint size in the proposal: 13.9 K characters per shard; the proposal is about 36 KB.
+- **Ticks per second are still 12.4, not 13.3**, although a tick now uses half its 75 ms budget. The conductor sleeps `interval - wall` after each tick (`play-shard-conductor.js:197`). On Windows a timer wakes late (often by several ms), and the lateness is never made up, so each tick takes about 80 ms. **Fix candidate:** pace against an absolute deadline (`nextAt += interval`, sleep until `nextAt`), and catch up when it falls behind. Small, and no save-format change.
+- **One stall:** a single tick of 240 ms (proposal insert 108 ms, worker finalize 106 ms, both at once). It is probably the disk or a garbage collection pause. It happened once in 87 s, so keep watching it.
+- **Biggest remaining costs:** the journal's 5 synchronous transactions (about 2 ms each) and the 2.2 ms proposal insert, then the workers' 8.4 ms. Merging the journal transactions needs owner approval and crash tests.
