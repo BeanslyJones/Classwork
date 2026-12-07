@@ -400,3 +400,8 @@ Both tools stopped at their first step: the server is already over budget there.
   - the recorder's check took at most 21.6 ms and its write at most 24 ms, in its own process;
   - the tick was unchanged (median 40.7 ms, p95 53 ms, 13.33 ticks/s).
   - Not yet seen at high ship counts.
+- **Owner's build 61 runs (2026-12-07 23:04–23:06):**
+  - **Virtual LAN, 8 pilots (32 ships):** the recorder checked 12 points, with 0 failed, 0 missing, 0 refused and 0 lost; the newest point was 2 ticks old; the check took at most 33 ms.
+  - **Same run, the old journal path:** the tick got slower, from 139–166 ms in build 60 to a median of 275 ms (2.7 ticks/s). The cause is `jCommandCompleteMs` at 118 ms: `coordinator.js` marks each command COMPLETED with its own autocommit, and `coordinator.sqlite` uses `synchronous=FULL`, so every command costs one full disk sync. Pilots send at a fixed rate (5 per second each), so slower ticks carry more commands each, which makes ticks slower still. That is a feedback loop.
+  - **Load ladder, 72 ships:** 140 ms against 95 ms in build 60. The ladder has no recorder in it, and the CPU stages are unchanged (validate 25 ms, calculate 24 ms), but every disk-sync stage roughly doubled. So the disk was slower during these runs; the recorder code did not cause it.
+  - **Fix:** put the per-command COMPLETED updates in one transaction (one sync per tick). This goes into the R2 build. R3 then removes these per-tick commits entirely.
