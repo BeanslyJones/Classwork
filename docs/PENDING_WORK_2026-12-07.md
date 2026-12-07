@@ -478,3 +478,23 @@ Both tools stopped at their first step: the server is already over budget there.
     - hash only commands and cursors, not the ghost arrays;
     - stop the repeated full copies of frames: `JSON.parse(JSON.stringify(frame))` in the worker, `structuredClone` in `guarded`, and `fastClone` in the conductor;
     - longer term, MassDrift-style ghost exchange directly between workers.
+
+## MassDrift alignment: the conductor becomes a clock (owner direction 2026-12-07; design only, not started)
+- Owner: "do it exactly how mass drift does it". Design: `docs/MASSDRIFT_ALIGNMENT_DESIGN_2026-12-07.md`, built from the three original transcripts. Every MassDrift claim is cited with its timestamp; our own choices are marked.
+- Steps M1–M6:
+  - **M1:** conductor as clock, workers swap slices directly, gateway reads the slices;
+  - **M2:** input stream and stateless validators;
+  - **M3:** virtual shards and a coordinator;
+  - **M4:** recovery stream and per-worker takeover;
+  - **M5:** ledger fed from the workers (R4 folded in), plus service tracking;
+  - **M6:** crash tests with the owner.
+  - Visibility and collision pods come later.
+- Waiting on owner decisions (section 4 of the design):
+  1. recovery slices every tick, last 8, or the earlier 1 per second, last 5;
+  2. per-worker takeover;
+  3. shard count (72?);
+  4. intents on per-shard NATS subjects;
+  5. turn on JetStream;
+  6. keep the 75 ms tick;
+  7. when to build the visibility and collision pods.
+- This supersedes the separate R4 plan: its ledger part becomes M5.

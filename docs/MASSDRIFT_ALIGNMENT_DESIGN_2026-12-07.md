@@ -1,0 +1,150 @@
+# MassDrift alignment: the conductor becomes a clock (design, 2026-12-07)
+
+Status: **design only, no code.** Owner direction (2026-12-07): "do it exactly how mass drift does it".
+
+Sources: the three original MassDrift transcripts the owner supplied (`MassDrift_Three_Original_Transcripts.zip`, 2026-11-23) and the fan-out video summary (2026-12-02). They are cited below as:
+- **T1:** "Why (and how) I'm building an MMO for 16,000 player battles";
+- **T2:** "Why (and how) my MMO uses a two-phase tick";
+- **T3:** "How I'm using NATS to build an MMO for 16,000 player battles".
+
+Times are the video timestamps. **The transcripts are not a specification.** Where they are silent, this doc says so and marks the choice as ours.
+
+## 1. What MassDrift does (from the transcripts)
+
+| Part | What the source says |
+| :--- | :--- |
+| **Conductor** | "a conductor that's going to tell all of the other services when a tick starts and wait for them to acknowledge that it's completed before progressing to the next tick" (T3 1:07). It publishes on the subject `combat.sync.tick` and every pod subscribes. Pods acknowledge on `combat.sync.ack.<pod>`, for example `combat.sync.ack.collision.1`, and the conductor subscribes with a wildcard, so pods can come and go (T3 5:30–6:18). **That is all it does.** |
+| **Coordinator** (separate from the conductor) | "a dedicated coordinator that's going to help spin all of this up and help to maintain and manage the load on the system and the configuration" (T3 1:07). It allocates shards to pods and moves them while running (T3 1:39–2:26). |
+| **Virtual shards** | Players are allocated to virtual shards (72 in the example). Shards, not players, are given to worker replicas. One pod can hold all shards; more replicas divide them. Shards can move between pods while the game runs, also for live upgrades (T1 2:48, T3 1:30–2:41). |
+| **Gateways** | Hold the client connections, "a few hundred players each" (T1 3:46). They publish raw inputs, fan state out to clients, and are scaled horizontally (T2 17:15). |
+| **Inputs** | Client → gateway → JetStream stream **`raw inputs`** → durable pull consumer **`combat validator`** → any validator replica. The validators are stateless and have no shards; if one dies, the message goes to another (T3 10:31–11:27). Validators check the inputs ("can you actually activate your rail guns? Are they off cool down?") as a first pass; the workers check again (T2 6:48). They then pass each input "to either the worker or to Valky", where intents are stored "for now" as shared memory any worker can read (T2 7:10, T3 11:27). A worker can subscribe to its own shard's input subject (T3 6:44). |
+| **Workers** | Own the players of their shards: movement, weapons, damage (T1 4:02, T3 0:47). |
+| **Two-phase tick** | **APPLY:** apply everything from the previous tick to the players this worker owns: claimed hits, damage, cross-worker changes, collision impulses. Fixed order rules, for example "first settle all the hit claims, then apply all the damage, then announce all the kills" (T2 3:52, 6:14). **CALCULATE:** inputs, movement (keeping each ship's start and end position for the tick, against tunnelling), weapons fire and hits against its own players. It writes nothing shared during calculate: writes are made at the end or buffered (T2 4:02, 7:21). |
+| **Swap** | "we will actually share our version of the game, our slice of the game state and we'll swap that with all the other workers so everyone has a complete picture". Worker 0 writes only slice 0 and reads slice 1. After the halfway point everything is read-only: "no tearing and no lock contention" (T2 4:16–5:29). |
+| **Cross-worker changes** | Buffered and sent "to the worker that is responsible for those players", which applies them in its next APPLY (T2 4:30). Damage to another worker's ship lands one tick late (T2 5:29). |
+| **Rail guns** | Every worker knows every slug and tests it against its own players, recording the distance from the shooter. The next tick, the hit claims are exchanged and the **closest claim wins**; the other workers drop theirs. This is "defender authority" (T2 8:03–9:57). |
+| **Torpedoes** | The launching worker owns the salvo and shares its position every tick. A defender's worker announces point defence. The salvo's owner resolves hits on its own salvo, then broadcasts the losses and the detonation. Area damage is applied in APPLY (T2 10:22–11:44). |
+| **Collision pods** | Subscribe to the worker slices. They have no two-phase tick, so they can use the whole tick window. They send impulses to the owning workers, which apply them during CALCULATE (T2 12:08–13:36). |
+| **Visibility pods** | Each pod checks a subset of ship pairs, chosen by an ID-parity rule: if the sum of the two IDs is odd, the smaller ID resolves; if even, the larger. They produce a visibility bitmap per player and send partial bitmaps as soon as they can; workers merge them. The server never sends a ship's position to a player who cannot see it (T1 7:30, T2 14:10–16:24). |
+| **Live updates and recovery** | When a worker completes its work, it publishes its live update on a core NATS subject "and simultaneously writes to this combat recovery stream which is going to store the most recent eight slices from every single worker" (T3 13:34). |
+| **Worker failure** | The conductor sees a worker not acknowledging and, after a timeout, tells another worker to take over its shards. That worker "read[s] the latest committed state from that recovery stream". The simulation slows down while this happens (players "flash for a single tick"). The shards move back after the restarted worker has been up for a while (150 ticks, or about a minute) (T3 14:10–15:57). Planned: warm spare workers (T3 3:21). |
+| **Lost messages** | Live positions are core NATS: missing a tick is fine. Inputs are durable in JetStream (T3 10:03–10:16). |
+| **Bus** | NATS core plus JetStream. Subjects with wildcards, so no pod needs a list of other pods (T3 5:06–7:27). Pods can be pinned to CPU cores (T3 3:38). |
+| **Tick** | 400 ms (T3 10:03). |
+| **Fan-out** | Relative 21-bit coordinates and bit-packing at the gateways (fan-out summary). **Shelved by the owner** (pending work, section L). |
+
+**What the transcripts do not cover:**
+- message formats;
+- the exact acknowledgement rule;
+- how the halfway barrier is signalled;
+- what "committed" state means for the recovery stream;
+- an economy, ledger or anything that must never be duplicated;
+- weather;
+- how a recovered worker catches up on the ticks after its last slice.
+
+The choices for these are marked **(ours)** below.
+
+## 2. Where our game differs today
+
+| MassDrift | Ours (build 63) |
+| :--- | :--- |
+| The conductor only starts ticks and collects acknowledgements | The conductor runs the whole tick: it builds each worker's input, including the ghost list of every other worker's ships, hashes it, sends APPLY then CALCULATE as requests, merges all frames, copies the result and publishes one frame |
+| Workers swap slices directly on the bus | Slices go worker → conductor → worker (as ghosts in the next input) |
+| Gateways subscribe to the worker slices | The gateway gets one merged frame from the conductor |
+| Inputs: gateway → `raw inputs` stream → stateless validators → worker's shard | Inputs: gateway → conductor intake → conductor puts them into each worker's input |
+| Virtual shards (for example 72), allocated to workers by a coordinator, movable | Ships are fixed to a worker by pilot (`pilot % AMANN_WORKERS`) |
+| Recovery stream: last 8 slices per worker, written every tick | Recorder: 1 restore point per second, 5 kept (owner decision 2026-12-07) |
+| A dead worker's shards move to a live worker; the others carry on | Any failure restores **every** worker from the recorder |
+| Collision and visibility pods | No collision service; every player receives every ship |
+
+## 3. Target layout (exactly as MassDrift, plus our additions)
+
+```
+clients ─► GATEWAYS ─► JetStream "raw inputs" ─► VALIDATORS (stateless, any replica)
+   ▲                                                │ per-shard input subjects
+   │ state at end of each tick                      ▼
+   └──── GATEWAYS ◄── worker slices ── WORKERS (own their shards: APPLY → CALCULATE → swap)
+                          │   ▲  slices + claims          │ value effects (ours)
+                          ▼   │                           ▼
+            COLLISION pods, VISIBILITY pods          LEDGER (ours, fsync, keyed)
+                          │
+   CONDUCTOR: combat.sync.tick ──► all pods ──► combat.sync.ack.<pod>.<n>
+   COORDINATOR: start-up, shard → pod allocation, configuration, moving shards
+   recovery stream: last N slices per worker (JetStream)
+```
+
+### 3.1 Subjects
+All subjects are under our `NATS_PREFIX`. MassDrift names are used where the source gives them; the others are **(ours)**.
+
+| Subject or stream | Published by | Read by |
+| :--- | :--- | :--- |
+| `combat.sync.tick` | conductor: `{tick, phase}` | every pod |
+| `combat.sync.ack.<pod>.<n>` | each pod when done | conductor (wildcard `combat.sync.ack.>`) |
+| `raw.inputs` (JetStream stream), consumer `combat.validator` | gateways | validators |
+| `combat.input.<shard>` (ours; MassDrift uses Valkey "for now" or a per-shard subject) | validators | the worker that owns that shard |
+| `combat.slice.<worker>` | each worker at the end of CALCULATE | other workers, gateways, collision and visibility pods |
+| `combat.claims.<worker>` | each worker: hit claims and cross-worker changes | the workers that own the targets |
+| `combat.impulse.<shard>` | collision pods | owning worker |
+| `combat.vis.<pod>` | visibility pods: partial bitmaps | workers and gateways |
+| `combat.recovery` (JetStream stream, last N per worker) | each worker, at the same time as its live slice | the worker taking over shards |
+| `combat.ledger.*` (ours) | workers: value effects | ledger |
+
+### 3.2 The tick (ours where marked)
+1. The conductor publishes `combat.sync.tick {tick:N, phase:'apply'}`.
+2. **APPLY:** each worker applies, in a fixed order, the claims and changes for its shards from tick N-1: settle hit claims, apply damage, announce kills, then collision impulses and validated inputs. It acknowledges `apply`.
+3. When every worker has acknowledged, the conductor publishes `{tick:N, phase:'calculate'}`. This is the halfway point; from here everything is read-only. **(ours:** the transcripts do not say how the halfway point is signalled; a second conductor message is the simplest form consistent with "the conductor tells them when to start and waits for acks".)
+4. **CALCULATE:** each worker reads the other workers' slices from tick N-1 as read-only ghosts and calculates for its own players. It then publishes its slice for tick N, its claims, and its recovery slice, and acknowledges `calculate`.
+5. Collision and visibility pods run on the slices during the whole tick window and acknowledge.
+6. When every acknowledgement is in, tick N is done. The conductor waits for the tick timer and starts N+1.
+
+### 3.3 Our additions (MassDrift is silent; owner rules apply)
+- **Ledger (ours):** value effects go from the workers straight to the ledger (the cargo store, extended). Each effect has a unique key built from things that do not change on replay. The ledger fsyncs every transaction and refuses keys it has already applied.
+  - A worker acknowledges CALCULATE only after the ledger has accepted that tick's effects, so value is durable before the tick counts as done.
+  - This replaces the journal's two-phase path. It is the R4 idea, now without the conductor in the middle.
+- **Epoch fencing (ours, kept from R1–R3):** every message carries the authority epoch, and the ledger and the recovery readers refuse older epochs.
+- **Weather (owner directive):** weather services move the weather and workers sample it for their own ships. There is no change to the weather design.
+- **Replay input log:** the `raw inputs` stream (plus the validated per-shard subjects) is the input log for deterministic replay. The recorder's input log is no longer needed.
+
+## 4. Decisions needed from the owner
+These are places where "exactly MassDrift" conflicts with an earlier decision, or where the source leaves a choice.
+
+1. **Recovery data:**
+   - MassDrift writes a slice **every tick** and keeps the **last 8 per worker**. On 2026-12-07 you chose 1 restore point per second, keeping 5.
+   - In MassDrift the recovery slice is the same data as the live swap slice, so it costs one extra stream write and no extra work. Our full checkpoint (RNG state, projectile pool, timers) is bigger than a swap slice.
+   - **Option A (exact):** recovery slice every tick, last 8, as small as the swap slice plus the hidden state needed to continue.
+   - **Option B:** keep your 1 per second, last 5.
+   - Recommendation: **A**, because it is what makes per-worker takeover work. With B, a takeover loses up to a second for that worker's players only.
+2. **Failure handling:**
+   - MassDrift moves only the dead worker's shards to a live worker and slows the simulation while it does. Today we restore every worker.
+   - The MassDrift way needs virtual shards (decision 3). Recommendation: **the MassDrift way.**
+3. **Virtual shards:**
+   - How many? MassDrift uses 72.
+   - Ships are allocated by player, so a player's whole fleet stays in one shard. A setting such as `AMANN_SHARDS`, default 72, fits the modular rule: 2 workers hold 36 shards each.
+4. **Intents store:** MassDrift uses Valkey "for now". Options:
+   - **(a)** per-shard NATS subjects, which the source also describes;
+   - **(b)** JetStream key-value, which is built into the NATS we already ship.
+   - Recommendation: **(a)**, with no new software.
+5. **JetStream:** our `nats-server.exe` must start with JetStream on (`-js`, with a storage folder). It is the same program, with no new download.
+6. **Tick length:** MassDrift is 400 ms. We keep 75 ms.
+7. **Collision and visibility pods:** these are new game features (ships do not physically collide today, and every player sees every ship).
+   - Recommendation: build the visibility pods after the core change. They also cut bandwidth, because the server stops sending ships a player cannot see.
+   - Build collision pods only when ship collisions are wanted in the game.
+
+## 5. Build steps (each behind a setting; the build 63 path stays until M6 passes)
+
+| Step | What | Done when |
+| :--- | :--- | :--- |
+| **M1** | **Conductor as clock.** `combat.sync.tick` and `combat.sync.ack.*`. Workers subscribe to ticks, swap slices directly, and send claims to the owning worker. The conductor stops building inputs, hashing and merging frames. The gateway subscribes to the worker slices and assembles what each client gets. | The ladder and virtual players run with the conductor doing only timing; the tick cost no longer grows on the conductor with ship count. |
+| **M2** | **Inputs.** Gateway → `raw.inputs` stream → validator service (stateless, any number) → `combat.input.<shard>`. Command intake leaves the conductor. | Commands survive a validator restart; a second validator can be added while running. |
+| **M3** | **Virtual shards and the coordinator.** `AMANN_SHARDS`, the shard → worker map, the coordinator service, and moving shards while running. | Shards can be moved between the 2 workers during play with no visible jump. |
+| **M4** | **Recovery stream and takeover.** Workers write recovery slices (decision 1). The conductor detects a silent worker, and the coordinator moves its shards to a live worker, which reads the recovery stream. The simulation slows, then catches up. The shards move back after the restarted worker has been up for 150 ticks. | Killing a worker in play behaves as in the MassDrift demo (T3 14:44): a slowdown and a one-tick flash, then play continues. |
+| **M5** | **Ledger from workers** (R4 merged in): keyed effects, epoch fencing, acknowledge after the ledger accepts, and mining settled through the ledger. Plus service tracking: each pod's acknowledgement time per tick gives a per-service health table for free. | No value is duplicated or lost in the crash tests; the performance panel shows every pod. |
+| **M6** | **Crash tests with the owner**, then remove the old path. | Owner signs off. |
+| later | Visibility pods, then collision pods if wanted. The fan-out compression stays shelved (section L). | |
+
+## 6. Risks
+- **This is a rewrite of the tick**, not a tweak. `coordinator.js`, the worker host, the gateway and intake all change, and the existing tests of the conductor-driven tick will not apply to the new path. Each step keeps the old path behind a setting until M6.
+- **Every step after M1 needs a fresh data folder.**
+- **Determinism and replay are still unproven** (weather and cross-shard claims are open, as before). MassDrift does not claim replay.
+- **Catching up after a takeover:** the transcripts do not say how a worker that takes over from a slice catches up on the ticks after it. With per-tick slices (decision 1A) the gap is at most one tick.
+- **CPU:** all of this runs on one 8-core PC for now. MassDrift pins pods to cores (T3 3:38). We can do the same with a setting once there are more pods than cores.
