@@ -254,3 +254,12 @@ The roster is fixed per world and checked by checkpoints. The recommended approa
 - **Server tick cost (K0):** a second report (16 minutes, 13,000 ticks) shows the cost is not growing: 32–71 ms of the 75 ms per tick. Checkpoint validation takes 8–24 ms, and the save written every tick is about 70 KB (about 0.9 MB/s of disk writes). To try: validate every Nth checkpoint, and save per-tick changes rather than a full copy.
 - **Boarding on its own sub-bus:** see `STATIONS_IN_BATTLE_DESIGN_2026-12-07.md` section 10 (revised after the EGM review).
 - **MassDrift bandwidth plan:** shelved (section L).
+
+## Build 57: detail timing (2026-12-07, done and zipped as `Amann_Mini_MMO_V1_Master_57.zip`)
+This is step P0 of the engineering handoff: measurement only.
+- **What changed:** only `circular/coordinator.js`, plus the changelog and decision log entries.
+- **Timers added:** finer timers for the checkpoint check, the restore (gunzip, deserialize, the projectile pool, the rest), the journal steps and the proposal write. All of them appear in the performance export.
+- **Switch:** `AMANN_DETAIL_TIMING=0` turns them off.
+- **Not tested here, at the owner's request:** only a syntax check was run.
+- **Next, owner:** a 2-minute Windows run with these timers. If wanted, a second run with the NATS monitor V3.1 trace on. Send the performance JSON.
+- **Renumbered:** the interior view is now build 58, and buying ships and hangar placement is now build 59.
