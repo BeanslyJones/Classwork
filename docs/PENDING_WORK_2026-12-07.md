@@ -457,3 +457,24 @@ Both tools stopped at their first step: the server is already over budget there.
 - **Owner question: track the other services where they run?** Proposed as part of R4:
   - a `services` section in `sim.perf` and in the performance panel, with one row per service: conductor, each worker, recorder, cargo store and NATS. Each row shows whether it is running, its process id, its heartbeat age, its own timings and its restarts;
   - value-tick numbers: how many ticks moved value, and the journal + cargo time on those ticks only. Today these are averaged over all ticks or left out.
+- **Owner's build 63 runs (2026-12-07 23:42–23:46):**
+  - **Load ladder (first run):**
+
+    | Ships | Median | p95 | Ticks/s | Result |
+    | :--- | :--- | :--- | :--- | :--- |
+    | 72 | 31 ms (build 62: 61) | 45 ms | 13.33 | pass |
+    | 144 | 55 ms | 73.5 ms | 13.33 | **pass, first time** |
+    | 288 | 104 ms | 133 ms | 9 | stop |
+
+    At 288 ships the largest stages are worker calculate 43 ms + apply 27 ms (the ladder runs the workers one after another, in one process), frame copy for publishing 16.5 ms, and input hashing 11.8 ms. The sim step itself is 0.6 ms per worker. **Remaining cost is copying and hashing data (ghosts, frames), not physics or disk.**
+  - **Load ladder (second run):** 72 ships, p95 200 ms, max 936 ms. Most likely it overlapped the virtual-LAN run: the end times are 1.5 minutes apart and each step lasts 60 s.
+  - **Virtual LAN, 8 pilots (32 ships):**
+    - median tick 41 ms (build 62: 101), p95 106 ms, 13.31 ticks/s; clients 12.2 frames/s (was 7.7);
+    - the recorder checked 55 points, with 0 failed, 0 missing, 0 refused;
+    - value ticks (mining) still show cargo prepare 7 ms + delivery 5.6 ms as medians.
+- **Next options:**
+  - **R4:** settle mining per restore point, the restore-point age warning, and service tracking.
+  - **Copy and hash pass:**
+    - hash only commands and cursors, not the ghost arrays;
+    - stop the repeated full copies of frames: `JSON.parse(JSON.stringify(frame))` in the worker, `structuredClone` in `guarded`, and `fastClone` in the conductor;
+    - longer term, MassDrift-style ghost exchange directly between workers.
