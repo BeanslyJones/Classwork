@@ -53,7 +53,7 @@ Defaults from build 39 that still stand:
 - Crew interiors apply to new worlds only.
 - The owner grants stations and can take them back.
 
-Still open: Security and Hangar have no station part in the catalogue. Do they get new station parts, or use existing ones?
+Answered 2026-12-07: Security and Hangar get their own new station parts. Sensors use the existing command station, Weapons the gunner station, and Engineering the engineering station.
 
 ## 3. Open tasks
 
