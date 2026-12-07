@@ -184,3 +184,15 @@ Two long-standing failures were stale tests, not game bugs:
 - **Performance overlay test.** Its sandbox was missing newer graphics settings.
 
 All 179 non-live combat tests now pass.
+
+## Build 47: tidy-up and checks (2026-12-07)
+
+- The ship builder's "In battle" line now sits on its own compact row.
+- Checked in the browser: in the hull library sandbox you can lay tiles, board, walk and take the helm.
+- All test folders pass: 179 non-live combat tests and 111 others.
+
+## Waiting on the owner
+
+1. **Walking during battle, and station bonuses in battle.** Today, walking and holding a station happen only while docked, on the player's own screen. Making them count in battle needs server-side leases, plus a rule for what holding a station means while a player commands a fleet.
+2. **Crew count and crew death.** Should the number of crew be visible? Can crew have their own fleet while crewing? Where do crew go when they die?
+3. **Battle-scale weather (from build 38).** Should the whole arena take its landing site's radiation, or should battles get finer weather of their own?
