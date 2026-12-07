@@ -4,7 +4,8 @@ This document lists all the work still open on the Mini MMO, so it can be review
 - the owner's new crew and station rules (given 2026-12-07);
 - the open items from the polish audit;
 - the weather plan;
-- the persistence decisions.
+- the persistence decisions;
+- the known errors and bugs.
 
 Related documents:
 - [Crew walking and stations, builds 39 to 47](CREW_WALKING_AND_STATIONS_2026-12-07.md)
@@ -131,6 +132,32 @@ Each task names its outcome and how to tell it is done.
 ### J. Smaller follow-ups
 - **J1. Crew repair reach (build 45) is display only.** Decide whether unreachable parts cost more to repair or cannot be repaired in the field.
 - **J2. Heat and power from the layout do not reach battle yet.**
+
+### K. Known errors and bugs
+None of these stops the current tests from passing. Each one is either a real fault or something never checked.
+
+**Faults seen:**
+- **K1. Proposal write spikes.** Proposal writes have a p95 of 33 ms, against about 18 ms for validate plus calculate. The suspected cause is the write-ahead log flush. Source: the 2026-11-29 baseline.
+- **K2. The 1,000-ship benchmark in `03-architecture/bench.js` times out.** It was set aside and never fixed. Source: HANDOFF, known issues.
+- **K3. The first `hello` message has no seed or mode.** Settings reach a screen only after something changes. This is harmless today. Source: HANDOFF.
+- **K4. The monitoring dashboard is broken.** The owner rated this low priority.
+- **K5. A one-time 81 ms fit spike at startup.** The first full fit for 1,000 ships runs in one tick. After that, staggering keeps it to 0.3 ms per tick.
+- **K6. One walk-view browser run crashed once.** It was never reproduced or explained.
+
+**Weak spots in what is built:**
+- **K7. Moving a part or tile on a real ship is not atomic.** It is a remove followed by a place. If the place fails, the item is gone until the player retries.
+- **K8. Crew state lives only in the browser.** Station leases and walking positions are lost on a page refresh. Task B2 fixes this.
+- **K9. A buried hatch can be placed.** The ship builder only shows a warning.
+- **K10. Battle radiation is uniform,** and the front danger meter does not act on ships yet. Tasks F1 and G2 fix this.
+- **K11. Orbital Command opened on its own falls back to local weather** instead of the world's weather.
+- **K12. Fights are slow:** about 1 kill per side every 30 to 45 seconds. The carrier economy numbers are first guesses. Source: HANDOFF.
+
+**Never verified:**
+- **K13.** Windows end to end with the real NATS broker under the current build.
+- **K14.** Extraction and sale with the economy turned on.
+- **K15.** Crash and power-loss tests (task I2).
+- **K16.** Long idle-in-station runs.
+- **K17.** The 2 live test files (`diagnostics-live`, `geographic-weather-live`) were not run for builds 39 to 47, because they need a broker.
 
 ## Detailed Implementation Plan
 
