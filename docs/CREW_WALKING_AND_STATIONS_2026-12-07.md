@@ -146,3 +146,8 @@ Both are kept between 0.5 and 1.6. They are worked out only when a ship's instal
 **Still to do:**
 - Crew station bonuses (build 39) don't reach battle yet; crew walk only while docked.
 - Heat, power and armour from the layout don't reach battle yet.
+
+## Build 42: hatches on the hull skin; a walkable starter ship (2026-12-07)
+
+- **Hatches on the skin.** A hatch or airlock leads outside only from the hull skin, a cell that touches open space. A hatch buried inside the hull is just floor. When a ship has no working way out, the Walk aboard panel says why.
+- **A walkable starter ship.** The starter dropship now comes with an interior: an EVA hatch on the skin, a corridor to the pilot seat, an engineering station, a suit locker and an armory. New players can walk aboard from the start. The starter's recharge bay, battery and repair bay still place themselves around the interior.
