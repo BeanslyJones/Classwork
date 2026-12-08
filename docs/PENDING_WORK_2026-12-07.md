@@ -498,3 +498,12 @@ Both tools stopped at their first step: the server is already over budget there.
   6. keep the 75 ms tick;
   7. when to build the visibility and collision pods.
 - This supersedes the separate R4 plan: its ledger part becomes M5.
+- **Owner answers (2026-12-08):**
+  - recovery: every tick, last 8 per worker;
+  - when a worker dies, move only its shards;
+  - shards as a setting;
+  - JetStream on;
+  - 75 ms tick;
+  - no collision pods; visibility pods become step M7.
+  - Decision 4 (where inputs wait) is still open: the benefit was explained in design section 4b.
+  - New rule: all new performance screens link up with the existing ones.

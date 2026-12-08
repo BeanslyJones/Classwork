@@ -130,6 +130,39 @@ These are places where "exactly MassDrift" conflicts with an earlier decision, o
    - Recommendation: build the visibility pods after the core change. They also cut bandwidth, because the server stops sending ships a player cannot see.
    - Build collision pods only when ship collisions are wanted in the game.
 
+## 4a. Owner answers (2026-12-08)
+| # | Answer |
+| :--- | :--- |
+| 1 | **MassDrift way:** a recovery slice every tick, last 8 kept per worker. This replaces "1 restore point per second, keep 5". |
+| 2 | **Yes:** only the dead worker's shards move. |
+| 3 | **Yes**, as a setting. A shard is **not** a ship number. It is a group of ships: each player's whole fleet goes into one shard (player number mod `AMANN_SHARDS`), and whole shards are handed to workers. See 4b. |
+| 4 | Owner asked what the benefit is; answer in 4b. Still open. |
+| 5 | **Yes:** JetStream on. |
+| 6 | **75 ms.** |
+| 7 | **No collision pods.** **Yes** to visibility pods. |
+| — | **New owner rule:** any new performance screens (per-service acknowledgement times, the shard map, the recovery stream, validators, visibility pods) must link up with the existing ones: the in-game performance panel, the virtual LAN and ladder reports, and the monitor. That means one navigation, the same run id and time base, and one export. |
+
+## 4b. Shards and the intents store, explained
+**Shards.** Think of shards as numbered boxes, for example 72.
+- Every player's ships go in one box, worked out from the player number, so a fleet never splits across workers.
+- Workers own boxes, not ships. With 2 workers each owns 36; with 3, each owns 24. Nothing in the code names a worker count, which keeps the modular rule.
+- Moving load, or taking over from a dead worker, means handing over boxes. Players stay in their box, so nothing about them changes when it moves.
+- The number of boxes should be well above the number of workers you could ever run, so the load can be split evenly. That is why MassDrift uses 72.
+
+**Intents store (decision 4).** This is where checked inputs wait for the worker that owns the ship.
+- **Per-shard subjects on the NATS we already run (recommended):**
+  - no new program to install or run on the PC;
+  - inputs travel by the same route as everything else;
+  - with JetStream on, the stream already keeps them durably;
+  - a worker that takes over a shard just subscribes to that shard's subject.
+- **Valkey (what MassDrift uses "for now"):**
+  - a separate in-memory database any worker can read at any time;
+  - the benefit is that a worker can look up the latest input of any ship whenever it wants, instead of receiving it as a message;
+  - the cost is one more server program on the PC, one more thing that can crash, and one more thing to restore after a crash.
+- **JetStream key-value:** the same look-up benefit as Valkey, built into the NATS we already ship, with no new program.
+
+Recommendation: per-shard subjects. Add JetStream key-value only if a worker ever needs to look up inputs it was not sent.
+
 ## 5. Build steps (each behind a setting; the build 63 path stays until M6 passes)
 
 | Step | What | Done when |
@@ -140,7 +173,8 @@ These are places where "exactly MassDrift" conflicts with an earlier decision, o
 | **M4** | **Recovery stream and takeover.** Workers write recovery slices (decision 1). The conductor detects a silent worker, and the coordinator moves its shards to a live worker, which reads the recovery stream. The simulation slows, then catches up. The shards move back after the restarted worker has been up for 150 ticks. | Killing a worker in play behaves as in the MassDrift demo (T3 14:44): a slowdown and a one-tick flash, then play continues. |
 | **M5** | **Ledger from workers** (R4 merged in): keyed effects, epoch fencing, acknowledge after the ledger accepts, and mining settled through the ledger. Plus service tracking: each pod's acknowledgement time per tick gives a per-service health table for free. | No value is duplicated or lost in the crash tests; the performance panel shows every pod. |
 | **M6** | **Crash tests with the owner**, then remove the old path. | Owner signs off. |
-| later | Visibility pods, then collision pods if wanted. The fan-out compression stays shelved (section L). | |
+| **M7** | **Visibility pods** (owner: yes). Pair-parity split, per-player bitmaps; gateways stop sending ships a player cannot see. | Clients receive only visible ships; the pod time shows in the linked performance screens. |
+| — | Collision pods: **not built** (owner 2026-12-08). The fan-out compression stays shelved (section L). | |
 
 ## 6. Risks
 - **This is a rewrite of the tick**, not a tweak. `coordinator.js`, the worker host, the gateway and intake all change, and the existing tests of the conductor-driven tick will not apply to the new path. Each step keeps the old path behind a setting until M6.
