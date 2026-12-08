@@ -238,7 +238,7 @@ The owner has bigger changes coming, so everything below is paused.
 - the owner's verdict on whether 30 Hz looks smooth enough (raise or lower `minResampleMs`);
 - ~~the CHANGELOG entry, the zip and the pack index~~ done.
 
-### Build 64: interior of owned ships at zoom (not started; first planned as build 57)
+### Build 65: interior of owned ships at zoom (not started; first planned as build 57)
 The plan is in the session plan file, section "Build 57". Key facts:
 - the layouts already reach the battle screen as `priv`;
 - `catalogue.js`, `layout.js` and `crew.js` are not loaded in `combat.html`;
@@ -246,7 +246,7 @@ The plan is in the session plan file, section "Build 57". Key facts:
 
 The walker is local-only, and its state is kept per ship and keyed by seat, so other crew and boarders can be added later.
 
-### Build 65: buy ships (carrier first), unlimited test money, hangar placement (design not started)
+### Build 66: buy ships (carrier first), unlimited test money, hangar placement (design not started)
 The roster is fixed per world and checked by checkpoints. The recommended approach is pre-reserved stored ship slots per pilot, plus `AMANN_TEST_CREDITS=unlimited`, plus hangar-bay placement by footprint.
 
 ### Other shelved items
@@ -507,3 +507,31 @@ Both tools stopped at their first step: the server is already over budget there.
   - no collision pods; visibility pods become step M7.
   - Decision 4 (where inputs wait) is still open: the benefit was explained in design section 4b.
   - New rule: all new performance screens link up with the existing ones.
+
+## Build 64 (M1): the conductor becomes a clock (2026-12-08, zipped as `Amann_Mini_MMO_V1_Master_64.zip`)
+- **What it is:** opt-in with `AMANN_TICK=clock`, or the new `START_MINI_MMO_CLOCK.bat` and `START_VIRTUAL_PLAYERS_CLOCK.bat`. The default is still the build 63 tick. Spec: design doc section 7.
+- **What it did:**
+  - the conductor publishes `combat.sync.tick` (apply, then calculate) and waits for the acks;
+  - workers build their own input from the other workers' slices and swap them directly;
+  - the gateway merges the slices (`slice-merge.js` is the only copy of the merge).
+- **New files** (in `prototypes/02-combat/circular/`): `tick-config.js`, `slice-merge.js`, `clock-worker.js`, `clock-conductor.js`.
+- **Changed files:** `coordinator.js` (`stepClock`, plus the shared helpers `valueTick` and `checkCalculated`), `runtime-host.js`, `worker-host.js`, `play-shard-conductor.js`, `server.js`, `tools/virtual-lan.cjs`, `tools/load-ladder.cjs`, `START_MINI_MMO.bat`.
+- **Unchanged:** no save fingerprint file changed, so a build 63 data folder loads. Backup: `scratchpad/egm_baseline/pre-m1/`.
+- **Checks:** `scratchpad/checks/m1check.cjs` passes in about 2 s.
+  - 40 ticks give identical frames and economy across the build 63 code, the new conductor mode and clock mode.
+  - The recorder verified 8 restore points with none failed.
+  - A silent worker was recovered with value conserved (600 = 600).
+  - The gateway's frames from slices equal its frames from `state.full`.
+  - Passes at 3 and 4 workers too.
+- **Not yet run:**
+  - on a real NATS server, as separate processes (the owner's test);
+  - with real gunfire, since the check injected the cross-worker hit claims.
+- **Known limits:**
+  - commands still go through the conductor (M2);
+  - the value path is still in the conductor (M5);
+  - recovery restores every worker (M4);
+  - the economy rides on every tick message;
+  - the load ladder always measures the conductor tick, because it runs in-process, so use virtual players for clock mode;
+  - `checkpoint.js` restore points require exactly 2 workers (pre-existing; modular-rule item);
+  - `gatewayMergeMs` is on the in-game panel only, not in `sim.perf`, so the virtual LAN and ladder reports don't carry it.
+- **Renumbered:** interior view is build 65, ship buying is build 66.

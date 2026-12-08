@@ -1,6 +1,6 @@
 # MassDrift alignment: the conductor becomes a clock (design, 2026-12-07)
 
-Status: **design only, no code.** Owner direction (2026-12-07): "do it exactly how mass drift does it".
+Status: **M1 built (build 64, opt-in with `AMANN_TICK=clock`); M2–M7 not started.** Owner direction (2026-12-07): "do it exactly how mass drift does it".
 
 Sources: the three original MassDrift transcripts the owner supplied (`MassDrift_Three_Original_Transcripts.zip`, 2026-11-23) and the fan-out video summary (2026-12-02). They are cited below as:
 - **T1:** "Why (and how) I'm building an MMO for 16,000 player battles";
