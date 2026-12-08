@@ -267,7 +267,7 @@ This applies to both the conductor tick (R3) and the clock tick, through the sha
 3. The tally is settled as one value transaction when any of these happens:
    - (a) the next tick is a restore point (`REC.isPoint(tick+1)`), so the settlement lands on the restore-point tick;
    - (b) the tick has any non-mine effect. Settle the tally first, as its own journal attempt, then the tick's other effects as a second attempt, with effects recomputed against the economy after the first commit. The cargo store requires the hold to be on the SURFACE for `mine` and checks exact revisions, so the tally must land before a dock or loss.
-   - (c) before a recovery or shutdown, if possible. Otherwise the tally is lost: up to about 1 s of mining, as the owner accepted.
+   - (c) **As built, after review:** on a recovery or shutdown the tally is **dropped**, never settled. A restart rewinds ships to the newest restore point, so settling would let the same ore be mined twice. Up to about 1 s of mining is lost, as the owner accepted.
 4. **Settlement effects:** one `mine` effect per tally entry, with `requested` equal to the sum and the current `crystalRevision` and `holdRevision` from `world.economy`.
    - Order and number them exactly as `mining.effects` does: sort by `shipUid`, then a per-`workerId` ordinal, then `effectId = P.hid('fx', [roundId, tick, attemptSeq, workerId, ordinal])`.
    - The cargo store already clamps each grant to the crystal's stock and the hold's free space.

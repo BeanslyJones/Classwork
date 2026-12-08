@@ -238,7 +238,7 @@ The owner has bigger changes coming, so everything below is paused.
 - the owner's verdict on whether 30 Hz looks smooth enough (raise or lower `minResampleMs`);
 - ~~the CHANGELOG entry, the zip and the pack index~~ done.
 
-### Build 65: interior of owned ships at zoom (not started; first planned as build 57)
+### Build 66: interior of owned ships at zoom (not started; first planned as build 57)
 The plan is in the session plan file, section "Build 57". Key facts:
 - the layouts already reach the battle screen as `priv`;
 - `catalogue.js`, `layout.js` and `crew.js` are not loaded in `combat.html`;
@@ -246,7 +246,7 @@ The plan is in the session plan file, section "Build 57". Key facts:
 
 The walker is local-only, and its state is kept per ship and keyed by seat, so other crew and boarders can be added later.
 
-### Build 66: buy ships (carrier first), unlimited test money, hangar placement (design not started)
+### Build 67: buy ships (carrier first), unlimited test money, hangar placement (design not started)
 The roster is fixed per world and checked by checkpoints. The recommended approach is pre-reserved stored ship slots per pilot, plus `AMANN_TEST_CREDITS=unlimited`, plus hangar-bay placement by footprint.
 
 ### Other shelved items
@@ -551,3 +551,15 @@ Both tools stopped at their first step: the server is already over budget there.
     1. A value-tick counter and the cost per value tick in `sim.perf`, in both modes.
     2. The gateway stops waiting for the economy: mining beams go on the worker slices, and the economy presentation is attached when it arrives.
     3. Take the value path off the tick: M5, or settle mining once per restore point (the R4 idea), which needs an owner decision.
+
+## Build 65: mining settles once a second (owner chose option b, 2026-12-08; zipped as `Amann_Mini_MMO_V1_Master_65.zip`)
+- **Spec:** design doc section 8.
+- **Setting:** `AMANN_SETTLE=point`, the default, or `tick` for build 64's behaviour. It applies to both tick modes.
+- **Changed files:** `coordinator.js` (`valueTickPoint`, `settleTally`, `commitTx`), `clock-worker.js`, `runtime-host.js`, `play-shard-conductor.js`, `server.js`, `tools/virtual-lan.cjs`, `tools/load-ladder.cjs`.
+- **New file:** `circular/settle-config.js`. No save fingerprint file changed. Backup: `scratchpad/egm_baseline/pre-65/`.
+- **Review fix (main session):** the agent's version settled the waiting tally during recovery and at shutdown. A restart rewinds ships to the restore point, so that could pay for the same ore twice. Recovery and shutdown now drop the tally, and the count goes into `miningDropped`.
+- **Checks:** `scratchpad/checks/m65check.cjs` passes in about 8 s, and `m1check` still passes with `AMANN_SETTLE=tick`.
+  - In the 60-tick scripted run, cargo saves fell from 35 to 13.
+  - Clamping (a full hold or an empty crystal) and the 128-effect split were not exercised.
+- **Pre-existing duplication edge, unchanged:** a crash between a settlement and the recorder verifying that restore point can let up to about a second of mining happen twice.
+- **Renumbered:** interior view is build 66, ship buying is build 67.
