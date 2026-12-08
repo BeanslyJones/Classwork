@@ -195,3 +195,61 @@ Recommendation: per-shard subjects. Add JetStream key-value only if a worker eve
 - **Determinism and replay are still unproven** (weather and cross-shard claims are open, as before). MassDrift does not claim replay.
 - **Catching up after a takeover:** the transcripts do not say how a worker that takes over from a slice catches up on the ticks after it. With per-tick slices (decision 1A) the gap is at most one tick.
 - **CPU:** all of this runs on one 8-core PC for now. MassDrift pins pods to cores (T3 3:38). We can do the same with a setting once there are more pods than cores.
+
+## 7. M1 build spec (2026-12-08, owner said "go")
+**Setting:** `AMANN_TICK=clock|conductor`, default `conductor` (build 63 path, unchanged).
+- `clock` needs durable mode and `AMANN_RECORDER=on`. Start-up refuses any other combination with a clear message.
+- In M1, "worker" still means a battle worker process (`AMANN_WORKERS`). Virtual shards come in M3.
+
+### What the conductor does per tick N in `clock` mode
+1. Takes the commands waiting in intake. Intake stays in the conductor until M2.
+2. Publishes `combat.sync.tick` with `{epoch, roundId, tick:N, phase:'apply', seats, economy, commands}`.
+   - `commands` rides on the tick message only until M2 moves inputs to `combat.input.<shard>`.
+   - Each worker keeps only the commands for ships it owns.
+3. Waits for an `apply` ack from every worker on `combat.sync.ack.worker.<w>`, then publishes `{tick:N, phase:'calculate'}`. Then waits for every `calculate` ack.
+   - A timeout (`AMANN_ACK_TIMEOUT_MS`, default 2000) or an ack with an error means the tick failed.
+   - On failure the conductor runs today's recovery: it restores every worker from the recorder. Per-worker takeover is M4.
+4. **Value path (temporary, until M5):** the conductor reads the workers' slices for tick N, like any other reader, and computes mining effects from them.
+   - If there are effects, it runs today's R3 journal and cargo two-phase path and updates the economy, which goes out on the next tick message.
+   - Ticks with no value effects do no disk work.
+5. **Recorder:** sends the tick record with `global` (the owners from all slices, sorted by id) and `deferred` (claims with a target, from all slices), plus the input and checkpoint hashes reported in the acks. The record has the same shape as today.
+6. Publishes `combat.economy` `{tick, mining presentation}` when the economy changes, and `sim.perf` with the new stage keys.
+7. **No longer done:**
+   - building or hashing each worker's input;
+   - merging frames;
+   - cloning the frame;
+   - publishing `state.full`.
+
+### What each worker does (new `circular/clock-worker.js`, wrapping `worker-runtime.js`, which itself is unchanged)
+- **On `apply` for tick N:** builds its own input locally.
+  - `ghosts`: the other workers' `owners` from their tick N-1 slices.
+  - `hits`: the claims from every N-1 slice whose target this worker owns.
+  - `commands`: those for its own ships.
+  - `economy`, `seats` and `init` (settings at tick 0) come from the tick message.
+  - If a needed slice from N-1 has not arrived yet, it waits for it, up to the ack timeout. Messages on different connections are not ordered.
+  - It then calls `runtime.apply`, publishes `combat.applied.<w>` `{tick, owners}`, and acks.
+- **On `calculate`:**
+  - waits for the other workers' `combat.applied.*` messages for tick N, which become the deployment ghosts, as `calculationGhosts` does today;
+  - calls `runtime.calculate` then `runtime.finalize`;
+  - publishes its slice on `combat.slice.<w>`: the frame parts (owners, units, proj, projIdx, head, mining, deployment, claims, stepMs, thinkMs), `tick` and `inputHash`;
+  - on restore-point ticks, offers the checkpoint to the recorder as today, and puts its `dataHash` in the ack;
+  - acks with its own apply and calculate times.
+- Attempt keys come from the tick message: `{epoch, roundId, tick, attemptSeq: tick+1}`. A failed tick is never retried; recovery restores instead.
+
+### Gateway (`server.js`)
+A new `circular/slice-merge.js` holds the frame merge, moved out of `coordinator.js` with identical output. That covers `head.held` per pilot, the deployment ships and skills, events, units, proj and projIdx.
+
+In `clock` mode the gateway subscribes to `combat.slice.*`. When all `AMANN_WORKERS` slices of tick N are in, it merges them, attaches the latest `combat.economy` presentation, and feeds the result into the same code path `state.full` uses today. The client cannot tell the difference.
+
+### Performance screens (owner rule: they all link up)
+The new numbers go into the existing `sim.perf` message, so the in-game panel, the virtual LAN report, the ladder report and the export pick them up with no new screen:
+- `clockApplyWaitMs`, `clockCalculateWaitMs`, `valueMs`, `recorderMs`;
+- per worker: `worker<w>ApplyMs`, `worker<w>CalculateMs`, `worker<w>SliceWaitMs`;
+- per gateway: `gatewayMergeMs`.
+
+`tools/virtual-lan.cjs` and `tools/load-ladder.cjs` record `AMANN_TICK` in their options.
+
+### Checks (seconds, in-process, no long runs)
+- `slice-merge.js` gives the same frame as the old merge for a recorded pair of worker frames.
+- A short scripted run of about 40 ticks in both modes gives identical frames and identical economy.
+- `node --check` on every changed file.
