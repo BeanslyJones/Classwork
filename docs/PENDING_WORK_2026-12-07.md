@@ -575,3 +575,14 @@ Both tools stopped at their first step: the server is already over budget there.
   - **Next:**
     1. Diagnose the clock 16-pilot failure and the zero settlement count.
     2. Take the settlement save off the tick: send it to cargo in the background, with the next settlement waiting for the previous one, and update the economy when it lands.
+- **Owner asked (2026-12-08) whether to track where each service lives.** Proposed: yes, as a service table.
+  - **What each process reports:** role, process id, uptime, last heartbeat, CPU, the last tick it handled, its time per tick and its last error.
+  - **Where it shows:** in `sim.perf` under `services`, on the in-game panel, in the export, and in the virtual players and ladder reports, so all the performance screens stay linked.
+  - **Why it matters now:** it would have shown which process went silent in the clock tick's 16-pilot failure, and whether settling happened at all.
+  - **Current map:**
+    - conductor process: clock, intake, journal (still in-process, `journal.sqlite`), `coordinator.sqlite`, settlement and the mining tally;
+    - one process per worker: simulation, and in clock mode its own input build and hash;
+    - `cargo-worker` process: the cargo store;
+    - `recorder-worker` process: `recorder.sqlite`;
+    - gateway: clients, and in clock mode the slice merge;
+    - weather services, the NATS broker and the ops monitor.
