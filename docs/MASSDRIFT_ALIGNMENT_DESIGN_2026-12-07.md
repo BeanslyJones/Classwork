@@ -163,6 +163,13 @@ These are places where "exactly MassDrift" conflicts with an earlier decision, o
 
 Recommendation: per-shard subjects. Add JetStream key-value only if a worker ever needs to look up inputs it was not sent.
 
+**Owner, 2026-12-08:** the store is needed to hand ships between workers. When a shard moves, the new owner must read that shard's current intents straight away. So decision 4 is now a **shared intents store**, not per-shard messages alone.
+- It sits behind one small interface (`put`, `get`, `scan shard`) so the backend can change.
+- Valkey has no official Windows build, and the owner's PC runs Windows. Valkey needs WSL, Docker or a third-party port there.
+- Proposed backend: JetStream key-value, kept in memory, inside the `nats-server.exe` we already ship. It gives the same shared-memory look-up and hand-over, with no new program.
+- A Valkey backend can be added behind the same interface for a Linux server.
+- Waiting on the owner's choice of backend.
+
 ## 5. Build steps (each behind a setting; the build 63 path stays until M6 passes)
 
 | Step | What | Done when |
