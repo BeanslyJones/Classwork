@@ -535,3 +535,19 @@ Both tools stopped at their first step: the server is already over budget there.
   - `checkpoint.js` restore points require exactly 2 workers (pre-existing; modular-rule item);
   - `gatewayMergeMs` is on the in-game panel only, not in `sim.perf`, so the virtual LAN and ladder reports don't carry it.
 - **Renumbered:** interior view is build 65, ship buying is build 66.
+- **Owner results, build 64 (2026-12-08):**
+  - **In game, 4 ships, no value moved:** the clock tick took 9.3 ms against the conductor tick's 12.8 ms, about 27% less.
+    - The conductor's own work is nearly gone.
+    - Most of what is left is waiting for bus messages: apply 3.6 ms and calculate 4.2 ms, against the workers' own 1.2–2.2 ms. That is two round trips per tick.
+    - Frames reaching the client dropped from 13.97/s to 12/s.
+  - **Virtual players, 8 pilots (32 ships):**
+    - Clock was slower: median 62.3 ms against 41.2, p95 90.1 against 87.8. Both stopped at the 8-pilot step.
+    - In clock mode, the value path (journal and cargo, still in the conductor) averaged **27.3 ms per tick**: cargo prepare 9.5 ms and cargo delivery 7.7 ms. In conductor mode the value stages were too small to make the top 8.
+    - Not yet known: whether clock mode had more value ticks or the same number at a higher cost. There is no value-tick counter yet.
+    - Client frames: 11.4/s against 12.7/s.
+  - **Cause of the frame drop:** the gateway holds each frame until the conductor's `combat.economy` message for that tick arrives, and that message is sent only after the value path. So every frame waits for the value path, and frames bunch up.
+  - **Load ladder (conductor only, in-process):** 72 ships 30.6 ms; 144 ships 53.3 ms (p95 70.1); 288 ships 95.6 ms (fails).
+  - **Proposed next fixes:**
+    1. A value-tick counter and the cost per value tick in `sim.perf`, in both modes.
+    2. The gateway stops waiting for the economy: mining beams go on the worker slices, and the economy presentation is attached when it arrives.
+    3. Take the value path off the tick: M5, or settle mining once per restore point (the R4 idea), which needs an owner decision.
