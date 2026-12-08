@@ -168,7 +168,13 @@ Recommendation: per-shard subjects. Add JetStream key-value only if a worker eve
 - Valkey has no official Windows build, and the owner's PC runs Windows. Valkey needs WSL, Docker or a third-party port there.
 - Proposed backend: JetStream key-value, kept in memory, inside the `nats-server.exe` we already ship. It gives the same shared-memory look-up and hand-over, with no new program.
 - A Valkey backend can be added behind the same interface for a Linux server.
-- Waiting on the owner's choice of backend.
+- **Decided (owner, 2026-12-08): try JetStream key-value first.**
+  - It is kept in memory, with no disk, and keeps one value per key: the latest input of each ship overwrites the one before. This is the owner's "buffer the last input of every ship and overwrite".
+  - The key is `<shard>.<ship>`, so a worker taking over a shard lists that shard's keys and has every ship's current input at once.
+  - If it turns out too slow, swap the backend behind the same interface.
+- **Two kinds of input (ours):**
+  - **Intents** are "what the ship is doing now": throttle, heading, target, and fire held down. Only the latest one matters, so they go in the store and overwrite.
+  - **One-off commands** are things like taking or leaving a crew station, buying, or a single trigger press. Each one must happen exactly once, so they stay in the durable `raw.inputs` stream and are never overwritten.
 
 ## 5. Build steps (each behind a setting; the build 63 path stays until M6 passes)
 
