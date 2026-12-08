@@ -253,3 +253,47 @@ The new numbers go into the existing `sim.perf` message, so the in-game panel, t
 - `slice-merge.js` gives the same frame as the old merge for a recorded pair of worker frames.
 - A short scripted run of about 40 ticks in both modes gives identical frames and identical economy.
 - `node --check` on every changed file.
+
+## 8. Build 65 spec (2026-12-08): settle mining once per restore point (owner chose option b), value-tick counters, gateway stops waiting
+Owner decision 2026-12-08: settle mining once a second, at the restore point. If there is a crash, up to the last second of mining is lost, which matches the recorder's window.
+
+### 8.1 Mining settlement (`AMANN_SETTLE=point|tick`, default `point`; `tick` is the build 64 behaviour)
+This applies to both the conductor tick (R3) and the clock tick, through the shared `valueTick` in `coordinator.js`. `mining.js` and `cargo-store.js` are not changed, because `mining.js` is a save-fingerprint file.
+
+1. Each tick, `mining.effects(frames, key, economy)` runs as today. The result is split into:
+   - `mine` effects;
+   - everything else: redeploy, loss, deploy, dock, extract, unload, sell, parts, service and serviceAck.
+2. `mine` effects are not sent to cargo. They are added to an in-memory tally keyed by `holdId|crystalId`, which keeps the summed `requested`, `workerId`, `grantId` and the ship's `shipUid`.
+3. The tally is settled as one value transaction when any of these happens:
+   - (a) the next tick is a restore point (`REC.isPoint(tick+1)`), so the settlement lands on the restore-point tick;
+   - (b) the tick has any non-mine effect. Settle the tally first, as its own journal attempt, then the tick's other effects as a second attempt, with effects recomputed against the economy after the first commit. The cargo store requires the hold to be on the SURFACE for `mine` and checks exact revisions, so the tally must land before a dock or loss.
+   - (c) before a recovery or shutdown, if possible. Otherwise the tally is lost: up to about 1 s of mining, as the owner accepted.
+4. **Settlement effects:** one `mine` effect per tally entry, with `requested` equal to the sum and the current `crystalRevision` and `holdRevision` from `world.economy`.
+   - Order and number them exactly as `mining.effects` does: sort by `shipUid`, then a per-`workerId` ordinal, then `effectId = P.hid('fx', [roundId, tick, attemptSeq, workerId, ordinal])`.
+   - The cargo store already clamps each grant to the crystal's stock and the hold's free space.
+   - Drop a tally entry whose hold is no longer on the SURFACE, or whose crystal is gone, and count it as `miningDropped`.
+5. **Workers:** they see hold and crystal amounts up to a second late, which is accepted. A full hold is still capped by the cargo store at settlement.
+6. **Duplication edge, pre-existing and unchanged:** recovery restores ships from a restore point but reads the economy from cargo. Mining done after the restore point and already settled can therefore be mined again after a crash. Batching does not make this worse, because settlement lands on the restore-point tick.
+
+### 8.2 Value-tick counters (both tick modes)
+- `lastStepMetrics` gets `valueTx` (number of cargo transactions this tick: 0, 1 or 2) and `mineTally` (entries waiting).
+- `play-shard-conductor.js` adds these to `sim.perf`:
+  - `value: {txPerSec, msPerTx, ticksWithValuePct, mineTallyMax, miningDropped}`, computed over its reporting window.
+- `tools/virtual-lan.cjs` copies `value` into each step's server summary. The in-game panel and export already carry all of `sim.perf`.
+
+### 8.3 Gateway stops waiting for the economy (clock mode)
+- The conductor publishes `combat.economy {epoch, roundId, tick, economy}` only when the economy changed, and once after a start or recovery. It does not publish every tick.
+- The tick message carries `economy` only when it changed, and on resume.
+  - `clock-worker.js` keeps the last economy it received and passes it to `runtime.apply` every tick.
+  - `worker-runtime.js` is unchanged and still gets an economy on every apply.
+- The gateway builds `frame.mining` itself with `mining.presentation(settings, roundId, latestEconomy, slices)` as soon as a tick's slices are complete. Remove the 250 ms economy wait. Keep the short wait for missing slices.
+- Before the first economy message arrives, frames are held, as today.
+
+### 8.4 Checks (seconds, in-process)
+- `m1check` still passes in both modes with `AMANN_SETTLE=tick`: the frames and economy match build 64.
+- With `AMANN_SETTLE=point`:
+  - total value is conserved;
+  - the economy at each restore-point tick equals the `tick` mode's economy at the same tick, when no cargo clamping happens in that second;
+  - frames from the gateway equal the merged frames;
+  - value transactions fall to about 1 per second plus one per discrete event.
+- `node --check` on every changed file.
