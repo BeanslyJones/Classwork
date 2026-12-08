@@ -297,3 +297,60 @@ This applies to both the conductor tick (R3) and the clock tick, through the sha
   - frames from the gateway equal the merged frames;
   - value transactions fall to about 1 per second plus one per discrete event.
 - `node --check` on every changed file.
+
+## 9. Build 66 spec (2026-12-08): the journal gets its own process; settlement leaves the tick; service table; clock start-up fix
+Owner, 2026-12-08: "move [the journal] to another process. the journal is going to get very busy with checking 8000 player commands."
+
+**Note on command checking:** today the journal does not check player commands. Command intake writes them to `coordinator.sqlite` inside the conductor, and the journal records only value transactions. In the MassDrift layout, player commands are checked by stateless validator processes that can be scaled out (M2). The journal (later the ledger, M5) only ever sees value events. This build moves the journal out. M2 moves command checking out.
+
+### 9.1 Journal service (`circular/journal-worker.js`, a new process, started and restarted by `runtime-host.js` like `cargo-worker.js`)
+- It owns `journal.sqlite`. It serves every journal method the coordinator calls (`allocateAttempt`, `prepareTick`, `attachOutcome`, `decideTick`, `acknowledgeWorkers`, `ackDelivery`, `recover`, `latestCommitted` and any others in use) over the bus.
+- Requests are authenticated with the conductor role and epoch-fenced, as for cargo.
+- The coordinator gets an async journal client with the same method names. Every journal call in `coordinator.js` becomes `await`.
+- Setting `AMANN_JOURNAL=process|inline`, default `process`. `inline` keeps the old in-process journal, for checks and as a fallback.
+- `journal.js` itself is not changed.
+
+### 9.2 Settlement leaves the tick (both tick modes, `AMANN_SETTLE=point`)
+- The tick no longer awaits any value transaction. At the end of each tick the conductor puts `{frames, key, inputHashes}` on a **serial value queue**, if mining effects are possible.
+- One worker loop takes the queue in order. For each item it computes `mining.effects(frames, key, economy)` against the economy **as it is now**, then runs build 65's tally logic:
+  - add the `mine` effects to the tally;
+  - settle the tally at restore points;
+  - settle the tally first, then the discrete effects, when there are discrete effects.
+- Because effects are recomputed when their turn comes, repeats of the same event are dropped naturally. For example, `deploy` is emitted on every tick until the economy shows it.
+- When a transaction commits, `world.economy` is updated and marked changed. Workers and gateways get it on the next tick, as in build 65.
+- **Recovery:** let the transaction in flight finish, or abandon it if its service is gone. Then drop the rest of the queue and the tally, and count both in `miningDropped` and `valueDropped`. A player order (sell, buy, service) still waiting in the queue is lost on a crash. This is the same as losing commands given after the restore point, which the owner accepted on 2026-12-07.
+- `AMANN_SETTLE=tick` keeps build 64's in-tick behaviour.
+- **New metrics:**
+  - `valueQueue` (length) and `valueQueueMaxAgeMs`;
+  - `value.txPerSec`, `msPerTx` and `ticksWithValuePct`, which now count the queue's transactions;
+  - `value.effectsSeen`: effects of any kind computed per second, so a run with no mining at all shows 0 here, and is not confused with a run where mining happened but was not counted.
+
+### 9.3 Service table (owner asked 2026-12-08)
+Every process publishes a heartbeat on `circular.v1.service.<role>.<n>` about once a second:
+- `{role, n, pid, uptimeS, cpuPct, rssMB, lastTick, msPerTick, lastError, at}`;
+- roles: conductor, worker, cargo, journal, recorder, gateway, and weather if it is easy.
+
+The conductor collects them and adds `services: [...]` to `sim.perf`, with `ageMs` and `missing: true` when a heartbeat is more than 3 s old.
+- The in-game performance panel gets a "Services" table (red row when missing).
+- The panel export carries it.
+- `tools/virtual-lan.cjs` copies the last services table and any missing roles into each step's summary.
+- The ladder records its in-process services, if any.
+
+All of this is the same `sim.perf` stream, so the screens stay linked.
+
+### 9.4 Clock start-up fix and error logging (likely cause of the 16-pilot clock failure)
+- **Likely cause:** with 16 pilots, the first clock tick (world initialisation in every worker) can take longer than the 2 s acknowledgement timeout on Windows. Each timeout triggers a recovery back to tick 0, which times out again, so no tick ever completes. That fits "0 server samples, 0 frames". Conductor mode does not hit this, because its worker requests use the 5 s request timeout.
+- **Fix:** the first tick after a start or recovery waits `AMANN_ACK_FIRST_TIMEOUT_MS` (default 30000).
+- `CLOCK_ACK_TIMEOUT`, `CLOCK_SLICE_TIMEOUT`, worker error acks and recoveries are printed to the console, with tick, phase and missing workers, and counted in `sim.perf` as `clockFailures`.
+
+### 9.5 Checks (seconds, in-process)
+- `m1check` and `m65check` still pass, adapted where the background queue changes timing.
+- The new `m66check`:
+  - journal in its own process (spawned child; the in-process bus is acceptable if the check harness cannot use NATS);
+  - the value queue drains and value is conserved;
+  - the economy at the end equals `AMANN_SETTLE=tick`'s, when no cargo clamping happens;
+  - repeated `deploy` is not applied twice;
+  - recovery drops the queue;
+  - the services table lists every role, and a stopped role shows `missing`;
+  - a slow first clock tick (simulated delay over 2 s) completes under the first-tick timeout.
+- `node --check` on every changed file.
