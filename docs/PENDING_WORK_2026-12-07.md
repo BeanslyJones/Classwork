@@ -563,3 +563,15 @@ Both tools stopped at their first step: the server is already over budget there.
   - Clamping (a full hold or an empty crystal) and the 128-effect split were not exercised.
 - **Pre-existing duplication edge, unchanged:** a crash between a settlement and the recorder verifying that restore point can let up to about a second of mining happen twice.
 - **Renumbered:** interior view is build 66, ship buying is build 67.
+- **Owner results, build 65 (2026-12-08):**
+  - **Virtual players, 8 pilots (32 ships), conductor tick:** median 38.3 ms, p95 84.5 ms (fails).
+    - Settling: 1.9 cargo saves per second at **34.6 ms each**, on 14% of ticks.
+    - The once-a-second save is now a 35 ms spike, which is what pushes p95 over budget. `commandBindMs` is 10.2 ms.
+  - **Virtual players, 8 pilots, clock tick:** median **24.5 ms**, p95 **37.5 ms**, so it passes. Client frames are back to 13.2/s, so the gateway fix worked.
+    - **But it recorded 0 cargo saves in 60 s**, while the conductor run had 1.9/s. Either no mining happened in clock mode, or the counter is not reaching the report. Not yet explained.
+  - **Clock tick, 16-pilot step: nothing ran.** There were no server samples, the clients got 0 frames, and only 5.9 KB/s reached them. Clock mode fails in this setup, as separate processes; the in-process checks did not catch it. The owner was asked for the console text.
+  - **Load ladder (conductor, in-process):** unchanged from build 64. 72 ships 30.0 ms; 144 ships 52.9 ms; 288 ships 96.9 ms (fails).
+  - **In game:** conductor only, 4 ships, no mining; no change.
+  - **Next:**
+    1. Diagnose the clock 16-pilot failure and the zero settlement count.
+    2. Take the settlement save off the tick: send it to cargo in the background, with the next settlement waiting for the previous one, and update the economy when it lands.
