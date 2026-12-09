@@ -42,3 +42,9 @@ No false compromise in the reset itself (it picks MassDrift openly).
 - Hot standby per shard (one path for moves and crashes)?
 - Freeze interim value work now?
 - Still open: write lanes (sec 14), value-hold tiers (sec 15), bursts (sec 16).
+
+## Owner decisions (2026-12-09, after the review)
+- **Small shards are the default.** Shard size is a setting like everything else; no hard-coded counts or sizes anywhere in the game.
+- **Value "saved" rule: Claude's call, modular.** A durability setting with pluggable modes: `disk` (batched disk commit about once a second, the agreed rule) and `replicas:N` (acknowledged by N in-memory copies on different machines, disk behind). Default `disk`: on one PC, two in-memory copies die together in a power cut, so replicas add no safety until there are several machines.
+- **Standby copies: not decided.** Owner unsure. Default off, as a setting. The hand-off design should first check whether the slices workers already swap every tick carry enough state to act as a free standby.
+- **Freeze the stopgap value code** (mining tally, value queue, `AMANN_SETTLE`, `AMANN_JOURNAL` interim paths). No new work on them; the ledger (M5) is where value goes.
