@@ -1,0 +1,3978 @@
+{
+  "schemaVersion": 2,
+  "size": 128,
+  "viewBox": "0 0 128 128",
+  "view": "orthographic-top-down",
+  "rarityColors": {
+    "Common": "#aebbc9",
+    "Uncommon": "#62db8a",
+    "Rare": "#489dff",
+    "Epic": "#b77bff",
+    "Legendary": "#ffbf45"
+  },
+  "categoryColors": {
+    "Structure": "#9fb4c6",
+    "Power": "#f5bd57",
+    "Propulsion": "#56b9ff",
+    "Weapons": "#ff8271",
+    "Thermal": "#65d6e4",
+    "Mining": "#76d8a5",
+    "Sensors": "#b4a2ff",
+    "Logistics": "#e2aa74",
+    "Crew": "#73daca",
+    "Support": "#8dafff",
+    "Materials": "#c1a4ef",
+    "Pipes": "#65d6e4",
+    "Conveyors": "#e2aa74",
+    "Corridors": "#73daca",
+    "Bulkheads": "#9fb4c6"
+  },
+  "compositingOrder": [
+    "base",
+    "rarity-alpha",
+    "detail"
+  ],
+  "aliases": {
+    "Rail Cannon": "rail-cannon",
+    "Flux Stabilizer": "flux-stabilizer",
+    "Power Core": "radiation-core",
+    "Heat Sink": "heat-sink",
+    "Cargo Extension": "cargo-extension",
+    "Aegis Bulkhead": "bulkhead",
+    "Bay Hatch": "cargo-hatch",
+    "Mining Emitter": "crystal-cutter"
+  },
+  "components": [
+    {
+      "id": "keel-core",
+      "name": "Keel core",
+      "category": "Structure",
+      "categoryColor": "#9fb4c6",
+      "source": "block:core",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/keel-core.svg",
+        "rarity-alpha": "rarity-alpha/keel-core.svg",
+        "detail": "detail/keel-core.svg",
+        "icons": "icons/keel-core.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "hull-section",
+      "name": "Hull section",
+      "category": "Structure",
+      "categoryColor": "#9fb4c6",
+      "source": "descent:hull",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/hull-section.svg",
+        "rarity-alpha": "rarity-alpha/hull-section.svg",
+        "detail": "detail/hull-section.svg",
+        "icons": "icons/hull-section.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "structural-beam",
+      "name": "Structural beam",
+      "category": "Structure",
+      "categoryColor": "#9fb4c6",
+      "source": "block:beam",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/structural-beam.svg",
+        "rarity-alpha": "rarity-alpha/structural-beam.svg",
+        "detail": "detail/structural-beam.svg",
+        "icons": "icons/structural-beam.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "armor-plate",
+      "name": "Armor plate",
+      "category": "Structure",
+      "categoryColor": "#9fb4c6",
+      "source": "block:plate",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/armor-plate.svg",
+        "rarity-alpha": "rarity-alpha/armor-plate.svg",
+        "detail": "detail/armor-plate.svg",
+        "icons": "icons/armor-plate.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "nose-wedge",
+      "name": "Nose wedge",
+      "category": "Structure",
+      "categoryColor": "#9fb4c6",
+      "source": "block:wedge",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/nose-wedge.svg",
+        "rarity-alpha": "rarity-alpha/nose-wedge.svg",
+        "detail": "detail/nose-wedge.svg",
+        "icons": "icons/nose-wedge.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "wing-slab",
+      "name": "Wing slab",
+      "category": "Structure",
+      "categoryColor": "#9fb4c6",
+      "source": "block:wing",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/wing-slab.svg",
+        "rarity-alpha": "rarity-alpha/wing-slab.svg",
+        "detail": "detail/wing-slab.svg",
+        "icons": "icons/wing-slab.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "offset-strut",
+      "name": "Offset strut",
+      "category": "Structure",
+      "categoryColor": "#9fb4c6",
+      "source": "block:strut",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/offset-strut.svg",
+        "rarity-alpha": "rarity-alpha/offset-strut.svg",
+        "detail": "detail/offset-strut.svg",
+        "icons": "icons/offset-strut.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "bulkhead",
+      "name": "Bulkhead",
+      "category": "Structure",
+      "categoryColor": "#9fb4c6",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/bulkhead.svg",
+        "rarity-alpha": "rarity-alpha/bulkhead.svg",
+        "detail": "detail/bulkhead.svg",
+        "icons": "icons/bulkhead.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "reinforced-hull",
+      "name": "Reinforced hull",
+      "category": "Structure",
+      "categoryColor": "#9fb4c6",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/reinforced-hull.svg",
+        "rarity-alpha": "rarity-alpha/reinforced-hull.svg",
+        "detail": "detail/reinforced-hull.svg",
+        "icons": "icons/reinforced-hull.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "modular-expansion",
+      "name": "Modular expansion",
+      "category": "Structure",
+      "categoryColor": "#9fb4c6",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/modular-expansion.svg",
+        "rarity-alpha": "rarity-alpha/modular-expansion.svg",
+        "detail": "detail/modular-expansion.svg",
+        "icons": "icons/modular-expansion.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "reactor",
+      "name": "Reactor",
+      "category": "Power",
+      "categoryColor": "#f5bd57",
+      "source": "descent:reactor",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/reactor.svg",
+        "rarity-alpha": "rarity-alpha/reactor.svg",
+        "detail": "detail/reactor.svg",
+        "icons": "icons/reactor.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "radiation-core",
+      "name": "Radiation core",
+      "category": "Power",
+      "categoryColor": "#f5bd57",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/radiation-core.svg",
+        "rarity-alpha": "rarity-alpha/radiation-core.svg",
+        "detail": "detail/radiation-core.svg",
+        "icons": "icons/radiation-core.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "power-cell",
+      "name": "Power cell",
+      "category": "Power",
+      "categoryColor": "#f5bd57",
+      "source": "block:battery",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/power-cell.svg",
+        "rarity-alpha": "rarity-alpha/power-cell.svg",
+        "detail": "detail/power-cell.svg",
+        "icons": "icons/power-cell.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "battery",
+      "name": "Battery",
+      "category": "Power",
+      "categoryColor": "#f5bd57",
+      "source": "descent:battery",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/battery.svg",
+        "rarity-alpha": "rarity-alpha/battery.svg",
+        "detail": "detail/battery.svg",
+        "icons": "icons/battery.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "capacitor",
+      "name": "Capacitor",
+      "category": "Power",
+      "categoryColor": "#f5bd57",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/capacitor.svg",
+        "rarity-alpha": "rarity-alpha/capacitor.svg",
+        "detail": "detail/capacitor.svg",
+        "icons": "icons/capacitor.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "power-conduit",
+      "name": "Power conduit",
+      "category": "Power",
+      "categoryColor": "#f5bd57",
+      "source": "descent:conduit",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/power-conduit.svg",
+        "rarity-alpha": "rarity-alpha/power-conduit.svg",
+        "detail": "detail/power-conduit.svg",
+        "icons": "icons/power-conduit.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "fuel-tank",
+      "name": "Fuel tank",
+      "category": "Power",
+      "categoryColor": "#f5bd57",
+      "source": "descent:fueltank",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/fuel-tank.svg",
+        "rarity-alpha": "rarity-alpha/fuel-tank.svg",
+        "detail": "detail/fuel-tank.svg",
+        "icons": "icons/fuel-tank.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "flux-stabilizer",
+      "name": "Flux stabilizer",
+      "category": "Power",
+      "categoryColor": "#f5bd57",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/flux-stabilizer.svg",
+        "rarity-alpha": "rarity-alpha/flux-stabilizer.svg",
+        "detail": "detail/flux-stabilizer.svg",
+        "icons": "icons/flux-stabilizer.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "recharge-emitter",
+      "name": "Recharge emitter",
+      "category": "Power",
+      "categoryColor": "#f5bd57",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/recharge-emitter.svg",
+        "rarity-alpha": "rarity-alpha/recharge-emitter.svg",
+        "detail": "detail/recharge-emitter.svg",
+        "icons": "icons/recharge-emitter.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "energy-allocation-module",
+      "name": "Energy allocation module",
+      "category": "Power",
+      "categoryColor": "#f5bd57",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/energy-allocation-module.svg",
+        "rarity-alpha": "rarity-alpha/energy-allocation-module.svg",
+        "detail": "detail/energy-allocation-module.svg",
+        "icons": "icons/energy-allocation-module.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "drive-engine",
+      "name": "Drive engine",
+      "category": "Propulsion",
+      "categoryColor": "#56b9ff",
+      "source": "block:engine",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/drive-engine.svg",
+        "rarity-alpha": "rarity-alpha/drive-engine.svg",
+        "detail": "detail/drive-engine.svg",
+        "icons": "icons/drive-engine.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "vector-thruster",
+      "name": "Vector thruster",
+      "category": "Propulsion",
+      "categoryColor": "#56b9ff",
+      "source": "block:thruster",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/vector-thruster.svg",
+        "rarity-alpha": "rarity-alpha/vector-thruster.svg",
+        "detail": "detail/vector-thruster.svg",
+        "icons": "icons/vector-thruster.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "cruise-drive",
+      "name": "Cruise drive",
+      "category": "Propulsion",
+      "categoryColor": "#56b9ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/cruise-drive.svg",
+        "rarity-alpha": "rarity-alpha/cruise-drive.svg",
+        "detail": "detail/cruise-drive.svg",
+        "icons": "icons/cruise-drive.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "sealed-drive",
+      "name": "Sealed drive",
+      "category": "Propulsion",
+      "categoryColor": "#56b9ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/sealed-drive.svg",
+        "rarity-alpha": "rarity-alpha/sealed-drive.svg",
+        "detail": "detail/sealed-drive.svg",
+        "icons": "icons/sealed-drive.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "sprint-drive",
+      "name": "Sprint drive",
+      "category": "Propulsion",
+      "categoryColor": "#56b9ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/sprint-drive.svg",
+        "rarity-alpha": "rarity-alpha/sprint-drive.svg",
+        "detail": "detail/sprint-drive.svg",
+        "icons": "icons/sprint-drive.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "boost-module",
+      "name": "Boost module",
+      "category": "Propulsion",
+      "categoryColor": "#56b9ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/boost-module.svg",
+        "rarity-alpha": "rarity-alpha/boost-module.svg",
+        "detail": "detail/boost-module.svg",
+        "icons": "icons/boost-module.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "dodge-module",
+      "name": "Dodge module",
+      "category": "Propulsion",
+      "categoryColor": "#56b9ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/dodge-module.svg",
+        "rarity-alpha": "rarity-alpha/dodge-module.svg",
+        "detail": "detail/dodge-module.svg",
+        "icons": "icons/dodge-module.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "barrel-roll-module",
+      "name": "Barrel roll module",
+      "category": "Propulsion",
+      "categoryColor": "#56b9ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/barrel-roll-module.svg",
+        "rarity-alpha": "rarity-alpha/barrel-roll-module.svg",
+        "detail": "detail/barrel-roll-module.svg",
+        "icons": "icons/barrel-roll-module.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "descent-thruster",
+      "name": "Descent thruster",
+      "category": "Propulsion",
+      "categoryColor": "#56b9ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/descent-thruster.svg",
+        "rarity-alpha": "rarity-alpha/descent-thruster.svg",
+        "detail": "detail/descent-thruster.svg",
+        "icons": "icons/descent-thruster.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "mass-driver",
+      "name": "Mass driver",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/mass-driver.svg",
+        "rarity-alpha": "rarity-alpha/mass-driver.svg",
+        "detail": "detail/mass-driver.svg",
+        "icons": "icons/mass-driver.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "rail-cannon",
+      "name": "Rail cannon",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/rail-cannon.svg",
+        "rarity-alpha": "rarity-alpha/rail-cannon.svg",
+        "detail": "detail/rail-cannon.svg",
+        "icons": "icons/rail-cannon.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "ion-scattergun",
+      "name": "Ion scattergun",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/ion-scattergun.svg",
+        "rarity-alpha": "rarity-alpha/ion-scattergun.svg",
+        "detail": "detail/ion-scattergun.svg",
+        "icons": "icons/ion-scattergun.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "cross-seam-lance",
+      "name": "Cross seam lance",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/cross-seam-lance.svg",
+        "rarity-alpha": "rarity-alpha/cross-seam-lance.svg",
+        "detail": "detail/cross-seam-lance.svg",
+        "icons": "icons/cross-seam-lance.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "fixed-gun",
+      "name": "Fixed gun",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/fixed-gun.svg",
+        "rarity-alpha": "rarity-alpha/fixed-gun.svg",
+        "detail": "detail/fixed-gun.svg",
+        "icons": "icons/fixed-gun.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "turret-mount",
+      "name": "Turret mount",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "block:turret",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/turret-mount.svg",
+        "rarity-alpha": "rarity-alpha/turret-mount.svg",
+        "detail": "detail/turret-mount.svg",
+        "icons": "icons/turret-mount.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "missile-launcher",
+      "name": "Missile launcher",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/missile-launcher.svg",
+        "rarity-alpha": "rarity-alpha/missile-launcher.svg",
+        "detail": "detail/missile-launcher.svg",
+        "icons": "icons/missile-launcher.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "rocket-launcher",
+      "name": "Rocket launcher",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/rocket-launcher.svg",
+        "rarity-alpha": "rarity-alpha/rocket-launcher.svg",
+        "detail": "detail/rocket-launcher.svg",
+        "icons": "icons/rocket-launcher.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "torpedo-launcher",
+      "name": "Torpedo launcher",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/torpedo-launcher.svg",
+        "rarity-alpha": "rarity-alpha/torpedo-launcher.svg",
+        "detail": "detail/torpedo-launcher.svg",
+        "icons": "icons/torpedo-launcher.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "mine-layer",
+      "name": "Mine layer",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/mine-layer.svg",
+        "rarity-alpha": "rarity-alpha/mine-layer.svg",
+        "detail": "detail/mine-layer.svg",
+        "icons": "icons/mine-layer.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "artillery",
+      "name": "Artillery",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/artillery.svg",
+        "rarity-alpha": "rarity-alpha/artillery.svg",
+        "detail": "detail/artillery.svg",
+        "icons": "icons/artillery.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "anti-air-battery",
+      "name": "Anti-air battery",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/anti-air-battery.svg",
+        "rarity-alpha": "rarity-alpha/anti-air-battery.svg",
+        "detail": "detail/anti-air-battery.svg",
+        "icons": "icons/anti-air-battery.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "bomb-launcher",
+      "name": "Bomb launcher",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/bomb-launcher.svg",
+        "rarity-alpha": "rarity-alpha/bomb-launcher.svg",
+        "detail": "detail/bomb-launcher.svg",
+        "icons": "icons/bomb-launcher.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "capital-beam",
+      "name": "Capital beam",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/capital-beam.svg",
+        "rarity-alpha": "rarity-alpha/capital-beam.svg",
+        "detail": "detail/capital-beam.svg",
+        "icons": "icons/capital-beam.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "capital-missile-system",
+      "name": "Capital missile system",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/capital-missile-system.svg",
+        "rarity-alpha": "rarity-alpha/capital-missile-system.svg",
+        "detail": "detail/capital-missile-system.svg",
+        "icons": "icons/capital-missile-system.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "interior-security-turret",
+      "name": "Interior security turret",
+      "category": "Weapons",
+      "categoryColor": "#ff8271",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/interior-security-turret.svg",
+        "rarity-alpha": "rarity-alpha/interior-security-turret.svg",
+        "detail": "detail/interior-security-turret.svg",
+        "icons": "icons/interior-security-turret.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "radiator",
+      "name": "Radiator",
+      "category": "Thermal",
+      "categoryColor": "#65d6e4",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/radiator.svg",
+        "rarity-alpha": "rarity-alpha/radiator.svg",
+        "detail": "detail/radiator.svg",
+        "icons": "icons/radiator.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "heat-sink",
+      "name": "Heat sink",
+      "category": "Thermal",
+      "categoryColor": "#65d6e4",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/heat-sink.svg",
+        "rarity-alpha": "rarity-alpha/heat-sink.svg",
+        "detail": "detail/heat-sink.svg",
+        "icons": "icons/heat-sink.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "coolant-network",
+      "name": "Coolant network",
+      "category": "Thermal",
+      "categoryColor": "#65d6e4",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/coolant-network.svg",
+        "rarity-alpha": "rarity-alpha/coolant-network.svg",
+        "detail": "detail/coolant-network.svg",
+        "icons": "icons/coolant-network.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "thermal-protection",
+      "name": "Thermal protection",
+      "category": "Thermal",
+      "categoryColor": "#65d6e4",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/thermal-protection.svg",
+        "rarity-alpha": "rarity-alpha/thermal-protection.svg",
+        "detail": "detail/thermal-protection.svg",
+        "icons": "icons/thermal-protection.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "crystal-cutter",
+      "name": "Crystal cutter",
+      "category": "Mining",
+      "categoryColor": "#76d8a5",
+      "source": "block:cutter",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/crystal-cutter.svg",
+        "rarity-alpha": "rarity-alpha/crystal-cutter.svg",
+        "detail": "detail/crystal-cutter.svg",
+        "icons": "icons/crystal-cutter.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "precision-beam",
+      "name": "Precision beam",
+      "category": "Mining",
+      "categoryColor": "#76d8a5",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/precision-beam.svg",
+        "rarity-alpha": "rarity-alpha/precision-beam.svg",
+        "detail": "detail/precision-beam.svg",
+        "icons": "icons/precision-beam.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "thermal-shear",
+      "name": "Thermal shear",
+      "category": "Mining",
+      "categoryColor": "#76d8a5",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/thermal-shear.svg",
+        "rarity-alpha": "rarity-alpha/thermal-shear.svg",
+        "detail": "detail/thermal-shear.svg",
+        "icons": "icons/thermal-shear.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "resonance-wedge",
+      "name": "Resonance wedge",
+      "category": "Mining",
+      "categoryColor": "#76d8a5",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/resonance-wedge.svg",
+        "rarity-alpha": "rarity-alpha/resonance-wedge.svg",
+        "detail": "detail/resonance-wedge.svg",
+        "icons": "icons/resonance-wedge.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "heavy-grab-clamp",
+      "name": "Heavy grab clamp",
+      "category": "Mining",
+      "categoryColor": "#76d8a5",
+      "source": "block:clamp",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/heavy-grab-clamp.svg",
+        "rarity-alpha": "rarity-alpha/heavy-grab-clamp.svg",
+        "detail": "detail/heavy-grab-clamp.svg",
+        "icons": "icons/heavy-grab-clamp.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "fragment-scoop",
+      "name": "Fragment scoop",
+      "category": "Mining",
+      "categoryColor": "#76d8a5",
+      "source": "block:scoop",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/fragment-scoop.svg",
+        "rarity-alpha": "rarity-alpha/fragment-scoop.svg",
+        "detail": "detail/fragment-scoop.svg",
+        "icons": "icons/fragment-scoop.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "mining-drone-bay",
+      "name": "Mining drone bay",
+      "category": "Mining",
+      "categoryColor": "#76d8a5",
+      "source": "block:drone",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/mining-drone-bay.svg",
+        "rarity-alpha": "rarity-alpha/mining-drone-bay.svg",
+        "detail": "detail/mining-drone-bay.svg",
+        "icons": "icons/mining-drone-bay.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "salvage-winch",
+      "name": "Salvage winch",
+      "category": "Mining",
+      "categoryColor": "#76d8a5",
+      "source": "descent:winch",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/salvage-winch.svg",
+        "rarity-alpha": "rarity-alpha/salvage-winch.svg",
+        "detail": "detail/salvage-winch.svg",
+        "icons": "icons/salvage-winch.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "cargo-transfer-module",
+      "name": "Cargo transfer module",
+      "category": "Mining",
+      "categoryColor": "#76d8a5",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/cargo-transfer-module.svg",
+        "rarity-alpha": "rarity-alpha/cargo-transfer-module.svg",
+        "detail": "detail/cargo-transfer-module.svg",
+        "icons": "icons/cargo-transfer-module.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "survey-scanner",
+      "name": "Survey scanner",
+      "category": "Sensors",
+      "categoryColor": "#b4a2ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/survey-scanner.svg",
+        "rarity-alpha": "rarity-alpha/survey-scanner.svg",
+        "detail": "detail/survey-scanner.svg",
+        "icons": "icons/survey-scanner.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "core-tomograph",
+      "name": "Core tomograph",
+      "category": "Sensors",
+      "categoryColor": "#b4a2ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/core-tomograph.svg",
+        "rarity-alpha": "rarity-alpha/core-tomograph.svg",
+        "detail": "detail/core-tomograph.svg",
+        "icons": "icons/core-tomograph.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "seam-interferometer",
+      "name": "Seam interferometer",
+      "category": "Sensors",
+      "categoryColor": "#b4a2ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/seam-interferometer.svg",
+        "rarity-alpha": "rarity-alpha/seam-interferometer.svg",
+        "detail": "detail/seam-interferometer.svg",
+        "icons": "icons/seam-interferometer.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "mineral-scanner",
+      "name": "Mineral scanner",
+      "category": "Sensors",
+      "categoryColor": "#b4a2ff",
+      "source": "block:scanner",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/mineral-scanner.svg",
+        "rarity-alpha": "rarity-alpha/mineral-scanner.svg",
+        "detail": "detail/mineral-scanner.svg",
+        "icons": "icons/mineral-scanner.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "wreck-scanner",
+      "name": "Wreck scanner",
+      "category": "Sensors",
+      "categoryColor": "#b4a2ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/wreck-scanner.svg",
+        "rarity-alpha": "rarity-alpha/wreck-scanner.svg",
+        "detail": "detail/wreck-scanner.svg",
+        "icons": "icons/wreck-scanner.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "component-condition-scanner",
+      "name": "Component condition scanner",
+      "category": "Sensors",
+      "categoryColor": "#b4a2ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/component-condition-scanner.svg",
+        "rarity-alpha": "rarity-alpha/component-condition-scanner.svg",
+        "detail": "detail/component-condition-scanner.svg",
+        "icons": "icons/component-condition-scanner.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "radar",
+      "name": "Radar",
+      "category": "Sensors",
+      "categoryColor": "#b4a2ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/radar.svg",
+        "rarity-alpha": "rarity-alpha/radar.svg",
+        "detail": "detail/radar.svg",
+        "icons": "icons/radar.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "iff-module",
+      "name": "IFF module",
+      "category": "Sensors",
+      "categoryColor": "#b4a2ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/iff-module.svg",
+        "rarity-alpha": "rarity-alpha/iff-module.svg",
+        "detail": "detail/iff-module.svg",
+        "icons": "icons/iff-module.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "communications-relay",
+      "name": "Communications relay",
+      "category": "Sensors",
+      "categoryColor": "#b4a2ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/communications-relay.svg",
+        "rarity-alpha": "rarity-alpha/communications-relay.svg",
+        "detail": "detail/communications-relay.svg",
+        "icons": "icons/communications-relay.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "directional-sensor",
+      "name": "Directional sensor",
+      "category": "Sensors",
+      "categoryColor": "#b4a2ff",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/directional-sensor.svg",
+        "rarity-alpha": "rarity-alpha/directional-sensor.svg",
+        "detail": "detail/directional-sensor.svg",
+        "icons": "icons/directional-sensor.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "sensor",
+      "name": "Sensor",
+      "category": "Sensors",
+      "categoryColor": "#b4a2ff",
+      "source": "descent:sensor",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/sensor.svg",
+        "rarity-alpha": "rarity-alpha/sensor.svg",
+        "detail": "detail/sensor.svg",
+        "icons": "icons/sensor.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "cargo-pod",
+      "name": "Cargo pod",
+      "category": "Logistics",
+      "categoryColor": "#e2aa74",
+      "source": "block:cargo",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/cargo-pod.svg",
+        "rarity-alpha": "rarity-alpha/cargo-pod.svg",
+        "detail": "detail/cargo-pod.svg",
+        "icons": "icons/cargo-pod.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "cargo-bay",
+      "name": "Cargo bay",
+      "category": "Logistics",
+      "categoryColor": "#e2aa74",
+      "source": "descent:cargobay",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/cargo-bay.svg",
+        "rarity-alpha": "rarity-alpha/cargo-bay.svg",
+        "detail": "detail/cargo-bay.svg",
+        "icons": "icons/cargo-bay.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "cargo-extension",
+      "name": "Cargo extension",
+      "category": "Logistics",
+      "categoryColor": "#e2aa74",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/cargo-extension.svg",
+        "rarity-alpha": "rarity-alpha/cargo-extension.svg",
+        "detail": "detail/cargo-extension.svg",
+        "icons": "icons/cargo-extension.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "radiation-vault",
+      "name": "Radiation vault",
+      "category": "Logistics",
+      "categoryColor": "#e2aa74",
+      "source": "descent:radvault",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/radiation-vault.svg",
+        "rarity-alpha": "rarity-alpha/radiation-vault.svg",
+        "detail": "detail/radiation-vault.svg",
+        "icons": "icons/radiation-vault.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "four-craft-hangar",
+      "name": "Four craft hangar",
+      "category": "Logistics",
+      "categoryColor": "#e2aa74",
+      "source": "block:hangar",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/four-craft-hangar.svg",
+        "rarity-alpha": "rarity-alpha/four-craft-hangar.svg",
+        "detail": "detail/four-craft-hangar.svg",
+        "icons": "icons/four-craft-hangar.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "large-hangar",
+      "name": "Large hangar",
+      "category": "Logistics",
+      "categoryColor": "#e2aa74",
+      "source": "descent:hangar",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/large-hangar.svg",
+        "rarity-alpha": "rarity-alpha/large-hangar.svg",
+        "detail": "detail/large-hangar.svg",
+        "icons": "icons/large-hangar.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "docking-collar",
+      "name": "Docking collar",
+      "category": "Logistics",
+      "categoryColor": "#e2aa74",
+      "source": "block:dock",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/docking-collar.svg",
+        "rarity-alpha": "rarity-alpha/docking-collar.svg",
+        "detail": "detail/docking-collar.svg",
+        "icons": "icons/docking-collar.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "hangar-doors",
+      "name": "Hangar doors",
+      "category": "Logistics",
+      "categoryColor": "#e2aa74",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/hangar-doors.svg",
+        "rarity-alpha": "rarity-alpha/hangar-doors.svg",
+        "detail": "detail/hangar-doors.svg",
+        "icons": "icons/hangar-doors.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "cargo-hatch",
+      "name": "Cargo hatch",
+      "category": "Logistics",
+      "categoryColor": "#e2aa74",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/cargo-hatch.svg",
+        "rarity-alpha": "rarity-alpha/cargo-hatch.svg",
+        "detail": "detail/cargo-hatch.svg",
+        "icons": "icons/cargo-hatch.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "manufacturing-system",
+      "name": "Manufacturing system",
+      "category": "Logistics",
+      "categoryColor": "#e2aa74",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/manufacturing-system.svg",
+        "rarity-alpha": "rarity-alpha/manufacturing-system.svg",
+        "detail": "detail/manufacturing-system.svg",
+        "icons": "icons/manufacturing-system.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "repair-facility",
+      "name": "Repair facility",
+      "category": "Logistics",
+      "categoryColor": "#e2aa74",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/repair-facility.svg",
+        "rarity-alpha": "rarity-alpha/repair-facility.svg",
+        "detail": "detail/repair-facility.svg",
+        "icons": "icons/repair-facility.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "pilot-cockpit",
+      "name": "Pilot cockpit",
+      "category": "Crew",
+      "categoryColor": "#73daca",
+      "source": "block:cockpit",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/pilot-cockpit.svg",
+        "rarity-alpha": "rarity-alpha/pilot-cockpit.svg",
+        "detail": "detail/pilot-cockpit.svg",
+        "icons": "icons/pilot-cockpit.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "command-station",
+      "name": "Command station",
+      "category": "Crew",
+      "categoryColor": "#73daca",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/command-station.svg",
+        "rarity-alpha": "rarity-alpha/command-station.svg",
+        "detail": "detail/command-station.svg",
+        "icons": "icons/command-station.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "gunner-station",
+      "name": "Gunner station",
+      "category": "Crew",
+      "categoryColor": "#73daca",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/gunner-station.svg",
+        "rarity-alpha": "rarity-alpha/gunner-station.svg",
+        "detail": "detail/gunner-station.svg",
+        "icons": "icons/gunner-station.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "engineering-station",
+      "name": "Engineering station",
+      "category": "Crew",
+      "categoryColor": "#73daca",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/engineering-station.svg",
+        "rarity-alpha": "rarity-alpha/engineering-station.svg",
+        "detail": "detail/engineering-station.svg",
+        "icons": "icons/engineering-station.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "crew-accommodations",
+      "name": "Crew accommodations",
+      "category": "Crew",
+      "categoryColor": "#73daca",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/crew-accommodations.svg",
+        "rarity-alpha": "rarity-alpha/crew-accommodations.svg",
+        "detail": "detail/crew-accommodations.svg",
+        "icons": "icons/crew-accommodations.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "life-support",
+      "name": "Life support",
+      "category": "Crew",
+      "categoryColor": "#73daca",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/life-support.svg",
+        "rarity-alpha": "rarity-alpha/life-support.svg",
+        "detail": "detail/life-support.svg",
+        "icons": "icons/life-support.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "medical-bay",
+      "name": "Medical bay",
+      "category": "Crew",
+      "categoryColor": "#73daca",
+      "source": "descent:medbay",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/medical-bay.svg",
+        "rarity-alpha": "rarity-alpha/medical-bay.svg",
+        "detail": "detail/medical-bay.svg",
+        "icons": "icons/medical-bay.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "corridor",
+      "name": "Corridor",
+      "category": "Crew",
+      "categoryColor": "#73daca",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/corridor.svg",
+        "rarity-alpha": "rarity-alpha/corridor.svg",
+        "detail": "detail/corridor.svg",
+        "icons": "icons/corridor.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "maintenance-crawlspace",
+      "name": "Maintenance crawlspace",
+      "category": "Crew",
+      "categoryColor": "#73daca",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/maintenance-crawlspace.svg",
+        "rarity-alpha": "rarity-alpha/maintenance-crawlspace.svg",
+        "detail": "detail/maintenance-crawlspace.svg",
+        "icons": "icons/maintenance-crawlspace.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "eva-hatch",
+      "name": "EVA hatch",
+      "category": "Crew",
+      "categoryColor": "#73daca",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/eva-hatch.svg",
+        "rarity-alpha": "rarity-alpha/eva-hatch.svg",
+        "detail": "detail/eva-hatch.svg",
+        "icons": "icons/eva-hatch.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "internal-security-system",
+      "name": "Internal security system",
+      "category": "Crew",
+      "categoryColor": "#73daca",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/internal-security-system.svg",
+        "rarity-alpha": "rarity-alpha/internal-security-system.svg",
+        "detail": "detail/internal-security-system.svg",
+        "icons": "icons/internal-security-system.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "field-projector",
+      "name": "Field projector",
+      "category": "Support",
+      "categoryColor": "#8dafff",
+      "source": "block:shield",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/field-projector.svg",
+        "rarity-alpha": "rarity-alpha/field-projector.svg",
+        "detail": "detail/field-projector.svg",
+        "icons": "icons/field-projector.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "shield-generator",
+      "name": "Shield generator",
+      "category": "Support",
+      "categoryColor": "#8dafff",
+      "source": "descent:shieldgen",
+      "status": "prototype key verified in V1",
+      "paths": {
+        "base": "base/shield-generator.svg",
+        "rarity-alpha": "rarity-alpha/shield-generator.svg",
+        "detail": "detail/shield-generator.svg",
+        "icons": "icons/shield-generator.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "crystal",
+      "name": "Crystal",
+      "category": "Materials",
+      "categoryColor": "#c1a4ef",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/crystal.svg",
+        "rarity-alpha": "rarity-alpha/crystal.svg",
+        "detail": "detail/crystal.svg",
+        "icons": "icons/crystal.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "encased-component",
+      "name": "Encased component",
+      "category": "Materials",
+      "categoryColor": "#c1a4ef",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/encased-component.svg",
+        "rarity-alpha": "rarity-alpha/encased-component.svg",
+        "detail": "detail/encased-component.svg",
+        "icons": "icons/encased-component.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "raw-material",
+      "name": "Raw material",
+      "category": "Materials",
+      "categoryColor": "#c1a4ef",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/raw-material.svg",
+        "rarity-alpha": "rarity-alpha/raw-material.svg",
+        "detail": "detail/raw-material.svg",
+        "icons": "icons/raw-material.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "wreckage-fragment",
+      "name": "Wreckage fragment",
+      "category": "Materials",
+      "categoryColor": "#c1a4ef",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/wreckage-fragment.svg",
+        "rarity-alpha": "rarity-alpha/wreckage-fragment.svg",
+        "detail": "detail/wreckage-fragment.svg",
+        "icons": "icons/wreckage-fragment.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "supply-crate",
+      "name": "Supply crate",
+      "category": "Materials",
+      "categoryColor": "#c1a4ef",
+      "source": "design catalogue",
+      "status": "proposed visual type; mapping pending",
+      "paths": {
+        "base": "base/supply-crate.svg",
+        "rarity-alpha": "rarity-alpha/supply-crate.svg",
+        "detail": "detail/supply-crate.svg",
+        "icons": "icons/supply-crate.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90
+    },
+    {
+      "id": "pipe-straight",
+      "name": "Pipe straight",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-straight.svg",
+        "rarity-alpha": "rarity-alpha/pipe-straight.svg",
+        "detail": "detail/pipe-straight.svg",
+        "icons": "icons/pipe-straight.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "normal",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-elbow",
+      "name": "Pipe corner",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-elbow.svg",
+        "rarity-alpha": "rarity-alpha/pipe-elbow.svg",
+        "detail": "detail/pipe-elbow.svg",
+        "icons": "icons/pipe-elbow.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "normal",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-tee",
+      "name": "Pipe T junction",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-tee.svg",
+        "rarity-alpha": "rarity-alpha/pipe-tee.svg",
+        "detail": "detail/pipe-tee.svg",
+        "icons": "icons/pipe-tee.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "normal",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-cross",
+      "name": "Pipe four-way intersection",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-cross.svg",
+        "rarity-alpha": "rarity-alpha/pipe-cross.svg",
+        "detail": "detail/pipe-cross.svg",
+        "icons": "icons/pipe-cross.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          },
+          {
+            "edge": "S",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              128
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "normal",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-end",
+      "name": "Pipe end cap",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-end.svg",
+        "rarity-alpha": "rarity-alpha/pipe-end.svg",
+        "detail": "detail/pipe-end.svg",
+        "icons": "icons/pipe-end.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "normal",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-flow-straight",
+      "name": "Pipe directional straight",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-flow-straight.svg",
+        "rarity-alpha": "rarity-alpha/pipe-flow-straight.svg",
+        "detail": "detail/pipe-flow-straight.svg",
+        "icons": "icons/pipe-flow-straight.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "pipe",
+            "direction": "out",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "E"
+          ]
+        ],
+        "visualState": "directional",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-flow-elbow-left",
+      "name": "Pipe directional left elbow",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-flow-elbow-left.svg",
+        "rarity-alpha": "rarity-alpha/pipe-flow-elbow-left.svg",
+        "detail": "detail/pipe-flow-elbow-left.svg",
+        "icons": "icons/pipe-flow-elbow-left.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "pipe",
+            "direction": "out",
+            "center": [
+              64,
+              0
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "N"
+          ]
+        ],
+        "visualState": "directional",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-flow-elbow-right",
+      "name": "Pipe directional right elbow",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-flow-elbow-right.svg",
+        "rarity-alpha": "rarity-alpha/pipe-flow-elbow-right.svg",
+        "detail": "detail/pipe-flow-elbow-right.svg",
+        "icons": "icons/pipe-flow-elbow-right.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "S",
+            "system": "pipe",
+            "direction": "out",
+            "center": [
+              64,
+              128
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "S"
+          ]
+        ],
+        "visualState": "directional",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-flow-split",
+      "name": "Pipe directional split",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-flow-split.svg",
+        "rarity-alpha": "rarity-alpha/pipe-flow-split.svg",
+        "detail": "detail/pipe-flow-split.svg",
+        "icons": "icons/pipe-flow-split.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "pipe",
+            "direction": "out",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "pipe",
+            "direction": "out",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "N"
+          ],
+          [
+            "W",
+            "E"
+          ]
+        ],
+        "visualState": "directional",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-flow-merge",
+      "name": "Pipe directional merge",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-flow-merge.svg",
+        "rarity-alpha": "rarity-alpha/pipe-flow-merge.svg",
+        "detail": "detail/pipe-flow-merge.svg",
+        "icons": "icons/pipe-flow-merge.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "out",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "pipe",
+            "direction": "in",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "pipe",
+            "direction": "in",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "N",
+            "W"
+          ],
+          [
+            "E",
+            "W"
+          ]
+        ],
+        "visualState": "directional",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "corridor-straight",
+      "name": "Corridor straight",
+      "category": "Corridors",
+      "categoryColor": "#73daca",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/corridor-straight.svg",
+        "rarity-alpha": "rarity-alpha/corridor-straight.svg",
+        "detail": "detail/corridor-straight.svg",
+        "icons": "icons/corridor-straight.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "normal",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "corridor-elbow",
+      "name": "Corridor corner",
+      "category": "Corridors",
+      "categoryColor": "#73daca",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/corridor-elbow.svg",
+        "rarity-alpha": "rarity-alpha/corridor-elbow.svg",
+        "detail": "detail/corridor-elbow.svg",
+        "icons": "icons/corridor-elbow.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "normal",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "corridor-tee",
+      "name": "Corridor T junction",
+      "category": "Corridors",
+      "categoryColor": "#73daca",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/corridor-tee.svg",
+        "rarity-alpha": "rarity-alpha/corridor-tee.svg",
+        "detail": "detail/corridor-tee.svg",
+        "icons": "icons/corridor-tee.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "normal",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "corridor-cross",
+      "name": "Corridor four-way intersection",
+      "category": "Corridors",
+      "categoryColor": "#73daca",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/corridor-cross.svg",
+        "rarity-alpha": "rarity-alpha/corridor-cross.svg",
+        "detail": "detail/corridor-cross.svg",
+        "icons": "icons/corridor-cross.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          },
+          {
+            "edge": "S",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              128
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "normal",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "corridor-end",
+      "name": "Corridor end cap",
+      "category": "Corridors",
+      "categoryColor": "#73daca",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/corridor-end.svg",
+        "rarity-alpha": "rarity-alpha/corridor-end.svg",
+        "detail": "detail/corridor-end.svg",
+        "icons": "icons/corridor-end.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "normal",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-pump",
+      "name": "Pipe pump",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-pump.svg",
+        "rarity-alpha": "rarity-alpha/pipe-pump.svg",
+        "detail": "detail/pipe-pump.svg",
+        "icons": "icons/pipe-pump.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "pipe",
+            "direction": "out",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "E"
+          ]
+        ],
+        "visualState": "pump",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-valve",
+      "name": "Pipe check valve",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-valve.svg",
+        "rarity-alpha": "rarity-alpha/pipe-valve.svg",
+        "detail": "detail/pipe-valve.svg",
+        "icons": "icons/pipe-valve.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "pipe",
+            "direction": "out",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "E"
+          ]
+        ],
+        "visualState": "valve",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "pipe-filter",
+      "name": "Pipe filter",
+      "category": "Pipes",
+      "categoryColor": "#65d6e4",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/pipe-filter.svg",
+        "rarity-alpha": "rarity-alpha/pipe-filter.svg",
+        "detail": "detail/pipe-filter.svg",
+        "icons": "icons/pipe-filter.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "pipe",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "pipe",
+            "direction": "out",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "E"
+          ]
+        ],
+        "visualState": "filter",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "conveyor-straight",
+      "name": "Conveyor straight",
+      "category": "Conveyors",
+      "categoryColor": "#e2aa74",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/conveyor-straight.svg",
+        "rarity-alpha": "rarity-alpha/conveyor-straight.svg",
+        "detail": "detail/conveyor-straight.svg",
+        "icons": "icons/conveyor-straight.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "E"
+          ]
+        ],
+        "visualState": "straight",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "conveyor-elbow-left",
+      "name": "Conveyor left turn",
+      "category": "Conveyors",
+      "categoryColor": "#e2aa74",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/conveyor-elbow-left.svg",
+        "rarity-alpha": "rarity-alpha/conveyor-elbow-left.svg",
+        "detail": "detail/conveyor-elbow-left.svg",
+        "icons": "icons/conveyor-elbow-left.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              64,
+              0
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "N"
+          ]
+        ],
+        "visualState": "elbow-left",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "conveyor-elbow-right",
+      "name": "Conveyor right turn",
+      "category": "Conveyors",
+      "categoryColor": "#e2aa74",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/conveyor-elbow-right.svg",
+        "rarity-alpha": "rarity-alpha/conveyor-elbow-right.svg",
+        "detail": "detail/conveyor-elbow-right.svg",
+        "icons": "icons/conveyor-elbow-right.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "S",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              64,
+              128
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "S"
+          ]
+        ],
+        "visualState": "elbow-right",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "conveyor-split",
+      "name": "Conveyor two-way splitter",
+      "category": "Conveyors",
+      "categoryColor": "#e2aa74",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/conveyor-split.svg",
+        "rarity-alpha": "rarity-alpha/conveyor-split.svg",
+        "detail": "detail/conveyor-split.svg",
+        "icons": "icons/conveyor-split.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "N"
+          ],
+          [
+            "W",
+            "E"
+          ]
+        ],
+        "visualState": "split",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "conveyor-split-three",
+      "name": "Conveyor three-way splitter",
+      "category": "Conveyors",
+      "categoryColor": "#e2aa74",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/conveyor-split-three.svg",
+        "rarity-alpha": "rarity-alpha/conveyor-split-three.svg",
+        "detail": "detail/conveyor-split-three.svg",
+        "icons": "icons/conveyor-split-three.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              128,
+              64
+            ]
+          },
+          {
+            "edge": "S",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              64,
+              128
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "N"
+          ],
+          [
+            "W",
+            "E"
+          ],
+          [
+            "W",
+            "S"
+          ]
+        ],
+        "visualState": "split-three",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "conveyor-merge",
+      "name": "Conveyor two-way merger",
+      "category": "Conveyors",
+      "categoryColor": "#e2aa74",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/conveyor-merge.svg",
+        "rarity-alpha": "rarity-alpha/conveyor-merge.svg",
+        "detail": "detail/conveyor-merge.svg",
+        "icons": "icons/conveyor-merge.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "N",
+            "W"
+          ],
+          [
+            "E",
+            "W"
+          ]
+        ],
+        "visualState": "merge",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "conveyor-merge-three",
+      "name": "Conveyor three-way merger",
+      "category": "Conveyors",
+      "categoryColor": "#e2aa74",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/conveyor-merge-three.svg",
+        "rarity-alpha": "rarity-alpha/conveyor-merge-three.svg",
+        "detail": "detail/conveyor-merge-three.svg",
+        "icons": "icons/conveyor-merge-three.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              128,
+              64
+            ]
+          },
+          {
+            "edge": "S",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              64,
+              128
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "N",
+            "W"
+          ],
+          [
+            "E",
+            "W"
+          ],
+          [
+            "S",
+            "W"
+          ]
+        ],
+        "visualState": "merge-three",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "conveyor-cross",
+      "name": "Conveyor isolated crossing",
+      "category": "Conveyors",
+      "categoryColor": "#e2aa74",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/conveyor-cross.svg",
+        "rarity-alpha": "rarity-alpha/conveyor-cross.svg",
+        "detail": "detail/conveyor-cross.svg",
+        "icons": "icons/conveyor-cross.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              128,
+              64
+            ]
+          },
+          {
+            "edge": "S",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              64,
+              128
+            ]
+          }
+        ],
+        "flowRoutes": [
+          [
+            "W",
+            "E"
+          ],
+          [
+            "S",
+            "N"
+          ]
+        ],
+        "visualState": "cross",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "conveyor-loader",
+      "name": "Conveyor loading intake",
+      "category": "Conveyors",
+      "categoryColor": "#e2aa74",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/conveyor-loader.svg",
+        "rarity-alpha": "rarity-alpha/conveyor-loader.svg",
+        "detail": "detail/conveyor-loader.svg",
+        "icons": "icons/conveyor-loader.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "E",
+            "system": "conveyor",
+            "direction": "out",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": [],
+        "visualState": "loader",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "conveyor-unloader",
+      "name": "Conveyor unloading outlet",
+      "category": "Conveyors",
+      "categoryColor": "#e2aa74",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/conveyor-unloader.svg",
+        "rarity-alpha": "rarity-alpha/conveyor-unloader.svg",
+        "detail": "detail/conveyor-unloader.svg",
+        "icons": "icons/conveyor-unloader.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "conveyor",
+            "direction": "in",
+            "center": [
+              0,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": [],
+        "visualState": "unloader",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "bulkhead-straight",
+      "name": "Bulkhead straight wall",
+      "category": "Bulkheads",
+      "categoryColor": "#9fb4c6",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/bulkhead-straight.svg",
+        "rarity-alpha": "rarity-alpha/bulkhead-straight.svg",
+        "detail": "detail/bulkhead-straight.svg",
+        "icons": "icons/bulkhead-straight.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "wall",
+        "wallEdges": [
+          "W",
+          "E"
+        ],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "bulkhead-elbow",
+      "name": "Bulkhead corner wall",
+      "category": "Bulkheads",
+      "categoryColor": "#9fb4c6",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/bulkhead-elbow.svg",
+        "rarity-alpha": "rarity-alpha/bulkhead-elbow.svg",
+        "detail": "detail/bulkhead-elbow.svg",
+        "icons": "icons/bulkhead-elbow.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "wall",
+        "wallEdges": [
+          "W",
+          "N"
+        ],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "bulkhead-tee",
+      "name": "Bulkhead T wall junction",
+      "category": "Bulkheads",
+      "categoryColor": "#9fb4c6",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/bulkhead-tee.svg",
+        "rarity-alpha": "rarity-alpha/bulkhead-tee.svg",
+        "detail": "detail/bulkhead-tee.svg",
+        "icons": "icons/bulkhead-tee.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "wall",
+        "wallEdges": [
+          "W",
+          "N",
+          "E"
+        ],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "bulkhead-cross",
+      "name": "Bulkhead cross wall junction",
+      "category": "Bulkheads",
+      "categoryColor": "#9fb4c6",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/bulkhead-cross.svg",
+        "rarity-alpha": "rarity-alpha/bulkhead-cross.svg",
+        "detail": "detail/bulkhead-cross.svg",
+        "icons": "icons/bulkhead-cross.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          },
+          {
+            "edge": "S",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              128
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "wall",
+        "wallEdges": [
+          "W",
+          "N",
+          "E",
+          "S"
+        ],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "bulkhead-end",
+      "name": "Bulkhead wall end",
+      "category": "Bulkheads",
+      "categoryColor": "#9fb4c6",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/bulkhead-end.svg",
+        "rarity-alpha": "rarity-alpha/bulkhead-end.svg",
+        "detail": "detail/bulkhead-end.svg",
+        "icons": "icons/bulkhead-end.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "wall",
+        "wallEdges": [
+          "W"
+        ],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "bulkhead-door-open",
+      "name": "Bulkhead open personnel door",
+      "category": "Bulkheads",
+      "categoryColor": "#9fb4c6",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/bulkhead-door-open.svg",
+        "rarity-alpha": "rarity-alpha/bulkhead-door-open.svg",
+        "detail": "detail/bulkhead-door-open.svg",
+        "icons": "icons/bulkhead-door-open.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ],
+            "gate": "open"
+          },
+          {
+            "edge": "S",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              128
+            ],
+            "gate": "open"
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "door-open",
+        "wallEdges": [
+          "W",
+          "E"
+        ],
+        "passageEdges": [
+          "N",
+          "S"
+        ],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "bulkhead-door-closed",
+      "name": "Bulkhead closed personnel door",
+      "category": "Bulkheads",
+      "categoryColor": "#9fb4c6",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/bulkhead-door-closed.svg",
+        "rarity-alpha": "rarity-alpha/bulkhead-door-closed.svg",
+        "detail": "detail/bulkhead-door-closed.svg",
+        "icons": "icons/bulkhead-door-closed.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ],
+            "gate": "closed"
+          },
+          {
+            "edge": "S",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              128
+            ],
+            "gate": "closed"
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "door-closed",
+        "wallEdges": [
+          "W",
+          "E"
+        ],
+        "passageEdges": [
+          "N",
+          "S"
+        ],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "bulkhead-blast-door",
+      "name": "Bulkhead closed blast door",
+      "category": "Bulkheads",
+      "categoryColor": "#9fb4c6",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/bulkhead-blast-door.svg",
+        "rarity-alpha": "rarity-alpha/bulkhead-blast-door.svg",
+        "detail": "detail/bulkhead-blast-door.svg",
+        "icons": "icons/bulkhead-blast-door.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ],
+            "gate": "closed"
+          },
+          {
+            "edge": "S",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              128
+            ],
+            "gate": "closed"
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "blast-door",
+        "wallEdges": [
+          "W",
+          "E"
+        ],
+        "passageEdges": [
+          "N",
+          "S"
+        ],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "bulkhead-airlock",
+      "name": "Bulkhead closed airlock",
+      "category": "Bulkheads",
+      "categoryColor": "#9fb4c6",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/bulkhead-airlock.svg",
+        "rarity-alpha": "rarity-alpha/bulkhead-airlock.svg",
+        "detail": "detail/bulkhead-airlock.svg",
+        "icons": "icons/bulkhead-airlock.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "bulkhead-wall",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          },
+          {
+            "edge": "N",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              0
+            ],
+            "gate": "closed"
+          },
+          {
+            "edge": "S",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              64,
+              128
+            ],
+            "gate": "closed"
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "airlock",
+        "wallEdges": [
+          "W",
+          "E"
+        ],
+        "passageEdges": [
+          "N",
+          "S"
+        ],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "corridor-wide-straight",
+      "name": "Corridor reinforced straight",
+      "category": "Corridors",
+      "categoryColor": "#73daca",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/corridor-wide-straight.svg",
+        "rarity-alpha": "rarity-alpha/corridor-wide-straight.svg",
+        "detail": "detail/corridor-wide-straight.svg",
+        "icons": "icons/corridor-wide-straight.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "reinforced",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    },
+    {
+      "id": "corridor-service",
+      "name": "Corridor service access",
+      "category": "Corridors",
+      "categoryColor": "#73daca",
+      "source": "owner requested overhead connection kit",
+      "status": "proposed tile; not live gameplay",
+      "paths": {
+        "base": "base/corridor-service.svg",
+        "rarity-alpha": "rarity-alpha/corridor-service.svg",
+        "detail": "detail/corridor-service.svg",
+        "icons": "icons/corridor-service.svg"
+      },
+      "logicalFootprint": null,
+      "view": "orthographic-top-down",
+      "rotationStep": 90,
+      "tile": {
+        "gridCells": [
+          1,
+          1
+        ],
+        "ports": [
+          {
+            "edge": "W",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              0,
+              64
+            ]
+          },
+          {
+            "edge": "E",
+            "system": "corridor",
+            "direction": "bidirectional",
+            "center": [
+              128,
+              64
+            ]
+          }
+        ],
+        "flowRoutes": null,
+        "visualState": "service",
+        "wallEdges": [],
+        "passageEdges": [],
+        "semantics": "proposed visual connectivity only; server validates operation"
+      }
+    }
+  ],
+  "portConvention": {
+    "coordinateSystem": "x right, y down; N top; clockwise rotation",
+    "rotationSteps": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "edgeCenters": {
+      "N": [
+        64,
+        0
+      ],
+      "E": [
+        128,
+        64
+      ],
+      "S": [
+        64,
+        128
+      ],
+      "W": [
+        0,
+        64
+      ]
+    },
+    "flow": "in receives, out sends, bidirectional connects either; same system only; closed gates block corridor traversability",
+    "flowRoutes": "null = no directed routing asserted; [] = local endpoint; pairs = explicit inbound to outbound connections",
+    "warning": "Metadata is a proposed UI contract, not simulation authority."
+  }
+}

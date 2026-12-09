@@ -1,0 +1,1251 @@
+{
+ "id": "core-small-craft",
+ "version": "0.1",
+ "notes": "Small-craft test set: bigger, awkwardly shaped engines, manoeuvre modules with numbers (boost, bank, air brake, loop, strafe, flare, barrel roll, dodge), heat parts (pipe, pump, exterior radiator, tank, vent) and heat-sensitive parts. Module stats: duration and cooldown in seconds, energyCost per use, heatOnUse and durationPerHeat are fractions. The simulation does not run these abilities yet; the garage totals and neighbour rules do. File name sorts after core-types so its merges apply.",
+ "types": [
+  {
+   "id": "heavy-drive",
+   "name": "Heavy drive",
+   "category": "Propulsion",
+   "art": "heavy-drive",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 3
+   },
+   "stats": {
+    "hp": {
+     "value": 40,
+     "per": "area"
+    },
+    "mass": {
+     "value": 9,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 26,
+     "per": "area"
+    },
+    "power": {
+     "value": -5,
+     "per": "area"
+    },
+    "heat": {
+     "value": 9,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "twin-nozzle",
+   "name": "Twin-nozzle drive",
+   "category": "Propulsion",
+   "art": "twin-nozzle",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 35,
+     "per": "area"
+    },
+    "mass": {
+     "value": 7,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 20,
+     "per": "area"
+    },
+    "power": {
+     "value": -4,
+     "per": "area"
+    },
+    "heat": {
+     "value": 7,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "ring-drive",
+   "name": "Ring drive",
+   "category": "Propulsion",
+   "art": "ring-drive",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": [
+    [
+     1,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "stats": {
+    "hp": {
+     "value": 45,
+     "per": "area"
+    },
+    "mass": {
+     "value": 10,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 30,
+     "per": "area"
+    },
+    "power": {
+     "value": -6,
+     "per": "area"
+    },
+    "heat": {
+     "value": 10,
+     "per": "flat"
+    },
+    "efficiency": {
+     "value": 1.15,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "side-pod",
+   "name": "Side-pod thruster",
+   "category": "Propulsion",
+   "art": "side-pod",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "stats": {
+    "hp": {
+     "value": 30,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 8,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 3,
+     "per": "flat"
+    },
+    "lateral": {
+     "value": 0.5,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "afterburner-stack",
+   "name": "Afterburner stack",
+   "category": "Propulsion",
+   "art": "afterburner-stack",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 3
+   },
+   "stats": {
+    "hp": {
+     "value": 30,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 14,
+     "per": "area"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 12,
+     "per": "flat"
+    },
+    "boostSpeed": {
+     "value": 1.3,
+     "per": "flat"
+    },
+    "durationPerHeat": {
+     "value": 0.03,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "bank-module",
+   "name": "Bank module",
+   "category": "Propulsion",
+   "art": "bank-module",
+   "tags": [
+    "engine",
+    "maneuver",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 3,
+     "per": "flat"
+    },
+    "boostSpeed": {
+     "value": 1.5,
+     "per": "flat"
+    },
+    "duration": {
+     "value": 1.2,
+     "per": "flat"
+    },
+    "energyCost": {
+     "value": 10,
+     "per": "flat"
+    },
+    "cooldown": {
+     "value": 4,
+     "per": "flat"
+    },
+    "turnOnly": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "air-brake",
+   "name": "Air brake",
+   "category": "Propulsion",
+   "art": "air-brake",
+   "tags": [
+    "engine",
+    "maneuver",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    },
+    "heat": {
+     "value": 1,
+     "per": "flat"
+    },
+    "brake": {
+     "value": 2.5,
+     "per": "flat"
+    },
+    "duration": {
+     "value": 0.8,
+     "per": "flat"
+    },
+    "energyCost": {
+     "value": 6,
+     "per": "flat"
+    },
+    "cooldown": {
+     "value": 2,
+     "per": "flat"
+    },
+    "heatOnUse": {
+     "value": -0.02,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "loop-module",
+   "name": "Loop module",
+   "category": "Propulsion",
+   "art": "loop-module",
+   "tags": [
+    "engine",
+    "maneuver",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "power": {
+     "value": -4,
+     "per": "area"
+    },
+    "heat": {
+     "value": 12,
+     "per": "flat"
+    },
+    "flip": {
+     "value": 1,
+     "per": "flat"
+    },
+    "duration": {
+     "value": 1.4,
+     "per": "flat"
+    },
+    "energyCost": {
+     "value": 30,
+     "per": "flat"
+    },
+    "cooldown": {
+     "value": 10,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "strafe-jets",
+   "name": "Strafe jets",
+   "category": "Propulsion",
+   "art": "strafe-jets",
+   "tags": [
+    "engine",
+    "maneuver",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 3
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    },
+    "lateral": {
+     "value": 1.4,
+     "per": "flat"
+    },
+    "duration": {
+     "value": 0.5,
+     "per": "flat"
+    },
+    "energyCost": {
+     "value": 8,
+     "per": "flat"
+    },
+    "cooldown": {
+     "value": 3,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "flare-dispenser",
+   "name": "Flare dispenser",
+   "category": "Support",
+   "art": "flare-dispenser",
+   "tags": [
+    "maneuver",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    },
+    "decoys": {
+     "value": 3,
+     "per": "flat"
+    },
+    "duration": {
+     "value": 2,
+     "per": "flat"
+    },
+    "energyCost": {
+     "value": 4,
+     "per": "flat"
+    },
+    "cooldown": {
+     "value": 8,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "boost-module",
+   "$merge": true,
+   "tags": [
+    "engine",
+    "maneuver",
+    "heat-source",
+    "power-consumer"
+   ],
+   "stats": {
+    "boostSpeed": {
+     "value": 1.6,
+     "per": "flat"
+    },
+    "duration": {
+     "value": 2.0,
+     "per": "flat"
+    },
+    "energyCost": {
+     "value": 15,
+     "per": "flat"
+    },
+    "cooldown": {
+     "value": 6,
+     "per": "flat"
+    },
+    "turnLock": {
+     "value": 1,
+     "per": "flat"
+    },
+    "durationPerHeat": {
+     "value": 0.05,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "barrel-roll-module",
+   "$merge": true,
+   "tags": [
+    "engine",
+    "maneuver",
+    "heat-source",
+    "power-consumer"
+   ],
+   "stats": {
+    "rollDeflect": {
+     "value": 0.5,
+     "per": "flat"
+    },
+    "duration": {
+     "value": 0.6,
+     "per": "flat"
+    },
+    "energyCost": {
+     "value": 25,
+     "per": "flat"
+    },
+    "cooldown": {
+     "value": 8,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "dodge-module",
+   "$merge": true,
+   "tags": [
+    "engine",
+    "maneuver",
+    "heat-source",
+    "power-consumer"
+   ],
+   "stats": {
+    "dodgeDistance": {
+     "value": 60,
+     "per": "flat"
+    },
+    "duration": {
+     "value": 0.25,
+     "per": "flat"
+    },
+    "energyCost": {
+     "value": 10,
+     "per": "flat"
+    },
+    "cooldown": {
+     "value": 5,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "heat-pipe",
+   "name": "Heat pipe",
+   "category": "Thermal",
+   "art": "heat-pipe",
+   "tags": [
+    "thermal",
+    "conduit"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 10,
+     "per": "area"
+    },
+    "mass": {
+     "value": 1,
+     "per": "area"
+    },
+    "conduction": {
+     "value": 4,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "heat-pump",
+   "name": "Heat pump",
+   "category": "Thermal",
+   "art": "heat-pump",
+   "tags": [
+    "thermal",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "power": {
+     "value": -4,
+     "per": "area"
+    },
+    "pumpRate": {
+     "value": 8,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "exterior-radiator",
+   "name": "Exterior radiator",
+   "category": "Thermal",
+   "art": "exterior-radiator",
+   "tags": [
+    "cooling",
+    "exterior",
+    "thermal"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 3
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "cooling": {
+     "value": 16,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "coolant-tank",
+   "name": "Coolant tank",
+   "category": "Thermal",
+   "art": "coolant-tank",
+   "tags": [
+    "thermal"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "heatCapacity": {
+     "value": 40,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "vent-valve",
+   "name": "Vent valve",
+   "category": "Thermal",
+   "art": "vent-valve",
+   "tags": [
+    "cooling",
+    "exterior",
+    "thermal",
+    "maneuver"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 10,
+     "per": "area"
+    },
+    "mass": {
+     "value": 1,
+     "per": "area"
+    },
+    "cooling": {
+     "value": 8,
+     "per": "area"
+    },
+    "ventRate": {
+     "value": 20,
+     "per": "flat"
+    },
+    "ventThrust": {
+     "value": 0.2,
+     "per": "flat"
+    },
+    "energyCost": {
+     "value": 0,
+     "per": "flat"
+    },
+    "cooldown": {
+     "value": 6,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "flight-computer",
+   "name": "Flight computer",
+   "category": "Sensors",
+   "art": "flight-computer",
+   "tags": [
+    "cold-sensitive",
+    "power-consumer",
+    "computer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 1,
+     "per": "area"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    },
+    "control": {
+     "value": 1,
+     "per": "flat"
+    },
+    "heatLimit": {
+     "value": 60,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "cloning-station",
+   "name": "Cloning station",
+   "category": "Crew",
+   "art": "cloning-station",
+   "tags": [
+    "cold-sensitive",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 6,
+     "per": "area"
+    },
+    "power": {
+     "value": -6,
+     "per": "area"
+    },
+    "respawns": {
+     "value": 1,
+     "per": "flat"
+    },
+    "heatLimit": {
+     "value": 30,
+     "per": "flat"
+    }
+   },
+   "facing": true,
+   "minSize": 0.5
+  },
+  {
+   "id": "auto-rebooter",
+   "name": "Auto-rebooter",
+   "category": "Support",
+   "art": "auto-rebooter",
+   "tags": [
+    "rebooter",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 10,
+     "per": "area"
+    },
+    "mass": {
+     "value": 1,
+     "per": "area"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    },
+    "rebootDelay": {
+     "value": 5,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "droid-bay",
+   "name": "Droid bay",
+   "category": "Logistics",
+   "art": "droid-bay",
+   "tags": [
+    "power-consumer",
+    "droid-dock"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "droids": {
+     "value": 1,
+     "per": "flat"
+    },
+    "chargeRate": {
+     "value": 4,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "plasma-capacitor",
+   "name": "Plasma capacitor",
+   "category": "Power",
+   "art": "plasma-capacitor",
+   "tags": [
+    "hot-running",
+    "heat-source",
+    "capacitor-like"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "overcharge": {
+     "value": 1,
+     "per": "flat"
+    },
+    "overchargePerHeat": {
+     "value": 0.04,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  }
+ ],
+ "interactions": [
+  {
+   "id": "capacitor-extends-maneuver",
+   "name": "Capacitor extends a manoeuvre",
+   "when": {
+    "source": {
+     "id": [
+      "capacitor",
+      "plasma-capacitor"
+     ]
+    },
+    "target": {
+     "tag": "maneuver"
+    }
+   },
+   "effect": {
+    "stat": "duration",
+    "op": "mul",
+    "value": 0.1,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "battery-cheapens-maneuver",
+   "name": "Battery makes a manoeuvre cheaper",
+   "when": {
+    "source": {
+     "id": "battery"
+    },
+    "target": {
+     "tag": "maneuver"
+    }
+   },
+   "effect": {
+    "stat": "energyCost",
+    "op": "mul",
+    "value": -0.08,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "cooling-calms-maneuver",
+   "name": "Cooling beside a manoeuvre module",
+   "when": {
+    "source": {
+     "tag": "cooling"
+    },
+    "target": {
+     "tag": "maneuver"
+    }
+   },
+   "effect": {
+    "stat": "heat",
+    "op": "mul",
+    "value": -0.1
+   }
+  },
+  {
+   "id": "reactor-pushes-boost",
+   "name": "Reactor beside a boost raises its speed",
+   "when": {
+    "source": {
+     "id": "reactor"
+    },
+    "target": {
+     "id": [
+      "boost-module",
+      "bank-module",
+      "afterburner-stack"
+     ]
+    }
+   },
+   "effect": {
+    "stat": "boostSpeed",
+    "op": "mul",
+    "value": 0.06,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "computer-quickens-maneuver",
+   "name": "Flight computer shortens cooldowns",
+   "when": {
+    "source": {
+     "id": "flight-computer"
+    },
+    "target": {
+     "tag": "maneuver"
+    }
+   },
+   "effect": {
+    "stat": "cooldown",
+    "op": "mul",
+    "value": -0.08,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "hot-neighbour-cooks-cold-part",
+   "name": "A hot part beside a heat-sensitive one lowers its limit",
+   "when": {
+    "source": {
+     "tag": "heat-source"
+    },
+    "target": {
+     "tag": "cold-sensitive"
+    }
+   },
+   "effect": {
+    "stat": "heatLimit",
+    "op": "mul",
+    "value": -0.1
+   }
+  },
+  {
+   "id": "pipe-draws-heat",
+   "name": "Heat pipe draws heat from a neighbour",
+   "when": {
+    "source": {
+     "id": "heat-pipe"
+    },
+    "target": {
+     "tag": "heat-source"
+    }
+   },
+   "effect": {
+    "stat": "heat",
+    "op": "mul",
+    "value": -0.05,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "pump-draws-heat",
+   "name": "Heat pump pulls heat from a neighbour",
+   "when": {
+    "source": {
+     "id": "heat-pump"
+    },
+    "target": {
+     "tag": "heat-source"
+    }
+   },
+   "effect": {
+    "stat": "heat",
+    "op": "mul",
+    "value": -0.12
+   }
+  },
+  {
+   "id": "tank-buffers-heat",
+   "name": "Coolant tank buffers a neighbour",
+   "when": {
+    "source": {
+     "id": "coolant-tank"
+    },
+    "target": {
+     "tag": "heat-source"
+    }
+   },
+   "effect": {
+    "stat": "heat",
+    "op": "mul",
+    "value": -0.06,
+    "stack": "max"
+   }
+  },
+  {
+   "id": "plasma-overcharges-weapon",
+   "name": "Plasma capacitor overcharges a weapon",
+   "when": {
+    "source": {
+     "id": "plasma-capacitor"
+    },
+    "target": {
+     "tag": "weapon"
+    }
+   },
+   "effect": {
+    "stat": "fireRate",
+    "op": "mul",
+    "value": 0.2,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "rebooter-restarts-neighbour",
+   "name": "Auto-rebooter beside a part that shuts down",
+   "when": {
+    "source": {
+     "id": "auto-rebooter"
+    },
+    "target": {
+     "tag": [
+      "computer",
+      "cold-sensitive"
+     ]
+    }
+   },
+   "effect": {
+    "stat": "autoReboot",
+    "op": "add",
+    "value": 1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "heat-sink-eases-afterburner",
+   "name": "Heat sink beside an afterburner",
+   "when": {
+    "source": {
+     "id": "heat-sink"
+    },
+    "target": {
+     "id": "afterburner-stack"
+    }
+   },
+   "effect": {
+    "stat": "heat",
+    "op": "mul",
+    "value": -0.15
+   }
+  }
+ ],
+ "descriptions": {
+  "heavy-drive": "A tall main engine. Twice the thrust of a drive engine, but six tiles and hot.",
+  "twin-nozzle": "A wide engine with two nozzles. Needs a broad tail and spreads its heat.",
+  "ring-drive": "A plus-shaped engine: the best thrust per tile, but it leaves four awkward corners.",
+  "side-pod": "An L-shaped pod that hugs a wing root and gives sideways thrust.",
+  "afterburner-stack": "A long thin burner for a short, hot push. Wants a heat sink beside it.",
+  "bank-module": "A boost that works only while turning: carries speed through a bank instead of a straight line.",
+  "air-brake": "Reverse thrust. Sheds speed fast to cut inside a pursuer, and vents a little heat as it works.",
+  "loop-module": "Flips the ship through half a loop to face the way it came from. Expensive and hot.",
+  "strafe-jets": "Short sideways bursts to slip out of a line of fire without turning.",
+  "flare-dispenser": "Throws decoys that guided missiles chase instead of the ship.",
+  "heat-pipe": "Carries heat from one tile to the next along a line of pipes. Cheap, no power, no storage.",
+  "heat-pump": "Moves heat against the flow, from a hot part to a cold one or out to a radiator. Uses power.",
+  "exterior-radiator": "A fin that sheds heat to space. Only the tiles touching the outer hull edge work.",
+  "coolant-tank": "Absorbs a spike of heat and gives it back slowly. Good beside a hot-running part.",
+  "vent-valve": "Dumps stored heat to space on command for a puff of thrust. Must touch the hull edge.",
+  "flight-computer": "Sharpens the ship's manoeuvres. Overheats and shuts down parts if it gets too hot.",
+  "cloning-station": "Lets the pilot respawn on the ship. Very sensitive: keep it cold and away from engines. Not for small craft.",
+  "auto-rebooter": "Restarts a heat-shut-down part beside it after a short delay, so you do not have to.",
+  "droid-bay": "Docks a repair droid and charges its battery between jobs.",
+  "plasma-capacitor": "Gets stronger the hotter the ship runs. Overcharges weapons beside it, then needs venting."
+ }
+}

@@ -1,0 +1,423 @@
+{
+ "id": "core-scales",
+ "version": "0.1",
+ "notes": "Open-ended scales, defaults, actors and interaction rules. Every number is a placeholder to be changed by playtesting.",
+ "scales": {
+  "rarity": {
+   "extrapolate": {
+    "darkenPerRank": 0.12,
+    "lightenPerRank": 0.1
+   },
+   "anchors": [
+    {
+     "id": "common",
+     "rank": 0,
+     "name": "Common",
+     "color": "#aebbc9"
+    },
+    {
+     "id": "uncommon",
+     "rank": 1,
+     "name": "Uncommon",
+     "color": "#62db8a"
+    },
+    {
+     "id": "rare",
+     "rank": 2,
+     "name": "Rare",
+     "color": "#489dff"
+    },
+    {
+     "id": "epic",
+     "rank": 3,
+     "name": "Epic",
+     "color": "#b77bff"
+    },
+    {
+     "id": "legendary",
+     "rank": 4,
+     "name": "Legendary",
+     "color": "#ffbf45"
+    }
+   ]
+  },
+  "size": {
+   "step": {
+    "default": 5,
+    "range": [
+     4,
+     6
+    ]
+   },
+   "anchors": [
+    {
+     "id": "small",
+     "rank": 0,
+     "name": "Small"
+    },
+    {
+     "id": "medium",
+     "rank": 1,
+     "name": "Medium",
+     "factorFromPrev": 5
+    },
+    {
+     "id": "large",
+     "rank": 2,
+     "name": "Large",
+     "factorFromPrev": 5
+    }
+   ]
+  }
+ },
+ "defaults": {
+  "statScaling": {
+   "default": "flat",
+   "hp": "area",
+   "mass": "area",
+   "capacity": "area",
+   "thrust": "area",
+   "power": "area",
+   "cargo": "area",
+   "range": "linear",
+   "soak": "area"
+  },
+  "aggregate": {
+   "default": "sum",
+   "chargeRate": "mean",
+   "efficiency": "mean",
+   "arc": "mean",
+   "fireRate": "sum",
+   "heat": "sum",
+   "repairRate": "sum"
+  },
+  "rarityEffect": {
+   "default": {
+    "perRank": 0.1
+   },
+   "mass": {
+    "perRank": 0
+   },
+   "heat": {
+    "perRank": -0.05
+   },
+   "range": {
+    "perRank": 0.05
+   }
+  },
+  "tiers": {
+   "medium": 0.5,
+   "large": 1.4
+  }
+ },
+ "actors": [
+  {
+   "id": "drone",
+   "name": "Repair drone",
+   "needs": 0.3
+  },
+  {
+   "id": "crew",
+   "name": "Crew member",
+   "needs": 0.6
+  },
+  {
+   "id": "engineer",
+   "name": "Engineer with tools",
+   "needs": 0.8
+  },
+  {
+   "id": "heavy-suit",
+   "name": "Heavy suit",
+   "needs": 1.4
+  },
+  {
+   "id": "mech",
+   "name": "Large mech",
+   "needs": 2.5
+  }
+ ],
+ "interactions": [
+  {
+   "id": "capacitor-feeds-weapon",
+   "name": "Capacitor boosts weapon fire rate",
+   "when": {
+    "source": {
+     "id": "capacitor"
+    },
+    "target": {
+     "tag": "weapon"
+    }
+   },
+   "effect": {
+    "stat": "fireRate",
+    "op": "mul",
+    "value": 0.12,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "capacitor-behind-weapon",
+   "name": "Capacitor directly behind a weapon adds burst damage",
+   "when": {
+    "source": {
+     "id": "capacitor"
+    },
+    "target": {
+     "tag": "weapon"
+    },
+    "side": {
+     "of": "target",
+     "is": "back"
+    }
+   },
+   "effect": {
+    "stat": "damage",
+    "op": "mul",
+    "value": 0.08,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "radiator-cools",
+   "name": "Radiator reduces neighbour heat",
+   "when": {
+    "source": {
+     "id": "radiator"
+    },
+    "target": {
+     "tag": "heat-source"
+    }
+   },
+   "effect": {
+    "stat": "heat",
+    "op": "mul",
+    "value": -0.1,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "heat-sink-absorbs",
+   "name": "Heat sink absorbs neighbour heat (best one counts)",
+   "when": {
+    "source": {
+     "id": "heat-sink"
+    },
+    "target": {
+     "tag": "heat-source"
+    }
+   },
+   "effect": {
+    "stat": "heat",
+    "op": "mul",
+    "value": -0.06,
+    "stack": "max"
+   }
+  },
+  {
+   "id": "reactor-runs-hot",
+   "name": "Reactor heats its neighbours",
+   "when": {
+    "source": {
+     "id": "reactor"
+    },
+    "target": {
+     "tag": "heat-source"
+    }
+   },
+   "effect": {
+    "stat": "heat",
+    "op": "mul",
+    "value": 0.08
+   }
+  },
+  {
+   "id": "reactor-feeds-consumer",
+   "name": "Reactor powers adjacent consumers",
+   "when": {
+    "source": {
+     "id": "reactor"
+    },
+    "target": {
+     "tag": "power-consumer"
+    }
+   },
+   "effect": {
+    "stat": "powerFed",
+    "op": "add",
+    "value": 1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "armor-shields-critical",
+   "name": "Armor next to critical equipment adds soak",
+   "when": {
+    "source": {
+     "id": [
+      "armor-plate",
+      "reinforced-hull"
+     ]
+    },
+    "target": {
+     "tag": "critical"
+    }
+   },
+   "effect": {
+    "stat": "soak",
+    "op": "mul",
+    "value": 0.15,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "wall-in-weapon-arc",
+   "name": "A solid block in front of a weapon narrows its arc",
+   "when": {
+    "source": {
+     "tag": "weapon"
+    },
+    "target": {
+     "tag": [
+      "armor",
+      "structure"
+     ]
+    },
+    "side": {
+     "of": "source",
+     "is": "front"
+    }
+   },
+   "effect": {
+    "stat": "arc",
+    "op": "mul",
+    "value": -0.4,
+    "to": "source"
+   }
+  },
+  {
+   "id": "cooling-eases-engine",
+   "name": "Cooling next to an engine lowers its heat",
+   "when": {
+    "source": {
+     "tag": "cooling"
+    },
+    "target": {
+     "tag": "engine"
+    }
+   },
+   "effect": {
+    "stat": "heat",
+    "op": "mul",
+    "value": -0.1
+   }
+  },
+  {
+   "id": "scanner-sharpens-cutter",
+   "name": "Scanner improves an adjacent mining cutter",
+   "when": {
+    "source": {
+     "tag": "sensor"
+    },
+    "target": {
+     "tag": "mining"
+    }
+   },
+   "effect": {
+    "stat": "yield",
+    "op": "mul",
+    "value": 0.1,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "core-tunes-thruster",
+   "name": "Radiation core improves thruster efficiency",
+   "when": {
+    "source": {
+     "id": "radiation-core"
+    },
+    "target": {
+     "tag": "engine"
+    }
+   },
+   "effect": {
+    "stat": "efficiency",
+    "op": "mul",
+    "value": 0.1,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "capacitor-speeds-charger",
+   "name": "Capacitor beside a recharge bay raises its charge rate",
+   "when": {
+    "source": {
+     "id": "capacitor"
+    },
+    "target": {
+     "id": "recharge-bay"
+    }
+   },
+   "effect": {
+    "stat": "chargeRate",
+    "op": "mul",
+    "value": 0.15,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "cooling-keeps-charger-efficient",
+   "name": "Radiator beside a recharge bay raises its charge rate a little",
+   "when": {
+    "source": {
+     "id": "radiator"
+    },
+    "target": {
+     "id": "recharge-bay"
+    }
+   },
+   "effect": {
+    "stat": "chargeRate",
+    "op": "mul",
+    "value": 0.05
+   }
+  },
+  {
+   "id": "repair-bay-likes-power",
+   "name": "Battery beside a repair bay makes it more efficient",
+   "when": {
+    "source": {
+     "id": "battery"
+    },
+    "target": {
+     "id": "repair-bay"
+    }
+   },
+   "effect": {
+    "stat": "efficiency",
+    "op": "mul",
+    "value": 0.1,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "life-support-crews-station",
+   "name": "Life support next to a station adds crew capacity",
+   "when": {
+    "source": {
+     "id": "life-support"
+    },
+    "target": {
+     "tag": "crew-hub"
+    }
+   },
+   "effect": {
+    "stat": "crewCapacity",
+    "op": "add",
+    "value": 1,
+    "stack": "once"
+   }
+  }
+ ]
+}

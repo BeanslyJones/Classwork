@@ -1,0 +1,516 @@
+{
+ "schemaVersion": 2,
+ "note": "Extension to the V2 art pack. Same layers, same 128 square view box.",
+ "components": [
+  {
+   "id": "hangar-small",
+   "name": "Small hangar",
+   "category": "Logistics",
+   "categoryColor": "#e2aa74",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/hangar-small.svg",
+    "rarity-alpha": "rarity-alpha/hangar-small.svg",
+    "detail": "detail/hangar-small.svg",
+    "icons": "icons/hangar-small.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "hangar-medium",
+   "name": "Medium hangar",
+   "category": "Logistics",
+   "categoryColor": "#e2aa74",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/hangar-medium.svg",
+    "rarity-alpha": "rarity-alpha/hangar-medium.svg",
+    "detail": "detail/hangar-medium.svg",
+    "icons": "icons/hangar-medium.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "hangar-large",
+   "name": "Large hangar",
+   "category": "Logistics",
+   "categoryColor": "#e2aa74",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/hangar-large.svg",
+    "rarity-alpha": "rarity-alpha/hangar-large.svg",
+    "detail": "detail/hangar-large.svg",
+    "icons": "icons/hangar-large.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "hangar-miner-small",
+   "name": "Small miner hangar",
+   "category": "Logistics",
+   "categoryColor": "#e2aa74",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/hangar-miner-small.svg",
+    "rarity-alpha": "rarity-alpha/hangar-miner-small.svg",
+    "detail": "detail/hangar-miner-small.svg",
+    "icons": "icons/hangar-miner-small.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "hangar-miner-medium",
+   "name": "Medium miner hangar",
+   "category": "Logistics",
+   "categoryColor": "#e2aa74",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/hangar-miner-medium.svg",
+    "rarity-alpha": "rarity-alpha/hangar-miner-medium.svg",
+    "detail": "detail/hangar-miner-medium.svg",
+    "icons": "icons/hangar-miner-medium.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "hangar-miner-large",
+   "name": "Large miner hangar",
+   "category": "Logistics",
+   "categoryColor": "#e2aa74",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/hangar-miner-large.svg",
+    "rarity-alpha": "rarity-alpha/hangar-miner-large.svg",
+    "detail": "detail/hangar-miner-large.svg",
+    "icons": "icons/hangar-miner-large.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "repair-bay",
+   "name": "Repair bay",
+   "category": "Logistics",
+   "categoryColor": "#e2aa74",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/repair-bay.svg",
+    "rarity-alpha": "rarity-alpha/repair-bay.svg",
+    "detail": "detail/repair-bay.svg",
+    "icons": "icons/repair-bay.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "recharge-bay",
+   "name": "Recharge bay",
+   "category": "Logistics",
+   "categoryColor": "#e2aa74",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/recharge-bay.svg",
+    "rarity-alpha": "rarity-alpha/recharge-bay.svg",
+    "detail": "detail/recharge-bay.svg",
+    "icons": "icons/recharge-bay.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "crystal-converter",
+   "name": "Crystal converter",
+   "category": "Power",
+   "categoryColor": "#f5bd57",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/crystal-converter.svg",
+    "rarity-alpha": "rarity-alpha/crystal-converter.svg",
+    "detail": "detail/crystal-converter.svg",
+    "icons": "icons/crystal-converter.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "crystal-separator",
+   "name": "Crystal separator",
+   "category": "Mining",
+   "categoryColor": "#76d8a5",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/crystal-separator.svg",
+    "rarity-alpha": "rarity-alpha/crystal-separator.svg",
+    "detail": "detail/crystal-separator.svg",
+    "icons": "icons/crystal-separator.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "heavy-drive",
+   "name": "Heavy drive",
+   "category": "Propulsion",
+   "categoryColor": "#56b9ff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/heavy-drive.svg",
+    "rarity-alpha": "rarity-alpha/heavy-drive.svg",
+    "detail": "detail/heavy-drive.svg",
+    "icons": "icons/heavy-drive.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "twin-nozzle",
+   "name": "Twin-nozzle drive",
+   "category": "Propulsion",
+   "categoryColor": "#56b9ff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/twin-nozzle.svg",
+    "rarity-alpha": "rarity-alpha/twin-nozzle.svg",
+    "detail": "detail/twin-nozzle.svg",
+    "icons": "icons/twin-nozzle.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "ring-drive",
+   "name": "Ring drive",
+   "category": "Propulsion",
+   "categoryColor": "#56b9ff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/ring-drive.svg",
+    "rarity-alpha": "rarity-alpha/ring-drive.svg",
+    "detail": "detail/ring-drive.svg",
+    "icons": "icons/ring-drive.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "side-pod",
+   "name": "Side-pod thruster",
+   "category": "Propulsion",
+   "categoryColor": "#56b9ff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/side-pod.svg",
+    "rarity-alpha": "rarity-alpha/side-pod.svg",
+    "detail": "detail/side-pod.svg",
+    "icons": "icons/side-pod.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "afterburner-stack",
+   "name": "Afterburner stack",
+   "category": "Propulsion",
+   "categoryColor": "#56b9ff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/afterburner-stack.svg",
+    "rarity-alpha": "rarity-alpha/afterburner-stack.svg",
+    "detail": "detail/afterburner-stack.svg",
+    "icons": "icons/afterburner-stack.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "bank-module",
+   "name": "Bank module",
+   "category": "Propulsion",
+   "categoryColor": "#56b9ff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/bank-module.svg",
+    "rarity-alpha": "rarity-alpha/bank-module.svg",
+    "detail": "detail/bank-module.svg",
+    "icons": "icons/bank-module.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "air-brake",
+   "name": "Air brake",
+   "category": "Propulsion",
+   "categoryColor": "#56b9ff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/air-brake.svg",
+    "rarity-alpha": "rarity-alpha/air-brake.svg",
+    "detail": "detail/air-brake.svg",
+    "icons": "icons/air-brake.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "loop-module",
+   "name": "Loop module",
+   "category": "Propulsion",
+   "categoryColor": "#56b9ff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/loop-module.svg",
+    "rarity-alpha": "rarity-alpha/loop-module.svg",
+    "detail": "detail/loop-module.svg",
+    "icons": "icons/loop-module.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "strafe-jets",
+   "name": "Strafe jets",
+   "category": "Propulsion",
+   "categoryColor": "#56b9ff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/strafe-jets.svg",
+    "rarity-alpha": "rarity-alpha/strafe-jets.svg",
+    "detail": "detail/strafe-jets.svg",
+    "icons": "icons/strafe-jets.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "flare-dispenser",
+   "name": "Flare dispenser",
+   "category": "Support",
+   "categoryColor": "#8dafff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/flare-dispenser.svg",
+    "rarity-alpha": "rarity-alpha/flare-dispenser.svg",
+    "detail": "detail/flare-dispenser.svg",
+    "icons": "icons/flare-dispenser.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "heat-pipe",
+   "name": "Heat pipe",
+   "category": "Thermal",
+   "categoryColor": "#65d6e4",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/heat-pipe.svg",
+    "rarity-alpha": "rarity-alpha/heat-pipe.svg",
+    "detail": "detail/heat-pipe.svg",
+    "icons": "icons/heat-pipe.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "heat-pump",
+   "name": "Heat pump",
+   "category": "Thermal",
+   "categoryColor": "#65d6e4",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/heat-pump.svg",
+    "rarity-alpha": "rarity-alpha/heat-pump.svg",
+    "detail": "detail/heat-pump.svg",
+    "icons": "icons/heat-pump.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "exterior-radiator",
+   "name": "Exterior radiator",
+   "category": "Thermal",
+   "categoryColor": "#65d6e4",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/exterior-radiator.svg",
+    "rarity-alpha": "rarity-alpha/exterior-radiator.svg",
+    "detail": "detail/exterior-radiator.svg",
+    "icons": "icons/exterior-radiator.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "coolant-tank",
+   "name": "Coolant tank",
+   "category": "Thermal",
+   "categoryColor": "#65d6e4",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/coolant-tank.svg",
+    "rarity-alpha": "rarity-alpha/coolant-tank.svg",
+    "detail": "detail/coolant-tank.svg",
+    "icons": "icons/coolant-tank.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "vent-valve",
+   "name": "Vent valve",
+   "category": "Thermal",
+   "categoryColor": "#65d6e4",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/vent-valve.svg",
+    "rarity-alpha": "rarity-alpha/vent-valve.svg",
+    "detail": "detail/vent-valve.svg",
+    "icons": "icons/vent-valve.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "flight-computer",
+   "name": "Flight computer",
+   "category": "Sensors",
+   "categoryColor": "#b4a2ff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/flight-computer.svg",
+    "rarity-alpha": "rarity-alpha/flight-computer.svg",
+    "detail": "detail/flight-computer.svg",
+    "icons": "icons/flight-computer.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "cloning-station",
+   "name": "Cloning station",
+   "category": "Crew",
+   "categoryColor": "#73daca",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/cloning-station.svg",
+    "rarity-alpha": "rarity-alpha/cloning-station.svg",
+    "detail": "detail/cloning-station.svg",
+    "icons": "icons/cloning-station.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "plasma-capacitor",
+   "name": "Plasma capacitor",
+   "category": "Power",
+   "categoryColor": "#f5bd57",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/plasma-capacitor.svg",
+    "rarity-alpha": "rarity-alpha/plasma-capacitor.svg",
+    "detail": "detail/plasma-capacitor.svg",
+    "icons": "icons/plasma-capacitor.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "auto-rebooter",
+   "name": "Auto-rebooter",
+   "category": "Support",
+   "categoryColor": "#8dafff",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/auto-rebooter.svg",
+    "rarity-alpha": "rarity-alpha/auto-rebooter.svg",
+    "detail": "detail/auto-rebooter.svg",
+    "icons": "icons/auto-rebooter.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  },
+  {
+   "id": "droid-bay",
+   "name": "Droid bay",
+   "category": "Logistics",
+   "categoryColor": "#e2aa74",
+   "source": "created for the component framework",
+   "status": "new placeholder art",
+   "paths": {
+    "base": "base/droid-bay.svg",
+    "rarity-alpha": "rarity-alpha/droid-bay.svg",
+    "detail": "detail/droid-bay.svg",
+    "icons": "icons/droid-bay.svg"
+   },
+   "logicalFootprint": null,
+   "view": "orthographic-top-down",
+   "rotationStep": 90
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "packs": [
+  "core-art.pack.json",
+  "core-art2-ext.pack.json",
+  "core-descriptions.pack.json",
+  "core-fleet.pack.json",
+  "core-hulls.pack.json",
+  "core-hulls2-square.pack.json",
+  "core-loadouts.pack.json",
+  "core-loot.pack.json",
+  "core-scales.pack.json",
+  "core-structure-crew.pack.json",
+  "core-types.pack.json",
+  "core-types2-roles.pack.json",
+  "core-types3-small-craft.pack.json",
+  "core-types4-condition.pack.json",
+  "core-types5-art-footprints.pack.json",
+  "core-types6-stations.pack.json",
+  "core-types7-smart-links.pack.json",
+  "core-types8-ai.pack.json"
+ ],
+ "note": "Loaded in this order (the same alphabetical order the Node loader uses); later packs override earlier ones. Regenerate with: node tools/write-pack-index.cjs. A test fails if this list and the folder disagree."
+}

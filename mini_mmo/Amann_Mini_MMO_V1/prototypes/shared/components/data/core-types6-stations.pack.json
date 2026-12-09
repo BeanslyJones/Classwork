@@ -1,0 +1,258 @@
+{
+ "id": "core-types-stations",
+ "version": "0.1",
+ "notes": "Owner 2026-12-07: walking aboard ships and crew stations. A station makes its parts BETTER while someone holds it; with nobody there every part still works at its normal (standing-order) level, so solo ships keep everything. Boosts apply to every part of the named categories on the same ship. Numbers are first guesses for tuning. Used by shared/components/crew.js. Owner 2026-12-07: security and hangar get their own station parts (security-station, hangar-control-station).",
+ "types": [
+  {
+   "id": "pilot-cockpit",
+   "$merge": true,
+   "station": {
+    "role": "pilot",
+    "label": "Pilot",
+    "verb": "Hand flying: engines answer faster",
+    "boosts": [
+     {
+      "category": "Propulsion",
+      "stat": "thrust",
+      "mul": 0.1
+     },
+     {
+      "category": "Propulsion",
+      "stat": "boostSpeed",
+      "mul": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "gunner-station",
+   "$merge": true,
+   "station": {
+    "role": "gunner",
+    "label": "Gunner",
+    "verb": "Manual aim: guns fire faster and reach further",
+    "boosts": [
+     {
+      "category": "Weapons",
+      "stat": "fireRate",
+      "mul": 0.15
+     },
+     {
+      "category": "Weapons",
+      "stat": "range",
+      "mul": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "id": "engineering-station",
+   "$merge": true,
+   "station": {
+    "role": "engineer",
+    "label": "Engineer",
+    "verb": "Heat and power routing",
+    "boosts": [
+     {
+      "category": "Thermal",
+      "stat": "cooling",
+      "mul": 0.15
+     },
+     {
+      "category": "Power",
+      "stat": "throughput",
+      "mul": 0.1
+     },
+     {
+      "category": "Logistics",
+      "stat": "repairRate",
+      "mul": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "id": "command-station",
+   "$merge": true,
+   "station": {
+    "role": "command",
+    "label": "Commander",
+    "verb": "Directed sensors: scanners see further",
+    "boosts": [
+     {
+      "category": "Sensors",
+      "stat": "range",
+      "mul": 0.15
+     },
+     {
+      "category": "Support",
+      "stat": "rechargeRate",
+      "mul": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "security-station",
+   "name": "Security station",
+   "category": "Crew",
+   "art": "gunner-station",
+   "tags": [
+    "crew-hub",
+    "station"
+   ],
+   "description": "Runs the ship's internal security: doors, interior turrets and alarms.",
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "crewCapacity": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true,
+   "station": {
+    "role": "security",
+    "label": "Security",
+    "verb": "Internal security: interior turrets and doors answer faster",
+    "boosts": [
+     {
+      "category": "Weapons",
+      "stat": "hp",
+      "mul": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "id": "hangar-control-station",
+   "name": "Hangar control station",
+   "category": "Crew",
+   "art": "command-station",
+   "tags": [
+    "crew-hub",
+    "station"
+   ],
+   "description": "Runs the ship's hangars: launches, recovery and craft traffic.",
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "crewCapacity": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true,
+   "station": {
+    "role": "hangar",
+    "label": "Hangar control",
+    "verb": "Flight deck control: craft launch and recover faster",
+    "boosts": [
+     {
+      "category": "Logistics",
+      "stat": "capacity",
+      "mul": 0.1
+     }
+    ]
+   }
+  }
+ ],
+ "interactions": [
+  {
+   "id": "hangar-control-runs-hangar",
+   "name": "Hangar control beside a hangar: faster launches",
+   "when": {
+    "source": {
+     "id": "hangar-control-station"
+    },
+    "target": {
+     "id": [
+      "four-craft-hangar",
+      "large-hangar"
+     ]
+    }
+   },
+   "effect": {
+    "stat": "capacity",
+    "op": "mul",
+    "value": 0.08,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "security-station-cues-security",
+   "name": "Security station beside internal security: faster response",
+   "when": {
+    "source": {
+     "id": "security-station"
+    },
+    "target": {
+     "id": [
+      "internal-security-system",
+      "interior-security-turret"
+     ]
+    }
+   },
+   "effect": {
+    "stat": "hp",
+    "op": "mul",
+    "value": 0.1,
+    "rankScale": 0.1
+   }
+  }
+ ],
+ "defaults": {
+  "skills": {
+   "start": 1,
+   "xpPerLevel": [
+    0,
+    600,
+    1800,
+    4200,
+    9000
+   ],
+   "quality": [
+    0,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    1
+   ]
+  }
+ }
+}

@@ -1,0 +1,16 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const M=require('./command-menu-model');
+const snapshot={tick:90,deployment:{ships:[{id:1,owner:0,role:'dropship',state:'extracted'},{id:2,owner:0,role:'rook',state:'extracted'},{id:3,owner:1,role:'dropship',state:'alive'}]},mining:{orbit:[{seat:0,storage:12,capacity:120,credits:50,holds:[{unit:1,status:'ORBIT',quantity:8,capacity:100}]},{seat:1,storage:99,capacity:120,credits:100,holds:[]}],components:[{serial:1,owner:'pilot:0',state:'orbit'},{serial:2,owner:'pilot:1',state:'market'},{serial:3,owner:'pilot:1',state:'storage'},{serial:4,owner:'pilot:0',state:'storage'},{serial:5,owner:'pilot:0',state:'installed'},{serial:6,owner:'pilot:0',state:'market'}]}};
+test('approved navigation order',()=>assert.deepEqual(M.tabs,['Home','Hangar','Market','Manifest','Contracts','Fleet','Descent']));
+test('private menu projection excludes other holdings and keeps public listings',()=>{const v=M.project(snapshot,0);assert.equal(v.eligible,true);assert.equal(v.account.credits,50);assert.deepEqual(v.parts.map(p=>p.serial),[1,2,4,5,6]);assert.deepEqual(v.extracted,[1,2]);assert.equal(M.project(snapshot,-1).account,null);assert.equal(M.project(snapshot,-1).eligible,false);assert.deepEqual(M.project(snapshot,-1).parts,[]);});
+test('requests follow existing command semantics, not client ownership grants',()=>{const v=M.project(snapshot,0);for(const c of [{type:'orbitUnload',unit:1},{type:'orbitSell',unit:2},{type:'orbitSellStation',unit:1},{type:'listPart',unit:1,serial:1},{type:'buyPart',unit:1,serial:2},{type:'installPart',unit:2,serial:4}])assert.equal(M.allowed(v,c),true,JSON.stringify(c));for(const c of [{type:'orbitSell',unit:3},{type:'orbitSellStation',unit:2},{type:'buyPart',unit:1,serial:6},{type:'listPart',unit:1,serial:2},{type:'installPart',unit:1,serial:3},{type:'installPart',unit:1,serial:5},{type:'grant',unit:1}])assert.equal(M.allowed(v,c),false,JSON.stringify(c));});
+test('a pilot with a remaining surface ship can independently access orbital holds',()=>{const s=structuredClone(snapshot);s.deployment.ships[1].state='alive';const v=M.project(s,0);assert.equal(v.eligible,true);assert.equal(M.allowed(v,{type:'orbitSell',unit:1}),true);assert.equal(M.allowed(v,{type:'orbitSell',unit:2}),false);});
+test('orbital menu stays available after every player has extracted',()=>{const s=structuredClone(snapshot);s.deployment.ships[2].state='extracted';for(const seat of [0,1])assert.equal(M.project(s,seat).eligible,true);});
+test('redeploy shows blockers and only enables a settled orbit carrier',()=>{
+ const s=structuredClone(snapshot);s.deployment.ships[0].sortie={phase:'orbit'};s.deployment.ships[1].parentId=1;s.mining.orbit[0].holds.push({unit:2,status:'ORBIT',quantity:0,capacity:60});
+ let v=M.project(s,0,30);assert.match(M.redeployReason(v,1),/listing/);assert.equal(M.allowed(v,{type:'redeploy',unit:1}),false);
+ s.mining.components=s.mining.components.filter(p=>p.serial!==6);v=M.project(s,0,30);assert.equal(M.redeployReason(v,1),null);assert.equal(M.allowed(v,{type:'redeploy',unit:1}),true);
+ s.mining.orbit[0].holds[1].status='SURFACE';assert.match(M.redeployReason(M.project(s,0,30),1),/settlement/);
+ s.mining.orbit[0].holds[1].status='ORBIT';s.tick=36000;assert.match(M.redeployReason(M.project(s,0,30),1),/closed/);
+});

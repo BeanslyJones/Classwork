@@ -1,0 +1,145 @@
+{
+ "id": "core-loadouts",
+ "version": "0.1",
+ "notes": "Starter ship loadouts (layouts of installed components). The dropship's charging capability comes from the recharge bays in its layout: slots = how many ships charge at once, rate = how fast. Replace or extend in a later pack, or give a world its own with settings.loadouts.",
+ "loadouts": [
+  {
+   "id": "dropship-starter",
+   "name": "Dropship starter",
+   "hull": "capital",
+   "items": [
+    {
+     "uid": "hatch",
+     "type": "eva-hatch",
+     "x": 1,
+     "y": 5,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "cor2",
+     "type": "corridor-straight",
+     "x": 2,
+     "y": 5,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "cor3",
+     "type": "corridor-straight",
+     "x": 3,
+     "y": 5,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "cor4",
+     "type": "corridor-straight",
+     "x": 4,
+     "y": 5,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "cor5",
+     "type": "corridor-straight",
+     "x": 5,
+     "y": 5,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "cor6",
+     "type": "corridor-straight",
+     "x": 6,
+     "y": 5,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "cor7",
+     "type": "corridor-straight",
+     "x": 7,
+     "y": 5,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "cor8",
+     "type": "corridor-straight",
+     "x": 8,
+     "y": 5,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "cor9",
+     "type": "corridor-straight",
+     "x": 9,
+     "y": 5,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "corend",
+     "type": "corridor-end",
+     "x": 10,
+     "y": 5,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "helm",
+     "type": "pilot-cockpit",
+     "x": 10,
+     "y": 4,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "eng",
+     "type": "engineering-station",
+     "x": 6,
+     "y": 4,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "suits",
+     "type": "suit-locker",
+     "x": 4,
+     "y": 6,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "arms",
+     "type": "armory-locker",
+     "x": 5,
+     "y": 6,
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "bay1",
+     "type": "recharge-bay",
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "batt1",
+     "type": "battery",
+     "rotation": 0,
+     "rank": 0
+    },
+    {
+     "uid": "rep1",
+     "type": "repair-bay",
+     "rotation": 0,
+     "rank": 0
+    }
+   ],
+   "notes": "Items without a position are placed automatically on the hull outline, in order; give x and y to place one yourself. Build 42: the starter has a walkable interior: an EVA hatch on the hull skin (x 1), a corridor to the pilot seat, an engineering station, and suit and armory lockers."
+  }
+ ]
+}

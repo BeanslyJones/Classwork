@@ -1,0 +1,10 @@
+{
+ "id": "core-structure-crew",
+ "version": "0.1",
+ "notes": "Owner 2026-12-07: crew pick up suits and guns. Lockers are free one-cell builder tiles, like corridors; stand on a corridor tile touching one to use it. Suits are the catalogue's actors (crew, engineer, heavy-suit, mech) and decide which corridors fit. Used by shared/components/crew.js.",
+ "structure": [
+  {"id": "suit-locker", "name": "Suit locker", "category": "Crew", "art": "life-support", "walkable": false, "locker": {"suits": ["crew", "engineer", "heavy-suit"]}},
+  {"id": "armory-locker", "name": "Armory locker", "category": "Crew", "art": "internal-security-system", "walkable": false, "locker": {"weapons": ["sidearm", "rifle", "breach-cutter"]}},
+  {"id": "mech-bay", "name": "Mech bay", "category": "Crew", "art": "droid-bay", "walkable": false, "locker": {"suits": ["mech"]}}
+ ]
+}

@@ -1,0 +1,15 @@
+✔ physical contacts grant through cargo; no snapshot reads on ordinary frames (656.461053ms)
+✔ lost committed reply plus cargo reopen recovers one grant, never an extra grant (136.535462ms)
+✔ center beam is stronger, fractional work survives checkpoint, full hold stops (3.780924ms)
+✔ contested final crystal cannot duplicate; near-full loser keeps mining another crystal (4.528291ms)
+✔ crashed ship converts cargo plus half material once and creates mineable crystal (1547.230916ms)
+✔ beam requires range and cone; nonfatal damage does not interrupt mining (0.859851ms)
+✔ cargo world projection rejects gateways, stale owners and other rounds (4.769625ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2485.281268

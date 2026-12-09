@@ -1,0 +1,33 @@
+{
+ "id": "core-art",
+ "version": "0.1",
+ "notes": "Where the art lives. Layers are composited: base, tinted rarity mask, fixed detail. extIds lists art that lives in the ext folder (everything else is in the V2 pack). To use your alpha PNG rarity masks, put them in assets/components/rarity-alpha-png/<id>.png and either list their ids in pngIds or set pngAll to true; those are then used instead of the SVG masks. Nothing else changes.",
+ "art": {
+  "roots": [
+   "/assets/components/ext/",
+   "/assets/components/"
+  ],
+  "layers": {
+   "base": "base/",
+   "mask": "rarity-alpha/",
+   "maskPng": "rarity-alpha-png/",
+   "detail": "detail/",
+   "icon": "icons/"
+  },
+  "preferPngMask": true,
+  "extIds": [
+   "hangar-small",
+   "hangar-medium",
+   "hangar-large",
+   "hangar-miner-small",
+   "hangar-miner-medium",
+   "hangar-miner-large",
+   "repair-bay",
+   "recharge-bay",
+   "crystal-converter",
+   "crystal-separator"
+  ],
+  "pngIds": [],
+  "pngAll": false
+ }
+}

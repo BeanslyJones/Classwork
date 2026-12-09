@@ -1,0 +1,10 @@
+✔ real HTTP lobby deploys three fleets; authority, passenger loss and worker recovery hold over NATS (4209.521463ms)
+✔ real HTTP lobby mines with cargo restart; authority, passenger loss and worker recovery hold over NATS (9333.604992ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28042.240441

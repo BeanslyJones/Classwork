@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amann Assault — Component Bible workbench</title>
+<style>
+:root{--bg:#040910;--panel:#0a1825;--edge:#28586b;--cyan:#5fd6ff;--gold:#edbb58;--muted:#91a9bd;--white:#e7f3fc;--green:#73dcaa;--red:#ff8c7d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px/1.4 'Segoe UI',Arial,sans-serif}
+header{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--edge);background:#0b1d2a;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+h1{font-size:16px;margin:0 12px 0 0;letter-spacing:1.5px}nav{display:flex;gap:6px;flex-wrap:wrap}
+button,select,input,textarea{font:inherit;color:var(--white);background:#10283a;border:1px solid var(--edge);padding:6px 10px}
+button{cursor:pointer}button.on,button:hover{border-color:var(--cyan);background:#17415a}textarea{width:100%;min-height:200px;font:12px/1.35 Consolas,monospace}
+main{padding:16px;max-width:1500px;margin:auto}.panel{border:1px solid var(--edge);background:var(--panel);padding:12px;margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{border:1px solid var(--edge);background:#07131d;padding:8px;display:grid;grid-template-columns:72px 1fr;gap:8px}.card small{color:var(--muted)}
+.swatch{display:inline-block;width:18px;height:18px;border:1px solid #fff3;vertical-align:middle}.strip{display:flex;height:34px;border:1px solid var(--edge)}.strip i{flex:1}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #28586b80;padding:4px 8px;text-align:left}
+.cell{position:absolute;border:1px solid #0008;display:grid;place-items:center;font-size:9px;color:#000b}.board{position:relative;background:#06141f;border:1px solid var(--edge)}
+.warn{color:var(--gold)}.err{color:var(--red)}.good{color:var(--green)}.door{background:var(--cyan);box-shadow:0 0 12px var(--cyan);display:inline-block}.door.closed{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+</style></head><body>
+<header><h1>COMPONENT BIBLE · WORKBENCH</h1><nav id="tabs"></nav><span class="muted" id="status"></span></header>
+<main id="view"><p class="muted">Loading packs…</p></main>
+<script src="/shared/components/scale.js"></script><script src="/shared/components/catalogue.js"></script><script src="/shared/components/status.js"></script><script src="/shared/components/layout.js"></script><script src="/shared/components/art.js"></script>
+<script>
+(async()=>{
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let gen=0,packs=[],addons=[],cat=null,tab='Catalogue',rank=0,size=0,filter='All',search='';
+async function loadPacks(){
+  const idx=await (await fetch('/shared/components/data/index.json')).json();
+  packs=[];for(const f of idx.packs)packs.push(await (await fetch('/shared/components/data/'+f)).json());
+}
+function build(){cat=AmannCatalogue.createCatalogue([...packs,...addons]);}
+const tabs=['Catalogue','Scales','Hangars','Interaction lab','Packs'];
+function nav(){$('#tabs').innerHTML=tabs.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;nav();render();}});
+function cellsSvg(cells,color,sz=14){const w=Math.max(...cells.map(c=>c[0]))+1,h=Math.max(...cells.map(c=>c[1]))+1,s=Math.min(sz,Math.floor(260/w),Math.floor(150/h))||1;return `<svg width="${w*s}" height="${h*s}">${cells.map(([x,y])=>`<rect x="${x*s}" y="${y*s}" width="${s-1}" height="${s-1}" fill="${color}"/>`).join('')}</svg>`;}
+async function icon(id,rk,sz=64){return await AmannComponentArt.createIcon(cat,id,{rank:rk,size:sz});}
+const controls=()=>`<div class="row panel"><label>Rarity rank <input type="range" id="rk" min="-2" max="8" step="0.05" value="${rank}"> <b id="rkv"></b></label>
+<label>Ship size rank <input type="range" id="sz" min="-1" max="3" step="0.05" value="${size}"> <b id="szv"></b></label></div>`;
+function bind(){const rk=$('#rk'),sz=$('#sz');if(!rk)return;const upd=()=>{$('#rkv').innerHTML=`<span class="swatch" style="background:${cat.rarity.colorAt(rank)}"></span> ${esc(cat.rarity.nameAt(rank))} (${rank})`;$('#szv').textContent=cat.sizeName(size)+' ×'+cat.sizeFactor(size).toFixed(2)+' area';};upd();
+ rk.oninput=()=>{rank=+rk.value;upd();};rk.onchange=()=>render();sz.oninput=()=>{size=+sz.value;upd();};sz.onchange=()=>render();}
+async function viewCatalogue(){
+  const cats=['All',...new Set(cat.data.types.map(t=>t.category))];
+  let html=controls()+`<div class="row panel"><label>Category <select id="cf">${cats.map(c=>`<option ${c===filter?'selected':''}>${c}</option>`).join('')}</select></label><label>Search <input id="sq" value="${esc(search)}"></label><span class="muted">${cat.data.types.length} component types · ${cat.data.structure.length} structure tiles · ${cat.data.hangars.length} hangars</span></div><div class="grid" id="cards"></div>`;
+  $('#view').innerHTML=html;bind();$('#cf').onchange=e=>{filter=e.target.value;render();};$('#sq').onchange=e=>{search=e.target.value;render();};
+  const list=cat.data.types.filter(t=>(filter==='All'||t.category===filter)&&(!search||(t.name+t.id).toLowerCase().includes(search.toLowerCase())));
+  const g=gen;
+  for(const t of list.slice(0,120)){
+    if(g!==gen||!$('#cards'))return;
+    const r=cat.resolve(t.id,{rank,size}),card=document.createElement('div');card.className='card';
+    const ic=await icon(t.id,rank);if(g!==gen||!$('#cards'))return;const left=document.createElement('div');left.append(ic);
+    card.append(left);const right=document.createElement('div');
+    right.innerHTML=`<b>${esc(t.name)}</b> <small>${esc(t.category)}</small><br><small>${esc(r.description)}</small><br>${cellsSvg(r.cells,r.color,10)}<br><small>${r.cells.length} cells · ${Object.entries(r.stats).slice(0,5).map(([k,v])=>k+' '+(Math.round(v*100)/100)).join(' · ')}</small>`;
+    card.append(right);$('#cards').append(card);
+  }
+}
+function viewScales(){
+  const R=cat.data.scales.rarity,S=cat.data.scales.size;
+  const strip=Array.from({length:60},(_,i)=>{const r=-1+i*(6/59);return `<i title="${esc(cat.rarity.nameAt(r))} (${r.toFixed(2)})" style="background:${cat.rarity.colorAt(r)}"></i>`;}).join('');
+  $('#view').innerHTML=`<div class="panel"><h3>Rarity (open-ended)</h3><div class="strip">${strip}</div><p class="muted">Any rank in between resolves smoothly; ranks below the first and above the last extend (darker below, lighter above). Add levels anywhere in the Packs tab.</p>
+  <table><tr><th>Level</th><th>Rank</th><th>Colour</th></tr>${R.anchors.map(a=>`<tr><td>${esc(a.name||a.id)}</td><td>${a.rank}</td><td><span class="swatch" style="background:${a.color}"></span> ${a.color}</td></tr>`).join('')}</table></div>
+  <div class="panel"><h3>Ship size (open-ended)</h3><p class="muted">Each class is about ${S.step?.default??5} times the area of the one below (owner: 4 to 6 times). Components, hangars, corridors and hatches scale with it; larger ships have more cells.</p>
+  <table><tr><th>Class</th><th>Rank</th><th>Area ×</th><th>Length ×</th></tr>${[...S.anchors.map(a=>a.rank),...[-1,0.5,1.5,2.5,3]].filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).map(r=>`<tr><td>${esc(cat.sizeName(r))}</td><td>${r}</td><td>${cat.sizeFactor(r).toFixed(2)}</td><td>${cat.sizeLinear(r).toFixed(2)}</td></tr>`).join('')}</table>
+  ${AmannCatalogue.validate(cat.data).filter(i=>i.path.startsWith('scales')).map(i=>`<p class="warn">${esc(i.path)}: ${esc(i.message)}</p>`).join('')}</div>`;
+}
+function viewHangars(){
+  $('#view').innerHTML=`<div class="panel"><h3>Hangar types</h3><p class="muted">A hangar's class is the class of ship it docks; its size is absolute. Each class is about ${cat.data.scales.size.step?.default??5}× the area of the one below; miner hangars are 1.5× the matching fighter hangar. Door glow: amber and small when closed, cyan and large when open (it holds its shape).</p>
+  <table><tr><th>Type</th><th>Shape</th><th>Cells</th><th>Door width</th><th>Docks up to</th><th>Door glow</th></tr>${cat.data.hangars.map(h=>{const x=cat.hangar(h.id);return `<tr><td><b>${esc(h.name)}</b><br><small class="muted">${esc(cat.description(h.id))}</small></td><td>${cellsSvg(x.cells,h.id.includes('miner')?'#8a6a2d':'#2b6277',8)}</td><td>${x.cells.length}</td><td>${x.doorWidth.toFixed(2)}</td><td>${esc(cat.sizeName(h.docks?.class??0))}${h.docks?.role?' '+esc(h.docks.role):''}</td><td><span class="door closed" style="width:6px;height:${Math.min(40,6+x.doorWidth*4)*0.4}px"></span> <span class="door" style="width:14px;height:${Math.min(60,6+x.doorWidth*4)}px"></span></td></tr>`}).join('')}</table>
+  <p class="muted">Also available at any other class: <code>catalogue.hangar(id, sizeRank)</code>, including in-between sizes.</p></div>`;
+}
+const SAMPLE={grid:{w:16,h:9,front:'E'},items:[
+ {uid:'eng',type:'drive-engine',x:0,y:3,rotation:0},{uid:'rad',type:'radiator',x:2,y:1,rotation:0},{uid:'reactor',type:'reactor',x:2,y:3,rotation:0},
+ {uid:'cap',type:'capacitor',x:5,y:4,rotation:0},{uid:'gun',type:'rail-cannon',x:6,y:4,rotation:0,rank:2},{uid:'arm',type:'armor-plate',x:9,y:4,rotation:0},
+ {uid:'c1',type:'corridor-straight',x:5,y:2,rotation:0},{uid:'c2',type:'corridor-straight',x:6,y:2,rotation:0},{uid:'c3',type:'corridor-straight',x:7,y:2,rotation:0}]};
+let layoutText=JSON.stringify(SAMPLE,null,1),hit={angle:180,energy:60,lane:.5};
+function viewLab(){
+  $('#view').innerHTML=`<div class="row"><div class="panel" style="flex:1;min-width:380px"><h3>Layout (JSON)</h3><textarea id="lt">${esc(layoutText)}</textarea><div class="row"><button id="ev">Evaluate</button></div></div><div class="panel" style="flex:2;min-width:420px"><div id="out" class="muted">Press Evaluate.</div></div></div>
+  <div class="panel"><h3>Directional damage</h3><div class="row"><label>From angle (0 front, 90 right, 180 rear, 270 left) <input type="range" id="an" min="0" max="270" step="90" value="${hit.angle}"> <b id="anv">${hit.angle}</b></label><label>Energy <input type="number" id="en" value="${hit.energy}" style="width:80px"></label><label>Lane <input type="range" id="ln" min="0" max="1" step="0.05" value="${hit.lane}"></label></div><div id="dmg"></div></div>`;
+  const run=()=>{
+    let L;try{L=JSON.parse($('#lt').value);layoutText=$('#lt').value;}catch(e){$('#out').innerHTML='<span class="err">JSON error: '+esc(e.message)+'</span>';return;}
+    const r=AmannLayout.evaluate(L,cat);const cs=24,W=L.grid.w,H=L.grid.h;
+    const hitR=AmannLayout.applyHit(L,cat,{...hit});const path=new Set(hitR.path.map(c=>c.join(',')));
+    const board=(withPath)=>`<div class="board" style="width:${W*cs}px;height:${H*cs}px">${Object.entries(AmannLayout.occupancy(L,cat).info).length?'':''}${[...AmannLayout.occupancy(L,cat).info].map(([uid,ic])=>ic.cells.map(([x,y])=>`<div class="cell" title="${esc(uid)}" style="left:${x*cs}px;top:${y*cs}px;width:${cs}px;height:${cs}px;background:${ic.resolved.color}${withPath&&hitR.hits.some(h=>h.uid===uid)?';outline:2px solid #ff8c7d':''}">${x===ic.cells[0][0]&&y===ic.cells[0][1]?esc(uid.slice(0,3)):''}</div>`).join('')).join('')}${withPath?[...path].map(k=>{const [x,y]=k.split(',').map(Number);return `<div style="position:absolute;left:${x*cs+8}px;top:${y*cs+8}px;width:8px;height:8px;background:#ff8c7d;border-radius:50%"></div>`}).join(''):''}</div>`;
+    $('#out').innerHTML=board(false)+r.issues.map(i=>`<p class="err">${esc(i.uid||'')}: ${esc(i.message)}</p>`).join('')+`<table><tr><th>Part</th><th>Pros and cons applied</th><th>Stats</th></tr>${Object.entries(r.items).map(([uid,o])=>`<tr><td>${esc(uid)}<br><small class="muted">${esc(o.resolved.name)}</small></td><td>${o.applied.map(a=>`<span class="${a.kind==='boon'?'good':'warn'}">${esc(a.name)} (${a.stat} ${a.op==='mul'?'×':'+'}${(Math.round(a.value*1000)/1000)})</span>`).join('<br>')||'<span class="muted">none</span>'}</td><td><small>${Object.entries(o.stats).slice(0,6).map(([k,v])=>k+' '+(Math.round(v*100)/100)).join(' · ')}</small></td></tr>`).join('')}</table>`;
+    $('#dmg').innerHTML=board(true)+`<p>Entry from <b>${hitR.entry||'angle'}</b> · parts hit in order: ${hitR.hits.map(h=>esc(h.uid)+' ('+h.damage.toFixed(1)+')').join(' → ')||'none'} · energy left ${hitR.remaining.toFixed(1)}</p><p class="muted">Only the captain would see this interior; other players get hull and position only.</p>`;
+  };
+  $('#ev').onclick=run;$('#an').oninput=e=>{hit.angle=+e.target.value;$('#anv').textContent=hit.angle;run();};$('#en').onchange=e=>{hit.energy=+e.target.value;run();};$('#ln').oninput=e=>{hit.lane=+e.target.value;run();};run();
+}
+function viewPacks(){
+  const sample=JSON.stringify({id:'my-addon',scales:{rarity:{anchors:[{id:'rare-plus',rank:2.5,name:'Rare+',color:'#00e5ff'},{id:'mythic',rank:6,name:'Mythic',color:'#ff4fd8'}]}},interactions:[{id:'capacitor-feeds-weapon',$merge:true,effect:{value:0.3}}]},null,1);
+  $('#view').innerHTML=`<div class="panel"><h3>Loaded packs (in order)</h3>${cat.data.packs.map(p=>`<div>${esc(p.id)} <span class="muted">v${esc(p.version||'')}</span></div>`).join('')}<p class="muted">Add-on packs can add levels above, below or between existing ones, patch any value ($merge), remove entries ($remove) or add new types, interactions, hangars, structure tiles and actors.</p></div>
+  <div class="panel"><h3>Try an add-on pack</h3><textarea id="pk">${esc(addons.length?JSON.stringify(addons[addons.length-1],null,1):sample)}</textarea><div class="row"><button id="ap">Apply on top</button><button id="cl">Clear add-ons</button></div><div id="pv"></div></div>
+  <div class="panel"><h3>Validation</h3>${cat.validate().map(i=>`<div class="${i.level==='error'?'err':'warn'}">${esc(i.level)} · ${esc(i.path)} · ${esc(i.message)}</div>`).join('')||'<span class="good">No issues.</span>'}</div>`;
+  $('#ap').onclick=()=>{try{const p=JSON.parse($('#pk').value);addons=[p];build();render();}catch(e){$('#pv').innerHTML='<span class="err">'+esc(e.message)+'</span>';}};$('#cl').onclick=()=>{addons=[];build();render();};
+}
+async function render(){gen++;nav();$('#status').textContent=cat.data.packs.map(p=>p.id).join(' + ');({Catalogue:viewCatalogue,Scales:viewScales,Hangars:viewHangars,'Interaction lab':viewLab,Packs:viewPacks})[tab]();}
+await loadPacks();build();render();
+})();
+</script></body></html>

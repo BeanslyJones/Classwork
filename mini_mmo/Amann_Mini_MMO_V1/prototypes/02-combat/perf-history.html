@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amann Assault — Performance History</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1019;--panel:#151e2b;--line:#2a3950;--ink:#e6edf7;--muted:#9fb0c6;--blue:#75b7ff;--orange:#ffa96b;--green:#68d9b5;--red:#ff7480}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1320px;margin:auto;padding:20px}header,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:23px;margin:0}h2{font-size:15px;margin:0 0 8px}.muted{color:var(--muted)}.tools{justify-content:flex-start;margin:15px 0}.tools button,.tools a{background:#25334a;color:#f4f6ff;border:1px solid #405472;border-radius:7px;padding:9px 13px;font-weight:600;cursor:pointer;text-decoration:none}button:hover,a:hover{background:#344c69}button:focus-visible,a:focus-visible{outline:2px solid #87baff}button:disabled{opacity:.45;cursor:not-allowed}.status{padding:5px 10px;border:1px solid #52607a;border-radius:30px;font-size:12px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:12px;margin-top:12px;min-width:0}.metric{font-size:27px;font-weight:750;font-variant-numeric:tabular-nums}.chart{display:block;width:100%;height:210px;background:#0b1422;border-radius:8px}.graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}.legend{font-size:12px;color:var(--muted);margin:6px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid #29384a;text-align:left;padding:7px 6px}th{color:var(--muted)}.scroll{overflow:auto;max-height:250px}.warning{color:#f1ca7a}.badge{font-size:12px;color:var(--green)}.foot{line-height:1.65}
+</style></head><body><main>
+<header><div><h1>PERFORMANCE HISTORY</h1><div class="muted">Amann Assault · browser + NATS gateway · time-aligned diagnostics</div></div><span class="status" id="status">Connecting to server…</span></header><nav aria-label="Dashboards" style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;font:13px system-ui"><a style="color:#87baff" data-dashboard="game" href="http://127.0.0.1:8080/" target="_blank" rel="noopener">Game ↗</a><a style="color:#87baff" data-dashboard="operations" href="http://127.0.0.1:8091/" target="_blank" rel="noopener">Operations ↗</a><a style="color:#87baff" data-dashboard="load" href="/perf.html" target="_blank" rel="noopener">Server Load ↗</a><a style="color:#87baff" data-dashboard="history" href="/perf-history.html" target="_blank" rel="noopener">Performance History ↗</a></nav>
+<div class="tools"><a href="/" target="_blank" rel="noopener">Open game tab ↗</a><label>Open capture <input id="importCapture" type="file" accept=".json"></label><button id="pauseGraphs">Pause graphs</button><span id="monitorCost" class="muted">Graph refresh: waiting</span><button id="pause">Pause recording</button><button id="mark">Add marker</button><button id="clear">Clear history</button><button id="json">Download JSON</button><button id="csv">Download CSV</button></div>
+<div class="muted">Keep the game open in another tab <strong>in the same browser profile and on the same URL host</strong> (e.g. both localhost:8080). This page doesn't take a player seat. Graphs refresh once per second; hidden tabs and collapsed groups skip graph drawing. Pause graphs keeps recording enabled. Graph cost measures this dashboard's JavaScript drawing, excluding GPU and other collection costs. Records up to 30 minutes in memory; nothing is uploaded automatically.</div>
+<div class="card"><h2>Shared comparison time</h2><input id="compareTime" aria-label="Comparison time" type="range" min="0" max="1" step="1" value="1" style="width:100%"><div class="tools"><strong id="compareLabel">Click any graph to pin a time across all graphs.</strong><button id="followTime">Follow latest</button></div><div class="muted">Each legend shows its nearest sample within 2 seconds, with the sample time. Missing or distant samples stay unavailable.</div><details><summary>Exact client / server samples at selected time</summary><pre id="selectedSamples" style="max-height:350px;overflow:auto;white-space:pre-wrap"></pre></details></div><div class="cards">
+<div class="card"><div class="muted">Client FPS</div><div class="metric" id="fps">—</div><div class="muted" id="clientStatus">Waiting for game tab</div></div>
+<div class="card"><div class="muted">Client draw time</div><div class="metric" id="draw">—</div><div class="muted">ms / frame (render function)</div></div>
+<div class="card"><div class="muted">Weather drawing</div><div class="metric" id="weather">—</div><div class="muted" id="wxMode">Waiting for game</div></div>
+<div class="card"><div class="muted">Server tick</div><div class="metric" id="tick">—</div><div class="muted" id="tickStatus">Waiting for server</div></div>
+<div class="card"><div class="muted">Server ships / shots</div><div class="metric" id="objects">—</div><div class="muted" id="shots">—</div></div>
+<div class="card"><div class="muted">Network, busiest screen</div><div class="metric" id="network">—</div><div class="muted">KB/s · gateway estimate</div></div>
+</div>
+<details class="card" open><summary><strong>Local PC</strong></summary><details open><summary>Frame pacing</summary><div class="graphs"><div class="card"><h2>FPS</h2><canvas class="chart" id="fpsPlot"></canvas><div class="legend" id="fpsPlotLegend"></div></div><div class="card"><h2>Frame intervals · ms</h2><canvas class="chart" id="framePlot"></canvas><div class="legend" id="framePlotLegend"></div></div><div class="card"><h2>Frames exceeding 34 ms per sample</h2><canvas class="chart" id="slowPlot"></canvas><div class="legend" id="slowPlotLegend"></div></div></div></details><details open><summary>Drawing</summary><div class="graphs"><div class="card"><h2>Render function and weather · ms</h2><canvas class="chart" id="drawPlot"></canvas><div class="legend" id="drawPlotLegend"></div></div><div class="card"><h2>Canvas and GPU submission · ms</h2><canvas class="chart" id="passesPlot"></canvas><div class="legend" id="passesPlotLegend"></div></div></div></details><details open><summary>Snapshots</summary><div class="graphs"><div class="card"><h2>Decode and apply · ms</h2><canvas class="chart" id="snapshotPlot"></canvas><div class="legend" id="snapshotPlotLegend"></div></div><div class="card"><h2>Received snapshots per second</h2><canvas class="chart" id="arrivalPlot"></canvas><div class="legend" id="arrivalPlotLegend"></div></div></div></details></details><details class="card" open><summary><strong>Simulation</strong></summary><details open><summary>Combat workers</summary><div class="graphs"><div class="card"><h2>Tick processing and budget · ms</h2><canvas class="chart" id="tickPlot"></canvas><div class="legend" id="tickPlotLegend"></div></div><div class="card"><h2>Worker calculation · ms</h2><canvas class="chart" id="workersPlot"></canvas><div class="legend" id="workersPlotLegend"></div></div><div class="card"><h2>Ships and projectiles</h2><canvas class="chart" id="loadPlot"></canvas><div class="legend" id="loadPlotLegend"></div></div></div></details></details><details class="card" open><summary><strong>Weather</strong></summary><details open><summary>Simulation</summary><div class="graphs"><div class="card"><h2>Configured simulation intervals · ms</h2><canvas class="chart" id="wxTickPlot"></canvas><div class="legend" id="wxTickPlotLegend"></div></div><div class="card"><h2>Local batch compute · ms</h2><canvas class="chart" id="wxComputePlot"></canvas><div class="legend" id="wxComputePlotLegend"></div></div><div class="card"><h2>Completed local updates / second</h2><canvas class="chart" id="wxRatePlot"></canvas><div class="legend" id="wxRatePlotLegend"></div></div><div class="card"><h2>Active and cached tiles</h2><canvas class="chart" id="tilesPlot"></canvas><div class="legend" id="tilesPlotLegend"></div></div></div></details></details><details class="card" open><summary><strong>Audio</strong></summary><details open><summary>Playback and cost</summary><div class="graphs"><div class="card"><h2>Combat sound scheduling · ms per sample</h2><canvas class="chart" id="audioPlot"></canvas><div class="legend" id="audioPlotLegend"></div></div><div class="card"><h2>Active and peak sound sources</h2><canvas class="chart" id="voicesPlot"></canvas><div class="legend" id="voicesPlotLegend"></div></div><div class="card"><h2>Started and limited effects per sample</h2><canvas class="chart" id="effectsPlot"></canvas><div class="legend" id="effectsPlotLegend"></div></div></div></details></details><details class="card" open><summary><strong>Host resources</strong></summary><details open><summary>CPU and memory</summary><div class="graphs"><div class="card"><h2>CPU usage by logical core · %</h2><canvas class="chart" id="corePlot"></canvas><div class="legend" id="corePlotLegend"></div></div><div class="card"><h2>Process CPU · % of one core</h2><canvas class="chart" id="processPlot"></canvas><div class="legend" id="processPlotLegend"></div></div><div class="card"><h2>Process memory · MB</h2><canvas class="chart" id="memoryPlot"></canvas><div class="legend" id="memoryPlotLegend"></div></div></div></details><details open><summary>Network</summary><div class="graphs"><div class="card"><h2>Busiest screen · KB/s</h2><canvas class="chart" id="networkPlot"></canvas><div class="legend" id="networkPlotLegend"></div></div></div></details></details><details class="card" open><summary><strong>Conductor and bus</strong></summary><div class="graphs"><div class="card"><h2>Conductor phases · ms per tick</h2><canvas class="chart" id="stagePlot"></canvas><div class="legend" id="stagePlotLegend"></div></div><div class="card"><h2>Application payload sent · KB/s by process</h2><canvas class="chart" id="busTxPlot"></canvas><div class="legend" id="busTxPlotLegend"></div></div><div class="card"><h2>Application payload received · KB/s by process</h2><canvas class="chart" id="busRxPlot"></canvas><div class="legend" id="busRxPlotLegend"></div></div><div class="card"><h2>Broker flush round trip · ms</h2><canvas class="chart" id="busRttPlot"></canvas><div class="legend" id="busRttPlotLegend"></div></div><div class="card"><h2>Request errors per sample</h2><canvas class="chart" id="busErrorsPlot"></canvas><div class="legend" id="busErrorsPlotLegend"></div></div></div><p class="muted">APPLY/CALCULATE waiting includes workers, message transport and scheduling. Bus rates count encoded application payloads, excluding NATS framing; process telemetry is included. A receiver counts every subscription delivery. Round trip is a connection flush probe, not broker CPU.</p></details><div class="card muted" id="coreValues"></div><div class="card muted" id="procValues"></div><p class="muted">Drawing and audio timings measure JavaScript work. GPU completion and audio processing threads require a browser profiler. Missing metrics appear as unavailable.</p><div class="card"><h2>Recorded sessions and events</h2><div id="summary" class="muted">No samples yet.</div><div class="scroll"><table><thead><tr><th>Time</th><th>Event</th><th>Details</th></tr></thead><tbody id="events"></tbody></table></div></div>
+<div class="card foot"><h2>What to send for diagnosis</h2><div class="muted">1. Run 1,000 ships zoomed in for 20 seconds. 2. Zoom out for 20 seconds with weather on. 3. Press Z to turn weather off for 20 seconds. 4. Switch weather CPU/GPU with V, then toggle GPU/Canvas ship rendering with B at the same zoom. 5. Download <strong>JSON</strong> and attach it in ChatGPT. The JSON includes host logical-core usage and NATS process CPU usage (when the distributed launcher is used), plus full half-second samples, server counters, mode transitions, and browser context. CSV is convenient for Excel. This measures Javascript render-function time, not the total GPU time; FPS includes browser scheduling and other work.</div></div>
+</main><script>
+'use strict';
+const MAX = 3600, client=[],server=[],events=[],monitor=[]; let graphsPaused=false; let recording=true,connected=false,lastClient=0,prev=null,start=Date.now();
+const $=id=>document.getElementById(id), num=(v,d=1)=>v!==null&&v!==undefined&&Number.isFinite(+v)?Number(v).toFixed(d):'—';
+let selectedTime=null;const graphRanges=new Map();
+const compareChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('amann-compare-time-v1'):null;
+function nearest(rows,t){let best=null,delta=Infinity;for(const row of rows){const d=Math.abs(row.t-t);if(d<delta){delta=d;best=row;}}return delta<=2000?best:null;}
+function bounds(){return {first:Math.min(client[0]?.t||Infinity,server[0]?.t||Infinity),last:Math.max(client.at(-1)?.t||0,server.at(-1)?.t||0)};}
+function selectTime(t,broadcast=true){selectedTime=Number.isFinite(t)?t:null;draw();if(broadcast&&selectedTime!==null)compareChannel?.postMessage({t:selectedTime});}
+if(compareChannel)compareChannel.onmessage=e=>{if(Number.isFinite(e.data?.t))selectTime(e.data.t,false);};
+$('compareTime').oninput=e=>selectTime(Number(e.target.value));
+$('followTime').onclick=()=>selectTime(null);
+document.querySelectorAll('canvas.chart').forEach(c=>c.addEventListener('click',e=>{const r=graphRanges.get(c.id);if(r)selectTime(r.from+Math.max(0,Math.min(1,(e.offsetX-r.pad)/(r.width-r.pad-6)))*120000);}));
+const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('amann-perf-history-v1'):null;
+function logEvent(name,detail,t=Date.now()){events.push({t,name,detail});if(events.length>300)events.shift();updateEvents();}
+function updateEvents(){$('events').innerHTML=events.slice(-60).reverse().map(e=>'<tr><td>'+new Date(e.t).toLocaleTimeString()+'</td><td>'+escapeText(e.name)+'</td><td>'+escapeText(e.detail)+'</td></tr>').join('');}
+function escapeText(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function keep(arr,v){arr.push(v);if(arr.length>MAX)arr.shift();}
+function onClient(s){if(!s||s.type!=='client'||!recording)return;keep(client,s);lastClient=Date.now();$('fps').textContent=num(s.fps)+' FPS';$('draw').textContent=num(s.renderMs)+' ms';$('weather').textContent=num(s.weatherMs,2)+' ms';$('wxMode').textContent=s.weatherOn?s.weatherRenderer+' · ON':'OFF';$('clientStatus').textContent='Game: '+(s.shipRenderer||'Canvas')+(s.shipDrawCalls!=null?' · '+s.shipDrawCalls+' calls':'')+' · camera '+num(s.cameraScale,3)+' · zoom '+num(s.zoom,2);if(prev){for(const [key,label] of [['weatherOn','Weather'],['weatherRenderer','Weather renderer'],['shipRenderer','Ship renderer'],['mode','Battle mode'],['stationaryTest','Stationary test'],['gpuOnlyWorld','GPU-only world'],['worldRenderer','World overlays']])if(prev[key]!==s[key])logEvent(label,prev[key]+' → '+s[key],s.t);if(Math.abs((prev.cameraScale||0)-(s.cameraScale||0))>Math.max(.03,(prev.cameraScale||0)*.3))logEvent('Zoom changed','camera scale '+num(prev.cameraScale,3)+' → '+num(s.cameraScale,3),s.t);}prev=s;}
+if(channel)channel.onmessage=e=>onClient(e.data);
+const es=new EventSource('/perf-events');
+es.addEventListener('perf',e=>{let p;try{p=JSON.parse(e.data)}catch(_){return;}connected=true;$('status').textContent='Server connected'+(p.shards?' · '+p.shards+' sim workers · AI '+(p.aiEnabled?'ON':'OFF'):'')+(recording?' · recording':' · paused');if(!recording)return;keep(server,{t:Date.now(),...p});$('tick').textContent=num(p.stepMs,2)+' ms';$('tickStatus').textContent='worst '+num(p.stepMax,1)+' / budget '+num(p.budgetMs,1)+' ms'+(p.behind?' · BEHIND':'');$('objects').textContent=(p.alive??'—')+' / '+(p.ships??'—');$('shots').textContent=(p.projectiles??'—')+' projectiles · '+(p.screens??'—')+' screens';$('network').textContent=(p.perScreenKBs??'—')+' KB/s'; if(p.system){$('coreValues').textContent=p.system.cores.map((n,i)=>'Core '+i+': '+n.toFixed(0)+'%').join(' · ')||'Not available';$('procValues').textContent=p.system.processes.map(x=>x.role+': '+x.cpuCorePercent+'% core, '+x.rssMB+' MB (PID '+x.pid+')').join(' · ')||'No worker telemetry yet';}});
+es.onerror=()=>{connected=false;$('status').textContent='Server disconnected (data retained)';};
+function plot(id,arr,lines,{maxY=0,labels=[],bands=false}={}){const c=$(id),r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h;}graphRanges.set(id,{from:(selectedTime===null?(bounds().last||Date.now()):selectedTime+60000)-120000,pad:30,width:r.width});const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);const pad=30*dpr,T=selectedTime===null?(Math.max(client.at(-1)?.t||0,server.at(-1)?.t||0)||Date.now()):selectedTime+60000,from=T-120000,visible=arr.filter(a=>a.t>=from),yMax=Math.max(maxY,1,...visible.flatMap(a=>lines.map(l=>Number(a[l.key])||0)))*1.12;const X=t=>pad+(t-from)/120000*(w-pad-6*dpr),Y=v=>h-20*dpr-(v/yMax)*(h-30*dpr);g.strokeStyle='#314154';g.fillStyle='#9fb0c6';g.font=(11*dpr)+'px system-ui';for(let j=0;j<=4;j++){const v=yMax*j/4,yy=Y(v);g.beginPath();g.moveTo(pad,yy);g.lineTo(w,yy);g.stroke();g.fillText(v.toFixed(v>20?0:1),2,yy+3*dpr);}if(bands&&visible.length){g.fillStyle='rgba(255,116,128,.09)';for(let i=0;i<visible.length;i++)if(visible[i].weatherOn){const x=X(visible[i].t),next=i+1<visible.length?X(visible[i+1].t):x+4*dpr;g.fillRect(x,0,Math.max(1,next-x),h);}}for(const l of lines){g.strokeStyle=l.color;g.lineWidth=2*dpr;g.beginPath();let drawn=false;for(const a of visible){const v=a[l.key];if(!Number.isFinite(v)){drawn=false;continue;}const x=X(a.t),y=Y(v);if(!drawn){g.moveTo(x,y);drawn=true;}else g.lineTo(x,y);}if(drawn)g.stroke();}for(const value of labels){if(value>yMax)continue;g.strokeStyle='#71849c';g.setLineDash([5*dpr,5*dpr]);g.beginPath();g.moveTo(pad,Y(value));g.lineTo(w,Y(value));g.stroke();g.setLineDash([]);}g.fillStyle='#9fb0c6';g.fillText(selectedTime===null?'−120 sec':'−60 sec',pad,h-4*dpr);g.fillText(selectedTime===null?'now':'+60 sec',w-40*dpr,h-4*dpr);if(selectedTime!==null){g.strokeStyle='#fff';g.beginPath();g.moveTo(X(selectedTime),0);g.lineTo(X(selectedTime),h);g.stroke();}}
+
+const palette=['#75b7ff','#ffa96b','#68d9b5','#ff7480','#b9a0ec','#e8c873','#65d1e3','#e18fc1'];
+function chart(id, rows, fields, labels=[]) {
+  const canvas=$(id);
+  for(let parent=canvas.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS'&&!parent.open)return;
+
+  const lines=fields.map(([key,label],i)=>({key,label,color:palette[i%palette.length]}));
+  plot(id, rows, lines, {labels});
+  const legend=$(id+'Legend');
+  legend.replaceChildren();
+  for(const line of lines) {
+    const label=document.createElement('span');
+    label.style.color=line.color;
+    const point=selectedTime===null?null:nearest(rows,selectedTime);
+    label.textContent=line.label+(selectedTime===null?'':': '+(Number.isFinite(point?.[line.key])?Number(point[line.key]).toFixed(2)+' @ '+new Date(point.t).toLocaleTimeString(): 'unavailable'))+'  ';
+    legend.append(label);
+  }
+  if(!rows.some(row=>lines.some(l=>Number.isFinite(row[l.key])))) legend.append('Unavailable in this capture');
+}
+function draw(){
+  if(document.hidden||graphsPaused)return;
+  const began=performance.now();
+  const range=bounds();if(Number.isFinite(range.first)&&range.last){$('compareTime').min=range.first;$('compareTime').max=range.last;$('compareTime').value=selectedTime??range.last;}
+  $('compareLabel').textContent=selectedTime===null?'Following latest · click a graph to compare':new Date(selectedTime).toISOString();
+  $('selectedSamples').textContent=selectedTime===null?'Select a time to inspect data.':JSON.stringify({selectedTime,client:nearest(client,selectedTime),server:nearest(server,selectedTime)},null,2);
+
+
+  chart('fpsPlot',client,[['fps','FPS']],[30,60]);
+  chart('framePlot',client,[['frameP95Ms','95th percentile'],['frameMaxMs','Maximum']],[16.67,33.33]);
+  chart('slowPlot',client,[['slowFrames','Slow frames']]);
+  chart('drawPlot',client,[['renderMs','Render'],['weatherMs','Weather']],[16.67]);
+  chart('passesPlot',client,[['canvasMs','Canvas'],['shipSubmitMs','Ship GPU submission'],['projectileSubmitMs','Projectile GPU submission'],['worldGpuMs','World overlay GPU submission']]);
+  chart('snapshotPlot',client,[['snapshotMs','Decode and apply']]);
+  chart('arrivalPlot',client,[['snapshotHz','Snapshot rate']]);
+  chart('tickPlot',server,[['stepMs','Mean'],['stepMax','Maximum'],['budgetMs','Budget']]);
+  chart('loadPlot',server,[['alive','Alive ships'],['projectiles','Projectiles']]);
+  const workers=server.map(r=>({t:r.t,...Object.fromEntries((r.workerPerf||[]).map(w=>['worker'+w.shard,w.stepMs]))}));
+  chart('workersPlot',workers,[['worker0','Worker 1'],['worker1','Worker 2']]);
+  const weather=server.map(r=>({t:r.t,...r.geographicWeather}));
+  chart('wxTickPlot',weather,[['localTickMs','Local tiles'],['regionalTickMs','Regional']]);
+  chart('wxRatePlot',weather,[['completedLocalHz','Completed Hz']]);
+  chart('wxComputePlot',weather,[['computeMs','Compute']]);
+  chart('tilesPlot',weather,[['tiles','Active'],['cached','Cached']]);
+  const audio=client.map(r=>({t:r.t,...r.audio}));
+  chart('audioPlot',audio,[['combatMs','Sound scheduling']]);
+  chart('voicesPlot',audio,[['activeSources','Active'],['peakSources','Peak']]);
+  chart('effectsPlot',audio,[['effects','Started'],['limited','Budget limited']]);
+  const roles=[...new Set(server.flatMap(r=>(r.system?.processes||[]).map(p=>p.role)))];
+  const processes=server.map(r=>({t:r.t,...Object.fromEntries((r.system?.processes||[]).map(p=>[p.role,p.cpuCorePercent]))}));
+  const memory=server.map(r=>({t:r.t,...Object.fromEntries((r.system?.processes||[]).map(p=>[p.role,p.rssMB]))}));
+  chart('processPlot',processes,roles.map(r=>[r,r]),[100]);
+  chart('memoryPlot',memory,roles.map(r=>[r,r]));
+  const coreCount=Math.max(0,...server.map(r=>r.system?.cores?.length||0));
+  const cores=server.map(r=>({t:r.t,...Object.fromEntries((r.system?.cores||[]).map((v,i)=>['core'+i,v]))}));
+  chart('corePlot',cores,Array.from({length:coreCount},(_,i)=>['core'+i,'Core '+i]),[100]);
+  const phases=server.map(r=>({t:r.t,...r.stages}));
+  chart('stagePlot',phases,[['applySendMs','APPLY encode/send'],['applyWaitMs','APPLY wait'],['calculateSendMs','CALCULATE send'],['calculateWaitMs','CALCULATE wait'],['mergePublishMs','Merge / snapshot encode/send']]);
+  for(const [id,key] of [['busTxPlot','sentKBs'],['busRxPlot','receivedKBs'],['busRttPlot','rttMs'],['busErrorsPlot','requestErrors']]){
+    const data=server.map(r=>({t:r.t,...Object.fromEntries((r.system?.processes||[]).map(p=>[p.role,p.bus?.[key]]))}));chart(id,data,roles.map(r=>[r,r]));
+  }
+  chart('networkPlot',server,[['perScreenKBs','Compressed'],['rawPerScreenKBs','Uncompressed']]);
+  const latest=client.at(-1);
+  if(latest) $('clientStatus').textContent=[latest.shipRenderer,latest.gpuOnlyWorld?'GPU-only world':'Canvas overlays',latest.stationaryTest?'STATIONARY TEST':'normal simulation',latest.cameraMode||'camera unrecorded',
+    latest.audio? (latest.audio.muted?'muted':'sound on'):'audio unrecorded'].join(' · ');
+  $('summary').textContent=client.length+' client samples · '+server.length+' server samples';
+  const graphMs=performance.now()-began;
+  keep(monitor,{t:Date.now(),graphMs});
+  $('monitorCost').textContent='Graphs: '+graphMs.toFixed(1)+' ms / refresh (CPU only)';
+}
+setInterval(draw,1000);draw();
+document.addEventListener('visibilitychange',draw);
+$('pauseGraphs').onclick=()=>{graphsPaused=!graphsPaused;$('pauseGraphs').textContent=graphsPaused?'Resume graphs':'Pause graphs';$('monitorCost').textContent=graphsPaused?'Graphs paused · recording unchanged':'Resuming graphs';logEvent('Graphs',graphsPaused?'Paused':'Resumed');draw();};
+document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',draw));
+$('pause').onclick=()=>{recording=!recording;$('pause').textContent=recording?'Pause recording':'Resume recording';$('status').textContent=(connected?'Server connected':'Server disconnected')+(recording?' · recording':' · paused');logEvent(recording?'Recording resumed':'Recording paused','');};
+$('mark').onclick=()=>{const label=prompt('Marker label (e.g. zoomed out, weather off):','');if(label!==null)logEvent('Manual marker',label);};
+$('clear').onclick=()=>{if(!confirm('Clear this tab’s collected history?'))return;client.length=0;server.length=0;events.length=0;prev=null;monitor.length=0;start=Date.now();updateEvents();draw();};
+function download(filename,mime,body){const url=URL.createObjectURL(new Blob([body],{type:mime})),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+function report(){return {format:'amann-perf-history-v1',exportedAt:new Date().toISOString(),sessionStart:new Date(start).toISOString(),userAgent:navigator.userAgent,screen:{width:screen.width,height:screen.height,devicePixelRatio:devicePixelRatio},notes:'All measurements from this browser session. Draw time excludes compositor/GPU waits. Separate server and client sample clocks may differ.',client,server,events,monitor};}
+$('importCapture').onchange=async event=>{
+ try {
+  const data=JSON.parse(await event.target.files[0].text());
+  if(!Array.isArray(data.client)||!Array.isArray(data.server))throw Error('Invalid capture');
+  recording=false;
+  monitor.splice(0,monitor.length,...(data.monitor||[]).slice(-MAX));
+  client.splice(0,client.length,...data.client.slice(-MAX));
+  server.splice(0,server.length,...data.server.slice(-MAX));
+  events.splice(0,events.length,...(data.events||[]).slice(-300));
+  $('pause').textContent='Resume recording';
+  $('status').textContent='Loaded capture';
+  if(client.length){const latest=client.at(-1);$('fps').textContent=num(latest.fps)+' FPS';}
+  updateEvents();draw();
+ } catch(error){$('status').textContent=error.message;}
+};
+const name=()=> 'amann-performance-'+new Date().toISOString().replace(/[:.]/g,'-');
+$('json').onclick=()=>download(name()+'.json','application/json',JSON.stringify(report(),null,2));
+$('csv').onclick=()=>{const fields=['stream','t','fps','renderMs','weatherMs','weatherOn','weatherRenderer','shipRenderer','shipDrawCalls','zoom','cameraScale','ships','alive','projectiles','stepMs','stepMax','budgetMs','ticksPerSec','behind','perScreenKBs','wxMs','mode','screens','cameraMode','frameP95Ms','frameMaxMs','slowFrames','canvasMs','shipSubmitMs','projectileSubmitMs','snapshotHz','snapshotMs','audio','geographicWeather','coreUsage','processUsage','stationaryTest','gpuOnlyWorld','worldRenderer','worldGpuMs','worldDrawCalls','worldInstances','stages','value','valueQueue','valueQueueMaxAgeMs','clockFailures','services'];const rows=[...client.map(x=>({stream:'client',...x})),...server.map(x=>({stream:'server',...x,coreUsage:JSON.stringify(x.system?.cores||[]),processUsage:JSON.stringify(x.system?.processes||[])}))].sort((a,b)=>a.t-b.t);const cell=x=>'"'+String(typeof x==='object'&&x!==null?JSON.stringify(x):(x??'')).replace(/"/g,'""')+'"';download(name()+'.csv','text/csv',fields.join(',')+'\r\n'+rows.map(r=>fields.map(k=>cell(r[k])).join(',')).join('\r\n'));};
+</script><script>
+// Preserve the URL host so game samples reach Performance History via BroadcastChannel.
+for (const a of document.querySelectorAll('[data-dashboard]')) {
+ const u=new URL(location.href);u.search='';u.hash='';
+ if(a.dataset.dashboard==='operations'){u.port='8091';u.pathname='/';}
+ else {if(location.port==='8091')u.port=window.AMANN_GAME_PORT||'8080';u.pathname=({game:'/',load:'/perf.html',history:'/perf-history.html'})[a.dataset.dashboard];}
+ a.href=u.href;
+}
+</script></body></html>

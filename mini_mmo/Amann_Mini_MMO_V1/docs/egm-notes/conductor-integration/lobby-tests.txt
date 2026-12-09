@@ -1,0 +1,12 @@
+✔ HTTP lobby to R15 simulation with 1 pilots (96.349555ms)
+✔ HTTP lobby to R15 simulation with 3 pilots (34.393794ms)
+✔ HTTP lobby to R15 simulation with 4 pilots (20.041212ms)
+✔ HTTP lobby to R15 simulation with 8 pilots (42.591491ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 343.668731

@@ -1,0 +1,41 @@
+AMANN MINI MMO V1 - MASTER BUILD 66 (2026-12-08)
+Only Node.js 22 or newer is needed. No npm install.
+
+DATA FOLDER
+A build 63, 64 or 65 data folder still loads in build 66. A world saved by build 62 or older will not load: pick a NEW folder with SET_DATA_FOLDER.bat.
+
+NEW IN BUILD 66: THE JOURNAL RUNS IN ITS OWN WINDOWLESS PROCESS; MONEY AND MINING ARE SAVED OFF THE TICK; THE PERFORMANCE PANEL HAS A SERVICES TABLE. BUILD 65: MINING SETTLES ONCE A SECOND. THE MASSDRIFT CLOCK TICK FROM BUILD 64 (try it)
+START_MINI_MMO_CLOCK.bat starts the game with the new tick. START_VIRTUAL_PLAYERS_CLOCK.bat runs virtual players with it.
+START_MINI_MMO.bat and START_VIRTUAL_PLAYERS.bat still use the build 63 tick, so you can compare the two.
+
+START
+1. Close the old game: the broker, conductor, gateway and ops windows.
+2. Extract this ZIP to a NEW folder, preferably on an SSD (not Downloads or a synced folder).
+3. Double-click SET_DATA_FOLDER.bat and type a NEW folder, for example C:\AmannData\mini-mmo-63.
+4. Double-click START_MINI_MMO.bat. The game opens on http://127.0.0.1:8083 and the operations page on http://127.0.0.1:8091.
+   The NATS monitoring page is on http://127.0.0.1:8222 (used by the NATS monitor tool).
+
+WHAT IS NEW
+See CHANGELOG.md (newest builds are at the end of the file, the newest build first among the 2026-12-07 entries).
+- Build 63: crash restore comes from the recorder (newest restore point, about 1 second old). Ticks that move no value
+  write nothing to disk. Money and items are never rolled back. AMANN_RECORDER=r2 gives the build 62 behaviour.
+- Build 62: the recorder takes over the per-tick checkpoint check (AMANN_RECORDER=on), the save is slimmer,
+  and commands are saved once per tick. This is the first build that should make the server tick faster.
+- Build 61: the recorder (step R1) runs beside the old save path in shadow mode and makes a restore point every second.
+  Not faster yet; it is there to be measured. Its numbers are in the performance export under "recorder".
+- Build 60: virtual LAN players (START_VIRTUAL_PLAYERS.bat) and a server load ladder (START_LOAD_TEST.bat);
+  seats and workers are settings (AMANN_MAX_SEATS, AMANN_WORKERS).
+- Build 59: steady 13.3 ticks per second (tick pacing fix).
+- Build 58: smaller checkpoints, so the server's per-tick checkpoint check should be much cheaper.
+- Build 57: detail timing of the server tick in the performance export.
+- Build 56: smooth battle weather (Graphics: "Interpolate weather").
+
+OLD LAUNCHERS
+The old test launchers and their readmes are in the legacy folder. See legacy\README.txt. You do not need them to play.
+
+LOAD TESTS (close the real game first)
+- START_VIRTUAL_PLAYERS.bat: 8, 16, 32, 64 virtual pilots, each step in its own throwaway game. About 6 minutes. Send the virtual-lan-*.json file.
+- START_LOAD_TEST.bat: up to 1,008 ships through the real server core. About 5 minutes. Send the load-ladder-*.json file.
+
+AFTER A SESSION
+Export Performance History from the game and send it for review.

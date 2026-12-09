@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Amann-Assault-R15-Source-Task-012.zip",
+    "sha256": "f0178d103649ea750c75792027570677f8acfddbccf66d277a432fffd9fcf489",
+    "bytes": 7296107,
+    "members": 284,
+    "root": "review/code/task012"
+  },
+  {
+    "name": "Amann_Assault_R15_Integrated_Modular_Sortie_2026-11-24.zip",
+    "sha256": "696a3af9a1ce338c19c41bbabaa02ac3253a2595a0c4c0aed97a80a0e4759d77",
+    "bytes": 7010479,
+    "members": 195,
+    "root": "review/code/integrated"
+  },
+  {
+    "name": "Amann_Assault_R15_Original_Source.zip",
+    "sha256": "696a3af9a1ce338c19c41bbabaa02ac3253a2595a0c4c0aed97a80a0e4759d77",
+    "bytes": 7010479,
+    "members": 195,
+    "root": "review/code/original"
+  }
+]

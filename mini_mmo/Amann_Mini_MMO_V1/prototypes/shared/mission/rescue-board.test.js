@@ -1,0 +1,15 @@
+'use strict';const assert=require('node:assert/strict');
+const {createRescueBoard}=require('./rescue-board.js');
+const b=createRescueBoard();const job=b.open({requester:'pilot1',zone:'ground-E7',urgency:'red',maxBid:500});
+assert.equal(job.maxBid,undefined,'maximum bid must be private');
+assert.equal(job.bidCount,0);
+assert.throws(()=>b.bid({id:job.id,rescuer:'pilot1',price:20}),/own rescue/);
+b.bid({id:job.id,rescuer:'pilot2',price:480});b.bid({id:job.id,rescuer:'pilot3',price:600});
+assert.equal(b.list()[0].maxBid,undefined);
+assert.equal(b.view({id:job.id,requester:'spectator'}).bids,undefined);
+const owner=b.view({id:job.id,requester:'pilot1'});assert.equal(owner.bids[0].overBudget,false);assert.equal(owner.bids[1].overBudget,true);
+assert.throws(()=>b.accept({id:job.id,requester:'pilot3',rescuer:'pilot2'}),/Only requester/);
+assert.equal(b.accept({id:job.id,requester:'pilot1',rescuer:'pilot2'}).status,'accepted');
+assert.throws(()=>b.bid({id:job.id,rescuer:'pilot4',price:100}),/closed/);
+assert.equal(b.finish({id:job.id,requester:'pilot1',success:true}).status,'completed');
+console.log('Rescue board state machine: PASS (hidden max, blind bids, accept, complete)');

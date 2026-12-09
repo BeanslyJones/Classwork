@@ -1,0 +1,216 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"><meta name="theme-color" content="#08131d"><meta name="apple-mobile-web-app-capable" content="yes"><title>Amann Assault — Offline Fleet & Salvage Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#07111b;--card:#0d2030;--edge:#2c5265;--accent:#76d4e8;--dim:#8eabba;--gold:#efb568;--good:#7de9b4;--red:#ff856f}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e0edf5;font:13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,Arial;overflow-x:hidden}button,select{font:inherit;color:inherit;cursor:pointer;background:#15344b;border:1px solid #32647e;border-radius:8px;padding:9px 11px}button:active{background:#27627c}button.active{background:#28607a;border-color:#83d8ee;color:white}button.warn{border-color:#b4774f;color:#ffd2a0}select{width:100%}header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));border-bottom:1px solid var(--edge);background:#091a28;position:sticky;top:0;z-index:4}header strong{letter-spacing:.08em;font-size:15px;color:#d0f2fa}header small{color:var(--dim);display:block;font-size:10px}.pill{background:#153b3a;color:#86e6cd;border:1px solid #3c7771;border-radius:6px;font-size:10px;padding:4px 6px;white-space:nowrap}.tabs{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;position:sticky;top:51px;z-index:3;background:#07111b}.tabs button{flex:1;white-space:nowrap;font-weight:700;font-size:11px}.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr);gap:10px;padding:0 10px 16px;max-width:1350px;margin:auto}.frame,.panel{background:linear-gradient(150deg,#0e2434,#081823);border:1px solid var(--edge);border-radius:11px;overflow:hidden}.frame{position:relative}#stage{width:100%;height:clamp(310px,57vw,590px);touch-action:pan-y;display:block}.overlays{position:absolute;left:8px;top:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none;gap:7px}.overlays span{background:rgba(4,14,22,.78);border:1px solid #24495d;padding:5px 9px;border-radius:7px;color:#d1eaf3;font-size:11px}.controls{padding:9px;display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--edge)}.controls button{flex:1;min-width:90px}.panel{padding:11px;margin-bottom:10px}.panel h3{margin:0 0 9px;color:var(--accent);letter-spacing:.08em;font-size:12px;text-transform:uppercase}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 0 9px}.kpi{border:1px solid #24465c;background:#10293a;border-radius:8px;padding:8px}.kpi strong{display:block;color:#e8fbff;font-size:18px}.kpi small{color:var(--dim);font-size:10px}.meter{height:7px;background:#162f3f;border-radius:8px;overflow:hidden;margin:4px 0 9px}.meter b{display:block;height:100%;background:#70cdb1;transition:width .15s}.hint{color:var(--dim);font-size:11px}#events{min-height:34px;color:#d9b98a;font-size:11px}.row{display:flex;gap:7px;flex-wrap:wrap}.row button{flex:1}.catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px}.block{padding:8px;background:#10293c;border:1px solid #2a536a;border-radius:8px;text-align:left;display:flex;gap:7px;align-items:center;min-height:65px;cursor:pointer}.block.active{border-color:#f5bb70;background:#2d3440}.block svg{width:36px;height:36px;flex-shrink:0}.block strong{font-size:11px;line-height:1.1;display:block}.block small{font-size:10px;color:#90acbf}.field{margin:8px 0}.field label{display:block;color:#91b3c4;font-size:11px;margin-bottom:3px}#connection{font-size:12px;white-space:pre-wrap;color:#d9e7f2;background:#0c1c2a;border:1px solid #2f5164;border-radius:7px;padding:8px;min-height:60px}.parts{max-height:155px;overflow:auto;font-size:11px;color:#a3c8db;padding:6px 0}.status{font-size:11px;color:#f0bd72;padding:4px 0;min-height:22px}.hidden{display:none!important}footer{color:#7d9bab;text-align:center;font-size:11px;padding:10px 14px 22px;line-height:1.5}#help{font-size:11px;color:#b8d4e4}#hold{padding:8px;border-radius:7px;border:1px solid #2b526b;background:#0b1e2b;color:#cde9f0;font-size:12px;margin-top:5px}@media(max-width:820px){.layout{display:block;padding:0 7px 14px}.frame{margin-bottom:8px}#stage{height:clamp(270px,72vw,440px)}header strong{font-size:13px}.controls button{min-width:62px;padding:10px 7px}.kpis{padding-bottom:6px}.tabs{top:48px}}@media(orientation:landscape) and (max-height:530px){#stage{height:70vh}.layout{display:grid;grid-template-columns:1.25fr 1fr}.tabs{position:static}header{position:static}.controls{padding:5px}}[hidden]{display:none!important}
+</style></head><body>
+<header><div><strong>AMANN ASSAULT</strong><small>FLEET BUILDER · CONTINUOUS-MOTION SALVAGE</small></div><span class="pill" id="offlineBadge">LOCAL · NO SERVER</span></header>
+<nav class="tabs" aria-label="Preview screens"><button id="tabSalvage" class="active">SALVAGE RUN</button><button id="tabBuilder">SHIP BUILDER</button><button id="tabHangar">4-CRAFT DROPSHIP</button></nav>
+<main class="layout"><section><div class="frame"><canvas id="stage" aria-label="Animated top-down block-built spacecraft and crystal salvage demonstration"></canvas><div class="overlays"><span id="sceneLabel">MOVING SALVAGE ORBIT</span><span id="frameLabel">3 GEOMETRY LAYERS MAX</span></div><div class="controls" id="salvageControls"><button id="slow">− SPEED</button><button id="fast">+ SPEED</button><button id="deploy">DEPLOY DRONE</button><button class="warn" id="extract">CALL EVAC</button><button id="again">RESTART</button></div><div class="controls hidden" id="buildControls"><button id="attachBtn">ATTACH BLOCK</button><button id="detachBtn">DETACH PART</button><button id="saveBtn">EXPORT DESIGN</button><button id="resetShip">RESET SHIP</button></div></div>
+<div class="panel" style="margin-top:8px"><h3>Live flight telemetry</h3><div class="kpis"><div class="kpi"><small>ENERGY</small><strong id="energy">100%</strong></div><div class="kpi"><small>CRYSTAL CARGO</small><strong id="cargo">0 / 24 t</strong></div><div class="kpi"><small>FLIGHT SPEED</small><strong id="speed">76</strong></div></div><div class="meter"><b id="energyMeter" style="width:100%"></b></div><div id="events">Loop around the vein and collect crystals on the move.</div></div>
+</section><aside><div class="panel"><h3>Craft / collection method</h3><div class="row"><button data-preset="cutter" class="active">CUTTER</button><button data-preset="hauler">HAULER</button><button data-preset="fighter">FIGHTER</button><button data-preset="dropship">DROPSHIP</button><button data-preset="carrier">TENDER</button></div><p class="hint" id="craftInfo">Fly around the vein, shave off crystals, then scoop them without stopping.</p><div id="hold">Dropship supports 4 smaller craft. Cargo weight and room are separate budgets.</div></div>
+<div class="panel" id="builderPanel"><h3>Reusable LEGO-style blocks <span id="blockCount"></span></h3><div class="hint">Tap a block to inspect it. Choose an open socket to attach it. Every parent socket has compatibility and structural mass ratings.</div><div class="catalog" id="catalog" style="margin-top:9px"></div><div class="field"><label for="socket">Connection point</label><select id="socket"></select></div><div id="connection">Select a block and socket.</div><div class="parts" id="parts"></div><div class="status" id="buildStatus"></div></div>
+<div class="panel"><h3>Rendering and physics rules</h3><div id="help"><b>0–2:</b> exactly three ship geometry levels are permitted, regardless of ship scale. Modules use a shared vector renderer; the dropship is scaled up, not built from extra stacked draws. <b>Attachments:</b> explicit parent, socket, compatible type, and maximum branch mass. <b>Salvage:</b> ships keep moving above the surface; stopping long enough crystallizes the craft.</div></div></aside></main>
+<footer>This is an offline, single-device interactive prototype. No NATS, multiplayer, service workers or network required for this view. Surface survival, rescue contracts, and four-craft deployment are represented experimentally, not synchronized with the live game.</footer>
+<script>
+/* Amann Assault block system: data-only parts and bounded ship graph.
+   Shared by browser and Node; independent of renderer, physics and NATS.
+   Three PHYSICAL stack levels (0..2), max two attachment edges from root.
+   Each part has explicit sockets, supported child mass, and costs. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AAFleetBlocks=api;})(typeof self!=='undefined'?self:this,function(){
+ 'use strict';
+ const MAX_STACK_LEVELS=3, MAX_ATTACHMENT_DEPTH=2, MAX_CRAFT_PER_DROPSHIP=4;
+ const s=(id,x,y,types,capacity)=>({id,x,y,types:types.split('|'),capacity});
+ const BLOCKS=Object.freeze({
+  core:{name:'Keel core',category:'hull',mass:12,hp:110,draw:'rect',size:[48,28],color:'#7895ae',ports:[s('nose',24,0,'frame|armor',35),s('aft',-24,0,'frame|engine',48),s('left',0,-14,'frame|weapon|utility|armor',36),s('right',0,14,'frame|weapon|utility|armor',36),s('top',0,0,'power|command|utility|hangar',80)]},
+  beam:{name:'Structural beam',category:'hull',mass:5,hp:55,draw:'rect',size:[40,11],color:'#9baeba',ports:[s('fore',20,0,'frame|armor|weapon',28),s('aft',-20,0,'frame|engine|armor',28),s('edge',0,0,'utility|power|weapon|hangar',25)]},
+  plate:{name:'Armor plate',category:'armor',mass:6,hp:80,draw:'rect',size:[38,16],color:'#6b8496',ports:[s('mount',0,0,'utility|weapon|armor',9)]},
+  wedge:{name:'Nose wedge',category:'hull',mass:4,hp:35,draw:'wedge',size:[36,27],color:'#a6c5d6',ports:[s('tip',18,0,'weapon|utility',8)]},
+  wing:{name:'Wing slab',category:'hull',mass:7,hp:42,draw:'wing',size:[39,23],color:'#6b99b7',ports:[s('outer',8,0,'weapon|armor|utility|engine',16)]},
+  strut:{name:'Offset strut',category:'hull',mass:3,hp:28,draw:'rect',size:[13,35],color:'#708b9d',ports:[s('end',0,16,'weapon|utility|engine',12)]},
+  engine:{name:'Drive engine',category:'engine',mass:8,hp:45,draw:'engine',size:[29,22],color:'#6687a2',ports:[s('end',-12,0,'utility|armor',6)]},
+  thruster:{name:'Vector thruster',category:'engine',mass:3,hp:18,draw:'engine',size:[15,13],color:'#6396ae',ports:[]},
+  battery:{name:'Power cell',category:'power',mass:6,hp:35,draw:'rect',size:[23,19],color:'#d0a960',ports:[s('aux',7,0,'utility',8)]},
+  cockpit:{name:'Pilot cockpit',category:'command',mass:5,hp:22,draw:'wedge',size:[29,22],color:'#63c8df',ports:[]},
+  turret:{name:'Turret mount',category:'weapon',mass:5,hp:28,draw:'turret',size:[22,17],color:'#cd8e63',ports:[]},
+  cutter:{name:'Crystal cutter',category:'weapon',mass:4,hp:24,draw:'turret',size:[22,14],color:'#f0bb6e',ports:[]},
+  clamp:{name:'Heavy grab clamp',category:'utility',mass:10,hp:60,draw:'clamp',size:[32,29],color:'#c4a07e',ports:[]},
+  scoop:{name:'Fragment scoop',category:'utility',mass:5,hp:30,draw:'clamp',size:[25,18],color:'#94c6b0',ports:[]},
+  drone:{name:'Mining drone bay',category:'utility',mass:7,hp:34,draw:'rect',size:[25,22],color:'#d6bb85',ports:[]},
+  scanner:{name:'Mineral scanner',category:'utility',mass:3,hp:18,draw:'circle',size:[18,18],color:'#9bdde1',ports:[]},
+  shield:{name:'Field projector',category:'utility',mass:7,hp:36,draw:'circle',size:[24,24],color:'#79a7ed',ports:[]},
+  cargo:{name:'Cargo pod',category:'utility',mass:13,hp:54,draw:'rect',size:[37,32],color:'#849ba9',ports:[s('latch',0,0,'utility|armor',9)]},
+  hangar:{name:'Four-craft hangar',category:'hangar',mass:24,hp:120,draw:'hangar',size:[64,53],color:'#7ca0ac',ports:[s('door',30,0,'utility|armor',10),s('service',-8,0,'power|command|utility',30)]},
+  dock:{name:'Docking collar',category:'hangar',mass:9,hp:48,draw:'rect',size:[29,29],color:'#93afc0',ports:[]}
+ });
+ // Absolute positions are intentional: deterministic and cheap to render. Parent is node ID.
+ const PRESETS=Object.freeze({
+  fighter:{name:'THE JACK · fighter',role:'escort',hullClass:'small',scale:1,nodes:[['core','core',null,null,0,0,0],['nose','wedge','core','nose',40,0,0],['drive','engine','core','aft',-40,0,0],['left','wing','core','left',-5,-30,0],['right','wing','core','right',-5,30,0],['gun','turret','left','outer',13,-30,1]]},
+  cutter:{name:'Needle · orbit cutter',role:'cut and scoop',hullClass:'small',scale:1,nodes:[['core','core',null,null,0,0,0],['nose','wedge','core','nose',40,0,0],['drive','engine','core','aft',-39,0,0],['l','wing','core','left',-9,-27,0],['r','wing','core','right',-9,27,0],['tool','cutter','l','outer',12,-27,1],['scoop','scoop','r','outer',13,27,1]]},
+  hauler:{name:'Harpoon · grab hauler',role:'grab and carry',hullClass:'medium',scale:1.8,nodes:[['core','core',null,null,0,0,0],['nose','wedge','core','nose',37,0,0],['drive','engine','core','aft',-42,0,0],['cargo','cargo','core','top',3,0,1],['grab','clamp','core','left',17,-33,0],['grab2','clamp','core','right',17,33,0],['sensor','scanner','cargo','latch',11,1,2]]},
+  dropship:{name:'GRAYZER · 4-craft dropship',role:'orbit / land / extract',hullClass:'capital',scale:3.4,hangarSlots:4,nodes:[['core','core',null,null,0,0,0],['bay','hangar','core','top',0,0,1],['nose','wedge','core','nose',49,0,0],['drive','engine','core','aft',-46,0,0],['left','wing','core','left',-16,-46,0],['right','wing','core','right',-16,46,0],['auxL','engine','left','outer',-20,-48,1],['auxR','engine','right','outer',-20,48,1],['power','battery','bay','service',12,4,2]]},
+  carrier:{name:'Bulwark · fleet tender',role:'larger capital / repair',hullClass:'capital',scale:4.3,hangarSlots:4,nodes:[['core','core',null,null,0,0,0],['bay','hangar','core','top',-3,0,1],['nose','wedge','core','nose',47,0,0],['drive','engine','core','aft',-43,0,0],['left','wing','core','left',-16,-44,0],['right','wing','core','right',-16,44,0],['turretL','turret','left','outer',12,-47,1],['turretR','turret','right','outer',12,47,1],['shield','shield','bay','door',16,0,2]]}
+ });
+ function makeAssembly(preset='dropship') {const p=typeof preset==='string'?PRESETS[preset]:preset;if(!p)throw Error('Unknown ship preset');return {name:p.name,scale:p.scale,hangarSlots:p.hangarSlots||0,nodes:p.nodes.map(([id,type,parent,port,x,y,z])=>({id,type,parent,port,x,y,z}))};}
+ function validate(ship){const issues=[],seen=new Map(),depth=new Map(),usedSockets=new Set();let mass=0;for(const n of ship.nodes){const b=BLOCKS[n.type];if(!b){issues.push(`${n.id}: unknown block ${n.type}`);continue}if(seen.has(n.id)){issues.push(`Duplicate node ${n.id}`);continue}if(!Number.isInteger(n.z)||n.z<0||n.z>=MAX_STACK_LEVELS)issues.push(`${n.id}: render stack ${n.z} exceeds 0..${MAX_STACK_LEVELS-1}`);seen.set(n.id,n);mass+=b.mass;
+   if(n.parent==null){depth.set(n.id,0);if(n.type!=='core')issues.push('Root must be a keel core');continue;}
+   const parent=seen.get(n.parent);if(!parent){issues.push(`${n.id}: parent missing or out of order`);continue}const d=(depth.get(n.parent)||0)+1;depth.set(n.id,d);if(d>MAX_ATTACHMENT_DEPTH)issues.push(`${n.id}: attachment chain exceeds ${MAX_ATTACHMENT_DEPTH}`);
+   const pb=BLOCKS[parent.type],socket=pb?.ports.find(p=>p.id===n.port);if(!socket)issues.push(`${n.id}: socket ${n.port} missing`);
+   else {const key=n.parent+'/'+n.port;if(usedSockets.has(key))issues.push(`${n.id}: socket ${key} already occupied`);usedSockets.add(key);
+     if(!socket.types.includes(b.category)&&!(b.category==='hull'&&socket.types.includes('frame')))issues.push(`${n.id}: ${b.category} incompatible with socket ${n.port}`);
+     if(socket.capacity<b.mass)issues.push(`${n.id}: ${b.mass}t exceeds socket ${n.port} limit ${socket.capacity}t`);}
+ }
+ // Compute complete subtree load, not just direct child; account for attachment mass.
+ const branch=new Map([...seen.keys()].map(k=>[k,0]));for(const n of [...ship.nodes].reverse()){const b=BLOCKS[n.type];if(!b)continue;const total=b.mass+(branch.get(n.id)||0);if(n.parent)branch.set(n.parent,(branch.get(n.parent)||0)+total);}
+ for(const n of ship.nodes){if(!n.parent||!seen.has(n.parent)||!BLOCKS[n.type])continue;const socket=BLOCKS[seen.get(n.parent).type]?.ports.find(p=>p.id===n.port);if(socket&&(BLOCKS[n.type].mass+(branch.get(n.id)||0))>socket.capacity)issues.push(`${n.id}: branch load exceeds ${socket.capacity}t socket rating`);}
+ if(ship.nodes.filter(n=>n.parent==null).length!==1)issues.push('Exactly one root is required');
+ if((ship.hangarSlots||0)>MAX_CRAFT_PER_DROPSHIP)issues.push('Four craft maximum per capital hangar');
+ return {ok:issues.length===0,issues,mass,parts:ship.nodes.length,maxStack:Math.max(...ship.nodes.map(n=>n.z),0),maxDepth:Math.max(...depth.values(),0),hangarSlots:ship.hangarSlots||0};}
+ function attach(ship,blockId,parentId,portId,{x,y,z=1}={}) {if(!BLOCKS[blockId])throw Error(`Unknown block ${blockId}`);const parent=ship.nodes.find(n=>n.id===parentId);if(!parent)throw Error(`Unknown parent ${parentId}`);const socket=BLOCKS[parent.type].ports.find(p=>p.id===portId);if(!socket)throw Error(`Unknown socket ${portId}`);const id=blockId+'-'+(ship.nodes.length+1),n={id,type:blockId,parent:parentId,port:portId,x:Number.isFinite(x)?x:parent.x+socket.x,y:Number.isFinite(y)?y:parent.y+socket.y,z};ship.nodes.push(n);const result=validate(ship);if(!result.ok){ship.nodes.pop();throw Error(result.issues.join('; '));}return n;}
+ function detach(ship,nodeId){if(nodeId==='core')throw Error('Keel core cannot be detached');if(!ship.nodes.some(n=>n.id===nodeId))throw Error('Unknown part');const gone=new Set([nodeId]);let changed=true;while(changed){changed=false;for(const n of ship.nodes)if(n.parent&&gone.has(n.parent)&&!gone.has(n.id)){gone.add(n.id);changed=true;}}const parts=ship.nodes.filter(n=>gone.has(n.id));ship.nodes=ship.nodes.filter(n=>!gone.has(n.id));return parts;}
+ function compatible(parentType,portId,blockType){const p=BLOCKS[parentType],b=BLOCKS[blockType];const sock=p?.ports.find(s=>s.id===portId);return !!(sock&&b&&sock.capacity>=b.mass&&(sock.types.includes(b.category)||(b.category==='hull'&&sock.types.includes('frame'))));}
+ return {BLOCKS,PRESETS,makeAssembly,validate,attach,detach,compatible,MAX_STACK_LEVELS,MAX_ATTACHMENT_DEPTH,MAX_CRAFT_PER_DROPSHIP};
+});
+
+</script><script>
+/* AMANN ASSAULT — motion-first salvage prototype.
+   Deterministic local tick model, no rendering/network dependency.
+   Ships fly their collection orbit: nobody is permitted to park on the surface.
+   Server authority and multiplayer interactions are future integrations. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AAFleetSalvage=api;})(typeof self!=='undefined'?self:this,function(){
+ 'use strict';
+ const TAU=Math.PI*2;
+ const MODES=Object.freeze({
+  cutter:{label:'Cutter · orbit and shave',massPerHit:2,energyPerHit:2.1,interval:1.5,cargoMax:24,speed:76,radius:142},
+  hauler:{label:'Hauler · grapple fragments',massPerHit:8,energyPerHit:5.6,interval:3.5,cargoMax:64,speed:54,radius:156},
+  drone:{label:'Drone · deploy and recover',massPerHit:4,energyPerHit:1.3,interval:2.5,cargoMax:35,speed:67,radius:147}
+ });
+ class SalvageRun{
+  constructor(mode='cutter',seed=1){if(!MODES[mode])throw Error('Unknown salvage mode');this.mode=mode;this.cfg=MODES[mode];this.seed=seed;this.reset();}
+  reset(){this.t=0;this.theta=-1.3;this.x=0;this.y=0;this.radius=this.cfg.radius;this.speed=this.cfg.speed;this.energy=100;this.cargo=0;this.mined=0;this.crystals=72;this.timer=0;this.droneTimer=0;this.droneActive=false;this.damage=0;this.phase='salvage';this.events=[];this.distance=0;this.stillTime=0;this.altitude=45;this.updateXY();}
+  updateXY(){this.x=Math.cos(this.theta)*this.radius;this.y=Math.sin(this.theta)*this.radius;}
+  note(msg){this.events.unshift(msg);this.events.length=Math.min(5,this.events.length);}
+  command(action){if(action==='extract'){
+   if(this.phase!=='salvage')return false;this.phase='extracting';this.timer=0;this.note('Evac called. Return to dropship with cargo.');return true;
+  }if(action==='drone'&&!this.droneActive&&this.phase==='salvage'&&this.energy>=8){this.energy-=8;this.droneActive=true;this.droneTimer=0;this.note('Mining drone launched on moving approach.');return true;}
+   if(action==='slow'){this.speed=Math.max(0,this.speed-20);return true;}
+   if(action==='fast'){this.speed=Math.min(100,this.speed+20);return true;}
+   if(action==='restart'){this.reset();return true;}
+   return false;
+  }
+  step(dt){dt=Math.max(0,Math.min(.1,+dt||0));if(!dt||this.phase==='extracted'||this.phase==='crystallized'||this.phase==='stranded')return;
+   this.t+=dt;const moving=this.speed>8;this.stillTime=moving?0:this.stillTime+dt;
+   if(this.stillTime>1.4||this.altitude<=0){this.phase='crystallized';this.note('CRAFT CRYSTALLIZED: stopped or touched the planetary layer.');return;}
+   this.theta=(this.theta+this.speed*dt/this.radius)%TAU;this.updateXY();this.distance+=this.speed*dt;
+   this.energy=Math.max(0,this.energy-dt*(.11+.0025*this.speed));
+   if(this.phase==='extracting'){this.timer+=dt;if(this.timer>4){this.phase='extracted';this.note(`Extraction confirmed. ${this.cargo}t crystals secured.`);}return;}
+   if(this.energy<=0){this.phase='stranded';this.note('Energy depleted. Rescue contract required.');return;}
+   // Mining has to be a moving pass; do not harvest while stationary.
+   if(moving&&this.droneActive){this.droneTimer+=dt;if(this.droneTimer>=4.5){this.droneTimer=0;this.droneActive=false;if(this.harvest(4,2))this.note('Drone returned with chipped crystal.');}}
+   if(moving&&this.mode!=='drone'&&this.crystals>0&&this.cargo<this.cfg.cargoMax){this.timer+=dt;if(this.timer>=this.cfg.interval){this.timer=0;this.harvest(this.cfg.massPerHit,this.cfg.energyPerHit);}}
+  }
+  harvest(mass,energy){if(this.phase!=='salvage'||this.energy<energy||this.speed<=8)return false;const gained=Math.min(mass,this.cfg.cargoMax-this.cargo,this.crystals);if(gained<=0)return false;this.energy-=energy;this.cargo+=gained;this.mined+=gained;this.crystals-=gained;this.note(this.mode==='hauler'?`Grappled ${gained}t crystalline fragment`:`Recovered ${gained}t cut crystals`);return true;}
+  snapshot(){return{mode:this.mode,phase:this.phase,t:this.t,x:this.x,y:this.y,theta:this.theta,speed:this.speed,energy:this.energy,cargo:this.cargo,cargoMax:this.cfg.cargoMax,crystals:this.crystals,mined:this.mined,altitude:this.altitude,droneActive:this.droneActive,events:this.events.slice()};}
+ }
+ return{MODES,SalvageRun};
+});
+
+</script><script>
+/* AMANN ASSAULT — shared geometry renderer. STRICT three drawing passes (z=0,1,2).
+   This file knows nothing about simulation or transport. Canvas-only vector geometry,
+   with at most one path fill / stroke per solid module. */
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./fleet-blocks.js'):root.AAFleetBlocks);if(typeof module==='object'&&module.exports)module.exports=api;else root.AAFleetVector=api;})(typeof self!=='undefined'?self:this,function(F){
+'use strict';
+const {BLOCKS,MAX_STACK_LEVELS}=F;
+function blockPath(ctx,b){const [w,h]=b.size;
+ ctx.beginPath();switch(b.draw){
+ case 'wedge':ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2,0);ctx.lineTo(-w/2,h/2);ctx.closePath();break;
+ case 'wing':ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2,-h*.43);ctx.lineTo(w*.34,h/2);ctx.lineTo(-w/2,h*.24);ctx.closePath();break;
+ case 'engine':ctx.moveTo(-w/2,-h*.42);ctx.lineTo(w*.25,-h/2);ctx.lineTo(w/2,-h*.27);ctx.lineTo(w/2,h*.27);ctx.lineTo(w*.25,h/2);ctx.lineTo(-w/2,h*.42);ctx.closePath();break;
+ case 'turret':ctx.arc(0,0,Math.min(w,h)*.43,0,Math.PI*2);break;
+ case 'circle':ctx.arc(0,0,Math.min(w,h)*.48,0,Math.PI*2);break;
+ case 'clamp':ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2,-h*.35);ctx.lineTo(w*.27,-h*.12);ctx.lineTo(w*.27,h*.12);ctx.lineTo(w/2,h*.35);ctx.lineTo(-w/2,h/2);ctx.closePath();break;
+ case 'hangar':ctx.roundRect(-w/2,-h/2,w,h,4);break;
+ default:ctx.rect(-w/2,-h/2,w,h);
+ }}
+function paintPart(ctx,n,b,now){ctx.save();ctx.translate(n.x,n.y);blockPath(ctx,b);ctx.fillStyle=b.color;ctx.strokeStyle='#263c50';ctx.lineWidth=1.6;ctx.fill();ctx.stroke();
+ if(b.category==='engine'){ctx.fillStyle='#5de9ff';ctx.globalAlpha=.55+.2*Math.sin(now*.009);ctx.fillRect(-b.size[0]*.48,-b.size[1]*.27,6,b.size[1]*.54);ctx.globalAlpha=1;}
+ if(n.type==='hangar'){ctx.strokeStyle='#a6dfed';ctx.lineWidth=1.2;ctx.strokeRect(-19,-17,38,34);ctx.strokeRect(-12,-12,24,24);}
+ if(b.category==='weapon'){ctx.strokeStyle='#fff4be';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(b.size[0]*.7,0);ctx.stroke();}
+ ctx.restore();}
+function drawShip(ctx,ship,x,y,angle=0,pixelsPerUnit=1,now=0,options={}){
+ const valid=F.validate(ship);if(!valid.ok)throw Error('Refusing invalid assembly: '+valid.issues.join('; '));
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(pixelsPerUnit,pixelsPerUnit);
+ // Exactly THREE possible ship geometry passes. No recursion / depth-based compositing.
+ for(let z=0;z<MAX_STACK_LEVELS;z++)for(const n of ship.nodes){if(n.z!==z)continue;paintPart(ctx,n,BLOCKS[n.type],now);}
+ if(options.sockets){for(const n of ship.nodes){const b=BLOCKS[n.type];for(const s of b.ports){const occupied=ship.nodes.some(child=>child.parent===n.id&&child.port===s.id);if(occupied)continue;ctx.beginPath();ctx.arc(n.x+s.x,n.y+s.y,3.5,0,Math.PI*2);ctx.strokeStyle='#fcde87';ctx.lineWidth=1.5;ctx.stroke();}}}
+ ctx.restore();return {passes:MAX_STACK_LEVELS,parts:ship.nodes.length};
+}
+function drawMini(ctx,ship,x,y,scale=.38,now=0){return drawShip(ctx,ship,x,y,0,scale,now);}
+return {drawShip,drawMini,blockPath};
+});
+
+</script><script>
+/* AMANN ASSAULT — phone-friendly fleet lab. No server or transport dependencies. */
+(()=>{
+'use strict';
+const B=window.AAFleetBlocks,S=window.AAFleetSalvage,V=window.AAFleetVector;
+if(!B||!S||!V)throw Error('Fleet Lab missing its shared modules');
+const $=id=>document.getElementById(id), canvas=$('stage'),ctx=canvas.getContext('2d',{alpha:false});
+let page='salvage',craft='cutter',assembly=B.makeAssembly(craft),selectedBlock='engine',run=new S.SalvageRun('cutter');
+let paused=false,last=0,lastPaint=0,displayScale=1;const text=(id,t)=>$(id).textContent=t;
+const presets={fighter:'Escort fighter · armed protection; salvaging requires a cutter, hauler or drone',cutter:'Cutter · circles the vein, shaves crystal fragments and scoops while flying.',hauler:'Hauler · slower, bulky, grabs large fragments using reinforced clamps.',dropship:'Dropship · big enough for four smaller craft; handles drop and orbital extraction.',carrier:'Fleet tender · support and repair platform.'};
+let editNode='core';
+function resetRun(mode){run=new S.SalvageRun(mode);last=performance.now();}
+function setCraft(key){craft=key;assembly=B.makeAssembly(key);editNode='core';resetRun(key==='hauler'?'hauler':key==='cutter'?'cutter':'drone');text('craftInfo',presets[key]||key);
+ document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===key));
+ text('hold',assembly.hangarSlots?`HANGAR: ${assembly.hangarSlots}/4 craft bays · assembly scale ${assembly.scale.toFixed(1)}× · no extra geometry layers.`:'Small craft can be placed in a capital ship hangar. Cargo space is tracked separately.');updateBuilder();}
+function setPage(name){page=name;['Salvage','Builder','Hangar'].forEach(n=>$('tab'+n).classList.toggle('active',name===n.toLowerCase()));$('salvageControls').classList.toggle('hidden',name!=='salvage');$('buildControls').classList.toggle('hidden',name!=='builder');text('sceneLabel',name==='salvage'?'MOVING SALVAGE ORBIT':name==='builder'?'ASSEMBLY / CONNECTION SOCKETS':'FRACTAL FOUR-CRAFT BAY');}
+function shapeSVG(b){const w=b.size[0],h=b.size[1],col=b.color;let inner;
+ if(['wedge','wing'].includes(b.draw))inner=`<polygon points="10,8 32,18 10,28" fill="${col}" stroke="#263748" stroke-width="2"/>`;
+ else if(['circle','turret'].includes(b.draw))inner=`<circle cx="21" cy="19" r="12" fill="${col}" stroke="#263748" stroke-width="2"/>`;
+ else if(b.draw==='clamp')inner=`<path d="M8 6H34L25 13V25L34 32H8Z" fill="${col}" stroke="#263748" stroke-width="2"/>`;
+ else inner=`<rect x="6" y="8" width="30" height="22" rx="2" fill="${col}" stroke="#263748" stroke-width="2"/>`;
+ return `<svg viewBox="0 0 42 38" aria-hidden="true">${inner}<circle cx="21" cy="19" r="2.4" fill="#eaf9ff"/></svg>`;
+}
+function buildCatalog(){const c=$('catalog');for(const [k,v] of Object.entries(B.BLOCKS)){let d=document.createElement('button');d.type='button';d.className='block';d.dataset.block=k;d.title=`${v.category}, ${v.mass}t, ${v.hp} integrity. ${v.ports.length} attachment sockets.`;d.innerHTML=shapeSVG(v)+`<span><strong>${v.name}</strong><small>${v.category} · ${v.mass}t</small></span>`;d.addEventListener('click',()=>{selectedBlock=k;updateBuilder()});c.appendChild(d);}text('blockCount',`(${Object.keys(B.BLOCKS).length})`);}
+function openSockets(){const a=[];for(const n of assembly.nodes){const b=B.BLOCKS[n.type];for(const s of b.ports){if(assembly.nodes.some(x=>x.parent===n.id&&x.port===s.id))continue;a.push({id:n.id,port:s.id,cap:s.capacity,allow:s.types,compatible:B.compatible(n.type,s.id,selectedBlock)})}}return a;}
+function updateBuilder(){document.querySelectorAll('[data-block]').forEach(e=>e.classList.toggle('active',e.dataset.block===selectedBlock));const sel=$('socket'),old=sel.value;sel.replaceChildren();let sockets=openSockets();for(const s of sockets){const o=document.createElement('option');o.value=s.id+'|'+s.port;o.textContent=`${s.compatible?'✓':'×'} ${s.id}/${s.port} (${s.cap}t)`;o.disabled=!s.compatible;sel.append(o);}if(sockets.some(s=>(s.id+'|'+s.port)===old&&s.compatible))sel.value=old;else sel.selectedIndex=[...sel.options].findIndex(o=>!o.disabled);
+ let b=B.BLOCKS[selectedBlock],ports=b.ports.length?b.ports.map(s=>s.id+': '+s.capacity+'t').join(', '):'None';text('connection',`${b.name} · ${b.mass}t / ${b.hp} hp\nCategory: ${b.category} · ports: ${ports}\nAllowed: socket type + weight + subtree limit. Geometry level 0, 1, or 2 only.`);
+ const st=B.validate(assembly);text('parts',`${assembly.name} · ${st.parts} reusable blocks · ${st.mass}t structural mass · depth ${st.maxDepth} · maximum drawn level ${st.maxStack} · ${st.hangarSlots} craft slots\n${assembly.nodes.map(n=>`${n.id}: ${n.type}${n.parent?' ← '+n.parent+'/'+n.port:''} [z${n.z}]`).join('\n')}`);text('buildStatus',st.ok?'✓ STRUCTURE VALID':st.issues.join('; '));
+}
+function attach(){const choice=$('socket').value;if(!choice){text('buildStatus','No compatible free socket. Try another block or craft.');return;}const [parent,port]=choice.split('|');const src=assembly.nodes.find(n=>n.id===parent);const socket=B.BLOCKS[src.type].ports.find(p=>p.id===port);let z=Math.min(2,src.z+1);try{B.attach(assembly,selectedBlock,parent,port,{x:src.x+socket.x*1.8,y:src.y+socket.y*1.8,z});text('buildStatus','✓ Block attached. Socket is now occupied.');}catch(e){text('buildStatus','× '+e.message);}updateBuilder();}
+function detach(){const n=[...assembly.nodes].reverse().find(n=>n.parent!=null);if(!n){text('buildStatus','Only the core remains.');return;}const parts=B.detach(assembly,n.id);updateBuilder();text('buildStatus',`Detached ${parts.length} connected part${parts.length>1?'s':''}. Child connections were removed with it.`);}
+function exportShip(){const json=JSON.stringify({schema:'amann-modular-v1',ship:assembly},null,2);const blob=new Blob([json],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='amann-'+craft+'-blueprint.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);text('buildStatus','Design exported as JSON.');}
+function resize(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);const w=Math.max(300,Math.round(rect.width*dpr)),h=Math.max(240,Math.round(rect.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}ctx.setTransform(dpr,0,0,dpr,0,0);displayScale=dpr;return{w:rect.width,h:rect.height};}
+function stars(w,h,t){ctx.fillStyle='#081726';ctx.fillRect(0,0,w,h);ctx.strokeStyle='rgba(68,128,157,.12)';ctx.lineWidth=1;for(let x=0;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=0;y<h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}for(let i=0;i<54;i++){const a=(i*123.453)%w,b=(i*349.821)%h;ctx.globalAlpha=.18+.28*(.5+.5*Math.sin(t*.0004+i));ctx.fillStyle='#b4deed';ctx.fillRect(a,b,1.3,1.3);}ctx.globalAlpha=1;}
+function crystal(x,y,r,t){ctx.save();ctx.translate(x,y);const pulse=.91+.09*Math.sin(t*.001);ctx.scale(pulse,pulse);for(let k=0;k<9;k++){let ang=k*Math.PI*2/9;let dx=Math.cos(ang)*r*.5,dy=Math.sin(ang)*r*.5;ctx.fillStyle=k%2?'#3babc7':'#67b3d7';ctx.strokeStyle='#14374e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(dx-r*.2,dy);ctx.lineTo(dx,dy-r*.44);ctx.lineTo(dx+r*.29,dy-r*.03);ctx.lineTo(dx+r*.12,dy+r*.34);ctx.closePath();ctx.fill();ctx.stroke();}ctx.restore();}
+function strokeCircle(x,y,r,dashed,color){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1.1;ctx.setLineDash(dashed?[6,8]:[]);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.restore();}
+function drawSalvage(w,h,now){const cx=w*.5,cy=h*.55,field=Math.min(w,h)*.235,s=field/92;const radius=run.radius*s;strokeCircle(cx,cy,radius,true,'rgba(125,212,230,.55)');strokeCircle(cx,cy,field*1.12,false,'rgba(240,165,97,.3)');crystal(cx,cy,field*.68,now);ctx.fillStyle='#f5bd6b';ctx.font='11px system-ui';ctx.fillText('CRYSTAL VEIN · NO TOUCH ZONE',Math.max(5,cx-110),cy-field*.85);
+ const shipX=cx+run.x*s,shipY=cy+run.y*s;const angle=run.theta+Math.PI/2;let size=craft==='dropship'?.72:craft==='hauler'?.56:.6;
+ V.drawShip(ctx,assembly,shipX,shipY,angle,size,now);
+ ctx.strokeStyle='#7fe5f7';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(shipX,shipY);ctx.lineTo(shipX-Math.cos(run.theta)*20,shipY-Math.sin(run.theta)*20);ctx.stroke();
+ if(run.droneActive){const p=run.theta+.75;ctx.fillStyle='#efc075';ctx.beginPath();ctx.arc(cx+Math.cos(p)*(radius-23),cy+Math.sin(p)*(radius-23),5,0,2*Math.PI);ctx.fill();}
+ if(run.cargo>0){ctx.fillStyle='#f1bd71';ctx.font='11px system-ui';ctx.fillText(`CARGO ${run.cargo}t`,shipX+15,shipY-18);}
+ // The dropship loiters on the larger extraction ring, outside the harvest radius.
+ const ship=B.makeAssembly('dropship');const dx=cx+Math.cos(now*.00017-.3)*Math.min(w,h)*.44,dy=cy+Math.sin(now*.00017-.3)*Math.min(w,h)*.34;
+ V.drawShip(ctx,ship,dx,dy,now*.00017+1.1,.28,now);
+ ctx.strokeStyle='rgba(245,185,102,.6)';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(shipX,shipY);ctx.lineTo(dx,dy);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#9dbac8';ctx.font='10px system-ui';ctx.fillText('CONTINUOUS FLIGHT · HOVER ONLY',8,h-13);
+ if(run.phase==='crystallized'||run.phase==='stranded'||run.phase==='extracted'){ctx.fillStyle='rgba(5,13,22,.8)';ctx.fillRect(0,h*.35,w,66);ctx.textAlign='center';ctx.fillStyle=run.phase==='extracted'?'#7ee8c1':'#ffc080';ctx.font='bold 19px system-ui';ctx.fillText(run.phase.toUpperCase(),cx,h*.35+38);ctx.textAlign='left';}
+}
+function drawBuilder(w,h,now,hangar){const c=w*.5,cy=h*.51;const ship=hangar?B.makeAssembly('dropship'):assembly;
+ const max=hangar?Math.min(w/230,h/230):Math.min(w/175,h/205);
+ V.drawShip(ctx,ship,c,cy,0,max,now,{sockets:!hangar});
+ if(hangar){for(let i=0;i<4;i++){let x=c+((i%2)-.5)*53*max,y=cy+(Math.floor(i/2)-.5)*28*max;V.drawMini(ctx,B.makeAssembly('fighter'),x,y,.18*max,now);ctx.strokeStyle='#78d7eb';ctx.strokeRect(x-15*max,y-11*max,30*max,22*max);}ctx.textAlign='center';ctx.fillStyle='#eff5fb';ctx.font='12px system-ui';ctx.fillText('4 FULLY REUSABLE CRAFT BAYS · 3 DRAW LAYERS',c,h-29);ctx.textAlign='left';}
+ else{ctx.fillStyle='#e7c78a';ctx.font='11px system-ui';ctx.fillText('OPEN SOCKETS',10,h-16);}
+}
+function updateStats(){const s=run.snapshot();text('energy',Math.round(s.energy)+'%');text('cargo',`${s.cargo} / ${s.cargoMax} t`);text('speed',Math.round(s.speed));$('energyMeter').style.width=s.energy.toFixed(1)+'%';text('events',s.events[0]||'No stationary mining: fly a collection orbit and scoop crystals.');text('frameLabel',`LAYERS 0–${B.MAX_STACK_LEVELS-1} · ${Math.round(s.t)}s`);$('deploy').disabled=s.droneActive||s.phase!=='salvage'||s.energy<8;}
+function frame(now){if(!last)last=now;let delta=Math.min(.07,(now-last)/1000);last=now;if(!paused&&page==='salvage')run.step(delta);if(now-lastPaint>=30){const {w,h}=resize();stars(w,h,now);if(page==='salvage')drawSalvage(w,h,now);else drawBuilder(w,h,now,page==='hangar');updateStats();lastPaint=now;}requestAnimationFrame(frame);}
+$('tabSalvage').onclick=()=>setPage('salvage');$('tabBuilder').onclick=()=>setPage('builder');$('tabHangar').onclick=()=>setPage('hangar');
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>setCraft(b.dataset.preset));$('slow').onclick=()=>run.command('slow');$('fast').onclick=()=>run.command('fast');$('extract').onclick=()=>run.command('extract');$('again').onclick=()=>run.command('restart');
+$('deploy').onclick=()=>{run.command('drone');text('events','Mining drone deployed; harvest returns after an orbit segment.');};
+$('attachBtn').onclick=attach;$('detachBtn').onclick=detach;$('saveBtn').onclick=exportShip;$('resetShip').onclick=()=>setCraft(craft);$('socket').onchange=updateBuilder;
+buildCatalog();setCraft('cutter');setPage('salvage');requestAnimationFrame(frame);
+})();
+
+</script>
+</body></html>

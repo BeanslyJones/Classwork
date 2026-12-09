@@ -1,0 +1,240 @@
+[
+  {
+    "source": "Amann_Assault_EGM_Review_2026-11-26.md",
+    "archived_path": "Amann_Assault_EGM_Review_2026-11-26.md",
+    "bytes": 146718,
+    "sha256": "57d0e65ab0a5a4634ae1b265987a5219679a8b6d6bc227752b189e14613d4acf",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "Master-interview.md",
+    "archived_path": "Master-interview.md",
+    "bytes": 62578,
+    "sha256": "6481d85c9b396079e0bc1cef41e61331bd9c2c221bfe78b83b7901d1890f7ff8",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/Appendix-access.md",
+    "archived_path": "review/Appendix-access.md",
+    "bytes": 8168,
+    "sha256": "c9e2e53f03a0aded22a3ee57e0ff85ea8afd0e21edac3be787c99754588c8658",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/Milestone-proposal.md",
+    "archived_path": "review/Milestone-proposal.md",
+    "bytes": 1765,
+    "sha256": "f4b1455c6fd40e2c8a7116ce9f652532d302c1b90740684eb821f71701a604c9",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/Review-consolidated.md",
+    "archived_path": "review/Review-consolidated.md",
+    "bytes": 16144,
+    "sha256": "346d4f43d7d5e84fe7fc742b94760cf3c5f7c86f67607eb9e7c221ea1a0f34cc",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/Review-scope.md",
+    "archived_path": "review/Review-scope.md",
+    "bytes": 1471,
+    "sha256": "e4035ef67c0979b30596437df76f3252c87eff176c712b8107f511e851f35006",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/Target.md",
+    "archived_path": "review/Target.md",
+    "bytes": 74846,
+    "sha256": "25d718f03423027f19aa5e7ff671dba8af8a5558244c659f2b266fa2c672be7d",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/comprehension_report.md",
+    "archived_path": "review/comprehension_report.md",
+    "bytes": 5597,
+    "sha256": "fbef4571d61dabf1e3c576104c20d4bb549485f391c7d0f12c20b6c8afcc1f12",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/critic_report.md",
+    "archived_path": "review/critic_report.md",
+    "bytes": 6748,
+    "sha256": "33ac10b45ddd435e252ee780cf2b8631d349bf2d7f78d32e39f3b26d6308d873",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/readiness_report.md",
+    "archived_path": "review/readiness_report.md",
+    "bytes": 3552,
+    "sha256": "80876541af0ecd4073c233555fbe5d1a41c7c088ccb0fede7b762c67c33f77a0",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/source_evidence.md",
+    "archived_path": "review/source_evidence.md",
+    "bytes": 7607,
+    "sha256": "e5382ac87d846f3bf2e4f8a6bb80b71bcc9aeb8b952d266a80baea7cae955859",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/zoom_out_report.md",
+    "archived_path": "review/zoom_out_report.md",
+    "bytes": 12464,
+    "sha256": "9a025c191cb86b6b5fcd3e2d280f4497a3ad80cff7dfe4d3570452a2ee58d63b",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/zoom_out_second_report.md",
+    "archived_path": "review/zoom_out_second_report.md",
+    "bytes": 3231,
+    "sha256": "20e0b51313c2b643091df2c7118d148377708131fc8c554addc478ebf9db7517",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/Embedded-manifest-check.json",
+    "archived_path": "review/Embedded-manifest-check.json",
+    "bytes": 3172,
+    "sha256": "3a927adde8d408eb8bbd25ac166693fddfc0363790026202101a13bd1487456c",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/Input-manifest.json",
+    "archived_path": "review/Input-manifest.json",
+    "bytes": 3006,
+    "sha256": "aa34db71ce0e64a5eaf691ab3bc61fd57b6ef38c055aa825ac9635b7fa578c48",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/Release-access.json",
+    "archived_path": "review/Release-access.json",
+    "bytes": 687,
+    "sha256": "f58790cca275f520f82a8e16c0ed9b89e4ad8798450573545fba740faa59c8b6",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Architecture-bible.md",
+    "archived_path": "review/prior/Architecture-bible.md",
+    "bytes": 18861,
+    "sha256": "c0f8e7c1dc393f96395bc580fc2d24b0efe1207beeb856119365c85d04d70eb6",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Baseline.md",
+    "archived_path": "review/prior/Baseline.md",
+    "bytes": 10608,
+    "sha256": "9428007878f80060be633d9baaf2c0ba3a2b242ec2a8fcd6a806c9fd2dd461d9",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Compatibility.md",
+    "archived_path": "review/prior/Compatibility.md",
+    "bytes": 18677,
+    "sha256": "b3364e13992ad48efe338d72582ded25aae63abde037e9022ba3ac039fe23881",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Coverage.md",
+    "archived_path": "review/prior/Coverage.md",
+    "bytes": 1294,
+    "sha256": "ded1224a158e7ead21b625504bbf1b20f822173de3d56f8d76c6ee230bb0b1e8",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Decision-registry.md",
+    "archived_path": "review/prior/Decision-registry.md",
+    "bytes": 20768,
+    "sha256": "5b40319e032db2f50e4dc51a191dd51d42539c7af44c1c761c93f4c2769c47c1",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Disposition-check.md",
+    "archived_path": "review/prior/Disposition-check.md",
+    "bytes": 1261,
+    "sha256": "edcf90e029dbe61c1efbf36bca29c22ad2eef8e0e4cc6d300400d64db1964e6e",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Future-feature-registry.md",
+    "archived_path": "review/prior/Future-feature-registry.md",
+    "bytes": 9922,
+    "sha256": "95ed7180e806a9a440385688e9f63969f3ef1a81e0fdd1134ce4cd6f22b845ff",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Game-bible.md",
+    "archived_path": "review/prior/Game-bible.md",
+    "bytes": 15379,
+    "sha256": "ff7f1aede4074e2dd7e84995aa491ee24da94a97dd5877998acbf610d0e95dc6",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Goldfish-game.md",
+    "archived_path": "review/prior/Goldfish-game.md",
+    "bytes": 5938,
+    "sha256": "bcbeb9a44a5a711ebbf499506a30920762cdf4b12531fe2a4896a69f6f693dbe",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Goldfish-state.md",
+    "archived_path": "review/prior/Goldfish-state.md",
+    "bytes": 4571,
+    "sha256": "a8f313a9de8a4c2294bd9a0c48885dc97fde5492e16b416cbff4057482958e06",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Integration-plan.md",
+    "archived_path": "review/prior/Integration-plan.md",
+    "bytes": 17618,
+    "sha256": "542c9fe63fe9f07dbd7fefc74a9f0135ac0c4447b063e68b772bdc833891b854",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Master-interview.md",
+    "archived_path": "review/prior/Master-interview.md",
+    "bytes": 15306,
+    "sha256": "eacb72c40cae2ea86c5691a542aec6ec53394e4a82f549cf8453e08fb9fe771c",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Owner-review.md",
+    "archived_path": "review/prior/Owner-review.md",
+    "bytes": 13359,
+    "sha256": "ee90e97bb11b1fcff36aa2ce9470bb9ff9d79a3cac1fe9b616bb584c87ddae6e",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/R15-interface-map.md",
+    "archived_path": "review/prior/R15-interface-map.md",
+    "bytes": 16668,
+    "sha256": "fdb0e8b3ea22ee971d476a7be08e49c7c9135d353a35230a3f70416920197203",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/prior/Review-plan.md",
+    "archived_path": "review/prior/Review-plan.md",
+    "bytes": 1742,
+    "sha256": "280e06515f0cd533d697e8ddf886bb5bcd3355c9232ef34764e9fa0ed4750dce",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/current/Integration-plan.md",
+    "archived_path": "review/current/Integration-plan.md",
+    "bytes": 17541,
+    "sha256": "8eb325c327a6cc8296ccc28ec82afe3964471b4074436dc11b0295e8eaf771f3",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/current/Master-interview.md",
+    "archived_path": "review/current/Master-interview.md",
+    "bytes": 56857,
+    "sha256": "d9d284b26253546778a3864b060fb7a3ded74f3f552c5c4921c02e284f10a8d5",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  },
+  {
+    "source": "review/current/Owner-review.md",
+    "archived_path": "review/current/Owner-review.md",
+    "bytes": 13289,
+    "sha256": "2394dae2c61270bddcf3ae1e2cbc5e36aad90507bb25a9192c0e8cdce513a919",
+    "status": "preserved byte-for-byte; historical claims not re-certified"
+  }
+]

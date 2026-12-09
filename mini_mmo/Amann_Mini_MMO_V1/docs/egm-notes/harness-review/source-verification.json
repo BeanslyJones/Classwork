@@ -1,0 +1,26 @@
+{
+  "prior_files_checked": 144,
+  "modified_prior_files": [],
+  "added_files": [
+    "prototypes/02-combat/circular/bus-protocol.test.js",
+    "prototypes/02-combat/circular/cargo-store.js",
+    "prototypes/02-combat/circular/cargo-store.test.js",
+    "prototypes/02-combat/circular/contracts.js",
+    "prototypes/02-combat/circular/fixtures.js",
+    "prototypes/02-combat/circular/harness-service.js",
+    "prototypes/02-combat/circular/harness.test.js",
+    "prototypes/02-combat/circular/journal.js",
+    "prototypes/02-combat/circular/journal.test.js",
+    "prototypes/02-combat/circular/protocol.js"
+  ],
+  "node_version": "v24.22.3",
+  "new_suite": {
+    "passed": 28,
+    "failed": 0
+  },
+  "legacy_lobby": {
+    "passed": 4,
+    "failed": 0
+  },
+  "legacy_server": "ALL SERVER TESTS PASSED with SEATS=2"
+}

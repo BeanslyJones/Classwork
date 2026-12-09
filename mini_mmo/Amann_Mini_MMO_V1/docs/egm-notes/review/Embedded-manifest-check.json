@@ -1,0 +1,118 @@
+[
+  {
+    "path": "review/code/original/Classwork/CHANGELOG.md",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/DECISIONS.md",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/R15_README_FIRST.md",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/RUN_R15_TESTS.bat",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/START_R15_INTEGRATED.bat",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/docs/MASTER_GAME_BIBLE_R13.md",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/docs/R15_INTEGRATED_SORTIE.md",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/docs/R15_RELEASE_NOTES.md",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/docs/R15_ROADMAP_EXECUTION.md",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/ops/catalog.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/ops/ops.test.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/ops/supervisor.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/package.json",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/02-combat/battle-view.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/02-combat/map-drop-view.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/02-combat/persistent-server.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/02-combat/persistent-ui.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/02-combat/persistent.html",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/02-combat/r15-http-integration.test.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/02-combat/sim.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/shared/integration/battle-weather.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/shared/integration/combat-checkpoint.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/shared/integration/combat-service.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/shared/integration/modules.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/shared/integration/r15-integration.test.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/shared/integration/salvage-bridge.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/shared/integration/wreck-locations.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/prototypes/shared/inventory/mission.js",
+    "result": "match"
+  },
+  {
+    "path": "review/code/original/Classwork/tools/run-r15-tests.js",
+    "result": "match"
+  }
+]

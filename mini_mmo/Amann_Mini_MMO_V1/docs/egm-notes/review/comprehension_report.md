@@ -1,0 +1,27 @@
+# Fresh-reader comprehension report
+
+**Result:** A new implementer can reconstruct the broad game, but cannot derive one unambiguous current implementation contract. The precedence notice helps distinguish history from current rulings; it does not close deliberately open rules or specify which older integration requirements survive. This review uses only Target.md.
+
+## Reconstructed current model
+
+Amann Assault uses one persistent shared planet, with continuous consequences and live encounters. Circular Drop is the first milestone: a closed, team-configurable lobby with synchronized insertion, individual extraction, and synchronized subsequent departure once everyone is ready (13–17, 25, 47, 380). An independently described surface fleet-building mode uses personal manufacturing carriers and carrier-destruction victory conditions (378).
+
+Ships have a selected radiation type. Native mismatch gives 100/67/34% weapon effectiveness and endurance; the starter mining beam shares that penalty (98–104, 114, 160). The oldest artificial field covering a location applies to everyone, terrain blocks it, and its successor takes over immediately (120–124, 130–132, 157). Recharge has separate adjustable, cumulative supplier-energy access tiers, with guaranteed contracts able to override ordinary controls (236–237, 252, 270).
+
+Orbital passage requires the gateway and appropriate ship technology. The shell is otherwise impassable; missed windows require a manually controlled return. The initial schedule is twenty minutes available/twenty unavailable, and Weather failure pauses the planet and countdown (190–195, 212–218). Cargo becomes orbital inventory only after successful extraction. Requesters buy/reserve supplies and authorize a pilot's scoped pickup. A valid airdrop completes at release; one genuine single-load attempt earns the whole delivery fee, independently of ship-loss coverage (315–318, 344–346).
+
+Server simulation certifies physical events; Contracts evaluates obligations; Inventory/wallet commits durable receipts. One writer, durable identities, replay protection and diagnostics recur throughout. Exact R15 compatibility, deployment boundaries and tests remain proposed (51–69, 301–309, 334–350).
+
+## Findings
+
+**C1 — High: Mining/salvage has incompatible executable descriptions.** Lines 26 and 67 describe continuous mineral extraction, capped contributions and a tentative efficiency applied once; 372 preserves a 50% wreck-material rule while superseding component-threshold mining. Yet 407 and 424–426 prescribe consuming individual components and crediting 50% each. A developer cannot tell whether these are separate recoveries or obsolete versions, or whether two efficiencies compound. **Owner decision:** define intact-part salvage versus initial mineral mining and the single material-accounting formula. **Editorial:** replace superseded integration tests with that rule; keep historical examples out of the active checklist.
+
+**C2 — High: Milestone scope and architectural approval are unresolved.** Lines 65 and 148 propose working altitude/weather interfaces; 165 explicitly includes windows in Circular Drop, and 167 approves diagnostics. Line 415 reserves weather and altitude interfaces for the future, while 334 recommends an independent Contracts process and 350 scalable ownership. The document repeatedly marks these as proposals (49, 301, 336, 431). **Owner/engineering decision:** ratify the minimum milestone responsibilities after R15 validation. **Editorial:** publish one current milestone/deployment matrix, separating approved behavior, delegated implementation and deferred features.
+
+**C3 — High: Artificial-field composition is not calculable.** Beneficial half-penalty examples (114) are conditional (132); harmful multiplicative behavior still leaves 16% versus 17% unresolved and the complete table open (188, 203). **Owner decision:** approve every native/core/emitter combination and numerical convention. Consolidation alone cannot supply missing cases.
+
+**C4 — High: The paid-attempt predicate is missing.** Lines 344–350 supersede single-load proration but leave qualifying unsuccessful attempts and payment timing undefined. Multi-load fees also remain unapproved. **Owner decision:** approve qualifying evidence, cancellation/retry treatment and payment timing; explicitly defer or define multi-load contracts. **Editorial:** retire the contradictory operative recommendations/examples at 287 and 324–326.
+
+**C5 — Medium: Outage behavior depends on an undefined classification.** Lines 44 and 361 keep combat running during settlement outages, while 338 calls contract-only outage policy pending. Contracts now also authorizes energy through grants with unspecified recovery behavior (338). **Engineering proposal/owner acceptance needed:** distinguish settlement-only failures from unavailable active guarantees, including grant validity and recovery. **Editorial:** one failure matrix should preserve the settled planet-wide Weather pause (193, 201, 222).
+
+**C6 — Medium: Departure, leaving and readiness need distinct states.** Lines 25, 370, 380 and 389 allow market access at dropship departure, forbid return after personal departure, retain surface assets, and require everyone ready for another drop. They do not define when a pilot who stays planetside is deemed personally departed or ready. **Owner decision:** approve those transition triggers. **Editorial:** show market access, physical extraction, personal sortie exit and next-drop readiness as separate states.

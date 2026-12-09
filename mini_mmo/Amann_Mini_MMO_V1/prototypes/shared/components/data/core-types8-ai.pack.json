@@ -1,0 +1,175 @@
+{
+ "id": "core-types-ai",
+ "version": "0.1",
+ "notes": "Owner 2026-12-07: automation instead of crew. A sub-AI module plugs into (touches) a station and must be wired back to a master AI core through data cables laid edge to edge. A wired sub-AI runs its station, less well than crew (defaults.automation.quality). AI parts lose efficiency per status level (heat, radiation, damage), set by each part's `sensitivity`; statuses are data in defaults.statuses (see shared/components/status.js). Read by Layout.automation.",
+ "defaults": {
+  "automation": {
+   "quality": 0.6,
+   "minQuality": 0.2
+  },
+  "statuses": {
+   "heat": {
+    "name": "Heat",
+    "max": 5,
+    "sources": [
+     {
+      "tag": "heat-source",
+      "level": 1
+     },
+     {
+      "tag": "cooling",
+      "level": -1
+     }
+    ]
+   },
+   "radiation": {
+    "name": "Radiation",
+    "max": 5,
+    "sources": [
+     {
+      "id": "radiation-core",
+      "level": 1
+     },
+     {
+      "id": "radiation-vault",
+      "level": 2
+     }
+    ]
+   },
+   "damage": {
+    "name": "Damage",
+    "max": 4,
+    "damageStep": 0.25
+   }
+  }
+ },
+ "types": [
+  {
+   "id": "master-ai-core",
+   "name": "Master AI core",
+   "category": "Automation",
+   "art": "communications-relay",
+   "tags": [
+    "ai-master",
+    "ai-part",
+    "power-consumer"
+   ],
+   "description": "Large automation brain. Runs every station that has a sub-AI module wired back to it. Very sensitive to heat.",
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 6,
+     "per": "area"
+    },
+    "power": {
+     "value": -4,
+     "per": "area"
+    }
+   },
+   "sensitivity": {
+    "heat": 0.15,
+    "radiation": 0.12,
+    "damage": 0.2
+   }
+  },
+  {
+   "id": "sub-ai-module",
+   "name": "Sub-AI module",
+   "category": "Automation",
+   "art": "flight-computer",
+   "tags": [
+    "ai-sub",
+    "ai-part",
+    "power-consumer"
+   ],
+   "description": "Plugs into one station and runs it for the master AI core. Must be wired to the core. Very sensitive to heat.",
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 8,
+     "per": "area"
+    },
+    "mass": {
+     "value": 1,
+     "per": "area"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "sensitivity": {
+    "heat": 0.2,
+    "radiation": 0.15,
+    "damage": 0.25
+   }
+  },
+  {
+   "id": "data-cable",
+   "name": "Data cable",
+   "category": "Automation",
+   "art": "pipe-straight",
+   "tags": [
+    "ai-cable"
+   ],
+   "description": "Carries AI links between a master AI core and its sub-AI modules. Lay cables edge to edge.",
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 4,
+     "per": "area"
+    },
+    "mass": {
+     "value": 0.5,
+     "per": "area"
+    }
+   },
+   "sensitivity": {
+    "damage": 0.25
+   }
+  }
+ ],
+ "interactions": [
+  {
+   "id": "cable-guards-ai",
+   "name": "A data cable run beside an AI part shields its link",
+   "when": {
+    "source": {
+     "tag": "ai-cable"
+    },
+    "target": {
+     "tag": "ai-part"
+    }
+   },
+   "effect": {
+    "stat": "hp",
+    "op": "mul",
+    "value": 0.05,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  }
+ ]
+}

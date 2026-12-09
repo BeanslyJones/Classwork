@@ -1,0 +1,45 @@
+{
+  "status": "completed_review_not_implementation_ready",
+  "preset": "uninterrupted",
+  "target": "docs/HANDOFF.md",
+  "target_sha256": "889a0143c91241f27cddf66d92f87001d6608549999c9f72f1a62db592b21880",
+  "feature_range": [
+    1,
+    117
+  ],
+  "implementation_range": [
+    118,
+    130
+  ],
+  "context": [
+    "docs/egm-notes/README.md",
+    "docs/egm-notes/Master-interview-v15.md",
+    "docs/egm-notes/Amann_Assault_EGM_Review_2026-11-26.md",
+    "docs/HANDOFF_2026-11-22_ARCHIVED.md",
+    "docs/egm-notes/archive-manifest.json"
+  ],
+  "stages": {
+    "5": "completed: both reviewers; one Major and one Nit, not a clean stage",
+    "6": "completed: two Major findings",
+    "7": "completed: all three reviewers; three Major raw findings (two overlap), three Nits",
+    "8": "completed: two Major carry-forwards and one Nit",
+    "9": "completed: all three reviewers; nine Major raw findings and two Nits; readiness FAILED"
+  },
+  "reason": null,
+  "source_edits_during_review": false,
+  "upstream": "https://github.com/google/elephant-goldfish-model",
+  "upstream_commit": "46933754e63c0424daa9c270d7e0734245d79560",
+  "workflow": "complete pinned upstream; adds inventive catalyst to stage 5; 10 reviewer passes",
+  "reviewers_completed": 10,
+  "reviewers_not_run": 0,
+  "target_modified": false,
+  "code_modified": false,
+  "report": "docs/egm-notes/current-review/consolidated_review_report.md",
+  "raw_findings": {
+    "Major": 17,
+    "Nit": 7,
+    "Blocker": 0
+  },
+  "consolidated_actions": 7,
+  "reviewed_target_snapshot": "docs/egm-notes/current-review/HANDOFF-reviewed-snapshot.md"
+}

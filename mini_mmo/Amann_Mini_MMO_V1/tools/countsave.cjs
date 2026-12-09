@@ -1,0 +1,10 @@
+const path=require('path'),fs=require('fs'),os=require('os');
+const circ=path.resolve(process.argv[2]);
+const ck=require(path.join(circ,'checkpoint'));let saves=0,restores=0;const os_=ck.saveCheckpoint,or_=ck.restoreCheckpoint;
+ck.saveCheckpoint=(...a)=>{saves++;return os_(...a)};ck.restoreCheckpoint=(...a)=>{restores++;return or_(...a)};
+const {createCoordinator}=require(path.join(circ,'coordinator')),{openJournal}=require(path.join(circ,'journal')),{createWorkerRuntime}=require(path.join(circ,'worker-runtime'));
+(async()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'cs-'));const j=openJournal(path.join(d,'journal.sqlite'));const rt=[0,1].map(s=>createWorkerRuntime({shard:s}));
+ const c=createCoordinator({directory:d,journal:j,requestWorker:async(s,m,p)=>rt[s][m](p),cargo:{prepare:async()=>{},decide:async()=>{}}});
+ await c.start({mode:'circular',seed:4242,dropSeats:[0,1],radiation:'uniform-matched-v1',overrides:{tickRate:30}});
+ for(let t=0;t<50;t++)await c.step({seats:[0,1]});
+ console.log('per tick: saveCheckpoint',(saves/50).toFixed(2),'restoreCheckpoint',(restores/50).toFixed(2));c.close();j.close();fs.rmSync(d,{recursive:true,force:true})})();

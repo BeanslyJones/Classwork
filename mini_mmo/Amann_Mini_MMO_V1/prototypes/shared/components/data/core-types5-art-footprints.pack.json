@@ -1,0 +1,913 @@
+{
+ "id": "core-types-art-footprints",
+ "version": "0.1",
+ "notes": "Owner 2026-12-05: footprints come from the pictures (graphics first). Built by tools/footprints-from-art.cjs from each part's icon outline; stats unchanged. Delete this file and run tools/write-pack-index.cjs to undo.",
+ "types": [
+  {
+   "id": "keel-core",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "hull-section",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "structural-beam",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 1
+   }
+  },
+  {
+   "id": "armor-plate",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "nose-wedge",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 1
+   }
+  },
+  {
+   "id": "wing-slab",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "offset-strut",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "bulkhead",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "reinforced-hull",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "modular-expansion",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "reactor",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "radiation-core",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "power-cell",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "battery",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "capacitor",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "power-conduit",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "fuel-tank",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "flux-stabilizer",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "recharge-emitter",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "energy-allocation-module",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "drive-engine",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "vector-thruster",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "cruise-drive",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "sealed-drive",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "sprint-drive",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "boost-module",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "dodge-module",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "barrel-roll-module",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "descent-thruster",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "mass-driver",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "rail-cannon",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 2
+   }
+  },
+  {
+   "id": "ion-scattergun",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "cross-seam-lance",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 2
+   }
+  },
+  {
+   "id": "fixed-gun",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "turret-mount",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 2
+   }
+  },
+  {
+   "id": "missile-launcher",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "rocket-launcher",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "torpedo-launcher",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "mine-layer",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "artillery",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 2
+   }
+  },
+  {
+   "id": "anti-air-battery",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 2
+   }
+  },
+  {
+   "id": "bomb-launcher",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "capital-beam",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 3
+   }
+  },
+  {
+   "id": "capital-missile-system",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 3
+   }
+  },
+  {
+   "id": "interior-security-turret",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "radiator",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "heat-sink",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "coolant-network",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "thermal-protection",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "crystal-cutter",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "precision-beam",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "thermal-shear",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "resonance-wedge",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "heavy-grab-clamp",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "fragment-scoop",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "mining-drone-bay",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "salvage-winch",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "cargo-transfer-module",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "survey-scanner",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "core-tomograph",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "seam-interferometer",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "mineral-scanner",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "wreck-scanner",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "component-condition-scanner",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "radar",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "iff-module",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "communications-relay",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "directional-sensor",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "sensor",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "cargo-pod",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "cargo-bay",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "cargo-extension",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "radiation-vault",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "four-craft-hangar",
+   "$merge": true,
+   "footprint": {
+    "w": 3,
+    "h": 3
+   }
+  },
+  {
+   "id": "large-hangar",
+   "$merge": true,
+   "footprint": {
+    "w": 3,
+    "h": 3
+   }
+  },
+  {
+   "id": "docking-collar",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "manufacturing-system",
+   "$merge": true,
+   "footprint": {
+    "w": 3,
+    "h": 3
+   }
+  },
+  {
+   "id": "repair-facility",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "pilot-cockpit",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "command-station",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "gunner-station",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "engineering-station",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "crew-accommodations",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "life-support",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "medical-bay",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "internal-security-system",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "field-projector",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "shield-generator",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "repair-bay",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 1
+   }
+  },
+  {
+   "id": "recharge-bay",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "crystal-converter",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "crystal-separator",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "heavy-drive",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 2
+   }
+  },
+  {
+   "id": "twin-nozzle",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 1
+   }
+  },
+  {
+   "id": "ring-drive",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "side-pod",
+   "$merge": true,
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "afterburner-stack",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 2
+   }
+  },
+  {
+   "id": "bank-module",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "air-brake",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "loop-module",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "strafe-jets",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 2
+   }
+  },
+  {
+   "id": "flare-dispenser",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "heat-pipe",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "heat-pump",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "exterior-radiator",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "coolant-tank",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "vent-valve",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "flight-computer",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "cloning-station",
+   "$merge": true,
+   "footprint": {
+    "w": 2,
+    "h": 2
+   }
+  },
+  {
+   "id": "auto-rebooter",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "droid-bay",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  },
+  {
+   "id": "plasma-capacitor",
+   "$merge": true,
+   "footprint": {
+    "w": 1,
+    "h": 1
+   }
+  }
+ ]
+}

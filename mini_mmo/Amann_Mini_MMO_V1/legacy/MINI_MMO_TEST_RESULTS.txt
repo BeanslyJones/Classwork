@@ -1,0 +1,424 @@
+TAP version 13
+# Subtest: HTTP lobby to R15 simulation with 1 pilots
+ok 1 - HTTP lobby to R15 simulation with 1 pilots
+  ---
+  duration_ms: 143.128246
+  type: 'test'
+  ...
+# Subtest: HTTP lobby to R15 simulation with 3 pilots
+ok 2 - HTTP lobby to R15 simulation with 3 pilots
+  ---
+  duration_ms: 78.257974
+  type: 'test'
+  ...
+# Subtest: HTTP lobby to R15 simulation with 4 pilots
+ok 3 - HTTP lobby to R15 simulation with 4 pilots
+  ---
+  duration_ms: 35.819333
+  type: 'test'
+  ...
+# Subtest: HTTP lobby to R15 simulation with 8 pilots
+ok 4 - HTTP lobby to R15 simulation with 8 pilots
+  ---
+  duration_ms: 66.610692
+  type: 'test'
+  ...
+# Subtest: durable mining identity, reservations and lost reply retry across reopen
+ok 5 - durable mining identity, reservations and lost reply retry across reopen
+  ---
+  duration_ms: 41.178526
+  type: 'test'
+  ...
+# Subtest: canonical staged capacity and starting revisions conserve material
+ok 6 - canonical staged capacity and starting revisions conserve material
+  ---
+  duration_ms: 22.448476
+  type: 'test'
+  ...
+# Subtest: extraction retains hold, unload honors capacity, sale retries once
+ok 7 - extraction retains hold, unload honors capacity, sale retries once
+  ---
+  duration_ms: 33.301486
+  type: 'test'
+  ...
+# Subtest: rescue beneficiary filters records and rejects old owner sale
+ok 8 - rescue beneficiary filters records and rejects old owner sale
+  ---
+  duration_ms: 17.781078
+  type: 'test'
+  ...
+# Subtest: loss converts hull material plus cargo, no orbital loss
+ok 9 - loss converts hull material plus cargo, no orbital loss
+  ---
+  duration_ms: 18.313811
+  type: 'test'
+  ...
+# Subtest: bootstrap overlapping grants fails atomically
+ok 10 - bootstrap overlapping grants fails atomically
+  ---
+  duration_ms: 21.607388
+  type: 'test'
+  ...
+# Subtest: epochs fence cached receipts, sequence gap retry and allocation abort
+ok 11 - epochs fence cached receipts, sequence gap retry and allocation abort
+  ---
+  duration_ms: 21.244757
+  type: 'test'
+  ...
+# Subtest: event pages and ACKs enforce contiguous delivery, historical replay and restart
+ok 12 - event pages and ACKs enforce contiguous delivery, historical replay and restart
+  ---
+  duration_ms: 40.271093
+  type: 'test'
+  ...
+# Subtest: rejected prepare binds slot and its ABORT requires the original hash
+ok 13 - rejected prepare binds slot and its ABORT requires the original hash
+  ---
+  duration_ms: 21.598185
+  type: 'test'
+  ...
+# Subtest: event prefix reaches eight and cannot regress through old receipts
+ok 14 - event prefix reaches eight and cannot regress through old receipts
+  ---
+  duration_ms: 39.100371
+  type: 'test'
+  ...
+# Subtest: numbered component provenance survives purchase retry and installation by another pilot
+ok 15 - numbered component provenance survives purchase retry and installation by another pilot
+  ---
+  duration_ms: 100.722154
+  type: 'test'
+  ...
+# Subtest: empty effects commit without cargo and preserve original merged frame
+ok 16 - empty effects commit without cargo and preserve original merged frame
+  ---
+  duration_ms: 72.463559
+  type: 'test'
+  ...
+# Subtest: proposal is durable before COMMIT and fixed dt is independent of pacing
+ok 17 - proposal is durable before COMMIT and fixed dt is independent of pacing
+  ---
+  duration_ms: 62.112909
+  type: 'test'
+  ...
+# Subtest: interrupted worker finalize never publishes and recovery restores committed proposal
+ok 18 - interrupted worker finalize never publishes and recovery restores committed proposal
+  ---
+  duration_ms: 152.819567
+  type: 'test'
+  ...
+# Subtest: failed calculation aborts and rejects bound commands instead of replaying
+ok 19 - failed calculation aborts and rejects bound commands instead of replaying
+  ---
+  duration_ms: 65.910351
+  type: 'test'
+  ...
+# Subtest: failed local outcome callback cannot publish a calculated frame
+ok 20 - failed local outcome callback cannot publish a calculated frame
+  ---
+  duration_ms: 43.397352
+  type: 'test'
+  ...
+# Subtest: corrupted committed proposal fails closed before restoring workers
+ok 21 - corrupted committed proposal fails closed before restoring workers
+  ---
+  duration_ms: 69.265862
+  type: 'test'
+  ...
+# Subtest: pending cargo decision is delivered before restored state becomes publishable
+ok 22 - pending cargo decision is delivered before restored state becomes publishable
+  ---
+  duration_ms: 118.020303
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker key before COMMIT or cargo prepare
+ok 23 - rejects invalid worker key before COMMIT or cargo prepare
+  ---
+  duration_ms: 68.006518
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker hash before COMMIT or cargo prepare
+ok 24 - rejects invalid worker hash before COMMIT or cargo prepare
+  ---
+  duration_ms: 65.343291
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker shard before COMMIT or cargo prepare
+ok 25 - rejects invalid worker shard before COMMIT or cargo prepare
+  ---
+  duration_ms: 68.672136
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker owners before COMMIT or cargo prepare
+ok 26 - rejects invalid worker owners before COMMIT or cargo prepare
+  ---
+  duration_ms: 49.239964
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker units before COMMIT or cargo prepare
+ok 27 - rejects invalid worker units before COMMIT or cargo prepare
+  ---
+  duration_ms: 109.440718
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker checkpoint before COMMIT or cargo prepare
+ok 28 - rejects invalid worker checkpoint before COMMIT or cargo prepare
+  ---
+  duration_ms: 65.694551
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker checkpoint-cursor before COMMIT or cargo prepare
+ok 29 - rejects invalid worker checkpoint-cursor before COMMIT or cargo prepare
+  ---
+  duration_ms: 66.344165
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker checkpoint-roster before COMMIT or cargo prepare
+ok 30 - rejects invalid worker checkpoint-roster before COMMIT or cargo prepare
+  ---
+  duration_ms: 66.567101
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker frame-state before COMMIT or cargo prepare
+ok 31 - rejects invalid worker frame-state before COMMIT or cargo prepare
+  ---
+  duration_ms: 55.941161
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker projectiles before COMMIT or cargo prepare
+ok 32 - rejects invalid worker projectiles before COMMIT or cargo prepare
+  ---
+  duration_ms: 63.000002
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker claims before COMMIT or cargo prepare
+ok 33 - rejects invalid worker claims before COMMIT or cargo prepare
+  ---
+  duration_ms: 69.146015
+  type: 'test'
+  ...
+# Subtest: wrong finalization receipt leaves committed tick pending worker acknowledgement
+ok 34 - wrong finalization receipt leaves committed tick pending worker acknowledgement
+  ---
+  duration_ms: 70.83293
+  type: 'test'
+  ...
+# Subtest: 1 pilots have stable manifests, one writer per family, and recoverable deployment
+ok 35 - 1 pilots have stable manifests, one writer per family, and recoverable deployment
+  ---
+  duration_ms: 122.871655
+  type: 'test'
+  ...
+# Subtest: 3 pilots have stable manifests, one writer per family, and recoverable deployment
+ok 36 - 3 pilots have stable manifests, one writer per family, and recoverable deployment
+  ---
+  duration_ms: 185.520702
+  type: 'test'
+  ...
+# Subtest: 4 pilots have stable manifests, one writer per family, and recoverable deployment
+ok 37 - 4 pilots have stable manifests, one writer per family, and recoverable deployment
+  ---
+  duration_ms: 156.259946
+  type: 'test'
+  ...
+# Subtest: 8 pilots have stable manifests, one writer per family, and recoverable deployment
+ok 38 - 8 pilots have stable manifests, one writer per family, and recoverable deployment
+  ---
+  duration_ms: 165.24984
+  type: 'test'
+  ...
+# Subtest: sequential release physically clears the exit; no release immunity
+ok 39 - sequential release physically clears the exit; no release immunity
+  ---
+  duration_ms: 2.341922
+  type: 'test'
+  ...
+# Subtest: timed schedule releases at 0, 60 and 120 simulation seconds, first immediately
+ok 40 - timed schedule releases at 0, 60 and 120 simulation seconds, first immediately
+  ---
+  duration_ms: 165.15062
+  type: 'test'
+  ...
+# Subtest: fatal arrival hit defeats release; later dropship death kills only still-aboard ships
+ok 41 - fatal arrival hit defeats release; later dropship death kills only still-aboard ships
+  ---
+  duration_ms: 1.165648
+  type: 'test'
+  ...
+# Subtest: checkpoint resume retains release cursor and physically aboard ships
+ok 42 - checkpoint resume retains release cursor and physically aboard ships
+  ---
+  duration_ms: 14.93825
+  type: 'test'
+  ...
+# Subtest: self destruct validates personal ownership and rejects another pilots ship
+ok 43 - self destruct validates personal ownership and rejects another pilots ship
+  ---
+  duration_ms: 1.308723
+  type: 'test'
+  ...
+# Subtest: unload choice is shared, clears readiness, and freezes at admission
+ok 44 - unload choice is shared, clears readiness, and freezes at admission
+  ---
+  duration_ms: 2.449034
+  type: 'test'
+  ...
+# Subtest: opposing-shard projectile can hit a Rook on its exact release tick
+ok 45 - opposing-shard projectile can hit a Rook on its exact release tick
+  ---
+  duration_ms: 40.391523
+  type: 'test'
+  ...
+# Subtest: gateway answers recovery presence from connected sessions and removes departed seats
+ok 46 - gateway answers recovery presence from connected sessions and removes departed seats
+  ---
+  duration_ms: 34.002893
+  type: 'test'
+  ...
+# Subtest: physical contacts grant through cargo; no snapshot reads on ordinary frames
+ok 47 - physical contacts grant through cargo; no snapshot reads on ordinary frames
+  ---
+  duration_ms: 969.738204
+  type: 'test'
+  ...
+# Subtest: lost committed reply plus cargo reopen recovers one grant, never an extra grant
+ok 48 - lost committed reply plus cargo reopen recovers one grant, never an extra grant
+  ---
+  duration_ms: 202.178501
+  type: 'test'
+  ...
+# Subtest: center beam is stronger, fractional work survives checkpoint, full hold stops
+ok 49 - center beam is stronger, fractional work survives checkpoint, full hold stops
+  ---
+  duration_ms: 5.001222
+  type: 'test'
+  ...
+# Subtest: contested final crystal cannot duplicate; near-full loser keeps mining another crystal
+ok 50 - contested final crystal cannot duplicate; near-full loser keeps mining another crystal
+  ---
+  duration_ms: 16.472523
+  type: 'test'
+  ...
+# Subtest: crashed ship converts cargo plus half material once and creates mineable crystal
+ok 51 - crashed ship converts cargo plus half material once and creates mineable crystal
+  ---
+  duration_ms: 2164.668517
+  type: 'test'
+  ...
+# Subtest: beam requires range and cone; nonfatal damage does not interrupt mining
+ok 52 - beam requires range and cone; nonfatal damage does not interrupt mining
+  ---
+  duration_ms: 0.792345
+  type: 'test'
+  ...
+# Subtest: cargo world projection rejects gateways, stale owners and other rounds
+ok 53 - cargo world projection rejects gateways, stale owners and other rounds
+  ---
+  duration_ms: 31.878286
+  type: 'test'
+  ...
+# Subtest: fixed-roster mini MMO retains hashed admission tokens and restores without world restart
+ok 54 - fixed-roster mini MMO retains hashed admission tokens and restores without world restart
+  ---
+  duration_ms: 7.938343
+  type: 'test'
+  ...
+# Subtest: own docking requires proximity and ownership; returned ship stays aboard and dies with carrier
+ok 55 - own docking requires proximity and ownership; returned ship stays aboard and dies with carrier
+  ---
+  duration_ms: 5.821781
+  type: 'test'
+  ...
+# Subtest: abort and closed window return to surface; arrival carries only aboard ships and survives checkpoint
+ok 56 - abort and closed window return to surface; arrival carries only aboard ships and survives checkpoint
+  ---
+  duration_ms: 9.00498
+  type: 'test'
+  ...
+# Subtest: real coordinator commits arrival once, retains overflow, sells once after lost receipt, and preserves surface ships
+ok 57 - real coordinator commits arrival once, retains overflow, sells once after lost receipt, and preserves surface ships
+  ---
+  duration_ms: 1503.962707
+  type: 'test'
+  ...
+# Subtest: fatal opposing-worker projectile on final ascent tick defeats arrival before any extraction effect
+ok 58 - fatal opposing-worker projectile on final ascent tick defeats arrival before any extraction effect
+  ---
+  duration_ms: 28.853512
+  type: 'test'
+  ...
+# Subtest: return docking is an atomic cargo custody change and replay does not duplicate cargo
+ok 59 - return docking is an atomic cargo custody change and replay does not duplicate cargo
+  ---
+  duration_ms: 1761.945603
+  type: 'test'
+  ...
+# Subtest: two pilots dock, extract, unload and sell on matching ticks
+ok 60 - two pilots dock, extract, unload and sell on matching ticks
+  ---
+  duration_ms: 12826.410433
+  type: 'test'
+  ...
+# Subtest: bay opens only for carrier owner and captures own inbound Rook, not outbound or closed-bay craft
+ok 61 - bay opens only for carrier owner and captures own inbound Rook, not outbound or closed-bay craft
+  ---
+  duration_ms: 0.985807
+  type: 'test'
+  ...
+# Subtest: same world supports second drop and extraction; cargo, wallet and ship IDs survive recovery
+ok 62 - same world supports second drop and extraction; cargo, wallet and ship IDs survive recovery
+  ---
+  duration_ms: 1946.123752
+  type: 'test'
+  ...
+# Subtest: disk pressure pauses without deleting data, resumes only after reserve plus hysteresis
+ok 63 - disk pressure pauses without deleting data, resumes only after reserve plus hysteresis
+  ---
+  duration_ms: 1.096865
+  type: 'test'
+  ...
+# Subtest: approved navigation order
+ok 64 - approved navigation order
+  ---
+  duration_ms: 1.719112
+  type: 'test'
+  ...
+# Subtest: private menu projection excludes other holdings and keeps public listings
+ok 65 - private menu projection excludes other holdings and keeps public listings
+  ---
+  duration_ms: 0.501527
+  type: 'test'
+  ...
+# Subtest: requests follow existing command semantics, not client ownership grants
+ok 66 - requests follow existing command semantics, not client ownership grants
+  ---
+  duration_ms: 0.439603
+  type: 'test'
+  ...
+# Subtest: a pilot with a remaining surface ship can independently access orbital holds
+ok 67 - a pilot with a remaining surface ship can independently access orbital holds
+  ---
+  duration_ms: 0.310558
+  type: 'test'
+  ...
+# Subtest: orbital menu stays available after every player has extracted
+ok 68 - orbital menu stays available after every player has extracted
+  ---
+  duration_ms: 0.240222
+  type: 'test'
+  ...
+# Subtest: HUD projects own selected live ship only; cargo and manifest use authoritative snapshot
+ok 69 - HUD projects own selected live ship only; cargo and manifest use authoritative snapshot
+  ---
+  duration_ms: 1.211016
+  type: 'test'
+  ...
+1..69
+# tests 69
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19610.210856

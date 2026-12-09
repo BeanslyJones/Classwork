@@ -1,0 +1,11 @@
+✔ existing conductor uses two real workers and cargo process; worker and conductor recovery continue committed ticks (3398.243938ms)
+✔ real combat workers and separate cargo commit an economic outcome once after receipt loss (286.409065ms)
+✔ flag-off existing two-worker conductor keeps the original path without cargo (523.374792ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6340.793182

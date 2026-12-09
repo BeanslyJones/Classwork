@@ -1,0 +1,5 @@
+node_modules/
+weather-state/
+
+# Local test databases and service credentials
+.local/

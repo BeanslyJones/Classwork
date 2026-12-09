@@ -1,0 +1,511 @@
+{
+ "id": "core-roles",
+ "version": "0.1",
+ "notes": "Fleet doctrine v0: gives every weapon its own role instead of one shared placeholder. damage is per shot, fireRate shots per second, range in world units, arc is the fraction of a full circle the mount can cover (1 = turret, 0.06 = nearly fixed). Placeholders for playtests; replace in a later pack.",
+ "types": [
+  {
+   "id": "fixed-gun",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 6,
+     "per": "linear"
+    },
+    "fireRate": {
+     "value": 6,
+     "per": "flat"
+    },
+    "range": {
+     "value": 180,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 0.08,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "mass-driver",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 14,
+     "per": "linear"
+    },
+    "fireRate": {
+     "value": 2.5,
+     "per": "flat"
+    },
+    "range": {
+     "value": 260,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 0.25,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "ion-scattergun",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 4,
+     "per": "linear"
+    },
+    "fireRate": {
+     "value": 3,
+     "per": "flat"
+    },
+    "range": {
+     "value": 120,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 0.3,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 3,
+     "per": "flat"
+    },
+    "pellets": {
+     "value": 6,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "rail-cannon",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 60,
+     "per": "area"
+    },
+    "fireRate": {
+     "value": 0.4,
+     "per": "flat"
+    },
+    "range": {
+     "value": 520,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 0.06,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 8,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "cross-seam-lance",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 40,
+     "per": "linear"
+    },
+    "fireRate": {
+     "value": 0.6,
+     "per": "flat"
+    },
+    "range": {
+     "value": 420,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 0.1,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 6,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "turret-mount",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 8,
+     "per": "linear"
+    },
+    "fireRate": {
+     "value": 3,
+     "per": "flat"
+    },
+    "range": {
+     "value": 240,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 1.0,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 3,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "missile-launcher",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 35,
+     "per": "linear"
+    },
+    "fireRate": {
+     "value": 0.5,
+     "per": "flat"
+    },
+    "range": {
+     "value": 600,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 0.3,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    },
+    "guided": {
+     "value": 1,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "rocket-launcher",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 22,
+     "per": "linear"
+    },
+    "fireRate": {
+     "value": 1.2,
+     "per": "flat"
+    },
+    "range": {
+     "value": 350,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 0.2,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 3,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "torpedo-launcher",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 150,
+     "per": "area"
+    },
+    "fireRate": {
+     "value": 0.1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 500,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 0.15,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 3,
+     "per": "flat"
+    },
+    "guided": {
+     "value": 1,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "mine-layer",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 50,
+     "per": "linear"
+    },
+    "fireRate": {
+     "value": 0.2,
+     "per": "flat"
+    },
+    "range": {
+     "value": 60,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 1.0,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 1,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "artillery",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 90,
+     "per": "area"
+    },
+    "fireRate": {
+     "value": 0.25,
+     "per": "flat"
+    },
+    "range": {
+     "value": 900,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 0.5,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 6,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "anti-air-battery",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 3,
+     "per": "linear"
+    },
+    "fireRate": {
+     "value": 12,
+     "per": "flat"
+    },
+    "range": {
+     "value": 220,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 1.0,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    },
+    "intercept": {
+     "value": 12,
+     "per": "linear"
+    }
+   }
+  },
+  {
+   "id": "bomb-launcher",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 100,
+     "per": "area"
+    },
+    "fireRate": {
+     "value": 0.3,
+     "per": "flat"
+    },
+    "range": {
+     "value": 30,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 1.0,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "capital-beam",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 25,
+     "per": "area"
+    },
+    "fireRate": {
+     "value": 6,
+     "per": "flat"
+    },
+    "range": {
+     "value": 500,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 0.15,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 10,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "capital-missile-system",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 35,
+     "per": "area"
+    },
+    "fireRate": {
+     "value": 2,
+     "per": "flat"
+    },
+    "range": {
+     "value": 900,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 0.5,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    },
+    "guided": {
+     "value": 1,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "interior-security-turret",
+   "$merge": true,
+   "stats": {
+    "damage": {
+     "value": 2,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 4,
+     "per": "flat"
+    },
+    "range": {
+     "value": 6,
+     "per": "linear"
+    },
+    "arc": {
+     "value": 1.0,
+     "per": "flat"
+    },
+    "heat": {
+     "value": 1,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "shield-generator",
+   "$merge": true,
+   "stats": {
+    "shield": {
+     "value": 200,
+     "per": "area"
+    },
+    "rechargeRate": {
+     "value": 8,
+     "per": "area"
+    }
+   }
+  },
+  {
+   "id": "field-projector",
+   "$merge": true,
+   "stats": {
+    "projection": {
+     "value": 300,
+     "per": "linear"
+    },
+    "fieldStrength": {
+     "value": 1,
+     "per": "area"
+    }
+   }
+  },
+  {
+   "id": "radiation-vault",
+   "$merge": true,
+   "stats": {
+    "storedRadiation": {
+     "value": 100,
+     "per": "area"
+    }
+   }
+  },
+  {
+   "id": "flux-stabilizer",
+   "$merge": true,
+   "stats": {
+    "fluxDamping": {
+     "value": 0.2,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "survey-scanner",
+   "$merge": true,
+   "stats": {
+    "depth": {
+     "value": 1,
+     "per": "flat"
+    }
+   }
+  },
+  {
+   "id": "core-tomograph",
+   "$merge": true,
+   "stats": {
+    "depth": {
+     "value": 3,
+     "per": "flat"
+    }
+   }
+  }
+ ]
+}

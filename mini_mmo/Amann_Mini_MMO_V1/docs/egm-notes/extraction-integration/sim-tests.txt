@@ -1,0 +1,148 @@
+
+[determinism]
+  PASS  same seed -> identical hash after 5000 ticks of combat
+  PASS  different seed -> different timeline
+
+[cooldown gating]
+  PASS  no target in cone -> cooldown frozen for 10s
+  PASS  no target -> zero shots fired
+
+[enemy-only targeting + friendly fire toggle]
+  PASS  allies never acquire each other
+  PASS  allies take zero damage with FF off
+  PASS  splash hits the enemy in the clump
+  PASS  FF off: same splash never hurts the ally
+  PASS  FF on: same splash hits the ally (toggle works)
+
+[first-in-cone priority]
+  PASS  first entrant acquired
+  PASS  priority sticks with the FIRST entrant while it stays in cone
+  PASS  refocus re-acquires from current cone entrants
+
+[lock-scaled spread]
+  PASS  duel produced shots (8)
+  PASS  spread tightens as lock builds (0.209 -> 0.000)
+  PASS  full lock -> (near) zero spread
+
+[arc-entry lock]
+  PASS  entry quality frozen at entry: centre 1.00, edge 0.05
+  PASS  lock improves while held in the arc (0.32 -> 1.00)
+  PASS  centre entry can reach full lock
+  PASS  edge entry is capped low (peak 0.38)
+  PASS  reload shortens as lock builds (5 -> 4 ticks between shots)
+  PASS  full lock leads the target (0.037 vs 0.102 rad off the turret line)
+
+[torpedo bomber]
+  PASS  torpedo has the slowest shots in the fleet
+  PASS  torpedo does 4x to capitals (88.0 vs 22.0 on a heavy)
+  PASS  enemy torpedo bomber turns toward the capital, not the nearer fighter
+
+[time to kill]
+  PASS  small ships die in ~3s (range 2.1-3.6s)
+  PASS  capital takes ~10s (avg 8.8s)
+  PASS  manual torpedo launches can defeat a capital in under 30s (19.8s)
+
+[turn radius]
+  PASS  release does not snap the heading (0.045 rad after 1 tick)
+  PASS  released ship keeps turning until it faces the set direction
+  PASS  fighter turns on its radius (110 vs 110)
+  PASS  bigger ships turn wider: interceptor 90 < fighter 110 < heavy 160 < capital 200
+
+[AI matches player APM]
+  PASS  a faster player faces a faster AI (20 -> 120 re-aims/min)
+  PASS  AI APM tracks the player (AI 120 vs player 120)
+  PASS  idle player still faces a moving AI (10 re-aims/min, floor aiApmMin)
+
+[selected-ship commands]
+  PASS  dodge works on a selected ship without grabbing it
+  PASS  and gives no turn order
+  PASS  can't dodge the other side's ship
+
+[click-to-move orders]
+  PASS  order sets the ship turning toward the point and re-energises it
+  PASS  turns at its own rate, no snap
+  PASS  can't order the other side's ship
+  PASS  an order counts toward APM
+
+[turrets: capitals only]
+  PASS  fighter gun never leaves the hull heading (fixed forward guns)
+  PASS  a Grayzer side turret tracks a target off the hull line
+  PASS  Grayzer has two side turrets, each locked to a 90 deg sector
+  PASS  nothing dead ahead: neither side turret can bear
+  PASS  turrets never leave their 90 deg sector
+  PASS  fighter has no turret
+  PASS  bomber has no turret
+  PASS  heavy has no turret
+  PASS  interceptor has no turret
+  PASS  aaa has no turret
+  PASS  torpedo has no turret
+  PASS  capital has a turret
+  PASS  carrier has no turret
+  PASS  missileBoat has no turret
+
+[capital weak points]
+  PASS  weak-point hit does crit damage (25.0 vs 10.0)
+  PASS  hit wears the weak point down
+  PASS  breached vents bleed energy
+  PASS  engines out -> crippled speed
+  PASS  bridge out -> turret still tracks and fires (3 shots)
+  PASS  bridge out -> slower turret: on target at tick 27 vs 11
+  PASS  bridge out -> lock capped at 0.3
+
+[Grayzer battery]
+  PASS  a ship in range is recharged (70)
+  PASS  a ship out of range is not
+  PASS  charging drains the battery (300 -> 280)
+  PASS  battery recharges when nobody needs it
+
+[Destroy the Carrier]
+  PASS  one carrier and one Grayzer per side
+  PASS  earns incomePerSec while the carrier lives
+  PASS  build charges the cost and queues; a Grayzer cannot be built
+  PASS  carrier builds the ship after its build time
+  PASS  an ignored carrier never stalls
+  PASS  flying over a wreck salvages its value
+  PASS  AI carrier builds ships on its own
+  PASS  destroying the enemy carrier wins
+  PASS  client snapshot creates mid-battle ships
+  PASS  snapshot carries money and winner
+  PASS  snapshot repairs a client whose ships are out of step
+
+[retarget]
+  PASS  a lock taken after a retarget is flagged for the cue
+
+[two-phase tick: order independence]
+  PASS  skirmish: thinking ships in reverse order gives the identical battle (3000 ticks)
+  PASS  carrier: thinking ships in reverse order gives the identical battle (3000 ticks)
+  PASS  spatial grid finds exactly the ships brute force finds
+  PASS  every ship has an owner and its own RNG stream
+  PASS  filtered snapshot sends only ships near the viewer (8 of 12)
+  PASS  a client hides ships it was not sent
+
+[beat mode]
+  PASS  ships start on their class default lanes
+  PASS  a busy lane gives its ships more ship-time (hat 8.0s vs kick 4.9s in 8s)
+  PASS  ships only live through the time their notes give them
+  PASS  between notes a ship is frozen: no movement, no reloading
+  PASS  a side can only put its own ships on lanes
+  PASS  beat mode is order-independent too (2000 ticks)
+  PASS  songs carry per-lane note shares for the planning screen
+
+[dodge]
+  PASS  dodge costs exactly dodgeCost energy
+  PASS  roll is a dead-straight line (aim ignored mid-roll)
+  PASS  turn lockout engaged after the roll
+  PASS  aim still ignored during lockout (readable/interceptable)
+  PASS  control returns after lockout
+
+[GATE: neglect visibly costs]  (6v6, 10 battles x 90s)
+    neglected: wins 0/10, avg foes left 5.3, avg ship-seconds 333
+    juggled:   wins 0/10, avg foes left 3.1, avg ship-seconds 479
+  PASS  juggling kills far more enemies (2.9 vs 0.7 per battle)
+
+[pool + soak]
+  PASS  50k-tick combat soak: hashes identical
+  PASS  projectile pool never exhausted (379 fired, 0 dropped)
+  PASS  no projectile leak after battle ends (0 in flight)
+
+ALL TESTS PASSED

@@ -1,0 +1,51 @@
+{
+ "id": "core-loot",
+ "version": "0.1",
+ "notes": "What recovered parts can turn out to be. Entries pick parts by id, category or tag with a weight; rank is any real number between min and max (bias above 1 makes high ranks rarer). Add tables or entries in later packs.",
+ "lootTables": [
+  {
+   "id": "surface-find",
+   "name": "Part found in a crystal on the surface",
+   "rank": {
+    "min": 0,
+    "max": 3.5,
+    "bias": 2
+   },
+   "entries": [
+    {
+     "match": {
+      "category": [
+       "Weapons",
+       "Propulsion",
+       "Power",
+       "Thermal",
+       "Mining",
+       "Sensors"
+      ]
+     },
+     "weight": 1
+    },
+    {
+     "match": {
+      "id": [
+       "recharge-bay",
+       "repair-bay",
+       "capacitor",
+       "battery",
+       "radiator"
+      ]
+     },
+     "weight": 3
+    },
+    {
+     "match": {
+      "category": [
+       "Structure"
+      ]
+     },
+     "weight": 0.5
+    }
+   ]
+  }
+ ]
+}

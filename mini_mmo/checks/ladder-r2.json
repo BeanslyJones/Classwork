@@ -1,0 +1,77 @@
+{
+  "format": "amann-load-ladder-v1",
+  "at": "2026-12-07T23:29:48.050Z",
+  "node": "v22.23.5",
+  "platform": "linux",
+  "cpus": 4,
+  "options": {
+    "pilots": [
+      8
+    ],
+    "rooks": 8,
+    "seconds": 5,
+    "tickMs": 75,
+    "behaviour": "cruise",
+    "orderEvery": 10,
+    "budget": 75,
+    "workers": 2,
+    "seed": 4242,
+    "recorder": "r2"
+  },
+  "steps": [
+    {
+      "pilots": 8,
+      "ships": 72,
+      "alive": 72,
+      "ticks": 67,
+      "ticksPerSec": 13.4,
+      "tickMedianMs": 15.21,
+      "tickP95Ms": 24.47,
+      "tickMaxMs": 28.74,
+      "lateTicks": 0,
+      "rejectedOrders": 0,
+      "proposalBytes": 50378,
+      "checkpointChars": null,
+      "topStagesMedianMs": {
+        "workerCalculateMs": 5.67,
+        "journalAllocatePrepareMs": 2.86,
+        "workerApplyMs": 1.75,
+        "proposalWriteMs": 1.63,
+        "jAllocateMs": 0.97,
+        "pInsertMs": 0.9,
+        "journalAckMs": 0.82,
+        "jPrepareTickMs": 0.7
+      },
+      "stagesMedianMs": {
+        "jAllocateMs": 0.97,
+        "jCommandBindMs": 0.42,
+        "jInputBuildMs": 0.06,
+        "jInputHashMs": 0.67,
+        "jPrepareTickMs": 0.7,
+        "journalAllocatePrepareMs": 2.86,
+        "workerApplyMs": 1.75,
+        "workerCalculateMs": 5.67,
+        "worker0StepMs": 0.24,
+        "worker0ThinkMs": 0.06,
+        "worker1StepMs": 0.24,
+        "worker1ThinkMs": 0.06,
+        "mergeMs": 0.08,
+        "validateCheckpointsMs": 0,
+        "pCanonicalMs": 0.59,
+        "pHashMs": 0.07,
+        "pInsertMs": 0.9,
+        "proposalWriteMs": 1.63,
+        "journalOutcomeMs": 0.65,
+        "cargoPrepareMs": 0,
+        "journalDecisionMs": 0.55,
+        "cargoDeliveryMs": 0.01,
+        "workerFinalizeMs": 0.09,
+        "jAckMs": 0.56,
+        "jCommandCompleteMs": 0.33,
+        "journalAckMs": 0.82,
+        "ringPruneMs": 0,
+        "publishPreparationMs": 0.57
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": "2.11.8",
+  "platform": "windows-amd64",
+  "source": "https://github.com/nats-io/nats-server/releases/tag/v2.11.8",
+  "archive": "nats-server-v2.11.8-windows-amd64.zip",
+  "archiveSHA256": "3dd98465626e8c6ed92a784ef13c3f956c7e87fbbb4ee86cc198e377565eaeaf",
+  "binarySHA256": "dba9de56b9e8f2b3344b4bbd77fa11e247b2ab1ab7a7459d8b3069adaca5239b",
+  "verifiedAgainst": "Official release SHA256SUMS"
+}

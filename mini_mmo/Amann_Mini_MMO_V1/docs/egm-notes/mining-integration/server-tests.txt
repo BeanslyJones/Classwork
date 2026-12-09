@@ -1,0 +1,47 @@
+
+[LAN server]
+  PASS  root redirects to the game in network mode
+  PASS  serves the game page
+  PASS  does not serve arbitrary files
+  PASS  first to join flies blue
+  PASS  red stays AI with one player
+  PASS  second to join flies red
+  PASS  red handed to the second player
+  PASS  third player spectates
+  PASS  blue holds its ship (seen in snapshot)
+  PASS  red holds its ship (seen in snapshot)
+  PASS  spectator cannot grab
+  PASS  red cannot grab blue's ships
+  PASS  red release sends its ship turning toward its aim (no snap)
+  PASS  game speed change is shared
+  PASS  spectator takes over the empty red seat
+  PASS  red goes back to the AI when nobody is left to fly it
+  PASS  any player can switch the shared game to Destroy the Carrier
+  PASS  blue can order a build from its carrier
+  PASS  snapshots carry both sides' money
+  PASS  any player can start beat mode with a chosen song
+  PASS  a player can put their ship on a lane
+  PASS  snapshots say which song is playing
+  PASS  any player can start a stress test (200 ships a side)
+  PASS  screens are told the mode and ship count
+  PASS  the server knows which radiation zone every ship is in
+  PASS  performance reports reach the screens (tick 2.68 ms, snapshot 0.3 KB, 100 KB/s out)
+  PASS  weather keyframes stream to the screen (7 of the new sky)
+  PASS  a screen never gets weather more than 2 keyframes ahead
+  PASS  a screen can fetch a missed keyframe from the log
+  PASS  but not one from the future
+  PASS  serves the shared weather scripts and nothing else
+  PASS  snapshots keep streaming (tick 60 -> 78)
+
+[message bus]
+  PASS  '*' matches exactly one token
+  PASS  '>' matches one or more trailing tokens
+  PASS  subscribers get only matching subjects, and unsubscribe works
+  PASS  request/reply: the responder answers on a private inbox
+  PASS  a request with no responder times out and cleans up its inbox
+
+[interest filtering]
+  PASS  a seated player gets a filtered snapshot (with ship ids)
+  PASS  it carries fewer ships than the whole battle (7 of 14)
+
+ALL SERVER TESTS PASSED

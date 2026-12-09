@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Band Lab</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0b0e14; color: #cdd6e4; font: 13px/1.4 system-ui, sans-serif; }
+  #wrap { display: flex; height: 100%; }
+  #stage { flex: 1; position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 8px; box-sizing: border-box; }
+  canvas { display: block; max-width: 100%; max-height: 100%; background: #05070b; }
+  #panel { width: 330px; background: #10141d; border-left: 1px solid #232a38; padding: 10px 12px; overflow-y: auto; box-sizing: border-box; }
+  h1 { font-size: 14px; margin: 0 0 2px; color: #9fd0ff; letter-spacing: 1px; }
+  h2 { font-size: 11px; margin: 14px 0 6px; color: #8fa3c8; letter-spacing: 1px; text-transform: uppercase; }
+  .hint { color: #6f7d96; font-size: 11px; margin: 0 0 8px; }
+  .tun { margin-bottom: 7px; }
+  .tun label { display: flex; justify-content: space-between; cursor: help; font-size: 12px; }
+  .tun .val { color: #9fd0ff; font-variant-numeric: tabular-nums; }
+  .tun input { width: 100%; }
+  .tun.reset label::after { content: ' (reset)'; color: #6f7d96; }
+  button { background: #1b2434; color: #cdd6e4; border: 1px solid #2e3a52; border-radius: 4px; padding: 4px 9px; cursor: pointer; font: inherit; }
+  button.on { background: #3a4a6a; border-color: #9fd0ff; color: #fff; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  .stats div { display: flex; justify-content: space-between; font-size: 12px; }
+  #hud { position: absolute; top: 10px; left: 14px; font-size: 12px; line-height: 1.5; text-shadow: 0 1px 3px #000; pointer-events: none; }
+  #legend { position: absolute; bottom: 10px; left: 14px; display: flex; gap: 12px; font-size: 12px; text-shadow: 0 1px 3px #000; pointer-events: none; flex-wrap: wrap; }
+  #legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  textarea { width: 100%; height: 90px; background: #0b0e14; color: #cdd6e4; border: 1px solid #2e3a52; font: 11px monospace; box-sizing: border-box; }
+  @media (max-width: 760px) { #wrap { flex-direction: column; } #panel { width: 100%; border-left: 0; border-top: 1px solid #232a38; height: 50%; } }
+  #zoomBox { position: absolute; right: 10px; bottom: 34px; width: 300px; background: #0b0e14ee; border: 1px solid #2e3a52; border-radius: 6px; padding: 6px; }
+  #zoomBox canvas { width: 288px; height: 288px; display: block; image-rendering: auto; border-radius: 4px; background: #05070b; }
+  #zoomBox .zl { display: flex; justify-content: space-between; font-size: 11px; color: #8fa3c8; margin-top: 4px; }
+  #zoomBox input { width: 100%; }
+  #zoomBox .stops { display: flex; justify-content: space-between; font-size: 10px; color: #6f7d96; }
+  #zoomBox .stops span { cursor: pointer; } #zoomBox .stops span:hover { color: #9fd0ff; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="cv" width="1024" height="512"></canvas>
+    <div id="hud"></div>
+    <div id="legend"></div>
+    <div id="zoomBox" title="Click the map to choose where to look. One simulation; every step closer adds a detail layer from a fixed formula, down to about 25 m.">
+      <canvas id="zcv" width="288" height="288"></canvas>
+      <div class="zl"><b id="zScale"></b><span id="zLayers"></span></div>
+      <input id="zoom" type="range" min="0" max="1000" value="560" aria-label="Zoom">
+      <div class="stops"><span data-m="1600">Planet</span><span data-m="400">Region</span><span data-m="20">Drop point</span><span data-m="1.5">Ground</span></div>
+    </div>
+  </div>
+  <div id="panel">
+    <h1>BAND LAB</h1>
+    <p class="hint">Jupiter-style bands. Alternating jets; eddies roll up where jets rub; gas churned together is used up into crystal, faster where more surface is exposed (sprays are eaten, round bubbles survive); gas condenses toward its own kind into bubbles; overturning cells and wandering storms carry gas north and south across bands; very low pressure spawns the rarest radiation and starts a storm. Nothing is re-supplied. Hover a label for what it does.</p>
+    <div class="row"><button id="play">Pause</button><button id="reset">Reset</button><label>Seed <input id="seed" type="number" value="42" style="width:80px"></label></div>
+    <div class="row" id="speeds"></div>
+    <div class="row"><button id="vMap" class="on">Map</button><button id="vGlobe">Globe</button><button id="vRad" title="The rad map players get: shapes, the same for everyone. Hover to see which rad is there.">Rad map</button>
+      <label title="Turns the camera around the globe. View only; the weather itself turns with the drift handle.">Camera <input id="cam" type="range" min="-60" max="60" value="0" style="width:80px"></label></div>
+    <div class="row">
+      <label><input type="checkbox" id="showP"> Low pressure</label>
+      <label><input type="checkbox" id="showE"> All eddies</label>
+      <label><input type="checkbox" id="showC" checked> Crystals</label>
+    </div>
+    <h2>Planet now</h2>
+    <div class="stats" id="stats"></div>
+    <h2>Handles</h2>
+    <div id="tun"></div>
+    <h2>Settings</h2>
+    <div class="row"><button id="copy">Copy settings</button><button id="apply">Apply from box</button><button id="defaults">Defaults</button></div>
+    <textarea id="json" spellcheck="false"></textarea>
+  </div>
+</div>
+<script src="../shared/wx/rng.js"></script>
+<script src="../shared/wx/bands.js"></script>
+<script src="../shared/wx/rad-map.js"></script>
+<script>
+{
+  const BD = Wx.bands, GASES = BD.GASES;
+  const COL = { cinder: [255, 106, 61], bloom: [123, 224, 107], brine: [63, 169, 255], halo: [230, 211, 106] };
+  const RGB = GASES.map(g => COL[g]);
+  const KEY = 'amann.bandlab.v4';
+  let over = {}; try { over = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { over = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(over)); } catch (e) {} };
+  let sim, running = true, speed = 1, globe = false, acc = 0, sparks = [], storms = [], cr = 0, st = 0;
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const off = document.createElement('canvas'), offc = off.getContext('2d'); let img;
+  function start() { sim = new BD.Bands(Number(document.getElementById('seed').value) >>> 0, over); off.width = sim.NX; off.height = sim.NY; img = offc.createImageData(sim.NX, sim.NY); sparks = []; storms = []; cr = 0; st = 0; acc = 0; }
+  const fmt = v => Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 1000) / 1000;
+  function handles() {
+    const host = document.getElementById('tun'); host.innerHTML = '';
+    for (const [k, def] of Object.entries(BD.TUNABLES)) {
+      const step = (def.max - def.min) <= 1 ? 0.005 : (def.max - def.min) <= 20 ? 0.05 : 1, cur = over[k] ?? def.value, reset = BD.RESET.includes(k);
+      const d = document.createElement('div'); d.className = 'tun' + (reset ? ' reset' : '');
+      d.innerHTML = `<label title="${def.tooltip.replace(/"/g, '&quot;')}">${k}<span class="val">${fmt(cur)}</span></label><input type="range" min="${def.min}" max="${def.max}" step="${step}" value="${cur}">`;
+      const inp = d.querySelector('input'), val = d.querySelector('.val');
+      inp.oninput = () => { const v = Number(inp.value); val.textContent = fmt(v); over[k] = v; if (!reset) sim.T[k] = v; save(); };
+      host.appendChild(d);
+    }
+    document.getElementById('json').value = JSON.stringify({ seed: Number(document.getElementById('seed').value), bands: over }, null, 1);
+  }
+  document.getElementById('copy').onclick = () => { const t = JSON.stringify({ seed: Number(document.getElementById('seed').value), bands: over }, null, 1); document.getElementById('json').value = t; try { navigator.clipboard.writeText(t); } catch (e) {} };
+  document.getElementById('apply').onclick = () => { try { const s = JSON.parse(document.getElementById('json').value); over = s.bands || {}; if (s.seed !== undefined) document.getElementById('seed').value = s.seed; save(); start(); handles(); } catch (e) { document.getElementById('json').value = 'Could not read that: ' + e.message; } };
+  document.getElementById('defaults').onclick = () => { over = {}; save(); start(); handles(); };
+  document.getElementById('reset').onclick = () => { start(); handles(); };
+  document.getElementById('play').onclick = e => { running = !running; e.target.textContent = running ? 'Pause' : 'Play'; };
+  const vm = document.getElementById('vMap'), vg = document.getElementById('vGlobe');
+  const vr = document.getElementById('vRad'); let radView = false, radMap = null, hover = null;
+  // The rad map for the current step, valid for ticks [step*SUB, (step+1)*SUB); the lab's tick moves through that span as
+  // the next step comes due, so the shapes glide (the same moving-shape rule the game uses).
+  const SUB = 16, labTick = () => sim.tick * SUB + Math.floor(Math.min(0.999, Math.max(0, acc)) * SUB);
+  const rmap = () => { if (!radMap || radMap.builtAt !== sim.tick) { radMap = Wx.radMap.build(sim, { tick0: sim.tick * SUB, swapTick: (sim.tick + 1) * SUB }); radMap.builtAt = sim.tick; } return radMap; };
+  const views = b => { for (const x of [vm, vg, vr]) x.classList.toggle('on', x === b); };
+  vm.onclick = () => { globe = false; radView = false; views(vm); };
+  vg.onclick = () => { globe = true; radView = false; views(vg); };
+  vr.onclick = () => { globe = false; radView = true; views(vr); };
+  cv.addEventListener('mousemove', ev => { if (globe) { hover = null; return; } const r = cv.getBoundingClientRect(); hover = [(ev.clientX - r.left) / r.width * sim.NX, (ev.clientY - r.top) / r.height * sim.NY]; });
+  cv.addEventListener('mouseleave', () => { hover = null; });
+  const sp = document.getElementById('speeds');
+  for (const s of [1, 4, 23, 92]) { const b = document.createElement('button'); b.textContent = s === 1 ? 'game 1x' : s + 'x'; b.title = s === 1 ? 'The real game clock: 1 sky second per ' + BD.GAME_SECONDS_PER_SKY_SECOND + ' game seconds' : s + ' times the game clock (for tuning)'; b.onclick = () => { speed = s; [...sp.children].forEach(c => c.classList.toggle('on', c === b)); }; if (s === speed) b.classList.add('on'); sp.appendChild(b); }
+  document.getElementById('legend').innerHTML = GASES.map((g, i) => `<span><i style="background:rgb(${RGB[i]})"></i>${g}</span>`).join('') + '<span>white dots: crystals forming · rings: storms born · white swirls: storms · box: zoom view</span>';
+
+  function advance(n) {
+    for (let k = 0; k < n; k++) {
+      sim.step();
+      for (const e of sim.events) {
+        if (e.kind === 'crystal') { cr++; if (sparks.length < 1500) sparks.push({ x: e.x, y: e.y, gas: e.gas, t: sim.time }); }
+        else if (e.kind === 'storm') { st++; storms.push({ x: e.x, y: e.y, gas: e.gas, t: sim.time }); }
+      }
+    }
+    sparks = sparks.filter(s => sim.time - s.t < 6); storms = storms.filter(s => sim.time - s.t < 10);
+  }
+
+  // texture: gases blended by their shares (mixing shows as blended colour), darker where pressure is low
+  function texture() {
+    const NX = sim.NX, NY = sim.NY, d = sim.d, data = img.data, showP = document.getElementById('showP').checked;
+    for (let idx = 0; idx < NX * NY; idx++) {
+      const a = d[0][idx], b = d[1][idx], c = d[2][idx], e = d[3][idx], p = a + b + c + e || 1e-6;
+      let r = (RGB[0][0] * a + RGB[1][0] * b + RGB[2][0] * c + RGB[3][0] * e) / p, g = (RGB[0][1] * a + RGB[1][1] * b + RGB[2][1] * c + RGB[3][1] * e) / p, bl = (RGB[0][2] * a + RGB[1][2] * b + RGB[2][2] * c + RGB[3][2] * e) / p;
+      const pure = Math.max(a, b, c, e) / p, shade = 0.55 + 0.45 * pure * pure, low = showP ? Math.max(0.25, Math.min(1, p)) : 1;
+      const o = idx * 4; data[o] = r * shade * low; data[o + 1] = g * shade * low; data[o + 2] = bl * shade * low; data[o + 3] = 255;
+    }
+    offc.putImageData(img, 0, 0);
+  }
+  // globe (view only): longitude wraps, latitude pole to pole
+  const GR = 300, gOff = document.createElement('canvas'); gOff.width = gOff.height = GR; const gctx = gOff.getContext('2d'), gImg = gctx.createImageData(GR, GR);
+  let gTab = null; const TILT = 0.35;
+  function table() { const t = new Float32Array(GR * GR * 3), ct = Math.cos(TILT), stl = Math.sin(TILT);
+    for (let j = 0; j < GR; j++) for (let i = 0; i < GR; i++) { const u = (i + 0.5) / GR * 2 - 1, v = (j + 0.5) / GR * 2 - 1, r2 = u * u + v * v, o = (j * GR + i) * 3; if (r2 >= 1) { t[o + 2] = -1; continue; }
+      const vz = Math.sqrt(1 - r2), vy = -v, gy = vy * ct + vz * stl, gz = -vy * stl + vz * ct; t[o] = Math.asin(Math.max(-1, Math.min(1, gy))); t[o + 1] = Math.atan2(u, gz); t[o + 2] = vz; } return t; }
+  const lon0 = () => sim.time * Number(document.getElementById('cam').value) * Math.PI / 180;
+  function project(x, y) { // grid point -> canvas point on the globe
+    const lat = (0.5 - y / sim.NY) * Math.PI, lon = x / sim.NX * 6.283 - lon0(), gx = Math.cos(lat) * Math.sin(lon), gy = Math.sin(lat), gz = Math.cos(lat) * Math.cos(lon);
+    const vy = gy * Math.cos(TILT) - gz * Math.sin(TILT), vz = gy * Math.sin(TILT) + gz * Math.cos(TILT); if (vz <= 0.02) return null;
+    const R = cv.height * 0.47; return [cv.width / 2 + gx * R, cv.height / 2 - vy * R, vz];
+  }
+  // ZOOM: one simulation, sampled with sampleDetail(). Slider is logarithmic from 16 km per pixel to 1 m per pixel.
+  const zcv = document.getElementById('zcv'), zctx = zcv.getContext('2d'), ZN = zcv.width, zIn = document.getElementById('zoom');
+  const GN = 96, gcv = document.createElement('canvas'); gcv.width = gcv.height = GN; const gctx2 = gcv.getContext('2d'), gImg2 = gctx2.createImageData(GN, GN);
+  let zGrainAt = 0, zLayers = 0;
+  const Z_MAX = 16000, Z_MIN = 1, ZPX = 288; // display pixels of the zoom view
+  let zx = null, zy = null, zDirty = true;
+  const mpp = () => Z_MAX * Math.pow(Z_MIN / Z_MAX, Number(zIn.value) / 1000);
+  const fmtM = m => m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1) + ' km' : m >= 10 ? Math.round(m) + ' m' : m.toFixed(1) + ' m';
+  zIn.oninput = () => { zDirty = true; };
+  for (const s of document.querySelectorAll('#zoomBox .stops span')) s.onclick = () => { zIn.value = Math.round(1000 * Math.log(Z_MAX / Number(s.dataset.m)) / Math.log(Z_MAX / Z_MIN)); zDirty = true; };
+  cv.addEventListener('click', ev => { if (globe) return; const r = cv.getBoundingClientRect(); zx = (ev.clientX - r.left) / r.width * sim.NX; zy = (ev.clientY - r.top) / r.height * sim.NY; zDirty = true; });
+  // The zoom view draws the RAD MAP's shapes at the view's scale (sharp at any zoom; what is shown is what is judged),
+  // then lays the detail formula's grain over them as light and shade only: decoration, it never changes the rad.
+  function zoomView(now) {
+    if (zx === null) { zx = sim.NX * 0.37; zy = sim.NY * 0.5; }
+    const m = mpp(), cellM = sim.cellMeters(), span = m * ZPX / cellM, sc = ZN / span, map = rmap(), tick = labTick();
+    zctx.setTransform(1, 0, 0, 1, 0, 0); zctx.fillStyle = '#05070b'; zctx.fillRect(0, 0, ZN, ZN);
+    for (const off of [-sim.NX, 0, sim.NX]) { // the planet wraps east-west: draw the copies either side when the view crosses the date line
+      if (zx + span / 2 < off || zx - span / 2 > off + sim.NX) continue;
+      zctx.setTransform(1, 0, 0, 1, ZN / 2 - (zx - off) * sc, ZN / 2 - zy * sc); Wx.radMap.draw(zctx, map, sc, sc, RGB.map(c => `rgb(${c})`), '#2a2f3a', tick); }
+    zctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (zDirty || now - zGrainAt > 300) { // grain: refreshed a few times a second
+      const step = span / GN, px = m * ZPX / GN, d = gImg2.data;
+      for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const s = sim.sampleDetail(zx + (i - GN / 2) * step, zy + (j - GN / 2) * step, px), g = s.grain || 0, o = (j * GN + i) * 4; zLayers = s.layers;
+        const v = g > 0 ? 255 : 0; d[o] = d[o + 1] = d[o + 2] = v; d[o + 3] = Math.min(255, Math.abs(g) * 70); }
+      gctx2.putImageData(gImg2, 0, 0); zGrainAt = now;
+    }
+    zctx.imageSmoothingEnabled = true; zctx.drawImage(gcv, 0, 0, ZN, ZN);
+    const g = Wx.radMap.radAt(map, zx, zy, tick);
+    document.getElementById('zScale').textContent = fmtM(m) + ' per pixel · view ' + fmtM(m * ZPX) + ' wide';
+    document.getElementById('zLayers').textContent = 'centre: ' + (g < 0 ? 'mixed' : GASES[g]) + ' · ' + zLayers + ' grain layer' + (zLayers === 1 ? '' : 's') + (m * 2 < 25 ? ' (floor 25 m)' : '');
+    zctx.strokeStyle = '#ffffffaa'; zctx.lineWidth = 1; zctx.beginPath(); zctx.moveTo(ZN / 2 - 6, ZN / 2); zctx.lineTo(ZN / 2 + 6, ZN / 2); zctx.moveTo(ZN / 2, ZN / 2 - 6); zctx.lineTo(ZN / 2, ZN / 2 + 6); zctx.stroke();
+    zDirty = false;
+  }
+  function zoomFrame() { // the box on the map showing what the zoom view covers
+    if (globe || zx === null) return; const kx = cv.width / sim.NX, ky = cv.height / sim.NY, half = mpp() * ZPX / sim.cellMeters() / 2;
+    const w = Math.max(6, half * 2 * kx), h = Math.max(6, half * 2 * ky);
+    ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 1.2; ctx.strokeRect(zx * kx - w / 2, zy * ky - h / 2, w, h);
+  }
+  function draw() {
+    texture(); ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, cv.width, cv.height);
+    let where;
+    if (!globe) { const kx = cv.width / sim.NX, ky = cv.height / sim.NY; where = (x, y) => [x * kx, y * ky, 1];
+      if (radView) { const map = rmap(), tick = labTick(), pos = Wx.radMap.at(map, tick);
+        Wx.radMap.draw(ctx, map, kx, ky, RGB.map(c => `rgb(${c})`), '#2a2f3a', tick);
+        ctx.strokeStyle = '#0b0e14aa'; ctx.lineWidth = 1; const q = Wx.radMap.Q;
+        for (const p of pos) { ctx.beginPath(); ctx.moveTo(p[0] / q * kx, p[1] / q * ky); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i] / q * kx, p[i + 1] / q * ky); ctx.closePath(); ctx.stroke(); }
+      } else { ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, cv.width, cv.height); } }
+    else {
+      if (!gTab) gTab = table(); const L0 = lon0(), src = img.data, out = gImg.data, NX = sim.NX, NY = sim.NY;
+      for (let q = 0, o = 0; q < GR * GR; q++, o += 4) { const z = gTab[q * 3 + 2]; if (z < 0) { out[o + 3] = 0; continue; }
+        const lon = gTab[q * 3 + 1] + L0, tx = Math.floor(((lon / 6.283) % 1 + 1) % 1 * NX), ty = Math.min(NY - 1, Math.max(0, Math.floor((0.5 - gTab[q * 3] / Math.PI) * NY))), s = (ty * NX + tx) * 4, sh = 0.35 + 0.65 * z;
+        out[o] = src[s] * sh; out[o + 1] = src[s + 1] * sh; out[o + 2] = src[s + 2] * sh; out[o + 3] = 255; }
+      gctx.putImageData(gImg, 0, 0); const R = cv.height * 0.47; ctx.drawImage(gOff, cv.width / 2 - R, cv.height / 2 - R, R * 2, R * 2); where = project;
+    }
+    if (document.getElementById('showC').checked) for (const s of sparks) { const p = where(s.x, s.y); if (!p) continue; const a = 1 - (sim.time - s.t) / 6; ctx.fillStyle = `rgba(255,255,255,${0.9 * a})`; ctx.beginPath(); ctx.arc(p[0], p[1], 2.2, 0, 6.283); ctx.fill(); }
+    for (const s of storms) { const p = where(s.x, s.y); if (!p) continue; const a = 1 - (sim.time - s.t) / 10; ctx.strokeStyle = `rgba(${RGB[s.gas]},${a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 6 + (1 - a) * 22, 0, 6.283); ctx.stroke(); }
+    for (const e of sim.eddies) {
+      if (!e.storm && !document.getElementById('showE').checked) continue;
+      const p = where(e.x, e.y); if (!p) continue; const dir = e.g > 0 ? 1 : -1, R = Math.min(14, 3 + Math.sqrt(Math.abs(e.g)) * 0.9);
+      ctx.strokeStyle = e.storm ? 'rgba(255,255,255,.75)' : (dir > 0 ? 'rgba(201,184,255,.6)' : 'rgba(255,184,224,.6)'); ctx.lineWidth = e.storm ? 1.6 : 1;
+      const a0 = (sim.time * 1.5 * dir) % 6.283, a1 = a0 + 4.6 * dir; ctx.beginPath(); ctx.arc(p[0], p[1], R, a0, a1, dir < 0); ctx.stroke();
+    }
+    zoomFrame(); zoomView(performance.now());
+    const tot = sim.totals || [0, 0, 0, 0], s = tot.reduce((a, b) => a + b, 0) || 1, mins = Math.max(1e-9, sim.time / 60);
+    let here = '';
+    if (hover) { const g = Wx.radMap.radAt(rmap(), hover[0], hover[1], labTick());
+      here = ` · <b style="color:${g < 0 ? '#cdd6e4' : `rgb(${RGB[g]})`}">here: ${g < 0 ? 'mixed (no rad leads)' : GASES[g]}</b>`;
+      const kx = cv.width / sim.NX, ky = cv.height / sim.NY; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hover[0] * kx, hover[1] * ky, 6, 0, 6.283); ctx.stroke(); }
+    const rm = radView && radMap ? ` · rad map: ${radMap.rings.length} moving shapes, ${((radMap.kb = radMap.kb || Wx.radMap.encode(radMap).byteLength / 1024)).toFixed(1)} KB` : '';
+    document.getElementById('hud').innerHTML = `<span style="color:#9fd0ff">Band Lab · Jupiter-style bands, no resupply</span><br>${sim.tick < 120 ? `<b style="color:#ffd27a">warming up the sky ${Math.round(sim.tick / 1.2)}%</b> · ` : ''}<b>${(sim.time / 60).toFixed(1)} min</b> of sky time (${(sim.time * BD.GAME_SECONDS_PER_SKY_SECOND / 3600).toFixed(1)} h of game time) · speed ${speed === 1 ? 'game 1x' : speed + 'x'}${pace < 0.9 ? ' <b style="color:#ffd27a">(this computer can\'t keep up at this speed; the sky is running slower)</b>' : ''} · ${sim.eddies.length} eddies${rm}${here}`;
+    document.getElementById('stats').innerHTML = [
+      ['Bands still holding their own gas', Math.round(sim.bandPurity() * 100) + '%'],
+      ['Gas left (1 = full everywhere)', (s / (sim.NX * sim.NY)).toFixed(2)],
+      ...GASES.map((g, i) => [g + ' share', Math.round(tot[i] / s * 100) + '%']),
+      ['Crystals formed', cr + ' (' + (cr / mins).toFixed(0) + '/min)'],
+      ['Storms born', st + ' (' + (st / mins).toFixed(1) + '/min)'],
+      ['Eddies merged', sim.merges],
+    ].map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('');
+  }
+  let last = performance.now(), statT = 0, pace = 1, stepCost = 0, lastStepAt = 0; const WARM = 120, STEP_BUDGET_MS = 10;
+  function frame(now) { const dt = Math.min(0.25, (now - last) / 1000); last = now;
+    // Warm-up: a new sky has no bands yet, and at the game clock they'd take hours to form. Like the server (which runs
+    // before anyone joins), fast-forward WARM steps (1 sky minute, about 23 game minutes) first, within a frame budget.
+    if (sim.tick < WARM) { const t0 = performance.now(); while (sim.tick < WARM && performance.now() - t0 < 30) advance(1); acc = 0; }
+    // Owner 2026-12-05: "after 10 min the sim slows to a crawl". Cause: when steps due per frame cost more than a frame, the
+    // old loop ran up to 12 steps a frame (12 x 30 ms = a third of a second), fell further behind, and never recovered.
+    // Now steps get a fixed slice of each frame; if the sky can't keep up at this speed it runs slower, the page never does.
+    else if (running) { acc += dt * speed / BD.GAME_SECONDS_PER_SKY_SECOND / sim.T.dt; const t0 = performance.now(); let done = 0;
+      // a step (plus its rad map) may only start once the page has had 1.5x its cost for drawing, so on a slow computer
+      // the weather uses at most ~40% of the time and the page stays responsive
+      if (acc >= 1 && now - lastStepAt >= stepCost * 1.5) while (acc >= 1 && performance.now() - t0 < STEP_BUDGET_MS) {
+        const s0 = performance.now(); advance(1); if (radView) rmap(); acc -= 1; done++;
+        stepCost = stepCost * 0.8 + (performance.now() - s0) * 0.2; lastStepAt = performance.now(); }
+      const behind = acc >= 2; if (acc >= 1) acc = Math.min(acc, 1.999); // drop the backlog instead of piling it up
+      pace = pace * 0.95 + (behind ? 0 : 1) * 0.05; }
+    draw(); requestAnimationFrame(frame); }
+  start(); handles(); requestAnimationFrame(frame);
+  window.bandLab = { get sim() { return sim; }, advance, zoomView: () => zoomView(performance.now()), labTick, rmap, radView: () => vr.click(), hoverAt: (x, y) => { hover = [x, y]; }, setZoom: (m, x, y) => { zIn.value = Math.round(1000 * Math.log(Z_MAX / m) / Math.log(Z_MAX / Z_MIN)); if (x !== undefined) { zx = x; zy = y; } zDirty = true; } };
+}
+</script>
+</body>
+</html>

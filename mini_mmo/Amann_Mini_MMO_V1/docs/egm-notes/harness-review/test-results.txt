@@ -1,0 +1,36 @@
+✔ canonical IDs remain bounded and reject invalid JSON values (3.079244ms)
+✔ strict transaction identities, bounds and fields (1.599826ms)
+✔ authenticated bus binds role from trust and never passes token to handler (2.902095ms)
+✔ incomplete and reversed fragments never prepare early; duplicate chunks do not add bytes (2.508086ms)
+✔ conflicting fragments and unrelated transactions cannot overwrite buffer (1.406321ms)
+✔ invalid fragment bounds/hash/base64 and stale authority rejected (0.793974ms)
+✔ expired partial buffer can be retried without reserving cargo (0.879229ms)
+✔ fragment envelope transaction ID must match assembled payload (0.787315ms)
+✔ durable mining identity, reservations and lost reply retry across reopen (28.72304ms)
+✔ canonical staged capacity and starting revisions conserve material (9.603019ms)
+✔ extraction retains hold, unload honors capacity, sale retries once (9.510504ms)
+✔ rescue beneficiary filters records and rejects old owner sale (3.991803ms)
+✔ loss converts hull material plus cargo, no orbital loss (3.711872ms)
+✔ bootstrap overlapping grants fails atomically (2.708471ms)
+✔ epochs fence cached receipts, sequence gap retry and allocation abort (4.289949ms)
+✔ event pages and ACKs enforce contiguous delivery, historical replay and restart (6.39813ms)
+✔ rejected prepare binds slot and its ABORT requires the original hash (4.081469ms)
+✔ event prefix reaches eight and cannot regress through old receipts (6.901028ms)
+✔ bus lost replies + journal/cargo restart + replacement epoch conserve minerals and finish once (70.770956ms)
+✔ allocation-only recovery consumes slot once and late prepare cannot revive it (6.107724ms)
+✔ abrupt process exit after cargo commit retains receipt and one economic effect (75.288539ms)
+✔ storage failure inside commit rolls back assets, events and receipt together (6.782954ms)
+✔ wrong cargo partition or planet fails without resetting persisted identity or receipts (6.953475ms)
+✔ accepted command dedup persists and actor lookup is isolated (8.127155ms)
+✔ COMMIT is durable PENDING until matching cargo ACK, including reopen (12.021725ms)
+✔ allocation-only abort consumes economic sequence and requires rollback stub before retry (5.045026ms)
+✔ no-economy transaction requires explicit null and no cargo outbox (4.391879ms)
+✔ prepared ABORT retains semantic hash and immutable decision (4.369827ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 344.415903

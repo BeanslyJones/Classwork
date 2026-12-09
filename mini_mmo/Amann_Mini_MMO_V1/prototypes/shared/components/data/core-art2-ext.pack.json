@@ -1,0 +1,39 @@
+{
+ "id": "core-art-ext",
+ "version": "0.1",
+ "notes": "Ids whose art is in assets/components/ext (written by tools/build-component-art-ext.py). Replaces the earlier list, so it must name every ext id.",
+ "art": {
+  "extIds": [
+   "hangar-small",
+   "hangar-medium",
+   "hangar-large",
+   "hangar-miner-small",
+   "hangar-miner-medium",
+   "hangar-miner-large",
+   "repair-bay",
+   "recharge-bay",
+   "crystal-converter",
+   "crystal-separator",
+   "heavy-drive",
+   "twin-nozzle",
+   "ring-drive",
+   "side-pod",
+   "afterburner-stack",
+   "bank-module",
+   "air-brake",
+   "loop-module",
+   "strafe-jets",
+   "flare-dispenser",
+   "heat-pipe",
+   "heat-pump",
+   "exterior-radiator",
+   "coolant-tank",
+   "vent-valve",
+   "flight-computer",
+   "cloning-station",
+   "plasma-capacitor",
+   "auto-rebooter",
+   "droid-bay"
+  ]
+ }
+}

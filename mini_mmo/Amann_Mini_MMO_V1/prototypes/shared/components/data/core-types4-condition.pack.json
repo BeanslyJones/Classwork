@@ -1,0 +1,138 @@
+{
+ "id": "core-condition",
+ "version": "0.1",
+ "notes": "Condition rules (placeholders). Condition is a percentage on every part. behaviour: degrade = performance follows condition, none = never switches off. heat.onOverheat: offline-auto restarts when cool, offline-manual needs a restart order, damage costs condition. repair.field: can a droid or crew repair it away from a dock; material crystal-matched means the same crystal type as the part. Name sorts after core-types.",
+ "conditionRules": [
+  {
+   "id": "default",
+   "match": {},
+   "behaviour": "degrade",
+   "disableBelow": 25,
+   "breakBelow": 10,
+   "heat": {
+    "onOverheat": "offline-auto",
+    "restartBelowFraction": 0.8
+   },
+   "repair": {
+    "field": true,
+    "fieldMax": 90,
+    "material": "metal",
+    "costPerPercent": 1,
+    "dock": true
+   }
+  },
+  {
+   "id": "structure",
+   "match": {
+    "category": "Structure"
+   },
+   "behaviour": "none",
+   "disableBelow": 0,
+   "breakBelow": 0,
+   "repair": {
+    "material": "metal",
+    "costPerPercent": 0.6
+   }
+  },
+  {
+   "id": "weapons",
+   "match": {
+    "category": "Weapons"
+   },
+   "disableBelow": 20,
+   "breakBelow": 8
+  },
+  {
+   "id": "power",
+   "match": {
+    "category": "Power"
+   },
+   "disableBelow": 30,
+   "breakBelow": 12,
+   "heat": {
+    "onOverheat": "offline-auto",
+    "restartBelowFraction": 0.6
+   }
+  },
+  {
+   "id": "propulsion",
+   "match": {
+    "category": "Propulsion"
+   },
+   "disableBelow": 15
+  },
+  {
+   "id": "sensors",
+   "match": {
+    "category": "Sensors"
+   },
+   "disableBelow": 40,
+   "breakBelow": 20,
+   "repair": {
+    "material": "metal",
+    "costPerPercent": 1.5
+   }
+  },
+  {
+   "id": "computers",
+   "match": {
+    "tag": "computer"
+   },
+   "disableBelow": 35,
+   "breakBelow": 15,
+   "heat": {
+    "onOverheat": "offline-auto",
+    "restartBelowFraction": 0.7,
+    "autoRebootable": true
+   }
+  },
+  {
+   "id": "cold-sensitive",
+   "match": {
+    "tag": "cold-sensitive"
+   },
+   "breakBelow": 20,
+   "heat": {
+    "onOverheat": "offline-auto",
+    "restartBelowFraction": 0.7,
+    "autoRebootable": true
+   }
+  },
+  {
+   "id": "cloning",
+   "match": {
+    "id": "cloning-station"
+   },
+   "disableBelow": 50,
+   "breakBelow": 30,
+   "heat": {
+    "onOverheat": "offline-manual",
+    "restartBelowFraction": 0.6,
+    "autoRebootable": true
+   }
+  },
+  {
+   "id": "radiation-core",
+   "match": {
+    "id": "radiation-core"
+   },
+   "breakBelow": 25,
+   "repair": {
+    "field": false,
+    "material": "crystal-matched",
+    "costPerPercent": 4,
+    "dock": true
+   }
+  },
+  {
+   "id": "plasma",
+   "match": {
+    "id": "plasma-capacitor"
+   },
+   "heat": {
+    "onOverheat": "damage",
+    "restartBelowFraction": 0.8
+   }
+  }
+ ]
+}

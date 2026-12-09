@@ -1,0 +1,4829 @@
+{
+ "id": "core-types",
+ "version": "0.1",
+ "notes": "Starter types for every art asset. Footprints, stats and tags are a rough first pass at the smallest size class; larger classes scale by the size scale.",
+ "types": [
+  {
+   "id": "keel-core",
+   "name": "Keel core",
+   "category": "Structure",
+   "art": "keel-core",
+   "tags": [
+    "structure"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 40,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "soak": {
+     "value": 20,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "hull-section",
+   "name": "Hull section",
+   "category": "Structure",
+   "art": "hull-section",
+   "tags": [
+    "structure"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 40,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "soak": {
+     "value": 20,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "structural-beam",
+   "name": "Structural beam",
+   "category": "Structure",
+   "art": "structural-beam",
+   "tags": [
+    "structure"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 3,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 40,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "soak": {
+     "value": 20,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "armor-plate",
+   "name": "Armor plate",
+   "category": "Structure",
+   "art": "armor-plate",
+   "tags": [
+    "armor",
+    "structure"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 40,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "soak": {
+     "value": 20,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "nose-wedge",
+   "name": "Nose wedge",
+   "category": "Structure",
+   "art": "nose-wedge",
+   "tags": [
+    "structure"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "stats": {
+    "hp": {
+     "value": 40,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "soak": {
+     "value": 20,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "wing-slab",
+   "name": "Wing slab",
+   "category": "Structure",
+   "art": "wing-slab",
+   "tags": [
+    "structure"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 40,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "soak": {
+     "value": 20,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "offset-strut",
+   "name": "Offset strut",
+   "category": "Structure",
+   "art": "offset-strut",
+   "tags": [
+    "structure"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 40,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "soak": {
+     "value": 20,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "bulkhead",
+   "name": "Bulkhead",
+   "category": "Structure",
+   "art": "bulkhead",
+   "tags": [
+    "structure"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 40,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "soak": {
+     "value": 20,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "reinforced-hull",
+   "name": "Reinforced hull",
+   "category": "Structure",
+   "art": "reinforced-hull",
+   "tags": [
+    "armor",
+    "structure"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 40,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "soak": {
+     "value": 20,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "modular-expansion",
+   "name": "Modular expansion",
+   "category": "Structure",
+   "art": "modular-expansion",
+   "tags": [
+    "structure"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 40,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "soak": {
+     "value": 20,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "reactor",
+   "name": "Reactor",
+   "category": "Power",
+   "art": "reactor",
+   "tags": [
+    "critical",
+    "heat-source"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": 6,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "radiation-core",
+   "name": "Radiation core",
+   "category": "Power",
+   "art": "radiation-core",
+   "tags": [
+    "critical"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": 6,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "power-cell",
+   "name": "Power cell",
+   "category": "Power",
+   "art": "power-cell",
+   "tags": [
+    "critical"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": 6,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "battery",
+   "name": "Battery",
+   "category": "Power",
+   "art": "battery",
+   "tags": [
+    "critical"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": 6,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "capacitor",
+   "name": "Capacitor",
+   "category": "Power",
+   "art": "capacitor",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": 6,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "power-conduit",
+   "name": "Power conduit",
+   "category": "Power",
+   "art": "power-conduit",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": 6,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "fuel-tank",
+   "name": "Fuel tank",
+   "category": "Power",
+   "art": "fuel-tank",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": 6,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "flux-stabilizer",
+   "name": "Flux stabilizer",
+   "category": "Power",
+   "art": "flux-stabilizer",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": 6,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "recharge-emitter",
+   "name": "Recharge emitter",
+   "category": "Power",
+   "art": "recharge-emitter",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": 6,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "energy-allocation-module",
+   "name": "Energy allocation module",
+   "category": "Power",
+   "art": "energy-allocation-module",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": 6,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "drive-engine",
+   "name": "Drive engine",
+   "category": "Propulsion",
+   "art": "drive-engine",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 30,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 10,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "vector-thruster",
+   "name": "Vector thruster",
+   "category": "Propulsion",
+   "art": "vector-thruster",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 30,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 10,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "cruise-drive",
+   "name": "Cruise drive",
+   "category": "Propulsion",
+   "art": "cruise-drive",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 30,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 10,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "sealed-drive",
+   "name": "Sealed drive",
+   "category": "Propulsion",
+   "art": "sealed-drive",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 30,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 10,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "sprint-drive",
+   "name": "Sprint drive",
+   "category": "Propulsion",
+   "art": "sprint-drive",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 30,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 10,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "boost-module",
+   "name": "Boost module",
+   "category": "Propulsion",
+   "art": "boost-module",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 30,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 10,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "dodge-module",
+   "name": "Dodge module",
+   "category": "Propulsion",
+   "art": "dodge-module",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 30,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 10,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "barrel-roll-module",
+   "name": "Barrel roll module",
+   "category": "Propulsion",
+   "art": "barrel-roll-module",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 30,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 10,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "descent-thruster",
+   "name": "Descent thruster",
+   "category": "Propulsion",
+   "art": "descent-thruster",
+   "tags": [
+    "engine",
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 30,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "thrust": {
+     "value": 10,
+     "per": "area"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 4,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "mass-driver",
+   "name": "Mass driver",
+   "category": "Weapons",
+   "art": "mass-driver",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "rail-cannon",
+   "name": "Rail cannon",
+   "category": "Weapons",
+   "art": "rail-cannon",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 3,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "ion-scattergun",
+   "name": "Ion scattergun",
+   "category": "Weapons",
+   "art": "ion-scattergun",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "cross-seam-lance",
+   "name": "Cross seam lance",
+   "category": "Weapons",
+   "art": "cross-seam-lance",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 3,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "fixed-gun",
+   "name": "Fixed gun",
+   "category": "Weapons",
+   "art": "fixed-gun",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "turret-mount",
+   "name": "Turret mount",
+   "category": "Weapons",
+   "art": "turret-mount",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "missile-launcher",
+   "name": "Missile launcher",
+   "category": "Weapons",
+   "art": "missile-launcher",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "rocket-launcher",
+   "name": "Rocket launcher",
+   "category": "Weapons",
+   "art": "rocket-launcher",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "torpedo-launcher",
+   "name": "Torpedo launcher",
+   "category": "Weapons",
+   "art": "torpedo-launcher",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 3,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "mine-layer",
+   "name": "Mine layer",
+   "category": "Weapons",
+   "art": "mine-layer",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "artillery",
+   "name": "Artillery",
+   "category": "Weapons",
+   "art": "artillery",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "anti-air-battery",
+   "name": "Anti-air battery",
+   "category": "Weapons",
+   "art": "anti-air-battery",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "bomb-launcher",
+   "name": "Bomb launcher",
+   "category": "Weapons",
+   "art": "bomb-launcher",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "capital-beam",
+   "name": "Capital beam",
+   "category": "Weapons",
+   "art": "capital-beam",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 4,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "capital-missile-system",
+   "name": "Capital missile system",
+   "category": "Weapons",
+   "art": "capital-missile-system",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 4,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "interior-security-turret",
+   "name": "Interior security turret",
+   "category": "Weapons",
+   "art": "interior-security-turret",
+   "tags": [
+    "heat-source",
+    "power-consumer",
+    "weapon"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 5,
+     "per": "area"
+    },
+    "damage": {
+     "value": 10,
+     "per": "flat"
+    },
+    "fireRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "range": {
+     "value": 200,
+     "per": "linear"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    },
+    "heat": {
+     "value": 5,
+     "per": "flat"
+    },
+    "arc": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "radiator",
+   "name": "Radiator",
+   "category": "Thermal",
+   "art": "radiator",
+   "tags": [
+    "cooling"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "cooling": {
+     "value": 5,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "heat-sink",
+   "name": "Heat sink",
+   "category": "Thermal",
+   "art": "heat-sink",
+   "tags": [
+    "cooling"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "cooling": {
+     "value": 5,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "coolant-network",
+   "name": "Coolant network",
+   "category": "Thermal",
+   "art": "coolant-network",
+   "tags": [
+    "cooling"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "cooling": {
+     "value": 5,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "thermal-protection",
+   "name": "Thermal protection",
+   "category": "Thermal",
+   "art": "thermal-protection",
+   "tags": [
+    "cooling"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "cooling": {
+     "value": 5,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "crystal-cutter",
+   "name": "Crystal cutter",
+   "category": "Mining",
+   "art": "crystal-cutter",
+   "tags": [
+    "mining",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "yield": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "precision-beam",
+   "name": "Precision beam",
+   "category": "Mining",
+   "art": "precision-beam",
+   "tags": [
+    "mining",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "yield": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "thermal-shear",
+   "name": "Thermal shear",
+   "category": "Mining",
+   "art": "thermal-shear",
+   "tags": [
+    "mining",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "yield": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "resonance-wedge",
+   "name": "Resonance wedge",
+   "category": "Mining",
+   "art": "resonance-wedge",
+   "tags": [
+    "mining",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "yield": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "heavy-grab-clamp",
+   "name": "Heavy grab clamp",
+   "category": "Mining",
+   "art": "heavy-grab-clamp",
+   "tags": [
+    "mining",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "yield": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "fragment-scoop",
+   "name": "Fragment scoop",
+   "category": "Mining",
+   "art": "fragment-scoop",
+   "tags": [
+    "mining",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "yield": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "mining-drone-bay",
+   "name": "Mining drone bay",
+   "category": "Mining",
+   "art": "mining-drone-bay",
+   "tags": [
+    "mining",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "yield": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "salvage-winch",
+   "name": "Salvage winch",
+   "category": "Mining",
+   "art": "salvage-winch",
+   "tags": [
+    "mining",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "yield": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "cargo-transfer-module",
+   "name": "Cargo transfer module",
+   "category": "Mining",
+   "art": "cargo-transfer-module",
+   "tags": [
+    "mining",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "yield": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    },
+    "heat": {
+     "value": 2,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "survey-scanner",
+   "name": "Survey scanner",
+   "category": "Sensors",
+   "art": "survey-scanner",
+   "tags": [
+    "power-consumer",
+    "sensor"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "range": {
+     "value": 300,
+     "per": "linear"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "core-tomograph",
+   "name": "Core tomograph",
+   "category": "Sensors",
+   "art": "core-tomograph",
+   "tags": [
+    "power-consumer",
+    "sensor"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "range": {
+     "value": 300,
+     "per": "linear"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "seam-interferometer",
+   "name": "Seam interferometer",
+   "category": "Sensors",
+   "art": "seam-interferometer",
+   "tags": [
+    "power-consumer",
+    "sensor"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "range": {
+     "value": 300,
+     "per": "linear"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "mineral-scanner",
+   "name": "Mineral scanner",
+   "category": "Sensors",
+   "art": "mineral-scanner",
+   "tags": [
+    "power-consumer",
+    "sensor"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "range": {
+     "value": 300,
+     "per": "linear"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "wreck-scanner",
+   "name": "Wreck scanner",
+   "category": "Sensors",
+   "art": "wreck-scanner",
+   "tags": [
+    "power-consumer",
+    "sensor"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "range": {
+     "value": 300,
+     "per": "linear"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "component-condition-scanner",
+   "name": "Component condition scanner",
+   "category": "Sensors",
+   "art": "component-condition-scanner",
+   "tags": [
+    "power-consumer",
+    "sensor"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "range": {
+     "value": 300,
+     "per": "linear"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "radar",
+   "name": "Radar",
+   "category": "Sensors",
+   "art": "radar",
+   "tags": [
+    "power-consumer",
+    "sensor"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "range": {
+     "value": 300,
+     "per": "linear"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "iff-module",
+   "name": "IFF module",
+   "category": "Sensors",
+   "art": "iff-module",
+   "tags": [
+    "power-consumer",
+    "sensor"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "range": {
+     "value": 300,
+     "per": "linear"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "communications-relay",
+   "name": "Communications relay",
+   "category": "Sensors",
+   "art": "communications-relay",
+   "tags": [
+    "power-consumer",
+    "sensor"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "range": {
+     "value": 300,
+     "per": "linear"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "directional-sensor",
+   "name": "Directional sensor",
+   "category": "Sensors",
+   "art": "directional-sensor",
+   "tags": [
+    "power-consumer",
+    "sensor"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "range": {
+     "value": 300,
+     "per": "linear"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "sensor",
+   "name": "Sensor",
+   "category": "Sensors",
+   "art": "sensor",
+   "tags": [
+    "power-consumer",
+    "sensor"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 15,
+     "per": "area"
+    },
+    "mass": {
+     "value": 2,
+     "per": "area"
+    },
+    "range": {
+     "value": 300,
+     "per": "linear"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "cargo-pod",
+   "name": "Cargo pod",
+   "category": "Logistics",
+   "art": "cargo-pod",
+   "tags": [
+    "logistics"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 35,
+     "per": "area"
+    },
+    "mass": {
+     "value": 6,
+     "per": "area"
+    },
+    "capacity": {
+     "value": 60,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "cargo-bay",
+   "name": "Cargo bay",
+   "category": "Logistics",
+   "art": "cargo-bay",
+   "tags": [
+    "logistics"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 35,
+     "per": "area"
+    },
+    "mass": {
+     "value": 6,
+     "per": "area"
+    },
+    "capacity": {
+     "value": 60,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "cargo-extension",
+   "name": "Cargo extension",
+   "category": "Logistics",
+   "art": "cargo-extension",
+   "tags": [
+    "logistics"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 35,
+     "per": "area"
+    },
+    "mass": {
+     "value": 6,
+     "per": "area"
+    },
+    "capacity": {
+     "value": 60,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "radiation-vault",
+   "name": "Radiation vault",
+   "category": "Logistics",
+   "art": "radiation-vault",
+   "tags": [
+    "logistics"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 35,
+     "per": "area"
+    },
+    "mass": {
+     "value": 6,
+     "per": "area"
+    },
+    "capacity": {
+     "value": 60,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "four-craft-hangar",
+   "name": "Four craft hangar",
+   "category": "Logistics",
+   "art": "four-craft-hangar",
+   "tags": [
+    "logistics"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 4,
+    "h": 3
+   },
+   "stats": {
+    "hp": {
+     "value": 35,
+     "per": "area"
+    },
+    "mass": {
+     "value": 6,
+     "per": "area"
+    },
+    "capacity": {
+     "value": 60,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "large-hangar",
+   "name": "Large hangar",
+   "category": "Logistics",
+   "art": "large-hangar",
+   "tags": [
+    "logistics"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 4,
+    "h": 3
+   },
+   "stats": {
+    "hp": {
+     "value": 35,
+     "per": "area"
+    },
+    "mass": {
+     "value": 6,
+     "per": "area"
+    },
+    "capacity": {
+     "value": 60,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "docking-collar",
+   "name": "Docking collar",
+   "category": "Logistics",
+   "art": "docking-collar",
+   "tags": [
+    "logistics"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 35,
+     "per": "area"
+    },
+    "mass": {
+     "value": 6,
+     "per": "area"
+    },
+    "capacity": {
+     "value": 60,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "manufacturing-system",
+   "name": "Manufacturing system",
+   "category": "Logistics",
+   "art": "manufacturing-system",
+   "tags": [
+    "logistics"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "stats": {
+    "hp": {
+     "value": 35,
+     "per": "area"
+    },
+    "mass": {
+     "value": 6,
+     "per": "area"
+    },
+    "capacity": {
+     "value": 60,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "repair-facility",
+   "name": "Repair facility",
+   "category": "Logistics",
+   "art": "repair-facility",
+   "tags": [
+    "logistics"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 35,
+     "per": "area"
+    },
+    "mass": {
+     "value": 6,
+     "per": "area"
+    },
+    "capacity": {
+     "value": 60,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "pilot-cockpit",
+   "name": "Pilot cockpit",
+   "category": "Crew",
+   "art": "pilot-cockpit",
+   "tags": [
+    "crew-hub"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "crewCapacity": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "command-station",
+   "name": "Command station",
+   "category": "Crew",
+   "art": "command-station",
+   "tags": [
+    "crew-hub"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "crewCapacity": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "gunner-station",
+   "name": "Gunner station",
+   "category": "Crew",
+   "art": "gunner-station",
+   "tags": [
+    "crew-hub"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "crewCapacity": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "engineering-station",
+   "name": "Engineering station",
+   "category": "Crew",
+   "art": "engineering-station",
+   "tags": [
+    "crew-hub"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "crewCapacity": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "crew-accommodations",
+   "name": "Crew accommodations",
+   "category": "Crew",
+   "art": "crew-accommodations",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "crewCapacity": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "life-support",
+   "name": "Life support",
+   "category": "Crew",
+   "art": "life-support",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "crewCapacity": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "medical-bay",
+   "name": "Medical bay",
+   "category": "Crew",
+   "art": "medical-bay",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "crewCapacity": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "internal-security-system",
+   "name": "Internal security system",
+   "category": "Crew",
+   "art": "internal-security-system",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 20,
+     "per": "area"
+    },
+    "mass": {
+     "value": 3,
+     "per": "area"
+    },
+    "crewCapacity": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "field-projector",
+   "name": "Field projector",
+   "category": "Support",
+   "art": "field-projector",
+   "tags": [
+    "critical"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "shield-generator",
+   "name": "Shield generator",
+   "category": "Support",
+   "art": "shield-generator",
+   "tags": [
+    "critical"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "power": {
+     "value": -3,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "crystal",
+   "name": "Crystal",
+   "category": "Materials",
+   "art": "crystal",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "mass": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "encased-component",
+   "name": "Encased component",
+   "category": "Materials",
+   "art": "encased-component",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "mass": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "raw-material",
+   "name": "Raw material",
+   "category": "Materials",
+   "art": "raw-material",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "mass": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "wreckage-fragment",
+   "name": "Wreckage fragment",
+   "category": "Materials",
+   "art": "wreckage-fragment",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "mass": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "supply-crate",
+   "name": "Supply crate",
+   "category": "Materials",
+   "art": "supply-crate",
+   "tags": [],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "stats": {
+    "mass": {
+     "value": 1,
+     "per": "flat"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "repair-bay",
+   "name": "Repair bay",
+   "category": "Logistics",
+   "art": "repair-bay",
+   "tags": [
+    "logistics"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "repairRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "efficiency": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "recharge-bay",
+   "name": "Recharge bay",
+   "category": "Logistics",
+   "art": "recharge-bay",
+   "tags": [
+    "logistics",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "chargeRate": {
+     "value": 1,
+     "per": "flat"
+    },
+    "chargeSlots": {
+     "value": 2,
+     "per": "flat"
+    },
+    "efficiency": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -2,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "crystal-converter",
+   "name": "Crystal converter",
+   "category": "Power",
+   "art": "crystal-converter",
+   "tags": [
+    "heat-source",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "energyPerCrystal": {
+     "value": 10,
+     "per": "flat"
+    },
+    "throughput": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  },
+  {
+   "id": "crystal-separator",
+   "name": "Crystal separator",
+   "category": "Mining",
+   "art": "crystal-separator",
+   "tags": [
+    "mining",
+    "power-consumer"
+   ],
+   "size": {
+    "class": 0
+   },
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "stats": {
+    "hp": {
+     "value": 25,
+     "per": "area"
+    },
+    "mass": {
+     "value": 4,
+     "per": "area"
+    },
+    "throughput": {
+     "value": 1,
+     "per": "flat"
+    },
+    "power": {
+     "value": -1,
+     "per": "area"
+    }
+   },
+   "facing": true
+  }
+ ],
+ "structure": [
+  {
+   "id": "pipe-straight",
+   "name": "Pipe straight",
+   "category": "Pipes",
+   "art": "pipe-straight",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "pipe",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "pipe-elbow",
+   "name": "Pipe corner",
+   "category": "Pipes",
+   "art": "pipe-elbow",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "pipe",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "pipe-tee",
+   "name": "Pipe T junction",
+   "category": "Pipes",
+   "art": "pipe-tee",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "pipe",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "pipe",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "pipe-cross",
+   "name": "Pipe four-way intersection",
+   "category": "Pipes",
+   "art": "pipe-cross",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "pipe",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "pipe",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "S",
+     "system": "pipe",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "pipe-end",
+   "name": "Pipe end cap",
+   "category": "Pipes",
+   "art": "pipe-end",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "pipe-flow-straight",
+   "name": "Pipe directional straight",
+   "category": "Pipes",
+   "art": "pipe-flow-straight",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "in"
+    },
+    {
+     "edge": "E",
+     "system": "pipe",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "pipe-flow-elbow-left",
+   "name": "Pipe directional left elbow",
+   "category": "Pipes",
+   "art": "pipe-flow-elbow-left",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "in"
+    },
+    {
+     "edge": "N",
+     "system": "pipe",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "pipe-flow-elbow-right",
+   "name": "Pipe directional right elbow",
+   "category": "Pipes",
+   "art": "pipe-flow-elbow-right",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "in"
+    },
+    {
+     "edge": "S",
+     "system": "pipe",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "pipe-flow-split",
+   "name": "Pipe directional split",
+   "category": "Pipes",
+   "art": "pipe-flow-split",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "in"
+    },
+    {
+     "edge": "N",
+     "system": "pipe",
+     "direction": "out"
+    },
+    {
+     "edge": "E",
+     "system": "pipe",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "pipe-flow-merge",
+   "name": "Pipe directional merge",
+   "category": "Pipes",
+   "art": "pipe-flow-merge",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "out"
+    },
+    {
+     "edge": "N",
+     "system": "pipe",
+     "direction": "in"
+    },
+    {
+     "edge": "E",
+     "system": "pipe",
+     "direction": "in"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "corridor-straight",
+   "name": "Corridor straight",
+   "category": "Corridors",
+   "art": "corridor-straight",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 1.0
+  },
+  {
+   "id": "corridor-elbow",
+   "name": "Corridor corner",
+   "category": "Corridors",
+   "art": "corridor-elbow",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 1.0
+  },
+  {
+   "id": "corridor-tee",
+   "name": "Corridor T junction",
+   "category": "Corridors",
+   "art": "corridor-tee",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 1.0
+  },
+  {
+   "id": "corridor-cross",
+   "name": "Corridor four-way intersection",
+   "category": "Corridors",
+   "art": "corridor-cross",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "S",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 1.0
+  },
+  {
+   "id": "corridor-end",
+   "name": "Corridor end cap",
+   "category": "Corridors",
+   "art": "corridor-end",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 1.0
+  },
+  {
+   "id": "pipe-pump",
+   "name": "Pipe pump",
+   "category": "Pipes",
+   "art": "pipe-pump",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "in"
+    },
+    {
+     "edge": "E",
+     "system": "pipe",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "pipe-valve",
+   "name": "Pipe check valve",
+   "category": "Pipes",
+   "art": "pipe-valve",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "in"
+    },
+    {
+     "edge": "E",
+     "system": "pipe",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "pipe-filter",
+   "name": "Pipe filter",
+   "category": "Pipes",
+   "art": "pipe-filter",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "pipe",
+     "direction": "in"
+    },
+    {
+     "edge": "E",
+     "system": "pipe",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "conveyor-straight",
+   "name": "Conveyor straight",
+   "category": "Conveyors",
+   "art": "conveyor-straight",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "conveyor",
+     "direction": "in"
+    },
+    {
+     "edge": "E",
+     "system": "conveyor",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "conveyor-elbow-left",
+   "name": "Conveyor left turn",
+   "category": "Conveyors",
+   "art": "conveyor-elbow-left",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "conveyor",
+     "direction": "in"
+    },
+    {
+     "edge": "N",
+     "system": "conveyor",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "conveyor-elbow-right",
+   "name": "Conveyor right turn",
+   "category": "Conveyors",
+   "art": "conveyor-elbow-right",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "conveyor",
+     "direction": "in"
+    },
+    {
+     "edge": "S",
+     "system": "conveyor",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "conveyor-split",
+   "name": "Conveyor two-way splitter",
+   "category": "Conveyors",
+   "art": "conveyor-split",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "conveyor",
+     "direction": "in"
+    },
+    {
+     "edge": "N",
+     "system": "conveyor",
+     "direction": "out"
+    },
+    {
+     "edge": "E",
+     "system": "conveyor",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "conveyor-split-three",
+   "name": "Conveyor three-way splitter",
+   "category": "Conveyors",
+   "art": "conveyor-split-three",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "conveyor",
+     "direction": "in"
+    },
+    {
+     "edge": "N",
+     "system": "conveyor",
+     "direction": "out"
+    },
+    {
+     "edge": "E",
+     "system": "conveyor",
+     "direction": "out"
+    },
+    {
+     "edge": "S",
+     "system": "conveyor",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "conveyor-merge",
+   "name": "Conveyor two-way merger",
+   "category": "Conveyors",
+   "art": "conveyor-merge",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "conveyor",
+     "direction": "out"
+    },
+    {
+     "edge": "N",
+     "system": "conveyor",
+     "direction": "in"
+    },
+    {
+     "edge": "E",
+     "system": "conveyor",
+     "direction": "in"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "conveyor-merge-three",
+   "name": "Conveyor three-way merger",
+   "category": "Conveyors",
+   "art": "conveyor-merge-three",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "conveyor",
+     "direction": "out"
+    },
+    {
+     "edge": "N",
+     "system": "conveyor",
+     "direction": "in"
+    },
+    {
+     "edge": "E",
+     "system": "conveyor",
+     "direction": "in"
+    },
+    {
+     "edge": "S",
+     "system": "conveyor",
+     "direction": "in"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "conveyor-cross",
+   "name": "Conveyor isolated crossing",
+   "category": "Conveyors",
+   "art": "conveyor-cross",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "conveyor",
+     "direction": "in"
+    },
+    {
+     "edge": "N",
+     "system": "conveyor",
+     "direction": "out"
+    },
+    {
+     "edge": "E",
+     "system": "conveyor",
+     "direction": "out"
+    },
+    {
+     "edge": "S",
+     "system": "conveyor",
+     "direction": "in"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "conveyor-loader",
+   "name": "Conveyor loading intake",
+   "category": "Conveyors",
+   "art": "conveyor-loader",
+   "ports": [
+    {
+     "edge": "E",
+     "system": "conveyor",
+     "direction": "out"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "conveyor-unloader",
+   "name": "Conveyor unloading outlet",
+   "category": "Conveyors",
+   "art": "conveyor-unloader",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "conveyor",
+     "direction": "in"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "bulkhead-straight",
+   "name": "Bulkhead straight wall",
+   "category": "Bulkheads",
+   "art": "bulkhead-straight",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "bulkhead-elbow",
+   "name": "Bulkhead corner wall",
+   "category": "Bulkheads",
+   "art": "bulkhead-elbow",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "bulkhead-tee",
+   "name": "Bulkhead T wall junction",
+   "category": "Bulkheads",
+   "art": "bulkhead-tee",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "bulkhead-cross",
+   "name": "Bulkhead cross wall junction",
+   "category": "Bulkheads",
+   "art": "bulkhead-cross",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "S",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "bulkhead-end",
+   "name": "Bulkhead wall end",
+   "category": "Bulkheads",
+   "art": "bulkhead-end",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": false,
+   "clear": 0
+  },
+  {
+   "id": "bulkhead-door-open",
+   "name": "Bulkhead open personnel door",
+   "category": "Bulkheads",
+   "art": "bulkhead-door-open",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "S",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 1.0
+  },
+  {
+   "id": "bulkhead-door-closed",
+   "name": "Bulkhead closed personnel door",
+   "category": "Bulkheads",
+   "art": "bulkhead-door-closed",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "S",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 1.0,
+   "gate": "closed"
+  },
+  {
+   "id": "bulkhead-blast-door",
+   "name": "Bulkhead closed blast door",
+   "category": "Bulkheads",
+   "art": "bulkhead-blast-door",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "S",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 1.0,
+   "gate": "closed"
+  },
+  {
+   "id": "bulkhead-airlock",
+   "name": "Bulkhead closed airlock",
+   "category": "Bulkheads",
+   "art": "bulkhead-airlock",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "bulkhead-wall",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "N",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "S",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 1.0
+  },
+  {
+   "id": "corridor-wide-straight",
+   "name": "Corridor reinforced straight",
+   "category": "Corridors",
+   "art": "corridor-wide-straight",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 2.0
+  },
+  {
+   "id": "corridor-service",
+   "name": "Corridor service access",
+   "category": "Corridors",
+   "art": "corridor-service",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 0.5
+  },
+  {
+   "id": "cargo-hatch",
+   "name": "Cargo hatch",
+   "category": "Logistics",
+   "art": "cargo-hatch",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 1.6
+  },
+  {
+   "id": "eva-hatch",
+   "name": "EVA hatch",
+   "category": "Crew",
+   "art": "eva-hatch",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 0.8
+  },
+  {
+   "id": "maintenance-crawlspace",
+   "name": "Maintenance crawlspace",
+   "category": "Crew",
+   "art": "maintenance-crawlspace",
+   "ports": [
+    {
+     "edge": "W",
+     "system": "corridor",
+     "direction": "bidirectional"
+    },
+    {
+     "edge": "E",
+     "system": "corridor",
+     "direction": "bidirectional"
+    }
+   ],
+   "walkable": true,
+   "clear": 0.45
+  }
+ ],
+ "hangars": [
+  {
+   "id": "hangar-small",
+   "name": "Small hangar",
+   "art": "hangar-small",
+   "size": {
+    "class": 0
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "door": {
+    "width": 1
+   },
+   "docks": {
+    "class": 0,
+    "note": "small fighters (Rook class)"
+   }
+  },
+  {
+   "id": "hangar-medium",
+   "name": "Medium hangar",
+   "art": "hangar-medium",
+   "size": {
+    "class": 1
+   },
+   "area": {
+    "from": "hangar-small",
+    "multiplier": 1
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "door": {
+    "width": 1
+   },
+   "docks": {
+    "class": 1
+   }
+  },
+  {
+   "id": "hangar-large",
+   "name": "Large hangar",
+   "art": "hangar-large",
+   "size": {
+    "class": 2
+   },
+   "area": {
+    "from": "hangar-medium",
+    "multiplier": 1
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "door": {
+    "width": 1
+   },
+   "docks": {
+    "class": 2
+   }
+  },
+  {
+   "id": "hangar-miner-small",
+   "name": "Small miner hangar",
+   "art": "hangar-miner-small",
+   "size": {
+    "class": 0
+   },
+   "area": {
+    "from": "hangar-small",
+    "multiplier": 1.5
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "door": {
+    "width": 1
+   },
+   "docks": {
+    "class": 0,
+    "role": "miner"
+   }
+  },
+  {
+   "id": "hangar-miner-medium",
+   "name": "Medium miner hangar",
+   "art": "hangar-miner-medium",
+   "size": {
+    "class": 1
+   },
+   "area": {
+    "from": "hangar-medium",
+    "multiplier": 1.5
+   },
+   "footprint": [
+    [
+     1,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "door": {
+    "width": 1
+   },
+   "docks": {
+    "class": 1,
+    "role": "miner"
+   }
+  },
+  {
+   "id": "hangar-miner-large",
+   "name": "Large miner hangar",
+   "art": "hangar-miner-large",
+   "size": {
+    "class": 2
+   },
+   "area": {
+    "from": "hangar-large",
+    "multiplier": 1.5
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "door": {
+    "width": 1
+   },
+   "docks": {
+    "class": 2,
+    "role": "miner"
+   }
+  }
+ ],
+ "hulls": [
+  {
+   "id": "hull-light",
+   "name": "Light hull",
+   "size": {
+    "class": 0
+   },
+   "grid": {
+    "w": 8,
+    "h": 5,
+    "front": "E"
+   },
+   "note": "grid at its own size class; bigger classes scale the grid with the size scale"
+  }
+ ]
+}

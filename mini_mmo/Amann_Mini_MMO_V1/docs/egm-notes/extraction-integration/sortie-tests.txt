@@ -1,0 +1,13 @@
+✔ own docking requires proximity and ownership; returned ship stays aboard and dies with carrier (6.526879ms)
+✔ abort and closed window return to surface; arrival carries only aboard ships and survives checkpoint (14.825455ms)
+✔ real coordinator commits arrival once, retains overflow, sells once after lost receipt, and preserves surface ships (1335.287282ms)
+✔ fatal opposing-worker projectile on final ascent tick defeats arrival before any extraction effect (24.659612ms)
+✔ return docking is an atomic cargo custody change and replay does not duplicate cargo (1468.712767ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3006.8893

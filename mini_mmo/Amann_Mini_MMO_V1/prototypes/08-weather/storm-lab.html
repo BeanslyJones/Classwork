@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storm Lab</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0b0e14; color: #cdd6e4; font: 13px/1.4 system-ui, sans-serif; }
+  #wrap { display: flex; height: 100%; }
+  #stage { flex: 1; position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; max-width: 100%; max-height: 100%; aspect-ratio: 1; background: #05070b; }
+  #panel { width: 330px; background: #10141d; border-left: 1px solid #232a38; padding: 10px 12px; overflow-y: auto; box-sizing: border-box; }
+  h1 { font-size: 14px; margin: 0 0 2px; color: #9fd0ff; letter-spacing: 1px; }
+  h2 { font-size: 11px; margin: 14px 0 6px; color: #8fa3c8; letter-spacing: 1px; text-transform: uppercase; }
+  .hint { color: #6f7d96; font-size: 11px; margin: 0 0 8px; }
+  .tun { margin-bottom: 7px; }
+  .tun label { display: flex; justify-content: space-between; cursor: help; font-size: 12px; }
+  .tun .val { color: #9fd0ff; font-variant-numeric: tabular-nums; }
+  .tun input { width: 100%; }
+  .tun.reset label::after { content: ' (reset)'; color: #6f7d96; }
+  button { background: #1b2434; color: #cdd6e4; border: 1px solid #2e3a52; border-radius: 4px; padding: 4px 9px; cursor: pointer; font: inherit; }
+  button.on { background: #3a4a6a; border-color: #9fd0ff; color: #fff; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  .bar { height: 8px; background: #1b2434; border-radius: 4px; overflow: hidden; margin: 2px 0 5px; }
+  .bar i { display: block; height: 100%; }
+  .pairs div { font-size: 12px; display: flex; justify-content: space-between; }
+  #hud { position: absolute; top: 8px; left: 10px; font-size: 12px; line-height: 1.5; text-shadow: 0 1px 3px #000; pointer-events: none; }
+  #legend { position: absolute; bottom: 8px; left: 10px; display: flex; gap: 12px; font-size: 12px; text-shadow: 0 1px 3px #000; pointer-events: none; }
+  #legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  textarea { width: 100%; height: 90px; background: #0b0e14; color: #cdd6e4; border: 1px solid #2e3a52; font: 11px monospace; box-sizing: border-box; }
+  #feed { font-size: 11px; color: #9fb0c8; max-height: 120px; overflow-y: auto; }
+  @media (max-width: 760px) { #wrap { flex-direction: column; } #panel { width: 100%; border-left: 0; border-top: 1px solid #232a38; height: 50%; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="cv" width="720" height="720"></canvas>
+    <div id="hud"></div>
+    <div id="legend"></div>
+  </div>
+  <div id="panel">
+    <h1>STORM LAB</h1>
+    <p class="hint">Every number that shapes the sky and the crystal storms. Hover a label for what it does. Sky settings marked (reset) apply when you press Reset. Copy the settings out when you like a result.</p>
+    <div class="row">
+      <button id="play">Pause</button>
+      <button id="reset">Reset</button>
+      <label>Seed <input id="seed" type="number" value="42" style="width:80px"></label>
+    </div>
+    <div class="row" id="speeds"></div>
+    <div class="row">
+      <label><input type="checkbox" id="showSeams" checked> Seams</label>
+      <label><input type="checkbox" id="showVort" checked> Vortices</label>
+      <label><input type="checkbox" id="showDrops" checked> Crystals</label>
+    </div>
+    <div class="row">
+      <button id="viewFlat" class="on">Flat map</button><button id="viewGlobe">Globe</button>
+      <label title="Turns the camera around the globe (degrees per second). View only. Leave at 0 to watch the weather turn with the planet's rotation.">Camera <input id="globeTurn" type="range" min="-60" max="60" step="1" value="0" style="width:80px"></label>
+      <label title="Tilt of the globe toward you (degrees). View only.">Tilt <input id="globeTilt" type="range" min="0" max="60" step="1" value="20" style="width:60px"></label>
+    </div>
+    <h2>Storm charge by seam</h2>
+    <div class="pairs" id="pairs"></div>
+    <h2>Crystals dropped</h2>
+    <div class="pairs" id="drops"></div>
+    <div id="feed"></div>
+    <h2>Storms</h2>
+    <div id="stormT"></div>
+    <h2>Stir</h2>
+    <div id="stirT"></div>
+    <h2>Sky</h2>
+    <div id="skyT"></div>
+    <h2>Settings</h2>
+    <div class="row"><button id="copy">Copy settings</button><button id="apply">Apply from box</button><button id="defaults">Defaults</button></div>
+    <textarea id="json" spellcheck="false"></textarea>
+  </div>
+</div>
+<script src="../shared/wx/rng.js"></script>
+<script src="../shared/wx/field.js"></script>
+<script src="../shared/wx/global.js"></script>
+<script src="../shared/wx/storms.js"></script>
+<script>
+(function () {
+  'use strict';
+  const G = Wx.global, ST = Wx.storms, GASES = G.GASES;
+  const COL = { cinder: '#ff6a3d', bloom: '#7be06b', brine: '#3fa9ff', halo: '#e6d36a' };
+  const RGB = GASES.map(g => { const h = COL[g]; return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; });
+  const STIR = ['rotation', 'differential', 'bands', 'rotationGrip', 'coriolis', 'spin', 'vortexCount', 'vortexStrength', 'vortexRadius', 'vortexDrift', 'gust', 'gustPeriod'];
+  const RESET = ['worldSize', 'parcelsPerGas', 'tickRate'];
+  const KEY = 'amann.stormlab.v3';
+  const LAB_START = { sky: { rotation: -25, differential: 0.6, bands: 2, vortexCount: 4, coriolis: 0.05 }, storm: { relative: 1 } };
+  let skyO = { ...LAB_START.sky }, stormO = { ...LAB_START.storm };
+  // Remembered settings for this browser only (convenience; the copy box is the real way to keep them).
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { skyO = s.sky || {}; stormO = s.storm || {}; } } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ sky: skyO, storm: stormO })); } catch (e) {} };
+
+  let globe = false, sky, storms, running = true, speed = 4, drops = [], flashes = [], seamCache = [], seamAt = -1e9;
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), W = cv.width;
+  const RES = 90, img = ctx.createImageData(RES, RES), off = document.createElement('canvas'); off.width = off.height = RES;
+  const offc = off.getContext('2d');
+
+  function start() {
+    const seed = Number(document.getElementById('seed').value) >>> 0;
+    sky = new G.Sim(seed, skyO); storms = new ST.Storms(sky, stormO); drops = []; flashes = []; seamAt = -1e9;
+    document.getElementById('feed').innerHTML = '';
+  }
+
+  // ---- handles ----
+  const fmt = v => Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 1000) / 1000;
+  function slider(host, name, def, cur, onchange, reset) {
+    const step = (def.max - def.min) <= 2 ? 0.01 : (def.max - def.min) <= 20 ? 0.05 : 1;
+    const d = document.createElement('div'); d.className = 'tun' + (reset ? ' reset' : '');
+    d.innerHTML = `<label title="${def.tooltip.replace(/"/g, '&quot;')}">${name}<span class="val">${fmt(cur)}</span></label><input type="range" min="${def.min}" max="${def.max}" step="${step}" value="${cur}">`;
+    const inp = d.querySelector('input'), val = d.querySelector('.val');
+    inp.oninput = () => { const v = Number(inp.value); val.textContent = fmt(v); onchange(v); save(); };
+    host.appendChild(d);
+  }
+  function buildHandles() {
+    for (const id of ['stormT', 'stirT', 'skyT']) document.getElementById(id).innerHTML = '';
+    for (const [k, def] of Object.entries(ST.TUNABLES))
+      slider(document.getElementById('stormT'), k, def, stormO[k] ?? def.value, v => { stormO[k] = v; storms.T[k] = v; });
+    for (const [k, def] of Object.entries(G.TUNABLES)) {
+      const host = document.getElementById(STIR.includes(k) ? 'stirT' : 'skyT'), reset = RESET.includes(k);
+      slider(host, k, def, skyO[k] ?? def.value, v => { skyO[k] = v; if (!reset) { sky.T[k] = v; if (k === 'tickRate') sky.dt = 1 / v; } }, reset);
+    }
+    document.getElementById('json').value = JSON.stringify({ seed: Number(document.getElementById('seed').value), sky: skyO, storm: stormO }, null, 1);
+  }
+  document.getElementById('copy').onclick = () => {
+    const txt = JSON.stringify({ seed: Number(document.getElementById('seed').value), sky: skyO, storm: stormO }, null, 1);
+    document.getElementById('json').value = txt; try { navigator.clipboard.writeText(txt); } catch (e) {}
+  };
+  document.getElementById('apply').onclick = () => {
+    try { const s = JSON.parse(document.getElementById('json').value); skyO = s.sky || {}; stormO = s.storm || {}; if (s.seed !== undefined) document.getElementById('seed').value = s.seed; save(); start(); buildHandles(); }
+    catch (e) { alert('Could not read the settings: ' + e.message); }
+  };
+  document.getElementById('defaults').onclick = () => { skyO = { ...LAB_START.sky }; stormO = { ...LAB_START.storm }; save(); start(); buildHandles(); };
+  document.getElementById('reset').onclick = () => { start(); buildHandles(); };
+  document.getElementById('play').onclick = e => { running = !running; e.target.textContent = running ? 'Pause' : 'Play'; };
+  const speeds = document.getElementById('speeds');
+  for (const s of [1, 4, 16, 64]) { const b = document.createElement('button'); b.textContent = s + 'x'; b.onclick = () => { speed = s; [...speeds.children].forEach(c => c.classList.toggle('on', c === b)); }; if (s === speed) b.classList.add('on'); speeds.appendChild(b); }
+  const vf = document.getElementById('viewFlat'), vg = document.getElementById('viewGlobe');
+  vf.onclick = () => { globe = false; vf.classList.add('on'); vg.classList.remove('on'); };
+  vg.onclick = () => { globe = true; vg.classList.add('on'); vf.classList.remove('on'); };
+  document.getElementById('legend').innerHTML = GASES.map(g => `<span><i style="background:${COL[g]}"></i>${g}</span>`).join('');
+
+  // ---- simulation ----
+  function advance(n) {
+    for (let i = 0; i < n; i++) {
+      sky.step();
+      for (const ev of storms.step()) {
+        for (const d of ev.drops) drops.push({ ...d, born: sky.tick });
+        flashes.push({ ev, born: sky.tick });
+        const f = document.getElementById('feed');
+        f.insertAdjacentHTML('afterbegin', `<div>${(sky.tick * sky.dt / 60).toFixed(1)} min · <b>${ev.pair}</b> storm broke (charge ${ev.charge}) · ${ev.drops.length} crystals</div>`);
+        while (f.children.length > 40) f.lastChild.remove();
+      }
+    }
+    if (drops.length > 600) drops.splice(0, drops.length - 600);
+  }
+
+  // ---- drawing ----
+  // ---- globe projection (view only) ----
+  // The world wraps east-west (longitude) and spans pole to pole north-south (latitude). Orthographic view, tilted toward you.
+  const GR = 260, gOff = document.createElement('canvas'); gOff.width = gOff.height = GR; const gctx = gOff.getContext('2d'), gImg = gctx.createImageData(GR, GR);
+  let gTable = null, gTilt = -1;
+  const LATSPAN = Math.PI * 0.92;
+  function globeTable(tilt) {
+    const tab = new Float32Array(GR * GR * 3), ct = Math.cos(tilt), st = Math.sin(tilt);
+    for (let j = 0; j < GR; j++) for (let i = 0; i < GR; i++) {
+      const u = (i + 0.5) / GR * 2 - 1, v = (j + 0.5) / GR * 2 - 1, r2 = u * u + v * v, o = (j * GR + i) * 3;
+      if (r2 >= 1) { tab[o + 2] = -1; continue; }
+      const vx = u, vy = -v, vz = Math.sqrt(1 - r2), gy = vy * ct + vz * st, gz = -vy * st + vz * ct;
+      tab[o] = Math.asin(Math.max(-1, Math.min(1, gy))); tab[o + 1] = Math.atan2(vx, gz); tab[o + 2] = vz;
+    }
+    return tab;
+  }
+  const lon0 = () => sky.tick * sky.dt * Number(document.getElementById('globeTurn').value) * Math.PI / 180;
+  const tiltNow = () => Number(document.getElementById('globeTilt').value) * Math.PI / 180;
+  // world point -> screen point on the globe (null if on the far side)
+  function project(x, y) {
+    const S = sky.T.worldSize, lat = (0.5 - y / S) * LATSPAN, lon = x / S * 6.283 - lon0(), t = tiltNow();
+    const gx = Math.cos(lat) * Math.sin(lon), gy = Math.sin(lat), gz = Math.cos(lat) * Math.cos(lon);
+    const vy = gy * Math.cos(t) - gz * Math.sin(t), vz = gy * Math.sin(t) + gz * Math.cos(t);
+    if (vz <= 0.02) return null; const R = W * 0.46; return [W / 2 + gx * R, W / 2 - vy * R, vz];
+  }
+
+  // ---- drawing ----
+  function draw() {
+    const S = sky.T.worldSize, k = W / S;
+    const own = new Int8Array(RES * RES);
+    for (let y = 0; y < RES; y++) for (let x = 0; x < RES; x++) own[y * RES + x] = sky.gasAt((x + 0.5) * S / RES, (y + 0.5) * S / RES);
+    const seams = document.getElementById('showSeams').checked;
+    for (let y = 0; y < RES; y++) for (let x = 0; x < RES; x++) {
+      const g = own[y * RES + x], o = (y * RES + x) * 4, c = RGB[g]; let glow = 0;
+      if (seams) for (const nb of [own[y * RES + (x + 1) % RES], own[((y + 1) % RES) * RES + x]]) {
+        if (nb === g) continue; const lo = Math.min(g, nb), hi = Math.max(g, nb), pi = ST.PAIRS.findIndex(p => p.a === lo && p.b === hi);
+        const f = Math.min(1, storms.charge[pi] / storms.T.threshold); glow = Math.max(glow, 0.15 + 0.85 * f * f);
+      }
+      img.data[o] = c[0] * 0.38 + (255 - c[0] * 0.38) * glow; img.data[o + 1] = c[1] * 0.38 + (255 - c[1] * 0.38) * glow; img.data[o + 2] = c[2] * 0.38 + (255 - c[2] * 0.38) * glow; img.data[o + 3] = 255;
+    }
+    ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, W, W);
+    let where;
+    if (!globe) {
+      offc.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, W, W);
+      where = (x, y) => [x * k, y * k, 1];
+    } else {
+      const t = tiltNow(); if (!gTable || gTilt !== t) { gTable = globeTable(t); gTilt = t; }
+      const L0 = lon0(), d = gImg.data;
+      for (let q = 0, o = 0; q < GR * GR; q++, o += 4) {
+        const z = gTable[q * 3 + 2]; if (z < 0) { d[o + 3] = 0; continue; }
+        const lat = gTable[q * 3], lon = gTable[q * 3 + 1] + L0;
+        let tx = Math.floor(((lon / 6.283) % 1 + 1) % 1 * RES), ty = Math.floor((0.5 - lat / LATSPAN) * RES);
+        if (ty < 0 || ty >= RES) { d[o] = d[o + 1] = d[o + 2] = 30; d[o + 3] = 255; continue; } // polar caps outside the map
+        const s = (ty * RES + tx) * 4, sh = 0.35 + 0.65 * z;
+        d[o] = img.data[s] * sh; d[o + 1] = img.data[s + 1] * sh; d[o + 2] = img.data[s + 2] * sh; d[o + 3] = 255;
+      }
+      gctx.putImageData(gImg, 0, 0); const R = W * 0.46; ctx.imageSmoothingEnabled = true; ctx.drawImage(gOff, W / 2 - R, W / 2 - R, R * 2, R * 2);
+      ctx.strokeStyle = 'rgba(159,208,255,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W / 2, W / 2, R, 0, 6.283); ctx.stroke();
+      where = project;
+    }
+    // vortices
+    if (document.getElementById('showVort').checked) for (let v = 0; v < sky.T.vortexCount; v++) {
+      const c = sky.vortexAt(v), p = where(c.x, c.y); if (!p) continue; ctx.strokeStyle = c.dir > 0 ? '#c9b8ff' : '#ffb8e0'; ctx.lineWidth = 1.5;
+      if (!globe) { ctx.beginPath(); ctx.arc(p[0], p[1], sky.T.vortexRadius * k, 0, 6.283); ctx.globalAlpha = 0.25; ctx.stroke(); ctx.globalAlpha = 1; }
+      ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 6.283); ctx.stroke();
+      // arrow showing the way this storm spins (from the simulation), turning as time passes
+      const R = 16 * (0.6 + 0.4 * (c.power ?? 1)), a0 = (sky.tick * sky.dt * 2 * c.dir) % 6.283, a1 = a0 + 4.4 * c.dir;
+      ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p[0], p[1], R, a0, a1, c.dir < 0); ctx.stroke();
+      const hx = p[0] + Math.cos(a1) * R, hy = p[1] + Math.sin(a1) * R, ta = a1 + (c.dir > 0 ? 1.57 : -1.57);
+      ctx.beginPath(); ctx.moveTo(hx + Math.cos(ta) * 7, hy + Math.sin(ta) * 7); ctx.lineTo(hx + Math.cos(ta + 2.5) * 6, hy + Math.sin(ta + 2.5) * 6); ctx.lineTo(hx + Math.cos(ta - 2.5) * 6, hy + Math.sin(ta - 2.5) * 6); ctx.closePath(); ctx.fillStyle = ctx.strokeStyle; ctx.fill();
+    }
+    // storm flashes
+    flashes = flashes.filter(f => sky.tick - f.born < sky.T.tickRate * 3);
+    for (const f of flashes) {
+      const a = 1 - (sky.tick - f.born) / (sky.T.tickRate * 3);
+      for (const d of f.ev.drops) { const p = where(d.x, d.y); if (!p) continue; ctx.fillStyle = `rgba(255,255,255,${0.35 * a})`; ctx.beginPath(); ctx.arc(p[0], p[1], 18 * a + 4, 0, 6.283); ctx.fill(); }
+    }
+    // crystals
+    if (document.getElementById('showDrops').checked) for (const d of drops) {
+      const p = where(d.x, d.y); if (!p) continue; const s = globe ? 0.6 + 0.4 * p[2] : 1;
+      ctx.fillStyle = COL[d.colour]; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+      const x = p[0], y = p[1]; ctx.beginPath(); ctx.moveTo(x, y - 6 * s); ctx.lineTo(x + 4 * s, y); ctx.lineTo(x, y + 6 * s); ctx.lineTo(x - 4 * s, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    // panel readouts
+    const mins = Math.max(1e-9, sky.tick * sky.dt / 60);
+    document.getElementById('hud').innerHTML = `<span style="color:#9fd0ff">Build 25 · weather turns with the planet · Coriolis</span><br>Planet rotation ${sky.T.rotation === 0 ? 'off' : (sky.T.rotation < 0 ? '◀ right to left ' : '▶ left to right ') + Math.abs(sky.T.rotation)}<br>Coriolis ${sky.T.coriolis && sky.T.rotation ? 'on: north and south spin opposite ways' : 'off'}<br><b>${(sky.tick * sky.dt / 60).toFixed(1)} min</b> of sky · ${storms.breaks} storms · ${(storms.breaks / mins).toFixed(2)} per min · speed ${speed}x`;
+    document.getElementById('pairs').innerHTML = ST.PAIRS.map((p, i) => {
+      const f = Math.min(1, storms.charge[i] / storms.T.threshold), on = storms.enabled(i), cool = storms.cool[i];
+      return `<div><span>${ST.pairName(p)} <small style="color:#6f7d96">${p.kind}</small></span><span>${on ? (cool > 0 ? 'cooling ' + cool.toFixed(0) + 's' : Math.round(f * 100) + '%') : 'off'}</span></div>
+        <div class="bar"><i style="width:${f * 100}%;background:linear-gradient(90deg,${COL[GASES[p.a]]},${COL[GASES[p.b]]})"></i></div>`;
+    }).join('');
+    const total = storms.dropped.reduce((a, b) => a + b, 0) || 1;
+    document.getElementById('drops').innerHTML = GASES.map((g, i) => `<div><span style="color:${COL[g]}">${g}</span><span>${storms.dropped[i]} · ${(storms.dropped[i] / mins).toFixed(1)}/min · ${Math.round(storms.dropped[i] / total * 100)}%</span></div>`).join('');
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.25, (now - last) / 1000); last = now;
+    if (running) { frame.acc = (frame.acc || 0) + dt * sky.T.tickRate * speed; const n = Math.min(400, Math.floor(frame.acc)); frame.acc -= n; advance(n); }
+    draw(); requestAnimationFrame(frame);
+  }
+  start(); buildHandles(); requestAnimationFrame(frame);
+  window.stormLab = { get sky() { return sky; }, get storms() { return storms; }, advance };
+})();
+</script>
+</body>
+</html>

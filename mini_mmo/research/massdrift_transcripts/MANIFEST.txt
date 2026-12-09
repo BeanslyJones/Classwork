@@ -1,0 +1,6 @@
+MassDrift transcripts — original user-supplied text, unchanged.
+Pasted text (3).txt is byte-identical to Pasted text(20261123-000655).txt and omitted as duplicate.
+
+7133c82801d50f0a35ff4c21098ed45cf5367c1585c49a93388e79fe88de06a0  Pasted text(20261123-000205).txt
+58316379f96310d25dd434bc00b1f04bc0a8530db62de513507193a92b62cc78  Pasted text (2).txt
+e57bef898634863f067931d90b2df91d1addd5808a25089d6b3054792a951c0b  Pasted text(20261123-000655).txt

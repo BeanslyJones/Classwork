@@ -1,0 +1,42 @@
+{
+  "name": "amann-assault",
+  "private": true,
+  "description": "Amann Assault (formerly Radiant Warfront / Directional Front) prototypes and LAN server.",
+  "scripts": {
+    "start": "node prototypes/02-combat/server.js",
+    "weather": "node prototypes/02-combat/weather-service.js",
+    "gateway": "node prototypes/02-combat/gateway.js",
+    "sim-worker": "node prototypes/02-combat/sim-worker.js",
+    "test": "node prototypes/02-combat/test.js && node prototypes/02-combat/server.test.js && node prototypes/08-weather/test.js",
+    "benchmark-shards": "node prototypes/02-combat/shard-bench.js",
+    "play-shards": "node prototypes/02-combat/play-shard-conductor.js",
+    "test:visual": "node prototypes/02-combat/visual-pass-smoke.js",
+    "test:mission": "node prototypes/02-combat/orbital-mission.test.js",
+    "test:ui": "node prototypes/02-combat/settings-ui.test.js && node prototypes/02-combat/visual-pass-smoke.js",
+    "ops": "node ops/server.js",
+    "test:ops": "node ops/ops.test.js",
+    "test:fleet": "node prototypes/02-combat/modules/fleet-modules.test.js && node prototypes/02-combat/modules/fleet-equipment.test.js",
+    "test:equipment": "node prototypes/02-combat/modules/fleet-equipment.test.js",
+    "weather:geo": "node prototypes/02-combat/geographic-weather-service.js",
+    "test:weather:geo": "node --test prototypes/shared/wx/geo/geo.test.js prototypes/02-combat/fleet-lab-owner.test.js",
+    "test:weather:live": "node prototypes/02-combat/geographic-weather-live.test.js",
+    "bench:weather:geo": "node prototypes/02-combat/geographic-weather-live.test.js --benchmark",
+    "test:stationary": "node prototypes/02-combat/stationary-test.test.js",
+    "test:diagnostics:live": "node prototypes/02-combat/diagnostics-live.test.js",
+    "test:ops:bundled": "node ops/bundled-nats.test.js",
+    "persistent": "node prototypes/02-combat/persistent-server.js",
+    "inventory": "node prototypes/02-combat/inventory-service.js",
+    "test:inventory": "node --test prototypes/shared/inventory/*.test.js",
+    "test:orbit:r13": "node --test prototypes/shared/orbit-navigation.test.js prototypes/shared/inventory/orbit-r13.test.js prototypes/02-combat/persistent-orbit-http.test.js",
+    "preview:r13": "node prototypes/02-combat/persistent-server.js",
+    "test:map:r14": "node --test prototypes/shared/map-drop.test.js prototypes/shared/inventory/map-drop-r14.test.js prototypes/02-combat/persistent-map-drop-http.test.js",
+    "preview:r14": "node prototypes/02-combat/persistent-server.js",
+    "preview:r15": "node prototypes/02-combat/persistent-server.js",
+    "test:integrated:r15": "node --test prototypes/shared/integration/r15-integration.test.js prototypes/02-combat/r15-http-integration.test.js",
+    "test:all:r15": "node tools/run-r15-tests.js",
+    "test:components": "node --test prototypes/shared/components/components.test.js"
+  },
+  "optionalDependencies": {
+    "nats": "^2.28.0"
+  }
+}

@@ -1,0 +1,6 @@
+/* The server determines rarity; this stylesheet only presents it. */
+.aa-component-art { position:relative; display:inline-block; flex:none; width:var(--aa-size,64px); height:var(--aa-size,64px); aspect-ratio:1; isolation:isolate; vertical-align:middle; pointer-events:none; }
+.aa-component-art > span { position:absolute; inset:0; display:block; background-repeat:no-repeat; background-position:center; background-size:contain; }
+.aa-component-art > .aa-base { background-image:var(--aa-base); }
+.aa-component-art > .aa-tint { background-color:var(--aa-rarity,#aebbc9); mask:var(--aa-mask) center/contain no-repeat; -webkit-mask:var(--aa-mask) center/contain no-repeat; mask-mode:alpha; }
+.aa-component-art > .aa-detail { background-image:var(--aa-detail); }

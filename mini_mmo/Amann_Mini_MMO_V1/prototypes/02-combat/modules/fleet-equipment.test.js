@@ -1,0 +1,38 @@
+'use strict';
+const assert=require('node:assert/strict');
+const E=require('./fleet-equipment.js');
+const F=require('./fleet-blocks.js');
+const S=require('./fleet-salvage.js');
+const Z=Object.keys(E.ZONES);
+assert.deepEqual(Z,['A','B','C','D']);
+for(const z of Z){for(const g of Object.values(E.SCANNERS)){assert(E.efficiency(g,z)>0);}for(const g of Object.values(E.CUTTERS)){assert(E.efficiency(g,z)>0);}}
+assert.equal(E.scan('survey',{zoneId:'A',distance:700,size:'small'}).visible,false);
+assert.equal(E.scan('survey',{zoneId:'A',distance:700,size:'large'}).visible,true,'large silhouettes are visually recognizable');
+assert.equal(E.scan('core',{zoneId:'B',distance:85,size:'small',signature:.8}).identified,true);
+assert.equal(E.scan('core',{zoneId:'A',distance:85,size:'small',signature:.8}).identified,false,'scanner efficiency depends on zone');
+assert.equal(E.scan('core',{zoneId:'A',battery:0}).ok,false,'sensor has internal battery');
+assert.equal(E.scan('core',{zoneId:'A',energy:0}).ok,false,'scan draws ship energy');
+const seam=E.weaponImpact('seam',{launchZone:'A',targetZone:'B'});
+const other=E.weaponImpact('seam',{launchZone:'B',targetZone:'A'});
+assert(seam.damage>other.damage,'asymmetric zone pairing for weapon');
+assert.equal(seam.transition,'A>B','cross-seam A to B bonus');
+assert.equal(E.weaponImpact('seam',{launchZone:'A',targetZone:'A',pathZones:['A','B','A']}).crossingModifier,1,'round-trip crossings cannot farm bonuses');
+assert.equal(E.weaponImpact('seam',{launchZone:'A',targetZone:'B',pathZones:['A','B','A','B']}).crossingModifier,seam.crossingModifier,'repeated crossings do not stack');
+assert.equal(E.weaponImpact('kinetic',{launchZone:'A',targetZone:'B'}).crossingModifier,1);
+assert.equal(E.weaponImpact('ion',{launchZone:'B',targetZone:'C'}).transition,'B>C');
+assert.equal(E.weaponImpact('ion',{launchZone:'B',targetZone:'C',energy:0}).ok,false);
+assert.throws(()=>E.weaponImpact('seam',{launchZone:'A',targetZone:'B',pathZones:['B','A']}),/endpoints/);
+assert.throws(()=>E.weaponImpact('seam',{launchZone:'Z',targetZone:'B'}),/Unknown zone/);
+const hard=E.cutting('precision',{zoneId:'B',hardness:8,dt:1});assert.equal(hard.ok,false,'hardness gate');
+let progress=0,totalEnergy=0,complete=false;for(let i=0;i<25;i++){const r=E.cutting('resonant',{zoneId:'B',hardness:8,dt:.5,progress});assert(r.ok);progress=r.progress;totalEnergy+=r.cost;if(r.complete){complete=true;break;}}
+assert(complete,'hard deposits take repeated moving passes');assert(totalEnergy>0);
+const cutterAssembly=F.makeAssembly('cutter');assert(F.validate(cutterAssembly).ok);assert(cutterAssembly.nodes.some(n=>n.type==='scanner'));
+const run=new S.SalvageRun('cutter');run.configureEquipment({zoneId:'A',scannerId:'seam',cutterId:'resonant',engineId:'sealed',weaponId:'seam',hasScanner:true,hasCutter:true,hasDrone:true});
+assert.equal(run.scan({hasScanner:false}).ok,false,'scanner must be physically mounted');
+assert.equal(run.fireTest({hasWeapon:false,targetZone:'B'}).ok,false,'weapon requires a turret');
+const before=run.energy,scan=run.scan({hasScanner:true});assert(scan.ok);assert.equal(scan.identified,true);assert(run.energy<before);
+for(let i=0;i<650;i++)run.step(1/30);
+assert(run.cargo>0,'equipped cutter harvests hard crystal over time');assert(run.energy<before);
+const shotRun=new S.SalvageRun('cutter');shotRun.configureEquipment({zoneId:'A',weaponId:'seam',hasTurret:true});const hit=shotRun.fireTest({hasWeapon:true,targetZone:'B'});assert(hit.ok&&hit.damage>0);assert(shotRun.energy<100);
+assert.equal(F.MAX_STACK_LEVELS,3);
+console.log('Zone A–D equipment profiles, scanning, cutting, seam weapons, batteries, mounting: PASS');

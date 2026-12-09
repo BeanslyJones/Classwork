@@ -1,0 +1,77 @@
+{
+ "id": "core-hulls-square",
+ "version": "0.1",
+ "notes": "Square, uniform grid cells for the small strike craft. cell is hull units per cell and is the same on every hull. Change it and rerun tools/square-hull-grids.cjs. Larger hulls are not converted yet.",
+ "hulls": [
+  {
+   "id": "fighter",
+   "$merge": true,
+   "grid": {
+    "w": 11,
+    "h": 9,
+    "cell": 0.22,
+    "front": "E"
+   }
+  },
+  {
+   "id": "interceptor",
+   "$merge": true,
+   "grid": {
+    "w": 12,
+    "h": 7,
+    "cell": 0.22,
+    "front": "E"
+   }
+  },
+  {
+   "id": "heavy",
+   "$merge": true,
+   "grid": {
+    "w": 12,
+    "h": 7,
+    "cell": 0.22,
+    "front": "E"
+   }
+  },
+  {
+   "id": "bomber",
+   "$merge": true,
+   "grid": {
+    "w": 9,
+    "h": 10,
+    "cell": 0.22,
+    "front": "E"
+   }
+  },
+  {
+   "id": "aaa",
+   "$merge": true,
+   "grid": {
+    "w": 9,
+    "h": 9,
+    "cell": 0.22,
+    "front": "E"
+   }
+  },
+  {
+   "id": "torpedo",
+   "$merge": true,
+   "grid": {
+    "w": 10,
+    "h": 9,
+    "cell": 0.22,
+    "front": "E"
+   }
+  },
+  {
+   "id": "missileBoat",
+   "$merge": true,
+   "grid": {
+    "w": 10,
+    "h": 8,
+    "cell": 0.22,
+    "front": "E"
+   }
+  }
+ ]
+}

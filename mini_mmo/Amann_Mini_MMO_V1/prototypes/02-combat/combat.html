@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Amann Assault</title>
+<link rel="stylesheet" href="/command-menu.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0e14; color: #cdd6e4; font: 13px/1.4 system-ui, sans-serif; overflow: hidden;
+               touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+  #wrap { display: flex; height: 100%; position: relative; }
+  #stage { flex: 1; position: relative; background: #0b0e14; }
+  #wxGpu { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; z-index: 0; }
+  #cv { position: relative; z-index: 1; }
+  #shipGpu { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+  /* Shader layers: ships, one-call projectile FX, translucent atmospheric foreground. */
+  #worldGpu { position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none; }
+  #fxGpu { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+  #wxVeil { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+  #hud { z-index: 7; }
+  .gfxSwitch { display:flex;align-items:center;gap:8px;margin:8px 0;color:#cdd6e4;cursor:pointer; }
+  .gfxSwitch input { accent-color:#60bddd; }
+  #gasDepth { width:100%;accent-color:#60bddd; }
+  .gfxCaption { color:#869bb5;font-size:11px;margin-top:3px;line-height:1.4; }
+  #panel details { margin:10px 0;padding:7px 9px;border:1px solid #2e3a52;border-radius:8px;background:#141d2b; }
+  #panel details summary { cursor:pointer;color:#aec8e8;font-weight:650;letter-spacing:.025em; }
+  #panel details .hint { padding-top:8px;line-height:1.55; }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  #panelToggle { display: none; position: absolute; top: 10px; right: 10px; z-index: 10; font-size: 18px; padding: 6px 12px; }
+  #dodgeBtn { position: absolute; bottom: 22px; right: 22px; z-index: 8; font-size: 15px; font-weight: 700;
+              padding: 18px 22px; border-radius: 50px; background: #23304a; border: 1px solid #3a4a6a; color: #cdd6e4; }
+  #dodgeBtn:active { background: #3a4a6a; }
+  #launchBtn { position: absolute; bottom: 160px; right: 26px; z-index: 8; font-size: 13px; font-weight: 700; display: none;
+               padding: 14px 16px; border-radius: 40px; background: #3a1d1d; border: 1px solid #8a4a3a; color: #ffd9cc; touch-action: none; }
+  #launchBtn.show { display: block; }
+  #launchModeBtn { position: absolute; bottom: 218px; right: 26px; z-index: 8; font-size: 11px; font-weight: 700; display: none;
+      padding: 8px 10px; border-radius: 18px; background: #23344a; color: #d6ebff; border: 1px solid #49617c; }
+  #launchModeBtn.show { display: block; }
+  #launchBtn.held { background: #6a2a22; }
+  #launchBtn.cool { opacity: .45; }
+  #focusBtn { position: absolute; bottom: 96px; right: 30px; z-index: 8; font-size: 13px; font-weight: 700;
+              padding: 12px 14px; border-radius: 40px; background: #1d2638; border: 1px solid #3a4a6a; color: #cdd6e4; }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 50; background: #0b0e14; color: #cdd6e4;
+            flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }
+  #rotate .phone { width: 46px; height: 80px; border: 3px solid #8fa3c8; border-radius: 9px; animation: tilt 1.8s ease-in-out infinite; }
+  @keyframes tilt { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  @media (orientation: portrait) and (pointer: coarse) { body:not(.portrait-ok) #rotate { display: flex; } }
+  #speedBox { position: absolute; bottom: 22px; left: 16px; z-index: 8; background: rgba(16,20,29,.85);
+              border: 1px solid #2e3a52; border-radius: 10px; padding: 8px 12px; width: 200px; }
+  #speedBox label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px; }
+  #speedBox input { width: 100%; }
+  #speedBox .row { display: flex; gap: 6px; margin-top: 6px; }
+  #speedBox .row button { flex: 1; margin: 0; padding: 6px 0; }
+  #camBar { position: absolute; top: 10px; right: 10px; z-index: 8; display: flex; flex-wrap: wrap; gap: 4px; width: 214px;
+            background: rgba(16,20,29,.85); border: 1px solid #2e3a52; border-radius: 10px; padding: 5px; box-sizing: border-box; }
+  #camBar .btns { display: flex; gap: 4px; width: 100%; }
+  #camBar .btns button { flex: 1; }
+  #camZoom { width: 100%; padding: 2px 4px 0; font-size: 12px; }
+  #camZoom label { display: flex; justify-content: space-between; color: #8fa3c8; }
+  #camZoom input { width: 100%; }
+  #camBar button { margin: 0; padding: 7px 11px; font-weight: 600; }
+  #camBar button.on { background: #3a4a6a; border-color: #6c86b8; color: #fff; }
+  @media (max-width: 700px) { #camBar { top: 56px; right: 10px; } body.net #camBar { top: 96px; } }
+  .sect { margin: 14px 0 4px; color: #8fa3c8; }
+  @media (max-width: 700px), (max-height: 500px) {
+    #panelToggle { display: block; }
+    #panel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 9;
+             transform: translateX(100%); transition: transform .2s; box-shadow: -8px 0 24px rgba(0,0,0,.5); }
+    #panel.open { transform: none; }
+  }
+  #panel { width: 270px; background: #10141d; border-left: 1px solid #232a38; padding: 12px; overflow-y: auto; }
+  /* Modern persistent drop: settings drawer stays outside the battle area when closed. */
+  body.am-modern-drop #findBtn,body.am-modern-drop #missionShortcut {display:none!important;}
+  body.am-modern-drop #panelToggle {display:block;}
+  body.am-modern-drop #camBar {top:52px;}
+  body.am-modern-drop #panel {position:absolute;top:0;right:0;bottom:0;z-index:9;display:none;transform:none;max-width:calc(100vw - 60px);box-shadow:-8px 0 24px rgba(0,0,0,.5);}
+  body.am-modern-drop #panel.open {display:block;}
+  #panelClose {display:none;}
+  body.am-modern-drop #panelClose {display:block;position:sticky;top:0;z-index:2;margin:0 0 12px auto;padding:8px 12px;}
+  #panel h1 { font-size: 13px; margin: 0 0 4px; color: #8fa3c8; letter-spacing: 1px; }
+  #panel .hint { color: #5b6880; font-size: 11px; margin-bottom: 10px; }
+  .tun { margin-bottom: 8px; }
+  .tun label { display: flex; justify-content: space-between; cursor: help; }
+  .tun label span.val { color: #8fa3c8; }
+  .tun input { width: 100%; }
+  #hud { position: absolute; top: 10px; left: 10px; pointer-events: none; text-shadow: 0 1px 3px #000; }
+  #hud .big { font-size: 20px; font-weight: 600; }
+  button { background: #1b2434; color: #cdd6e4; border: 1px solid #2e3a52; border-radius: 4px; padding: 4px 10px; margin-right: 6px; cursor: pointer; }
+  button:hover { background: #253150; }
+  /* Phone held sideways: compact corners so both thumbs reach controls and the
+     middle stays clear for the fight. */
+  @media (max-height: 500px) {
+    #speedBox { width: 170px; padding: 6px 10px; bottom: 10px; left: max(10px, env(safe-area-inset-left)); }
+    #speedBox .row button { padding: 5px 0; }
+    #dodgeBtn { bottom: 14px; right: max(14px, env(safe-area-inset-right)); padding: 20px 24px; }
+    #focusBtn { bottom: 88px; right: max(20px, env(safe-area-inset-right)); }
+    #camBar { top: 8px; right: 62px; width: 196px; }
+    body.net #camBar { top: 8px; }
+    #hud { left: max(10px, env(safe-area-inset-left)); }
+    #hud .big { font-size: 17px; }
+  }
+  /* ---- Title screen + garage ---- */
+  .overlay { position: fixed; inset: 0; z-index: 40; display: none; overflow-y: auto;
+             background: radial-gradient(ellipse at 50% 30%, rgba(30,44,74,.72), rgba(8,10,16,.93) 70%); }
+  .overlay.show { display: block; }
+  #title .wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+                 gap: 18px; padding: 24px 16px; box-sizing: border-box; text-align: center; }
+  #title h1 { margin: 0; font: 800 clamp(34px, 7vw, 76px)/1 system-ui, sans-serif; letter-spacing: .12em;
+              background: linear-gradient(180deg, #ffffff, #9fd0ff 55%, #ff9f8a); -webkit-background-clip: text;
+              background-clip: text; color: transparent; text-shadow: 0 0 40px rgba(159,208,255,.25); }
+  #title .sub { color: #8fa3c8; letter-spacing: .4em; font-size: 12px; margin-top: -8px; }
+  .menu { display: flex; flex-direction: column; gap: 10px; width: min(300px, 80vw); }
+  .menu button { margin: 0; padding: 14px 18px; font: 700 16px system-ui; letter-spacing: .15em; border-radius: 10px;
+                 background: rgba(27,36,52,.9); border: 1px solid #3a4a6a; }
+  .menu button.primary { background: linear-gradient(180deg, #2c5a8c, #1f3f66); border-color: #6c9ad0; color: #fff; }
+  .menu button:hover { border-color: #9fd0ff; }
+  .sound { display: flex; align-items: center; gap: 10px; color: #8fa3c8; font-size: 13px; width: min(300px, 80vw); }
+  .sound input { flex: 1; }
+  #title .tips { color: #5b6880; font-size: 12px; max-width: 520px; line-height: 1.6; }
+  #garage .wrap { max-width: 1100px; margin: 0 auto; padding: 18px 16px 40px; }
+  #garage header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  #garage h2 { margin: 0; letter-spacing: .25em; font-size: 20px; color: #cdd6e4; }
+  #garage .note { color: #5b6880; font-size: 11px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .card { background: rgba(16,20,29,.92); border: 1px solid #263248; border-radius: 12px; padding: 12px; }
+  .card canvas { width: 100%; height: 110px; display: block; background: radial-gradient(circle, #16203a, #0d1119 70%); border-radius: 8px; cursor: default; }
+  .card h3 { margin: 10px 0 0; font-size: 18px; letter-spacing: .08em; }
+  .card .role { color: #8fa3c8; font-size: 12px; margin-bottom: 8px; }
+  .card .blurb { color: #9aa6ba; font-size: 12px; margin: 6px 0 8px; min-height: 32px; }
+  .stat { display: grid; grid-template-columns: 78px 1fr 64px; align-items: center; gap: 6px; font-size: 11px; margin: 3px 0; }
+  .stat .bar { height: 6px; background: #1c2536; border-radius: 3px; overflow: hidden; }
+  .stat .bar i { display: block; height: 100%; background: linear-gradient(90deg, #4f7fc0, #9fd0ff); }
+  .stat .v { text-align: right; color: #cdd6e4; font-variant-numeric: tabular-nums; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .tags span { font-size: 10px; padding: 2px 6px; border-radius: 9px; background: #23304a; color: #cdd6e4; }
+  @media (max-height: 500px) {
+    #title .wrap { gap: 10px; padding: 12px 16px; }
+    #title h1 { font-size: 40px; }
+    .menu button { padding: 10px 14px; font-size: 14px; }
+    #title .tips { font-size: 11px; }
+  }
+  /* Sits between the speed box (left) and DODGE/RETARGET (right), centred in that gap. */
+  #buildBar { position: absolute; left: 252px; right: 170px; bottom: 14px; margin: 0 auto; width: max-content; max-width: calc(100% - 422px);
+              z-index: 8; display: none; gap: 5px; align-items: stretch; flex-wrap: wrap; justify-content: center;
+              background: rgba(16,20,29,.88); border: 1px solid #2e3a52; border-radius: 12px; padding: 6px; box-sizing: border-box; }
+  #buildBar.show { display: flex; }
+  #buildBar .money { display: flex; flex-direction: column; justify-content: center; padding: 0 8px; font-weight: 700; color: #ffd76a; min-width: 64px; }
+  #buildBar .money small { color: #8fa3c8; font-weight: 400; font-size: 10px; }
+  #buildBar button { margin: 0; padding: 5px 7px; min-width: 58px; display: flex; flex-direction: column; align-items: center; font-size: 11px; line-height: 1.2; }
+  #buildBar button b { font-size: 12px; letter-spacing: .04em; }
+  #buildBar button i { font-style: normal; color: #ffd76a; }
+  #buildBar button kbd { font: 9px system-ui; color: #5b6880; }
+  #buildBar button:disabled { opacity: .4; }
+  #buildBar .q { display: flex; align-items: center; gap: 3px; padding: 0 4px; font-size: 10px; color: #8fa3c8; max-width: 120px; flex-wrap: wrap; }
+  @media (max-height: 500px) { #buildBar { bottom: 6px; padding: 4px; left: 190px; right: 120px; max-width: calc(100% - 310px); gap: 3px; }
+    #buildBar button { min-width: 44px; padding: 3px 4px; font-size: 10px; } #buildBar button b { font-size: 10px; }
+    #buildBar button kbd, #buildBar .q { display: none; } #buildBar .money { min-width: 40px; padding: 0 4px; } }
+  #banner { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+            background: rgba(8,10,16,.55); pointer-events: none; }
+  #banner.show { display: flex; }
+  #banner h2 { margin: 0; font: 800 clamp(36px, 8vw, 84px)/1 system-ui; letter-spacing: .12em; }
+  #banner .row { display: flex; gap: 10px; pointer-events: auto; }
+  #banner button { padding: 12px 18px; font: 700 15px system-ui; letter-spacing: .1em; border-radius: 10px; }
+  #tut { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); z-index: 12; display: none; width: min(520px, 86vw);
+         background: rgba(16,24,40,.94); border: 1px solid #6c9ad0; border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  #tut.show { display: block; }
+  #tut .step { color: #8fa3c8; font-size: 11px; letter-spacing: .15em; }
+  #tut .msg { font-size: 14px; line-height: 1.45; margin: 6px 0 10px; color: #e4f2ff; }
+  #tut .msg b { color: #9fd0ff; }
+  #tut .row { display: flex; gap: 8px; justify-content: flex-end; }
+  #tut .wait { color: #e8c34a; font-size: 12px; margin-right: auto; align-self: center; }
+  @media (max-height: 500px) { #tut { top: 46px; padding: 8px 10px; } #tut .msg { font-size: 12px; margin: 4px 0 6px; } }
+  /* Beat mode: planning screen + lane lights */
+  #plan { background: rgba(8,10,16,.97); }
+  #plan .wrap { max-width: 980px; margin: 0 auto; padding: 16px 16px 40px; }
+  #plan header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  #plan h2 { margin: 0; letter-spacing: .2em; font-size: 20px; color: #cdd6e4; }
+  #plan .songs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+  #plan .songs button.on { background: #3a4a6a; border-color: #9fd0ff; color: #fff; }
+  #plan .hint { color: #8fa3c8; font-size: 12px; margin: 6px 0 10px; }
+  .laneRow { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: stretch; margin: 6px 0;
+             background: rgba(16,20,29,.9); border: 1px solid #263248; border-radius: 10px; padding: 8px; }
+  .laneRow.hot { border-color: #9fd0ff; background: rgba(40,60,100,.6); }
+  .laneRow .lname { display: flex; flex-direction: column; justify-content: center; font-weight: 700; letter-spacing: .08em; }
+  .laneRow .lname small { color: #8fa3c8; font-weight: 400; letter-spacing: 0; font-size: 11px; }
+  .laneRow canvas { width: 100%; height: 22px; display: block; }
+  .laneRow .chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 30px; margin-top: 6px; }
+  .chip { padding: 5px 9px; border-radius: 14px; background: #23304a; border: 1px solid #3a4a6a; font-size: 12px; font-weight: 600;
+          cursor: grab; user-select: none; touch-action: none; }
+  .chip.sel { border-color: #ffd76a; color: #ffd76a; }
+  .chip.drag { position: fixed; z-index: 60; pointer-events: none; opacity: .9; }
+  #plan .go { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+  #plan .go button { padding: 12px 18px; font: 700 15px system-ui; letter-spacing: .1em; border-radius: 10px; }
+  #lanes { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 8; display: none; gap: 4px;
+           background: rgba(16,20,29,.85); border: 1px solid #2e3a52; border-radius: 10px; padding: 4px 6px; font-size: 10px; }
+  #lanes.show { display: flex; }
+  #lanes span { padding: 3px 6px; border-radius: 6px; color: #8fa3c8; transition: background .06s; }
+  #lanes b { color: #cdd6e4; padding: 3px 6px; }
+  /* Fleet Battle: draft page + hangar bar */
+  #fleetPage .wrap { max-width: 1000px; margin: 0 auto; padding: 16px 16px 40px; }
+  #fleetPage header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  #fleetPage h2 { margin: 0; letter-spacing: .2em; font-size: 20px; }
+  .fleetTop { display: grid; grid-template-columns: 150px 1fr; gap: 14px; margin: 12px 0; align-items: center; }
+  @media (max-width: 600px) { .fleetTop { grid-template-columns: 1fr; } }
+  #fleetPreview { width: 150px; height: 110px; background: #10141d; border: 1px solid #263248; border-radius: 10px; }
+  #fleetName { font: 700 18px system-ui; background: #10141d; color: #fff; border: 1px solid #3a4a6a; border-radius: 8px; padding: 8px 10px; width: min(100%, 420px); }
+  .swatches, .patterns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .swatches button { width: 26px; height: 26px; border-radius: 50%; padding: 0; border: 2px solid transparent; }
+  .swatches button.on, .patterns button.on { border-color: #fff; }
+  .shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .shop button { text-align: left; padding: 9px 10px; border-radius: 10px; }
+  .shop button small { display: block; color: #8fa3c8; }
+  .shop button:disabled { opacity: .35; }
+  #fleetList { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; margin: 8px 0; }
+  #fleetList .chip { cursor: pointer; }
+  #fleetList .chip.first { border-color: #ffd76a; }
+  .fleetGo { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  .fleetGo button { padding: 12px 18px; font-weight: 700; letter-spacing: .1em; border-radius: 10px; }
+  #hangarBar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 8; display: none; gap: 5px; align-items: center;
+               background: rgba(16,20,29,.9); border: 1px solid #2e3a52; border-radius: 12px; padding: 6px 8px; max-width: calc(100% - 340px); flex-wrap: wrap; font-size: 12px; }
+  #hangarBar.show { display: flex; }
+  #hangarBar button { padding: 5px 8px; font-size: 12px; border-radius: 8px; }
+  #hangarBar button.next { border-color: #ffd76a; color: #ffd76a; }
+  #findBtn { position: absolute; top: 10px; left: calc(50% + 66px); z-index: 8; font-size: 12px; font-weight: 700; padding: 7px 10px;
+             border-radius: 20px; background: #2a2614; border: 1px solid #8a7a3a; color: #ffd76a; }
+  /* Stress test */
+  .stressRow { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 8px; color: #8fa3c8; font-size: 12px; letter-spacing: .08em; }
+  .stressRow button { padding: 6px 10px; font-size: 13px; }
+  #perf { position: absolute; top: 96px; left: 10px; z-index: 6; display: none; pointer-events: none; font: 11px/1.45 ui-monospace, Menlo, monospace;
+          background: rgba(10,13,20,.78); border: 1px solid #2e3a52; border-radius: 8px; padding: 6px 9px; color: #cdd6e4; white-space: pre; }
+  #perf.show { display: block; }
+  #perf .bad { color: #ff8a6a; } #perf .ok { color: #7fe0a0; }
+  .settingsGroup{border:1px solid #2a4960;border-radius:8px;padding:8px;margin:7px 0;background:rgba(12,24,37,.45)}
+  .settingsGroup summary{cursor:pointer;color:#93d6ec;font-weight:700;letter-spacing:.06em;font-size:11px;user-select:none}
+  .settingsGroup .tun{margin-top:8px}.settingsGroup .tun label{cursor:help}
+  #missionShortcut{background:#1f3d50;border-color:#47788b}
+  #tacticalHud{position:absolute;z-index:7;left:9px;top:110px;pointer-events:none;width:min(215px,26vw);background:rgba(7,22,36,.79);border:1px solid #315a74;border-radius:9px;padding:9px;color:#c4e6f7;font:11px/1.35 system-ui;box-shadow:0 4px 24px rgba(0,0,0,.15)}
+  #tacticalHud strong{font-size:12px;color:#ffdaa0}#tacticalHud .weapon{border-top:1px solid #25445a;margin-top:5px;padding-top:5px}
+  #classDock{position:absolute;left:252px;right:170px;bottom:9px;z-index:7;display:flex;max-width:calc(100% - 422px);width:max-content;margin:auto;overflow-x:auto;gap:4px;background:rgba(5,19,30,.8);border:1px solid #2c586d;border-radius:9px;padding:6px}
+  #classDock button{min-width:68px;max-width:90px;font-size:10px;margin:0;padding:5px 4px;border-radius:5px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  #classDock button.on{border-color:#f0bd72;color:#ffd69b;background:#33404b}
+  @media(max-width:950px){#classDock{display:none}#tacticalHud{display:none}}
+  [hidden]{display:none!important}
+  #menuBtn { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 8; font-weight: 700;
+             letter-spacing: .12em; padding: 7px 14px; border-radius: 8px; background: rgba(16,20,29,.85); }
+</style>
+</head>
+<body>
+<div id="title" class="overlay show">
+  <div class="wrap">
+    <div>
+      <h1>AMANN<br>ASSAULT</h1>
+    </div>
+    <div class="sub">PERFORMANCE PREVIEW · R10</div><nav aria-label="Dashboards" style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;font:13px system-ui"><a style="color:#87baff" data-dashboard="game" href="http://127.0.0.1:8080/" target="_blank" rel="noopener">Game ↗</a><a style="color:#87baff" data-dashboard="operations" href="http://127.0.0.1:8091/" target="_blank" rel="noopener">Operations ↗</a><a style="color:#87baff" data-dashboard="load" href="/perf.html" target="_blank" rel="noopener">Server Load ↗</a><a style="color:#87baff" data-dashboard="history" href="/perf-history.html" target="_blank" rel="noopener">Performance History ↗</a></nav>
+    <div class="menu">
+      <button id="btnPlay" class="primary">SKIRMISH</button>
+      <button id="btnFleetLab" title="Offline-compatible LEGO block gallery, four-craft dropship and continuous-motion salvage demo" onclick="location.href='/fleet-lab.html'">SHIP BUILDER / SALVAGE LAB</button>
+      <button id="btnOrbital" title="New orbital drop, Tetris loadout and crystal heist mission">ORBITAL DROP / CRYSTAL HEIST</button>
+      <button id="btnCarrier">DESTROY THE CARRIER</button>
+      <button id="btnFleet">FLEET BATTLE</button>
+      <button id="btnBeat">BEAT BATTLE</button>
+      <button id="btnTutorial">TUTORIAL</button>
+      <button id="btnGarage">GARAGE</button>
+    </div>
+    <details id="menuGraphics" style="text-align:left;margin:14px 0"><summary style="cursor:pointer;font-weight:700">GRAPHICS · current settings</summary><div id="menuGraphicsControls"></div><p id="menuGraphicsActual" class="gfxCaption"></p><p class="gfxCaption">Display changes only. Weather simulation continues when its display is off. Gold/amber flashing rings are disabled.</p></details>
+    <div class="stressRow" id="stressRow">STRESS TEST + WEATHER (ships):
+      <button data-count="50">100</button><button data-count="150">300</button><button data-count="300">600</button><button data-count="500">1000</button><button data-count="500" data-stationary="true">1000 stationary</button></div>
+    <div class="sound">🔊 <input type="range" id="volIn" min="0" max="1" step="0.05"> <button id="muteBtn">Mute</button>
+      ♪ <input type="range" id="musIn" min="0" max="1" step="0.05" title="Music volume (Beat Battle)"></div>
+    <div class="tips">Select a ship (click it or 1–9), click the map to send it · drag a ship to steer ·
+      Space dodge · T retarget · C camera · M mute · Destroy the Carrier: Q W E A S D build</div>
+  </div>
+</div>
+<div id="garage" class="overlay">
+  <div class="wrap">
+    <header>
+      <h2>GARAGE</h2>
+      <button id="garageBack">◀ BACK</button>
+    </header>
+    <div class="note">Names, roles and numbers are prototype placeholders. Stats come live from the game's class table,
+      so they always match what's in the battle. Firepower = damage per second at base fire rate.</div>
+    <div class="cards" id="cards" style="margin-top:12px"></div>
+  </div>
+</div>
+<div id="fleetPage" class="overlay">
+  <div class="wrap">
+    <header><h2>FLEET BATTLE · DRAFT</h2><button id="fleetBack">◀ MENU</button></header>
+    <div class="fleetTop">
+      <canvas id="fleetPreview" width="300" height="220"></canvas>
+      <div>
+        <input id="fleetName" maxlength="40" aria-label="Fleet name"> <button id="fleetReroll" title="New name, colour and pattern">🎲 Reroll</button>
+        <div class="swatches" id="fleetSwatches"></div>
+        <div class="patterns" id="fleetPatterns"></div>
+      </div>
+    </div>
+    <div class="hint" style="color:#8fa3c8;font-size:12px">You start with your first ship. Every <b id="fleetSecLbl">20</b>s every player brings their next ship in; during the
+      battle, tap a ship in your hangar bar to choose what comes next. Tap a ship below to remove it, or ★ to make it your starting ship.</div>
+    <div><b id="fleetMoney"></b></div>
+    <div id="fleetList"></div>
+    <div class="shop" id="fleetShop"></div>
+    <div class="fleetGo">
+      <label style="color:#8fa3c8;font-size:12px">Next ship every <input type="range" id="fleetSec" min="3" max="120" step="1" value="20"> <span id="fleetSecVal">20</span>s</label>
+      <span id="fleetReady" style="color:#8fa3c8;font-size:12px"></span>
+      <button id="fleetSubmit">READY</button>
+      <button id="fleetStart" class="primary">START BATTLE</button>
+    </div>
+  </div>
+</div>
+<div id="plan" class="overlay">
+  <div class="wrap">
+    <header><h2>BEAT BATTLE · PLAN</h2><button id="planBack">◀ MENU</button></header>
+    <div class="songs" id="planSongs"></div>
+    <div class="hint">Each ship only moves, reloads and fires during the time its lane's notes give it. Busy lanes = more ship-time.
+      Drag a ship onto a lane (or tap a ship, then tap a lane). The bars show where each lane plays across the loop.</div>
+    <div id="planLanes"></div>
+    <div class="go"><button id="planPreview">▶ PREVIEW SONG</button><button id="planStart" class="primary">START BATTLE</button></div>
+  </div>
+</div>
+<div id="banner"><h2 id="bannerText"></h2><div style="color:#cdd6e4" id="bannerSub"></div>
+  <div class="row"><button id="bannerAgain">PLAY AGAIN</button><button id="bannerMenu">MENU</button></div></div>
+<div id="rotate">
+  <div class="phone"></div>
+  <div style="font-size:17px;font-weight:600">Turn your phone sideways</div>
+  <div style="color:#8fa3c8;max-width:280px">Played in landscape: steer with one thumb, DODGE and RETARGET with the other.</div>
+  <button id="portraitOk">Play upright anyway</button>
+</div>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="wxGpu" aria-hidden="true"></canvas>
+    <canvas id="cv"></canvas>
+    <div id="hud"></div><div id="tacticalHud" hidden></div><div id="classDock" hidden></div>
+    <div id="perf"></div>
+    <button id="findBtn" disabled title="Find my ships is disabled">⌖ MINE</button>
+    <div id="hangarBar"></div>
+    <button id="panelToggle">⚙</button>
+    <button id="menuBtn">☰ MENU</button>
+    <button id="missionShortcut" title="Open the orbital mission lab" style="position:absolute;top:46px;left:50%;transform:translateX(-50%);z-index:8;font-size:11px">◎ DROP</button>
+    <div id="lanes"></div>
+    <div id="buildBar"></div>
+    <div id="tut"><div class="step" id="tutStep"></div><div class="msg" id="tutMsg"></div>
+      <div class="row"><span class="wait" id="tutWait"></span><button id="tutSkip">Skip tutorial</button><button id="tutNext">Next ▶</button></div></div>
+    <div id="camBar">
+      <div class="btns"><button data-cam="fit">Fit</button><button data-cam="snap">Snap</button><button data-cam="bubble">Bubble</button></div>
+      <div id="camZoom"><label><span id="camZoomName">Zoom</span><span id="camZoomVal"></span></label>
+        <input type="range" id="camZoomIn"></div>
+    </div>
+    <button id="dodgeBtn">DODGE</button>
+    <button id="launchBtn" title="Hold then release to launch (X)">MISSILE</button>
+    <button id="launchModeBtn" title="Cycle missile aiming: reticle, press-target sweep, release-target sweep (M)">AIM: RETICLE</button>
+    <button id="focusBtn" title="Retarget: drop the lock so the next enemy into the arc is targeted (T or F)">RETARGET</button>
+    <div id="speedBox">
+      <label>Game speed <span id="speedVal">0.5×</span></label>
+      <input type="range" id="speed" min="0.1" max="2" step="0.05" value="0.5">
+      <div class="row"><button data-s="0.25">¼×</button><button data-s="0.5">½×</button><button data-s="1">1×</button><button id="pauseBtn">❚❚</button></div>
+    </div>
+  </div>
+  <div id="panel"><button id="panelClose" type="button" aria-label="Close settings">✕ Close</button>
+    <h1>AMANN ASSAULT · R10</h1>
+    <nav aria-label="Dashboards" style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;font:13px system-ui"><a style="color:#87baff" data-dashboard="game" href="http://127.0.0.1:8080/" target="_blank" rel="noopener">Game ↗</a><a style="color:#87baff" data-dashboard="operations" href="http://127.0.0.1:8091/" target="_blank" rel="noopener">Operations ↗</a><a style="color:#87baff" data-dashboard="load" href="/perf.html" target="_blank" rel="noopener">Server Load ↗</a><a style="color:#87baff" data-dashboard="history" href="/perf-history.html" target="_blank" rel="noopener">Performance History ↗</a></nav><div id="stationaryNotice" class="gfxCaption" hidden>STATIONARY TEST: movement, weapons and damage frozen; rendering, weather and snapshots continue. Start a normal stress test to exit.</div><div class="sect">GRAPHICS · PERFORMANCE</div>
+    <label class="gfxSwitch"><input id="weatherVisibleToggle" type="checkbox"> Weather display · Z</label>
+    <label class="gfxSwitch"><input id="gpuWeatherToggle" type="checkbox"> GPU weather · V</label>
+    <label class="gfxSwitch"><input id="gpuWorldToggle" type="checkbox"> GPU world overlays</label>
+    <label class="gfxSwitch"><input id="gpuShipsToggle" type="checkbox"> GPU ship hulls · B</label>
+    <p id="graphicsActual" class="gfxCaption"></p>
+    <label class="gfxSwitch"><input id="gpuOnlyWorld" type="checkbox"> GPU-only world · diagnostic view</label>
+    <div id="gpuOnlyStatus" class="gfxCaption">Hides world overlays: rings, badges, cones, crystals, wreck markers and floating labels. Menus and controls remain. Uses Fit camera; unavailable in Fleet Battle. Gameplay hazards still exist.</div>
+    <label class="gfxSwitch"><input id="gpuProjectileToggle" type="checkbox" checked> GPU projectile / impact shaders</label>
+    <label class="gfxSwitch"><input id="gasVeilToggle" type="checkbox" checked> Immersive gas foreground</label>
+    <label for="gasDepth" style="display:flex;justify-content:space-between">Gas tint over ships <span id="gasDepthValue">6.0%</span></label>
+    <input id="gasDepth" type="range" min="0" max="100" step="1" value="39" title="Slider travel follows a curve: gentle at the low end, stronger near the top">
+    <div class="gfxCaption">Gas atmosphere is a half-resolution, low-cost overlay. No simulated wakes. J toggles GPU bullets, K toggles the gas veil. V compares GPU and CPU weather.</div>
+    <details id="localWeatherTiming" hidden>
+      <summary>Weather simulation</summary>
+      <form id="localWeatherForm">
+        <label for="localWeatherMs">Local tiles <output id="localWeatherValue" for="localWeatherMs"></output></label>
+        <input id="localWeatherMs" type="range" step="1" style="width:100%">
+        <div><button type="button" data-weather-ms="33">≈30 Hz</button> <button type="button" data-weather-ms="16">≈60 Hz</button></div>
+        <label for="regionalWeatherMs">Regional weather <output id="regionalWeatherValue" for="regionalWeatherMs"></output></label>
+        <input id="regionalWeatherMs" type="range" step="1" style="width:100%">
+        <button type="submit">Apply weather tick rates</button>
+      </form>
+      <div class="gfxCaption">Lower intervals update weather more often and can increase server load.</div>
+      <div id="localWeatherStatus" class="hint" role="status"></div>
+    </details>
+    <details>
+      <summary>Sound</summary>
+      <button id="battleMute" type="button">Mute combat audio</button>
+      <div class="gfxCaption">Shift+M toggles mute. Performance History records the change.</div>
+    </details>
+    <details id="networkDisplay" hidden><summary>Network display</summary>
+      <label class="gfxSwitch"><input id="networkInterpolation" type="checkbox"> Interpolate ship positions</label>
+      <label class="gfxSwitch"><input id="weatherInterpolation" type="checkbox" checked> Interpolate weather</label>
+      <label class="gfxSwitch"><input id="networkPrediction" type="checkbox"> Predict ship positions between updates</label>
+    </details>
+    <details><summary>Controls and tactical reference</summary>
+    <div class="hint">
+      Blue = yours, red = opposition (same class table). Only capitals (big ships) have
+      turrets; every other ship's guns fire straight ahead, so aim by pointing the ship. Press near a blue ship to grab, drag to aim, lift to fling.
+      DODGE (or Space) barrel-rolls the held ship: straight line, big energy cost, turn lockout after.<br><br>
+      Guns are automatic and lock the first enemy to enter the arc. Where it entered sets the lock's ceiling:
+      dead centre can reach a full lock, the edge stays weak. Holding it in the arc builds the lock, which
+      tightens spread, leads the target and speeds up reloads. Lock line: green = centre entry, red = edge;
+      brighter = stronger lock. MISSILES: select a missile boat, torpedo bomber or Heavy and hold MISSILE (or X):
+      a lock icon bounces around the cone (white no target, red/yellow/green = how central the target is; worse = faster).
+      Let go with the icon on the target to lock it: missiles track and lead, rockets fly where the icon was, torpedoes
+      run dumb then hunt. For missile boats, press M or the AIM button to cycle Reticle, Press Sweep (target fixed at press), and Release Sweep (target chosen at release; harder). Sweeps bounce out/back and slow while held. They can hit your own ships.
+      One energy pool = health + ammo + boost. T (or F): retarget. Click/tap a ship or press 1–9 to select it; click the map to send it that way (or drag the ship). Click the selected ship again or Esc to deselect. R: restart. N: new seed.
+      Game speed (bottom left) slows the whole battle down; P pauses.<br><br>
+      Camera (top right, C cycles): <b>Fit</b> keeps all your ships in frame,
+      <b>Snap</b> zooms to the selected ship, <b>Bubble</b> keeps the wide view and
+      magnifies around it. Grabbing a ship selects it; tap it again (or Esc) to deselect
+      (closes the bubble). The slider under the buttons is the current mode's zoom.
+      Ships hidden under the bubble show through as outlines.<br><br>
+      Built for landscape: one thumb drags ships, the other hits DODGE and RETARGET
+      (bottom right). The bubble magnifies the middle of the selected ship's firing arc.<br><br>
+      The AI matches your APM (actions per minute: grabs, orders, dodges, retargets): each AI
+      action re-aims one of its ships, so it juggles at your pace. Both show top left.<br><br>
+      Cones are split green / yellow / red: an enemy entering through the green middle can be fully locked,
+      the red edges barely. You always see your cones; enemy cones show only near your ships (CAMERA → enemyConePx).
+      Brackets snap onto a ship's new target when it switches; RETARGET makes a bigger cue and a beep.<br><br>
+      Destroy the Carrier: earn money every second and by flying over wrecks; build ships from your carrier
+      (Q W E A S D or the bar at the bottom); kill the enemy carrier to win. One Grayzer per side.<br><br>
+      Capitals have weak points (rings on the hull): bridge (nose) kills the turret,
+      engines (tail) cripple speed, vents (sides) bleed energy. Hits there do extra damage.
+    </div></details>
+    <div><button id="btnRestart">Restart (R)</button><button id="btnSeed">New seed (N)</button></div>
+    <div class="sect">SIMULATION · WORKERS</div>
+    <label style="display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer"><input id="aiEnabledToggle" type="checkbox"> Ship AI enabled (testing only)</label>
+    <div id="workerCountLabel" class="hint">Simulation workers: 1 · AI OFF by default</div>
+    <details open class="settingsGroup"><summary>CAMERA · VIEWPORT</summary><div id="camTun"></div></details>
+    <div class="sect">SHIP · WORLD · WEAPONS · ECONOMY</div>
+    <div class="hint">Each category can be expanded separately. Hover a setting for its explanation.</div>
+    <div id="tunables"></div>
+    <div class="sect">PRESETS · EXPORT / IMPORT</div><div style="display:flex;flex-wrap:wrap;gap:6px">
+      <button id="settingsExport" title="Export tunables, camera, graphics and AI into a portable JSON file">Export JSON</button>
+      <button id="settingsSave" title="Save this configuration on this device">Save preset</button>
+      <button id="settingsLoad" title="Restore last saved preset">Load preset</button>
+      <button id="settingsImportButton" title="Import an Amann Assault settings JSON file">Import JSON</button>
+      <input type="file" id="settingsImportFile" accept=".json,application/json" style="display:none"></div>
+    <div id="settingsStatus" class="hint" aria-live="polite"></div>
+  </div>
+</div>
+<script src="sim.js"></script>
+<script src="sfx.js"></script>
+<script src="../shared/bus.js"></script>
+<script src="../shared/wx/rng.js"></script>
+<script src="../shared/wx/field.js"></script>
+<script src="../shared/wx/global.js"></script>
+<script src="../shared/wx/agents.js"></script>
+<script src="../shared/wx/geo/model.js"></script>
+<script src="../shared/wx/geo/view.js"></script>
+<script src="../shared/wx/render.js"></script>
+<script src="../shared/wx/gpu.js"></script>
+<script src="ship-gpu.js"></script>
+<script src="projectile-gpu.js"></script>
+<script src="world-gpu.js"></script>
+<script src="settings-ui.js"></script>
+<script src="weather-time.js"></script>
+<script src="/command-menu-model.js"></script>
+<script src="/command-menu.js"></script>
+<link rel="stylesheet" href="/aa-combat.css"><script src="/deployment-hud.js"></script><script src="/private-view.js"></script><script src="/aa-combat-model.js"></script><script src="/aa-combat-hud.js"></script>
+<script>
+// Show any script error on screen (some browsers hide them), so a broken page
+// says why instead of just showing an empty arena.
+(function () {
+  function show(msg) {
+    var box = document.getElementById('errBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'errBox';
+      box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#3a1218;color:#ffd6d6;' +
+        'border:1px solid #e85a4a;border-radius:8px;padding:10px;font:12px/1.4 monospace;white-space:pre-wrap;max-height:40%;overflow:auto';
+      document.body.appendChild(box);
+    }
+    box.textContent += (box.textContent ? '\n' : 'Something broke — send this to Claude:\n') + msg;
+  }
+  window.addEventListener('error', function (e) { show((e.message || 'error') + (e.lineno ? ' (line ' + e.lineno + ')' : '') + ' · ' + navigator.userAgent); });
+  window.addEventListener('unhandledrejection', function (e) { show('promise: ' + (e.reason && e.reason.message || e.reason)); });
+  window.__showErr = show;
+})();
+</script>
+<script>
+'use strict';
+if (typeof CombatSim === 'undefined') window.__showErr('sim.js did not load (CombatSim missing)');
+const { Sim, TUNABLES, CLASSES, BUILDABLE, SONGS, LANES, mulberry32, iconRadius, lockZoneRadius, drPredict } = CombatSim;
+const LANE_COL = { kick: '#ff6a55', snare: '#ffb03c', hat: '#ffe36a', bass: '#b98cff', keys: '#5adcff', crash: '#ffffff' };
+const BUILD_KEYS = ['q', 'w', 'e', 'a', 's', 'd'];
+
+let seed = 4242;
+let overrides = {};
+let sim = new Sim(seed, overrides);
+let aiEnabled = false;
+let gpuOnlyWorld = false;
+function setAiEnabled(v, fromServer = false) {
+  aiEnabled = v === true;
+  if (sim) sim.benchmarkNoAutonomy = !aiEnabled;
+  const toggle = document.getElementById('aiEnabledToggle');
+  if (toggle) toggle.checked = aiEnabled;
+  const label = document.getElementById('workerCountLabel');
+  if (label) label.textContent = 'Simulation workers: ' + (NET && netLobby?.simWorkers || 1) + ' · AI ' + (aiEnabled ? 'ON' : 'OFF');
+  if (NET && !fromServer) act({ type: 'ai', enabled: aiEnabled });
+}
+document.getElementById('aiEnabledToggle').addEventListener('change', e => setAiEnabled(e.target.checked));
+
+// ---- LAN multiplayer: opened from server.js (…/combat.html?net=1) the page
+// stops simulating, sends its commands to the server and draws the snapshots
+// it streams back. Opened directly, it's the single-player prototype. ----
+const NET = new URLSearchParams(location.search).has('net');
+const modernDrop = NET && new URLSearchParams(location.search).has('drop') && !new URLSearchParams(location.search).has('classic');
+if(modernDrop)document.body.classList.add('am-modern-drop');
+const interpolateNetwork = document.getElementById('networkInterpolation');
+const predictNetwork = document.getElementById('networkPrediction');
+const interpolateWeather = document.getElementById('weatherInterpolation');
+document.getElementById('networkDisplay').hidden = !NET;
+let netSampleAt = 0, netSampleTick, netSamplePrevTick, netSampleGap = 0, netSampleSpan = 0, wxLastTick = -Infinity;
+const titleEl = document.getElementById('title'), garageEl = document.getElementById('garage');
+if (NET) document.body.classList.add('net');
+let myTeam = 0;         // the side this screen flies (net: assigned by the server; -1 = spectating)
+let netId = null, netLobby = null, miningView = null, openCommandMenu = null, privateData = null; // privateData: this seat's own interior, sent only to this seat
+const MINE = () => (myTeam < 0 ? 0 : myTeam);
+let myCtl = 0;           // this screen's player seat (controller); team = seat & 1
+const MYCTL = () => (myCtl < 0 ? 0 : myCtl);
+// Ships this screen may fly: your share of your side (your fleet in Fleet Battle).
+const flyable = u => u.team === MINE() && u.owner === MYCTL();
+const THEIRS = () => 1 - MINE();
+function act(cmd) {
+  if (!NET) { sim.command(cmd); return; }
+  if (!netId) return;
+  fetch('/cmd?id=' + netId, { method: 'POST', body: JSON.stringify(cmd), keepalive: true }).catch(() => {});
+}
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+// Zoom: trackpad pinch (arrives as wheel + ctrlKey), mouse wheel, or two-finger pinch on a touchscreen. 0 resets.
+let userZoom = 1;
+const zoomBy = f => { userZoom = Math.max(0.35, Math.min(6, userZoom * f)); };
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))); }, { passive: false });
+const touches = new Map(); let pinchD = 0;
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') touches.set(e.pointerId, [e.clientX, e.clientY]); });
+cv.addEventListener('pointermove', e => {
+  if (!touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touches.size !== 2) { pinchD = 0; return; }
+  const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+  if (pinchD) zoomBy(d / pinchD);
+  pinchD = d;
+});
+const touchEnd = e => { touches.delete(e.pointerId); pinchD = 0; };
+cv.addEventListener('pointerup', touchEnd); cv.addEventListener('pointercancel', touchEnd);
+window.addEventListener('keydown', e => { if (e.key === '0' && document.activeElement.tagName !== 'INPUT') userZoom = 1; });
+const hud = document.getElementById('hud');
+
+// ---- Weather: the radiation zones under the battle (looks only, no effects) ----
+// Same services as the server: single player runs the sky in this page; over
+// LAN the server's keyframes arrive on the live stream and gaps come from /wx.
+const wxBus = Bus.createBus();
+const wxClient = Wx.agents.createWeatherClient(wxBus);
+const geoWeatherView = window.Wx.geoView?.createView();
+const wxRenderer = Wx.render.createRenderer({ dim: 0.55, pixel: 4, every: 2 });
+// GPU weather is presentation-only. If WebGL2 is missing, Canvas2D stays available.
+const wxGPU = Wx.gpu.createRenderer({ dim: 0.55, spacing: 14, veil: true });
+const wxGPUCanvas = document.getElementById('wxGpu');
+if (wxGPU) wxGPUCanvas.replaceWith(wxGPU.canvas);
+const gpuWeatherCanvas = wxGPU ? wxGPU.canvas : wxGPUCanvas;
+gpuWeatherCanvas.id = 'wxGpu';
+// Both WebGL views share the sampled field. The foreground strength is adjustable.
+if (wxGPU && wxGPU.veilCanvas) document.getElementById('stage').appendChild(wxGPU.veilCanvas);
+let useGPUWeather = !!wxGPU;
+// V toggles the CPU/GPU weather compositor for a same-device comparison.
+window.addEventListener('keydown', e => {
+  if (!gpuOnlyWorld && (e.key === 'v' || e.key === 'V') && document.activeElement.tagName !== 'INPUT') {
+    useGPUWeather = !!wxGPU && !useGPUWeather;
+    updatePerf();
+  }
+});
+let wxAgent = null, wxLog = null, wxOn = wxGPU ? true : null; // Gas visible in normal play when efficient WebGL2 is available
+const WX_PER_TICK = 3; // battle ticks per weather tick
+function wxVisible() { return wxOn === null ? sim.mode === 'stress' : wxOn; }
+function wxStartLocal() {
+  if (wxLog) wxLog.stop();
+  const sky = Wx.agents.skyForArena(sim.T.arenaRadius);
+  wxLog = Wx.agents.startKeyframeLog(wxBus);
+  wxAgent = Wx.agents.startGlobalAgent(wxBus, { seed: (sim.seed ^ 0x5EED5EED) >>> 0, overrides: sky, kfEvery: 5, lead: 2 });
+  wxAgent.advanceTo(0);
+}
+let stressCount = 150;
+const perfEl = document.getElementById('perf');
+let netPerf = null, fps = 0, frameMs = 0, localStepMs = 0, perfShow = false;
+
+// Performance-history diagnostic: optional, no network traffic and no player seat.
+// BroadcastChannel delivers samples to a same-origin /perf-history.html tab.
+const perfHistoryChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('amann-perf-history-v1') : null;
+let perfHistoryAt = 0;
+let frameIntervals = [];
+const frameCosts = { canvasMs: 0, worldGpuMs: 0, shipSubmitMs: 0, projectileSubmitMs: 0 };
+let snapshots = 0, snapshotMs = 0;
+const perfMs = value => +value.toFixed(3);
+function sendPerfHistorySample(now) {
+  if (now - perfHistoryAt < 500) return;
+  const span = now - perfHistoryAt;
+  perfHistoryAt = now;
+  const count = frameIntervals.length;
+  if (count) {
+    const elapsed = frameIntervals.reduce((sum, interval) => sum + interval, 0);
+    fps = elapsed > 0 ? count * 1000 / elapsed : 0;
+    frameIntervals.sort((a, b) => a - b);
+  }
+  const frameP95Ms = count ? perfMs(frameIntervals[Math.ceil(count * 0.95) - 1]) : null;
+  const frameMaxMs = count ? perfMs(frameIntervals[count - 1]) : null;
+  const slowFrames = frameIntervals.filter(interval => interval > 1000 / 30 + 1).length;
+  syncGraphicsMenu();
+  document.getElementById('stationaryNotice').hidden=!sim.stationaryTest;
+  const weather = wxVisible();
+  const weatherMs = weather ? ((useGPUWeather && wxGPU) ? wxGPU.stats.ms : wxRenderer.stats.ms) : 0;
+  perfHistoryChannel?.postMessage({ type: 'client', t: Date.now(), fps: +fps.toFixed(1), renderMs: +frameMs.toFixed(2),
+    weatherMs: +((Number(weatherMs) || 0)).toFixed(3), weatherOn: weather,
+    weatherRenderer: weather ? ((useGPUWeather && wxGPU) ? 'GPU' : 'CPU') : 'OFF',
+    shipRenderer: gpuShipsActive ? 'GPU instanced' : 'Canvas',
+    shipDrawCalls: gpuShipsActive ? shipGPU.stats.drawCalls : 0,
+    projectileRenderer: gpuProjectilesActive ? 'GPU instanced' : 'Canvas',
+    stationaryTest:!!sim.stationaryTest, gpuOnlyWorld, worldRenderer:gpuOnlyWorld?'OFF':gpuWorldActive?'GPU':'Canvas',worldGpuMs:gpuWorldActive&&count?perfMs(frameCosts.worldGpuMs/count):null,worldDrawCalls:gpuWorldActive?worldGPU.stats.drawCalls:0,worldInstances:gpuWorldActive?worldGPU.stats.instances:0, cameraMode: camMode, frameP95Ms, frameMaxMs, slowFrames,
+    canvasMs: count ? perfMs(frameCosts.canvasMs / count) : null,
+    shipSubmitMs: count ? perfMs(frameCosts.shipSubmitMs / count) : null,
+    projectileSubmitMs: count ? perfMs(frameCosts.projectileSubmitMs / count) : null,
+    snapshotHz: NET && span > 0 ? perfMs(snapshots * 1000 / span) : null,
+    snapshotMs: snapshots ? perfMs(snapshotMs / snapshots) : null,
+    audio: { ...SFX.takePerformanceSample(), windowMs: perfMs(span) },
+    projectileDrawCalls: fxGPU && gpuProjectilesActive ? fxGPU.stats.drawCalls : 0,
+    projectileInstances: fxGPU && gpuProjectilesActive ? fxGPU.stats.projectiles : null,
+    gasVeil: !!(wxGPU && wxGPU.veilCanvas && gasVeilOn && weather && useGPUWeather),
+    gasStrength: +gasVeilStrength.toFixed(3),
+    zoom: +userZoom.toFixed(3), cameraScale: +(camState.s || 0).toFixed(5),
+    mode: sim.mode, ships: sim.units.length, alive: sim.units.filter(u => u.state === 'alive').length,
+    network: !!NET, viewport: [cv.width, cv.height] });
+  frameIntervals = [];
+  frameCosts.canvasMs = frameCosts.worldGpuMs = frameCosts.shipSubmitMs = frameCosts.projectileSubmitMs = 0;
+  snapshots = snapshotMs = 0;
+  updatePerf();
+}
+const STRUCTURAL = new Set(['hazardCount', 'hazardBandInner', 'hazardRadiusMin', 'hazardRadiusMax', 'tickRate', 'arenaRadius']);
+const tunDiv = document.getElementById('tunables');
+for (const key in TUNABLES) {
+  const t = TUNABLES[key];
+  const row = document.createElement('div');
+  row.className = 'tun';
+  const step = (t.max - t.min) > 20 ? 1 : 0.005;
+  row.innerHTML = '<label title="' + t.tooltip + '">' + key + (STRUCTURAL.has(key) ? ' *' : '') +
+    '<span class="val" id="v_' + key + '">' + t.value + '</span></label>' +
+    '<input type="range" min="' + t.min + '" max="' + t.max + '" step="' + step + '" value="' + t.value + '" id="s_' + key + '">';
+  tunDiv.appendChild(row);
+  row.querySelector('input').title=t.tooltip;
+  row.querySelector('input').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    overrides[key] = v;
+    document.getElementById('v_' + key).textContent = v;
+    if (NET) { act({ type: 'tune', key: key, value: v }); return; }
+    if (!STRUCTURAL.has(key)) sim.T[key] = v;
+  });
+}
+
+
+// Settings organization is display-only: no simulation changes or event rewiring.
+const tuneRows=new Map();for(const row of Array.from(tunDiv.children)){
+  const key=row.querySelector('input')?.id?.slice(2);if(key)tuneRows.set(key,row);
+}
+tunDiv.replaceChildren();
+for(const [label,keys] of AASettings.groups(TUNABLES)){
+  const section=document.createElement('details');section.className='settingsGroup';
+  section.open=['Ship movement','Bullets, missiles & torpedoes','World & crystals'].includes(label);
+  const summary=document.createElement('summary');summary.textContent=label+' ('+keys.length+')';section.append(summary);
+  for(const key of keys){const row=tuneRows.get(key);if(row)section.append(row)}
+  tunDiv.append(section);
+}
+function exportConfig(){const simulation={};for(const key in TUNABLES)simulation[key]=Number(document.getElementById('s_'+key).value);
+  const camera={};for(const key in CAM_TUN)camera[key]=Number(camCfg[key]);
+  return {format:'amann-assault-settings-v1',version:1,exportedAt:new Date().toISOString(),simulation,camera,
+    visual:{gpuProjectiles:document.getElementById('gpuProjectileToggle').checked,gasVeil:document.getElementById('gasVeilToggle').checked,
+      networkInterpolation:interpolateNetwork.checked,networkPrediction:predictNetwork.checked,weatherInterpolation:interpolateWeather.checked,
+      gasStrength:+gasFromPos(document.getElementById('gasDepth').value).toFixed(4),aiEnabled:document.getElementById('aiEnabledToggle').checked}};
+}
+function loadConfig(data){const c=AASettings.validate(data,TUNABLES,CAM_TUN);
+  for(const [key,value] of Object.entries(c.sim)){const input=document.getElementById('s_'+key);if(input){input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}))}}
+  for(const [key,value] of Object.entries(c.camera)){const input=camTunDiv.querySelector('input[data-k="'+key+'"]');if(input){input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}))}}
+  for(const [key,id] of [['gpuProjectiles','gpuProjectileToggle'],['gasVeil','gasVeilToggle'],['networkInterpolation','networkInterpolation'],['networkPrediction','networkPrediction'],['weatherInterpolation','weatherInterpolation']])if(key in c.visual){const input=document.getElementById(id);input.checked=c.visual[key];input.dispatchEvent(new Event('change',{bubbles:true}))}
+  if('gasStrength'in c.visual){const input=document.getElementById('gasDepth');input.value=Math.round(gasToPos(c.visual.gasStrength));input.dispatchEvent(new Event('input',{bubbles:true}))}
+  if('aiEnabled'in c.visual)setAiEnabled(c.visual.aiEnabled);
+  document.getElementById('settingsStatus').textContent='Preset applied. Structural settings marked * may require restart.';
+}
+document.getElementById('settingsExport').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(exportConfig(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='amann-assault-settings.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+document.getElementById('settingsSave').addEventListener('click',()=>{localStorage.setItem('aa.settings.v1',JSON.stringify(exportConfig()));document.getElementById('settingsStatus').textContent='Preset saved on this device.'});
+document.getElementById('settingsLoad').addEventListener('click',()=>{try{loadConfig(JSON.parse(localStorage.getItem('aa.settings.v1')||'null'))}catch(e){document.getElementById('settingsStatus').textContent='Load error: '+e.message}});
+document.getElementById('settingsImportButton').addEventListener('click',()=>document.getElementById('settingsImportFile').click());
+document.getElementById('settingsImportFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>1024*1024)throw Error('Preset too large');loadConfig(JSON.parse(await f.text()))}catch(err){document.getElementById('settingsStatus').textContent='Import error: '+err.message}e.target.value=''});
+document.getElementById('btnOrbital').addEventListener('click',()=>{location.href='/orbital-mission.html'});
+document.getElementById('missionShortcut').addEventListener('click',e=>{e.stopPropagation();location.href='/orbital-mission.html'});
+
+let stationaryTest = false;
+let gameMode = 'skirmish'; // 'skirmish' | 'carrier' | 'tutorial' | 'beat'
+let beatSong = 'assault';
+let planLanes = {}; // beat mode: ship id -> lane chosen on the planning screen
+let bannerShown = false;
+const TUTORIAL_ROSTER = [
+  { cls: 'fighter', team: 0 }, { cls: 'heavy', team: 0 }, { cls: 'capital', team: 0 },
+  { cls: 'fighter', team: 1 }, { cls: 'fighter', team: 1 },
+];
+function restart(newSeed) {
+  if (NET) { act({ type: 'restart', newSeed: !!newSeed }); return; }
+  if (newSeed) seed = (Math.random() * 0xFFFFFFFF) >>> 0;
+  if (gameMode === 'tutorial') sim = new Sim(seed, Object.assign({}, overrides, { spawnDist: 470, aiApmMatch: 0.4 }), TUTORIAL_ROSTER);
+  else sim = new Sim(seed, overrides, null, { mode: gameMode, song: beatSong, count: stressCount, stationaryTest,
+                                              fleets: gameMode === 'fleet' ? [Object.assign({ ctl: 0 }, fleetDraft)] : undefined });
+  sim.benchmarkNoAutonomy = !aiEnabled;
+  wxStartLocal();
+  if (gameMode === 'beat') for (const id in planLanes) if (sim.units[id] && sim.units[id].team === 0) sim.units[id].lane = planLanes[id];
+  bannerShown = false; document.getElementById('banner').classList.remove('show');
+  selected = -1;
+  survivalTime = 0;
+  flashes.length = 0;
+}
+document.getElementById('btnRestart').addEventListener('click', () => restart(false));
+document.getElementById('btnSeed').addEventListener('click', () => restart(true));
+const panelToggle=document.getElementById('panelToggle'),settingsDrawer=document.getElementById('panel');
+function setPanel(open){settingsDrawer.classList.toggle('open',open);panelToggle.setAttribute('aria-expanded',String(open));}
+panelToggle.setAttribute('aria-controls','panel');panelToggle.setAttribute('aria-expanded','false');
+panelToggle.addEventListener('click', () => setPanel(!settingsDrawer.classList.contains('open')));
+document.getElementById('panelClose').addEventListener('click',()=>{setPanel(false);panelToggle.focus();});
+document.getElementById('dodgeBtn').addEventListener('pointerdown', e => { e.stopPropagation(); act({ type: 'dodge', unit: selected >= 0 ? selected : undefined }); });
+document.getElementById('focusBtn').addEventListener('pointerdown', e => { e.stopPropagation(); act({ type: 'refocus', unit: selected >= 0 ? selected : undefined }); });
+// Launch mini-game: hold to start the lock icon, let go to fire.
+const launchBtn = document.getElementById('launchBtn');
+const launchModeBtn = document.getElementById('launchModeBtn');
+const LAUNCH_LABELS = ['RETICLE', 'PRESS SWEEP', 'RELEASE SWEEP'];
+function changeLaunchMode() { const u = focusUnit(); if (u && CLASSES[u.cls].launcher === 'missile' && launchUnit < 0) act({type:'launchMode',unit:u.id}); }
+launchModeBtn.addEventListener('click', changeLaunchMode);
+let launchUnit = -1;
+function launchDown() {
+  const f = focusUnit();
+  if (!f || !CLASSES[f.cls].launcher || launchUnit >= 0) return;
+  launchUnit = f.id; launchBtn.classList.add('held');
+  act({ type: 'launchHold', unit: f.id });
+}
+function launchUp() {
+  if (launchUnit < 0) return;
+  act({ type: 'launchRelease', unit: launchUnit });
+  launchUnit = -1; launchBtn.classList.remove('held');
+}
+launchBtn.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); launchBtn.setPointerCapture(e.pointerId); launchDown(); });
+launchBtn.addEventListener('pointerup', e => { e.stopPropagation(); launchUp(); });
+launchBtn.addEventListener('pointercancel', launchUp);
+window.addEventListener('keydown', e => { if ((e.key === 'x' || e.key === 'X') && !e.repeat) launchDown(); });
+window.addEventListener('keyup', e => { if (e.key === 'x' || e.key === 'X') launchUp(); });
+function updateLaunchBtn() {
+  const f = focusUnit(), kind = f && CLASSES[f.cls].launcher;
+  launchBtn.classList.toggle('show', !!kind);
+  launchModeBtn.classList.toggle('show', kind === 'missile');
+  if (kind === 'missile') launchModeBtn.textContent = 'AIM: ' + LAUNCH_LABELS[f.launchMode || 0];
+  if (!kind) return;
+  launchBtn.textContent = kind.toUpperCase() + (f.launchCd > 0 ? ' ' + f.launchCd.toFixed(1) : '');
+  launchBtn.classList.toggle('cool', f.launchCd > 0 && launchUnit < 0);
+}
+document.getElementById('portraitOk').addEventListener('click', () => {
+  document.body.classList.add('portrait-ok');
+  try { localStorage.setItem('rw02.portraitOk', '1'); } catch (e) {}
+});
+try { if (localStorage.getItem('rw02.portraitOk') === '1') document.body.classList.add('portrait-ok'); } catch (e) {}
+// Where supported (Android Chrome in fullscreen), pin landscape on first touch.
+window.addEventListener('pointerdown', function lockOnce() {
+  window.removeEventListener('pointerdown', lockOnce);
+  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+}, { once: true });
+
+// ---- Game speed: scales real time fed to the fixed-tick sim. The sim itself is
+// untouched (same ticks, same results), it just advances slower or faster. ----
+let gameSpeed = 0.5, paused = false;
+try { const v = parseFloat(localStorage.getItem('rw02.speed')); if (v >= 0.1 && v <= 2) gameSpeed = v; } catch (e) {}
+const speedIn = document.getElementById('speed'), speedVal = document.getElementById('speedVal');
+const pauseBtn = document.getElementById('pauseBtn');
+function setSpeed(v, fromServer) {
+  if (NET && !fromServer) act({ type: 'speed', value: v });
+  gameSpeed = v; speedIn.value = v;
+  speedVal.textContent = paused ? 'paused' : (Math.round(v * 100) / 100) + '×';
+  try { localStorage.setItem('rw02.speed', String(v)); } catch (e) {}
+}
+function setPaused(p, fromServer) {
+  if (NET && !fromServer) act({ type: 'pause', value: p });
+  paused = p; pauseBtn.textContent = p ? '▶' : '❚❚'; setSpeed(gameSpeed, true);
+}
+speedIn.addEventListener('input', e => setSpeed(parseFloat(e.target.value)));
+document.querySelectorAll('#speedBox button[data-s]').forEach(b =>
+  b.addEventListener('click', () => { setPaused(false); setSpeed(parseFloat(b.dataset.s)); }));
+pauseBtn.addEventListener('click', () => setPaused(!paused));
+document.getElementById('speedBox').addEventListener('pointerdown', e => e.stopPropagation());
+setSpeed(gameSpeed);
+
+// ---- Camera: render-only, never touches the sim. Three modes, every number a slider. ----
+const CAM_TUN = {
+  fitMaxZoom: { value: 3,   min: 1,   max: 6,   step: 0.1, tip: 'Fit: closest the camera will zoom in (x the whole-arena view).' },
+  fitPadding: { value: 140, min: 20,  max: 400, step: 5,   tip: 'Fit: world-unit margin kept around your ships.' },
+  snapZoom:   { value: 3.5, min: 1,   max: 8,   step: 0.1, tip: 'Snap: zoom on the current ship (x the whole-arena view).' },
+  bubbleSize: { value: 120, min: 50,  max: 260, step: 5,   tip: 'Bubble: magnifier radius in screen pixels.' },
+  bubbleZoom: { value: 3,   min: 1.5, max: 8,   step: 0.1, tip: 'Bubble: magnification inside the bubble.' },
+  bubbleGrow: { value: 6,   min: 1,   max: 20,  step: 0.5, tip: 'Bubble: how fast it grows open / shrinks closed.' },
+  camSmooth:  { value: 6,   min: 1,   max: 20,  step: 0.5, tip: 'How quickly the camera glides to its target (higher = snappier).' },
+  enemyConePx: { value: 160, min: 0,  max: 800, step: 10,  tip: 'Enemy firing cones show only when that enemy is within this many screen pixels of one of your ships (800 = always).' },
+  shipMinPx:   { value: 13,  min: 0,  max: 40,  step: 1,   tip: 'Zoomed out, a fighter is drawn at least this many pixels across (radius); every ship grows by the same factor, so sizes stay in proportion.' },
+  shipMaxBoost:{ value: 2.5, min: 1,  max: 5,   step: 0.1, tip: 'The most ships may be enlarged beyond their real size when zoomed out (1 = always true size).' },
+};
+const camCfg = {};
+for (const k in CAM_TUN) camCfg[k] = CAM_TUN[k].value;
+let camMode = 'fit';
+try {
+  const saved = JSON.parse(localStorage.getItem('rw02.cam') || '{}');
+  for (const k in CAM_TUN) if (typeof saved[k] === 'number') camCfg[k] = saved[k];
+  if (['fit', 'snap', 'bubble'].includes(saved.mode)) camMode = saved.mode;
+} catch (e) {}
+function saveCam() { try { localStorage.setItem('rw02.cam', JSON.stringify(Object.assign({ mode: camMode }, camCfg))); } catch (e) {} }
+const camTunDiv = document.getElementById('camTun');
+for (const key in CAM_TUN) {
+  const t = CAM_TUN[key];
+  const row = document.createElement('div');
+  row.className = 'tun';
+  row.innerHTML = '<label title="' + t.tip + '">' + key + '<span class="val" id="cv_' + key + '">' + camCfg[key] + '</span></label>' +
+    '<input type="range" data-k="' + key + '" min="' + t.min + '" max="' + t.max + '" step="' + t.step + '" value="' + camCfg[key] + '">';
+  camTunDiv.appendChild(row);
+  row.querySelector('input').addEventListener('input', e => {
+    camCfg[key] = parseFloat(e.target.value);
+    document.getElementById('cv_' + key).textContent = camCfg[key];
+    if (typeof syncCamZoom === 'function' && MODE_ZOOM[camMode][0] === key) syncCamZoom();
+    saveCam();
+  });
+}
+const camButtons = document.querySelectorAll('#camBar button');
+const MODE_ZOOM = { fit: ['fitMaxZoom', 'Max zoom'], snap: ['snapZoom', 'Snap zoom'], bubble: ['bubbleZoom', 'Bubble zoom'] };
+const camZoomIn = document.getElementById('camZoomIn');
+function syncCamZoom() {
+  const [key, name] = MODE_ZOOM[camMode], t = CAM_TUN[key];
+  camZoomIn.min = t.min; camZoomIn.max = t.max; camZoomIn.step = t.step; camZoomIn.value = camCfg[key];
+  document.getElementById('camZoomName').textContent = name;
+  document.getElementById('camZoomVal').textContent = camCfg[key] + '×';
+}
+camZoomIn.addEventListener('input', e => {
+  const key = MODE_ZOOM[camMode][0];
+  camCfg[key] = parseFloat(e.target.value);
+  document.getElementById('camZoomVal').textContent = camCfg[key] + '×';
+  const panelIn = camTunDiv.querySelector('input[data-k="' + key + '"]');
+  if (panelIn) { panelIn.value = camCfg[key]; document.getElementById('cv_' + key).textContent = camCfg[key]; }
+  saveCam();
+});
+function setCamMode(m) {
+  if(gpuOnlyWorld&&m==='bubble')m='fit';
+  camMode = m;
+  camButtons.forEach(b => b.classList.toggle('on', b.dataset.cam === m));
+  syncCamZoom();
+  saveCam();
+}
+document.querySelectorAll('#camBar button[data-cam]').forEach(b => b.addEventListener('click', () => setCamMode(b.dataset.cam)));
+document.getElementById('camBar').addEventListener('pointerdown', e => e.stopPropagation());
+setCamMode(camMode);
+
+// Selected ship: set by grabbing, cleared by tapping empty space or when it dies.
+// Snap and Bubble follow it; with nothing selected they fall back to Fit.
+let selected = -1;
+function focusUnit() {
+  if (sim.held[MYCTL()] >= 0) selected = sim.held[MYCTL()];
+  const f = selected >= 0 ? sim.units[selected] : null;
+  if (f && f.state === 'alive') return f;
+  selected = -1;
+  return null;
+}
+const camState = { cx: 0, cy: 0, s: 0, bubble: 0 }; // smoothed camera (world centre, scale, bubble openness)
+
+// ---- Pointer input: one path for mouse and touch. ----
+let pointer = { x: 0, y: 0, down: false, id: -1, sx: 0, sy: 0, dragged: false, wasSelected: false };
+const orderMarks = []; // click-to-move markers (render-only)
+const retargetFx = []; // target brackets when one of your ships switches target (render-only)
+const floats = []; // rising text (+$ salvage, NEW ship)
+function floatText(x, y, text, color) { floats.push({ x: x, y: y, text: text, color: color, age: 0 }); }
+let cam = { scale: 1, ox: 0, oy: 0 };
+function toWorld(px, py) { return { x: (px - cam.ox) / cam.scale, y: (py - cam.oy) / cam.scale }; }
+function localXY(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (pointer.down) return;
+  if (!NET && sim.mode !== 'carrier' && gameMode !== 'tutorial' && (sim.aliveCount(MINE()) === 0 || sim.aliveCount(THEIRS()) === 0)) { restart(false); return; }
+  const p = localXY(e);
+  pointer.down = true; pointer.id = e.pointerId; pointer.x = p.x; pointer.y = p.y;
+  cv.setPointerCapture(e.pointerId);
+  const w = toWorld(p.x, p.y);
+  pointer.sx = p.x; pointer.sy = p.y; pointer.dragged = false;
+  // Pick the nearest of your ships within a finger's reach.
+  const PICK_PX = 40;
+  let bestU = null, bestD = Infinity;
+  for (const u of sim.units) {
+    if (!flyable(u) || u.state !== 'alive') continue;
+    const d = Math.hypot(u.x - w.x, u.y - w.y) * cam.scale;
+    if (d < bestD) { bestD = d; bestU = u; }
+  }
+  if (bestU && bestD <= PICK_PX && myTeam >= 0) {
+    // On a ship: grab it (drag to steer). Tapping the already-selected ship deselects it.
+    pointer.wasSelected = selected === bestU.id;
+    act({ type: 'grab', unit: bestU.id }); selected = bestU.id; SFX.select();
+  } else {
+    // Empty space: order the selected ship to turn toward this point.
+    pointer.down = false; pointer.id = -1;
+    const s = selected >= 0 ? sim.units[selected] : null;
+    if (s && s.state === 'alive' && myTeam >= 0) {
+      act({ type: 'order', unit: s.id, angle: Math.atan2(w.y - s.y, w.x - s.x) });
+      orderMarks.push({ x: w.x, y: w.y, age: 0 }); SFX.order();
+    }
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (pointer.down && e.pointerId !== pointer.id) return;
+  const p = localXY(e);
+  pointer.x = p.x; pointer.y = p.y;
+  if (pointer.down && Math.hypot(p.x - pointer.sx, p.y - pointer.sy) > 8) pointer.dragged = true;
+});
+function endPointer(e) {
+  if (!pointer.down || e.pointerId !== pointer.id) return;
+  const tap = !pointer.dragged;
+  if (!tap) flushAim(true);
+  pointer.down = false; pointer.id = -1;
+  act({ type: 'release' }); // a tap releases on the ship's own heading: selects, no order
+  if (!tap) tutEvent('dragRelease');
+  if (tap && pointer.wasSelected) selected = -1;
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+
+window.addEventListener('keydown', e => {
+  if (e.repeat || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target?.tagName)) return;
+  if (e.key.toLowerCase() === 'm' && e.shiftKey) { toggleMute(); return; }
+  // Menus up: only Enter (start) and M (mute) do anything.
+  if (titleEl.classList.contains('show') || garageEl.classList.contains('show') || document.getElementById('plan').classList.contains('show') ||
+      document.getElementById('fleetPage').classList.contains('show')) {
+    if (e.key === 'Enter' && titleEl.classList.contains('show')) startBattle(NET ? undefined : 'skirmish');
+    if (e.key.toLowerCase() === 'm') toggleMute();
+    return;
+  }
+  if (e.key >= '1' && e.key <= '9') {
+    const id = parseInt(e.key, 10) - 1;
+    // Keys 1-9 SELECT your Nth ship (camera, bubble, DODGE / RETARGET target).
+    // Selecting never gives an order — only clicking and dragging a ship steers it.
+    const mine = sim.units.filter(flyable);
+    const pick = mine[id];
+    if (pick && pick.state === 'alive') { selected = pick.id; SFX.select(); }
+  }
+  if (e.key === 'Escape') selected = -1;
+  if (e.key === ' ' && e.target?.tagName !== 'BUTTON') {
+    e.preventDefault();
+    act({ type: 'dodge', unit: selected >= 0 ? selected : undefined });
+  }
+  if (e.key === 'f' || e.key === 'F' || e.key === 't' || e.key === 'T') act({ type: 'refocus', unit: selected >= 0 ? selected : undefined });
+  if (e.key === 'r' || e.key === 'R') restart(false);
+  if (e.key === 'n' || e.key === 'N') restart(true);
+  if (e.key === 'p' || e.key === 'P') setPaused(!paused);
+  // Find-my-ships shortcut disabled with MINE.
+  if (e.key === 'z' || e.key === 'Z') { wxOn = !wxVisible(); updatePerf(); }
+  if (e.key === 'g' || e.key === 'G') { perfShow = !perfShow; updatePerf(); }
+  if (e.key === 'c' || e.key === 'C') setCamMode({ fit: 'snap', snap: 'bubble', bubble: 'fit' }[camMode]);
+  if (e.key.toLowerCase() === 'm') changeLaunchMode();
+  const bk = BUILD_KEYS.indexOf(e.key.toLowerCase());
+  if (bk >= 0 && sim.mode === 'carrier') requestBuild(BUILDABLE[bk]);
+});
+
+// ---- Fixed-tick sim, decoupled render. ----
+let acc = 0, last = performance.now();
+let survivalTime = 0;
+const flashes = []; // detonation ring effects (render-only, never touches sim state)
+
+// Where a world point sits for the ears: stereo pan from screen x, volume
+// falling off with distance from the middle of the screen (off-screen = faint).
+function earAt(x, y) {
+  const W = cv.clientWidth || 1, H = cv.clientHeight || 1;
+  const sx = cam.ox + x * cam.scale, sy = cam.oy + y * cam.scale;
+  const d = Math.hypot(sx - W / 2, sy - H / 2) / (0.5 * Math.hypot(W, H));
+  const v = Math.max(0, Math.min(1, 1.15 - d));
+  return { pan: (sx / W) * 2 - 1, vol: v * v };
+}
+function pushFlashes(events) {
+  for (const e of events) {
+    if (tut) { const eu = e.unit !== undefined ? sim.units[e.unit] : null; if (e.team === MINE() || (eu && eu.team === MINE())) tutEvent(e.type); }
+    if (e.type === 'detonation') {
+      flashes.push({ x: e.x, y: e.y, r: e.aoe, age: 0 });
+      const a = earAt(e.x, e.y); SFX.combat('impact', !!e.big, a.pan, a.vol);
+    } else if (e.type === 'weakDown') {
+      flashes.push({ x: e.x, y: e.y, r: 70, age: 0, big: true });
+      const a = earAt(e.x, e.y); SFX.combat('weakDown', a.pan, a.vol);
+    } else if (e.type === 'fired') {
+      const u = sim.units[e.unit]; if (!u) continue;
+      // Very short-lived muzzle bloom, batched with the projectile shader.
+      // Cap render-only effects; they must never cause a busy fight to stall.
+      if (flashes.length < 360) {
+        const muzzleR = sim.T.unitRadius * (CLASSES[u.cls]?.size || 1);
+        flashes.push({x:u.x+Math.cos(u.heading)*muzzleR,
+          y:u.y+Math.sin(u.heading)*muzzleR,r:8,age:0,muzzle:true,team:u.team});
+      }
+      const a = earAt(u.x, u.y); SFX.combat('shot', u.cls, a.pan, a.vol);
+    } else if (e.type === 'deployed') {
+      const u = sim.units[e.unit];
+      if (u && e.ctl === MYCTL()) { floats.push({ x: u.x, y: u.y, text: 'REINFORCEMENT', color: '#9fd0ff', age: 0 }); SFX.combat('built'); }
+    } else if (e.type === 'launch') {
+      const u = sim.units[e.unit]; if (!u) continue;
+      const a = earAt(u.x, u.y); SFX.combat('shot', e.kind === 'rocket' ? 'heavy' : 'torpedo', a.pan, a.vol);
+      if (u.team === MINE() && e.target >= 0) floats.push({ x: u.x, y: u.y, text: e.lock >= 0.6 ? 'LOCK!' : 'lock ' + Math.round(e.lock * 100) + '%', color: e.lock >= 0.6 ? '#4ade80' : '#ffd23c', age: 0 });
+    } else if (e.type === 'crystallizing') {
+      const u = sim.units[e.unit]; if (!u) continue;
+      const a = earAt(u.x, u.y); SFX.combat('explosion', CLASSES[u.cls].size, a.pan, Math.max(a.vol, 0.15));
+    } else if (e.type === 'dodge') {
+      const u = sim.units[e.unit]; if (!u) continue;
+      if (u.team === MINE()) SFX.combat('dodge', earAt(u.x, u.y).pan);
+    } else if (e.type === 'locked') {
+      const u = sim.units[e.unit];
+      if (!u || u.team !== MINE()) continue;
+      // Visual cue on every target switch of yours; a stronger one (and sound)
+      // when it follows a manual retarget.
+      retargetFx.push({ target: e.target, hue: Math.round(120 * (e.entryQ || 0)), age: 0, dur: e.retarget ? 0.8 : 0.45, strong: !!e.retarget });
+      if (e.retarget) SFX.combat('retarget', true);
+      else if (u.held || u.id === selected) SFX.combat('lock', e.entryQ || 0);
+    } else if (e.type === 'built') {
+      if (e.team === MINE()) { SFX.combat('built'); const u = sim.units[e.unit]; if (u) floatText(u.x, u.y, 'NEW ' + (SHIP_INFO[e.cls] || {}).name, '#cfe8ff'); }
+    } else if (e.type === 'salvage') {
+      if (e.team === MINE()) { SFX.combat('salvage'); floatText(e.x, e.y, '+$' + e.value, '#ffd76a'); }
+    } else if (e.type === 'note') {
+      SFX.combat('music', e.lane, e.v, e.p);
+      laneFlash[e.lane] = performance.now();
+    } else if (e.type === 'victory') {
+      if (e.team === MINE()) SFX.combat('victory'); else SFX.combat('defeat');
+    }
+  }
+}
+// Aim while dragging: every tick offline; ~20x/s over the network.
+let lastAimSent = 0;
+function currentAim() {
+  const h = sim.held[MYCTL()];
+  if (!pointer.down || h < 0 || !pointer.dragged) return null;
+  const u = sim.units[h], w = toWorld(pointer.x, pointer.y);
+  return Math.atan2(w.y - u.y, w.x - u.x);
+}
+function flushAim(force) {
+  const a = currentAim();
+  if (a === null) return;
+  const now = performance.now();
+  if (!force && now - lastAimSent < 50) return;
+  lastAimSent = now;
+  act({ type: 'aim', angle: a });
+}
+
+function frame(now) {
+  const interval = Math.max(0, now - last);
+  if (last > 0 && interval > 0) frameIntervals.push(interval);
+  const dtReal = Math.min(0.1, interval / 1000);
+  last = now;
+  if (NET) {
+    flushAim(false);
+  } else {
+    acc += paused ? 0 : dtReal * gameSpeed;
+    const stepLen = 1 / sim.T.tickRate;
+    while (acc >= stepLen) {
+      const a = currentAim();
+      if (a !== null) sim.command({ type: 'aim', angle: a });
+      const ts = performance.now();
+      sim.step();
+      localStepMs = localStepMs * 0.95 + (performance.now() - ts) * 0.05;
+      pushFlashes(sim.events);
+      if (sim.aliveCount(MINE()) > 0 && sim.aliveCount(THEIRS()) > 0) survivalTime += stepLen;
+      acc -= stepLen;
+    }
+  }
+  if (wxAgent) wxAgent.advanceTo(sim.tick / WX_PER_TICK);
+  const tr = performance.now();
+  render(dtReal);
+  frameMs = frameMs * 0.9 + (performance.now() - tr) * 0.1;
+  sendPerfHistorySample(now);
+  tutTick();
+  requestAnimationFrame(frame);
+}
+
+// ---- Network client ----
+if (NET) {
+  const timingPanel = document.getElementById('localWeatherTiming');
+  const timingForm = document.getElementById('localWeatherForm');
+  const timingStatus = document.getElementById('localWeatherStatus');
+  const timingApply = timingForm.querySelector('button');
+  const { LOCAL_TICK, REGIONAL_TICK } = Wx.geo;
+  const timingControls = [
+    ['localTickMs', 'localWeather', LOCAL_TICK],
+    ['regionalTickMs', 'regionalWeather', REGIONAL_TICK],
+  ].map(([key, id, limits]) => {
+    const input = document.getElementById(id + 'Ms');
+    const output = document.getElementById(id + 'Value');
+    input.min = limits.min;
+    input.max = limits.max;
+    input.value = limits.default;
+    function show() {
+      const ms = input.valueAsNumber;
+      output.value = ms + ' ms · ' + +(1000 / ms).toFixed(2) + ' Hz';
+    }
+    input.addEventListener('input', show);
+    show();
+    return { key, input, show };
+  });
+  timingPanel.querySelectorAll('[data-weather-ms]').forEach(button => {
+    button.addEventListener('click', () => {
+      const local = timingControls[0];
+      local.input.value = button.dataset.weatherMs;
+      local.show();
+      weatherTiming({ localTickMs: local.input.valueAsNumber });
+    });
+  });
+  timingPanel.hidden = false;
+  let appliedTiming;
+  async function weatherTiming(message) {
+    if (timingApply.disabled) return;
+    timingApply.disabled = true;
+    timingControls.forEach(({ input }) => { input.disabled = true; });
+    try {
+      const response = await fetch('/local-weather-timing', message ? {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(message),
+      } : undefined);
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error);
+      appliedTiming = result;
+      for (const { key, input, show } of timingControls) {
+        if (Number.isFinite(result[key])) input.value = result[key];
+        show();
+      }
+      timingStatus.textContent = 'Active · local ' + result.localTickMs + ' ms · regional ' +
+        (result.regionalTickMs === undefined ? 'unavailable' : result.regionalTickMs + ' ms');
+    } catch (error) {
+      timingStatus.textContent = error.message || 'Weather timing unavailable.';
+    } finally {
+      timingApply.disabled = false;
+      timingControls.forEach(({ input }) => { input.disabled = false; });
+    }
+  }
+  timingPanel.addEventListener('toggle', () => { if (timingPanel.open) weatherTiming(); });
+  timingForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const message = Object.fromEntries(timingControls.map(({ key, input }) => [key, input.valueAsNumber])
+      .filter(([key, value]) => value !== appliedTiming?.[key]));
+    weatherTiming(Object.keys(message).length ? message : undefined);
+  });
+
+  const dropSession = new URLSearchParams(location.search).has('drop');
+  const es = new EventSource(dropSession ? '/events?dropToken=' + encodeURIComponent(sessionStorage.dropToken || localStorage.getItem('amannMiniMmoToken') || '') : '/events');
+  es.addEventListener('hello', ev => {
+    const h = JSON.parse(ev.data);
+    netId = h.id; myCtl = h.seat; myTeam = h.seat < 0 ? -1 : (h.seat & 1);
+    if (h.seed !== seed || !sim._net || (h.mode && h.mode !== sim.mode) || (h.mode === 'stress' && h.count !== sim.stressCount) || h.mode === 'fleet') {
+      seed = h.seed; overrides = h.overrides || {};
+      sim = new Sim(seed, overrides, null, { mode: h.mode || 'skirmish', song: h.song, count: h.count, dropSeats:h.dropSeats }); sim._net = true; sim.benchmarkNoAutonomy = !aiEnabled;
+      sim.benchmarkNoAutonomy = !aiEnabled;
+  selected = -1; flashes.length = 0;
+    }
+    setAiEnabled(h.aiEnabled === true, true);
+    applyLobby(h);
+  });
+  es.addEventListener('lobby', ev => applyLobby(JSON.parse(ev.data)));
+  es.addEventListener('perf', ev => { netPerf = JSON.parse(ev.data); });
+  // Weather keyframes from the server; a missed one is fetched from its log.
+  es.addEventListener('wx', ev => wxBus.publish('wx.global.kf', JSON.parse(ev.data)));
+  es.addEventListener('wx-geo', ev => geoWeatherView?.accept(JSON.parse(ev.data)));
+  // The planet's weather from the server (rad maps, the same for every player): kept and passed to Orbital Command.
+  window.AAWxRad=[];window.AAWxRadSend=m=>{try{if(orbitalFrame)orbitalFrame.contentWindow.postMessage({type:'aa.wxrad',map:m},location.origin);}catch(e){}};
+  es.addEventListener('wx-rad', ev => { const m=JSON.parse(ev.data); m.offset=m.serverNow-Date.now(); window.AAWxRad=window.AAWxRad.filter(x=>x.k<m.k).slice(-1); window.AAWxRad.push(m); window.AAWxRadSend(m); });
+  const wxAsked = new Map();
+  wxBus.subscribe('wx.kf.get', (m, subject, replyTo) => {
+    const now = performance.now();
+    if (now - (wxAsked.get(m.kf) || -1e9) < 1000) return; // asked recently: let this request time out
+    wxAsked.set(m.kf, now);
+    fetch('/wx?kf=' + m.kf).then(r => (r.ok ? r.json() : null)).then(kf => wxBus.publish(replyTo, kf), () => wxBus.publish(replyTo, null));
+  });
+  let deploymentPanel,deploymentPanelKey,cargoDetails;
+  const modernHud=dropSession&&!new URLSearchParams(location.search).has('classic')&&window.AmannDeploymentHud;
+  const newHud=modernHud&&window.AACombatHud&&window.AACombatModel&&!new URLSearchParams(location.search).has('oldhud');
+  const hudIo={openCommandMenu:()=>openCommandMenu?.(),getTelemetry:()=>({fps:null,stepMs:null,ticksPerSec:null}),send:act,select:id=>{selected=id;SFX.select();},getSelection:()=>selected,getSeat:()=>netId?MYCTL():-1,getUnit:id=>sim.units[id],energyMax:u=>CLASSES[u.cls]?.energyMax, tickRate:()=>sim.T.tickRate,connected:()=>es.readyState===EventSource.OPEN};
+  const compactHud=newHud?window.AACombatHud.mount(hudIo,{host:document.body}):(modernHud?window.AmannDeploymentHud.mount(hudIo):null);
+  let commandMenu;
+  if(dropSession && !new URLSearchParams(location.search).has('classic') && !(window.AmannMenuModel&&!new URLSearchParams(location.search).has('oldmenu'))) {
+    try { commandMenu=window.AmannCommandMenu?.mountCombat(async cmd=>{if(!netId)throw Error('Not connected');const r=await fetch('/cmd?id='+encodeURIComponent(netId),{method:'POST',body:JSON.stringify(cmd)});if(!r.ok)throw Error('HTTP '+r.status);}); openCommandMenu=()=>commandMenu?.open(); } catch(error) { console.warn('Command menu unavailable; original controls retained.',error); }
+  }
+  // New Orbital Command UI (orbital-command.html), fed from the server snapshot through aa-orbital-bridge.js.
+  // ?oldmenu or ?classic keeps the previous menu. The page is presentation; commands still go to /cmd and the server decides.
+  const useOrbital=dropSession&&!new URLSearchParams(location.search).has('classic')&&!new URLSearchParams(location.search).has('oldmenu')&&window.AmannMenuModel;
+  let orbitalFrame=null,orbitalClose=null,orbitalSnap=null,orbitalLast=0,orbitalAuto=-1;
+  function orbitalState(){
+    const energy={};for(const s of (orbitalSnap?.deployment?.ships||[])){if(s.owner!==myCtl)continue;const u=sim.units[s.id];if(u)energy[s.id]={energy:u.energy,max:CLASSES[u.cls]?.energyMax,battery:u.battery,batteryMax:(CLASSES[u.cls]?.battery?.max||0)*sim.T.batteryScale};}
+    return {type:'aa.state',snap:orbitalSnap,seat:netId?myCtl:-1,tickRate:sim.T.tickRate,energy,players:orbitalSnap?.deployment?.ships?.filter(s=>s.role==='dropship').length||1};
+  }
+  function orbitalPush(force){if(!orbitalFrame||!orbitalSnap)return;const now=performance.now();if(!force&&now-orbitalLast<500)return;orbitalLast=now;try{orbitalFrame.contentWindow.postMessage(orbitalState(),location.origin);}catch{}}
+  function closeOrbital(){orbitalFrame?.remove();orbitalClose?.remove();orbitalFrame=orbitalClose=null;document.removeEventListener('keydown',orbitalKey,true);}
+  function orbitalKey(ev){if(ev.key==='Escape'){ev.stopPropagation();closeOrbital();}}
+  function openOrbital(){
+    if(orbitalFrame)return true;if(!netId||es.readyState!==EventSource.OPEN||!orbitalSnap?.deployment)return false;
+    orbitalFrame=document.createElement('iframe');orbitalFrame.src='/orbital-command.html?embedded=1#manifest';orbitalFrame.title='Orbital Command';
+    orbitalFrame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:60;background:#03070d';
+    orbitalClose=document.createElement('button');orbitalClose.type='button';orbitalClose.textContent='Return to battle view (Esc)';
+    orbitalClose.style.cssText='position:fixed;right:14px;bottom:12px;z-index:61;padding:8px 14px;background:#0b1d2b;color:#e7f3fc;border:1px solid #5fd6ff;font:13px system-ui;cursor:pointer';
+    orbitalClose.onclick=closeOrbital;document.body.append(orbitalFrame,orbitalClose);document.addEventListener('keydown',orbitalKey,true);return true;
+  }
+  window.addEventListener('message',async ev=>{
+    if(!orbitalFrame||ev.source!==orbitalFrame.contentWindow||ev.origin!==location.origin)return;const m=ev.data||{};
+    if(m.type==='aa.ready'){orbitalPush(true);for(const x of window.AAWxRad||[])window.AAWxRadSend(x);}
+    if(m.type==='aa.cmd'){
+      const view=window.AmannMenuModel.project(orbitalSnap,myCtl,sim.T.tickRate);
+      let ok=false,message='';
+      try{
+        if(!netId||es.readyState!==EventSource.OPEN)throw Error('Not connected');
+        if(!window.AmannMenuModel.allowed(view,m.cmd))throw Error((m.cmd?.type==='redeploy'&&window.AmannMenuModel.redeployReason(view,m.cmd.unit))||'Not available for your current ship or connection.');
+        const r=await fetch('/cmd?id='+encodeURIComponent(netId),{method:'POST',body:JSON.stringify(m.cmd)});if(!r.ok)throw Error('HTTP '+r.status);ok=true;
+        if(m.cmd.type==='redeploy')setTimeout(closeOrbital,1500);
+      }catch(e){message=e.message;}
+      orbitalFrame?.contentWindow.postMessage({type:'aa.ack',id:m.id,ok,message},location.origin);
+    }
+  });
+  if(useOrbital)openCommandMenu=()=>openOrbital();
+  function showDeployment(snap){
+    if(compactHud){compactHud.update(snap);return;}
+    if(!snap.deployment){if(deploymentPanel)deploymentPanel.hidden=true;return;}
+    if(!deploymentPanel){
+      deploymentPanel=document.createElement('section');deploymentPanel.setAttribute('aria-label','Dropship manifest');
+      deploymentPanel.style.cssText='position:fixed;left:12px;bottom:46px;z-index:20;max-width:360px;max-height:calc(100vh - 70px);overflow-y:auto;padding:10px;background:#10212eee;border:1px solid #72c5d8;color:#edf8ff;font:13px system-ui';
+      document.body.append(deploymentPanel);
+    }
+    deploymentPanel.hidden=false;
+    if(snap.mining){
+      if(!cargoDetails){
+        cargoDetails=document.createElement('details');
+        const summary=document.createElement('summary');
+        summary.textContent='Manifest, storage and database viewer';
+        cargoDetails.append(summary,document.createElement('pre'));
+      }
+      if(!cargoDetails.querySelector('[data-provenance]')){
+        const log=document.createElement('pre');log.dataset.provenance='';log.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';
+        cargoDetails.append(log);
+      }
+      if(cargoDetails.open){
+        const records=[];
+        const own=snap.mining.orbit.find(p=>p.seat===MYCTL());
+        if(own){
+          records.push('MANIFEST');
+          for(const h of own.holds)records.push('Ship '+h.unit+' · '+h.status+' · '+h.quantity+'/'+h.capacity+' minerals');
+          records.push('STORAGE · '+own.storage+' minerals · '+own.credits+' credits');
+          for(const p of snap.mining.components||[])if(p.owner==='pilot:'+MYCTL())records.push('#'+p.serial+' · '+p.state+' · '+p.container.split(':').slice(-2).join(' '));
+        }
+        cargoDetails.querySelector('pre').textContent=records.join('\n');
+      }
+    }
+    // Update changing counts without replacing buttons under a pointer press.
+    for(const label of deploymentPanel.querySelectorAll('[data-hold-unit]')){
+      const m=snap.mining?.ships.find(s=>s.unit===Number(label.dataset.holdUnit));
+      if(m)label.textContent=' '+m.quantity+' / '+m.capacity+' minerals ';
+    }
+    for(const label of deploymentPanel.querySelectorAll('[data-release-unit]')){
+      const s=snap.deployment.ships.find(s=>s.id===Number(label.dataset.releaseUnit));
+      if(s)label.textContent=' '+s.remaining+' aboard'+(snap.deployment.unload==='timed'?' · next in '+Math.max(0,Math.ceil((s.nextReleaseTick-snap.tick)/sim.T.tickRate))+'s':' · exit clearance');
+    }
+    for(const b of deploymentPanel.querySelectorAll('[data-dock-unit]')){
+      const ship=snap.deployment.ships.find(s=>s.id===Number(b.dataset.dockUnit)),u=sim.units[ship?.id],carrier=sim.units[ship?.parentId];
+      const distance=u&&carrier?Math.hypot(u.x-carrier.x,u.y-carrier.y):Infinity;
+      b.disabled=distance>85||carrier?.state!=='alive';b.title='Must be within 85 units; current distance '+Math.ceil(distance);
+    }
+    const phaseSeconds=(snap.tick/sim.T.tickRate)%2400,windowText='Window '+(phaseSeconds<1200?'OPEN':'CLOSED')+' · '+Math.ceil(1200-phaseSeconds%1200)+'s until change';
+    for(const label of deploymentPanel.querySelectorAll('[data-window-status]'))label.textContent=windowText;
+    for(const b of deploymentPanel.querySelectorAll('[data-ascent-start]'))b.disabled=phaseSeconds>=1200;
+    const panelKey=JSON.stringify([snap.deployment,snap.mining?.components,snap.mining?.ships.map(s=>[s.unit,s.enabled,s.quantity>=s.capacity]),selected,MYCTL()]);
+    for(const label of deploymentPanel.querySelectorAll('[data-orbit-balance]')){const account=snap.mining?.orbit?.find(o=>o.seat===MYCTL());if(account)label.textContent=`Orbit: ${account.storage}/${account.capacity} minerals · ${account.credits} credits`;}
+    if(panelKey===deploymentPanelKey)return;deploymentPanelKey=panelKey;
+    const title=document.createElement('strong');title.textContent=(snap.mining?'Mining test · ':'Deployment test · ')+(snap.deployment.unload==='timed'?'60-second unloading':'Sequential unloading');
+    const notice=document.createElement('p');notice.textContent=snap.mining?'Dock within 85 units of your own dropship. Ascent is a 12-second test transition; cargo settles only on arrival. Overflow stays aboard.':'Mining and extraction are not available yet.';notice.style.margin='5px 0';
+    const rows=snap.deployment.ships.filter(s=>s.owner===MYCTL()).map(s=>{
+      const row=document.createElement('div'),button=document.createElement('button');
+      button.textContent=(s.role==='dropship'?'Dropship':'Rook')+' · '+s.state;
+      button.disabled=s.state!=='alive';button.onclick=()=>{selected=s.id;SFX.select();};row.append(button);
+      if(s.role==='dropship'&&s.remaining){const text=document.createElement('span');text.dataset.releaseUnit=s.id;text.textContent=' '+s.remaining+' aboard'+(snap.deployment.unload==='timed'?' · next in '+Math.max(0,Math.ceil((s.nextReleaseTick-snap.tick)/sim.T.tickRate))+'s':' · exit clearance');row.append(text);}
+      const miner=snap.mining?.ships.find(m=>m.unit===s.id);
+      if(miner){
+        const label=document.createElement('span');label.dataset.holdUnit=s.id;label.textContent=' '+miner.quantity+' / '+miner.capacity+' minerals ';row.append(label);
+        const toggle=document.createElement('button');toggle.textContent=miner.enabled?'Mining on':'Mining off';toggle.disabled=s.state!=='alive'||miner.quantity>=miner.capacity;
+        toggle.onclick=()=>act({type:'mineToggle',unit:s.id,enabled:!miner.enabled});row.append(toggle);
+      }
+      if(snap.mining){
+        const add=(label,type)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>act({type,unit:s.id});if(type==='ascend'){b.dataset.ascentStart='';b.disabled=phaseSeconds>=1200;}if(type==='dockOwn')b.dataset.dockUnit=s.id;row.append(b);};
+        if(s.role==='rook'&&s.state==='alive')add('Dock with own dropship','dockOwn');
+        if(s.role==='dropship'&&s.state==='alive'){
+          add(['ascending','arriving'].includes(s.sortie?.phase)?'Abort ascent':'Ascend to orbit',['ascending','arriving'].includes(s.sortie?.phase)?'abortAscent':'ascend');
+          if(['ascending','arriving'].includes(s.sortie?.phase))row.append(document.createTextNode(' Ascending · still vulnerable'));
+        }
+        if(s.state==='extracted'){add('Unload to storage','orbitUnload');add('Sell aboard cargo','orbitSell');if(s.role==='dropship')add('Sell stored minerals','orbitSellStation');}
+      }
+      return row;
+    });
+    const account=snap.mining?.orbit?.find(o=>o.seat===MYCTL());
+    const balance=document.createElement('p');balance.dataset.orbitBalance='';balance.textContent=account?`Orbit: ${account.storage}/${account.capacity} minerals · ${account.credits} credits`:'';
+    const destruct=document.createElement('button');destruct.textContent='Self-destruct selected ship';destruct.disabled=!snap.deployment.ships.some(s=>s.id===selected&&s.owner===MYCTL()&&s.state==='alive');
+    destruct.onclick=()=>{const ship=sim.units[selected];if(ship&&flyable(ship)&&confirm('Destroy this ship? A dropship also loses all ships still aboard.'))act({type:'dropDestruct',unit:selected});};
+    const windowLabel=document.createElement('p');windowLabel.dataset.windowStatus='';windowLabel.textContent=snap.mining?windowText:'';
+    deploymentPanel.replaceChildren(title,notice,windowLabel,balance,...rows,destruct);
+    if(snap.mining){
+      const owned=snap.deployment.ships.filter(s=>s.owner===MYCTL()&&s.state==='extracted');
+      const actor='pilot:'+MYCTL();
+      for(const part of snap.mining.components||[]){
+        if(part.owner!==actor && part.state!=='market')continue;
+        const row=document.createElement('div');
+        row.textContent='Component #'+part.serial+' · '+part.state+' · '+part.container.split(':').slice(-2).join(' ')+' ';
+        function action(label,type,ship){
+          const button=document.createElement('button');button.textContent=label;
+          button.onclick=()=>act({type,unit:ship.id,serial:part.serial});row.append(button);
+        }
+        if(owned.length && part.state==='orbit')action('List for 1 credit','listPart',owned[0]);
+        if(owned.length && part.state==='market' && part.owner!==actor)action('Buy for 1 credit','buyPart',owned[0]);
+        if(part.state==='storage')for(const ship of owned)action('Install on '+ship.role+' #'+ship.id,'installPart',ship);
+        const history=document.createElement('button');history.textContent='Provenance';
+        history.onclick=async()=>{
+          cargoDetails.open=true;
+          const log=cargoDetails.querySelector('[data-provenance]');
+          const request=String(part.serial);log.dataset.selected=request;
+          const lines=['Component #'+part.serial+' · custody history'];log.textContent=lines[0];
+          let after=-1;
+          try{
+            for(;;){
+              const response=await fetch('/component-history?'+new URLSearchParams({id:netId,serial:request,after}));
+              if(!response.ok)throw Error();
+              const events=await response.json();
+              if(log.dataset.selected!==request)return;
+              for(const e of events)lines.push(new Date(e.time).toLocaleString()+' · tick '+e.tick+' · '+e.state+' · '+(e.owner||'world')+' · '+(e.from||'origin')+' → '+e.to+(e.carrier?' · carrier '+e.carrier:''));
+              if(events.length<100)break;
+              after=events.at(-1).sequence;
+            }
+            log.textContent=lines.join('\n');
+          }catch{if(log.dataset.selected===request)log.textContent='History unavailable. Select Provenance to retry.';}
+        };
+        row.append(history);deploymentPanel.append(row);
+      }
+      deploymentPanel.append(cargoDetails);
+    }
+  }
+  es.addEventListener('snap', ev => {
+    const begin = performance.now();
+    const snap = JSON.parse(ev.data);
+    const now = performance.now();
+    if (netSampleTick !== undefined && snap.tick > netSampleTick) {
+      netSampleGap = now - netSampleAt;
+      netSampleSpan = Math.min(0.10, (snap.tick - netSampleTick) * sim.dt);
+    } else {
+      netSampleGap = netSampleSpan = 0;
+    }
+    netSamplePrevTick = netSampleTick !== undefined && snap.tick > netSampleTick ? netSampleTick : snap.tick;
+    netSampleAt = now;
+    netSampleTick = snap.tick;
+    sim.applySnapshot(snap);
+    miningView=snap.mining||null;
+    showDeployment(snap);
+    orbitalSnap=window.AmannPrivateView.merge(snap,privateData);updateBayDoors(snap);shipRoles=new Map((snap.deployment?.ships||[]).map(s=>[s.id,s]));
+    if(useOrbital){const c=snap.deployment?.ships?.find(s=>s.owner===myCtl&&s.role==='dropship');if(c?.state==='extracted'&&c.sortie?.phase==='orbit'&&orbitalAuto!==(c.sortie.sortieNo||0)){orbitalAuto=c.sortie.sortieNo||0;openOrbital();}}
+    orbitalPush(false);
+    if(commandMenu) { try { commandMenu.update(snap,netId?myCtl:-1,es.readyState===EventSource.OPEN,sim.T.tickRate); } catch(error) { console.warn('Command menu disabled; original controls retained.',error); commandMenu.destroy(); commandMenu=null; } }
+    snapshots++;
+    snapshotMs += performance.now() - begin;
+    pushFlashes(snap.events);
+    survivalTime = snap.tick / sim.T.tickRate;
+  });
+  es.onerror = () => { netLobby = null; commandMenu?.disconnect(); compactHud?.disconnect(); };
+  // Watchdog: if the live stream never delivers game data, say so on screen.
+  let snaps = 0;
+  es.addEventListener('snap', () => { snaps++; });
+  es.addEventListener('priv', ev => { try { privateData = JSON.parse(ev.data); } catch {} });
+  setTimeout(() => {
+    if (!snaps) window.__showErr('Connected page, but no live game data after 5s (stream ' +
+      ['connecting', 'open', 'closed'][es.readyState] + ', hello ' + (netId ? 'received' : 'missing') +
+      '). Antivirus / web-filter software can block this stream. ' + navigator.userAgent);
+  }, 5000);
+}
+function applyLobby(l) {
+  if (typeof l.aiEnabled === 'boolean') setAiEnabled(l.aiEnabled, true);
+  document.getElementById('workerCountLabel').textContent = 'Simulation workers: ' + (l.simWorkers || 1) + (l.experimentalShards ? ' (EXPERIMENTAL)' : '') + ' · AI ' + (aiEnabled ? 'ON' : 'OFF');
+  netLobby = l;
+  if (l.overrides) for (const k in l.overrides) {
+    sim.T[k] = l.overrides[k];
+    const inp = document.getElementById('s_' + k), lab = document.getElementById('v_' + k);
+    if (inp) inp.value = l.overrides[k];
+    if (lab) lab.textContent = l.overrides[k];
+  }
+  if (typeof l.speed === 'number') { paused = !!l.paused; pauseBtn.textContent = paused ? '▶' : '❚❚'; setSpeed(l.speed, true); }
+}
+
+const TEAMCOL = ['#9fd0ff', '#ff9f8a'];
+const TEAMLINE = ['#e4f2ff', '#ffe0d8'];
+// Unique silhouettes per class. Half-outline (y >= 0) from nose to tail in units
+// of the ship's draw radius, nose = +x; mirrored to close the hull.
+const HULLS = {
+  fighter:     [[1.4, 0], [0.3, 0.25], [-0.2, 0.95], [-0.7, 0.95], [-0.5, 0.3], [-0.9, 0.25], [-0.9, 0]],
+  interceptor: [[1.7, 0], [0.1, 0.18], [-0.5, 0.75], [-0.85, 0.75], [-0.6, 0.15], [-0.85, 0]],
+  heavy:       [[1.5, 0.09], [0.55, 0.09], [0.45, 0.5], [-0.3, 0.75], [-0.9, 0.62], [-1.0, 0.25], [-0.85, 0]],
+  bomber:      [[1.0, 0], [0.35, 0.35], [-0.35, 1.1], [-0.8, 1.05], [-0.6, 0.4], [-0.85, 0.3], [-0.7, 0]],
+  aaa:         [[1.0, 0], [0.7, 0.45], [0.2, 0.55], [0.05, 0.95], [-0.45, 0.95], [-0.55, 0.6], [-0.95, 0.45], [-0.95, 0]],
+  torpedo:     [[0.75, 0], [0.85, 0.16], [1.3, 0.22], [1.3, 0.55], [0.6, 0.6], [-0.2, 0.92], [-0.9, 0.82], [-0.7, 0.3], [-0.9, 0]],
+  missileBoat: [[1.15, 0], [0.9, 0.2], [0.55, 0.22], [0.55, 0.78], [0.0, 0.88], [-0.65, 0.88], [-0.7, 0.38], [-1.0, 0.32], [-1.0, 0]],
+  capital:     [[1.3, 0], [1.1, 0.35], [0.5, 0.45], [0.3, 0.7], [-0.3, 0.7], [-0.5, 0.55], [-1.0, 0.55], [-1.1, 0.3], [-1.0, 0]],
+  carrier:     [[1.25, 0], [1.15, 0.3], [0.85, 0.42], [0.8, 0.62], [-0.2, 0.62], [-0.3, 0.5], [-0.95, 0.5], [-1.15, 0.32], [-1.1, 0]],
+  // Miner hulls (blocky, wide, with a forward boom). Used when a ship's manifest role is 'miner' and has a size; no such ship is in the roster yet.
+  minerSmall:  [[1.1, 0.12], [0.8, 0.12], [0.7, 0.55], [0.2, 0.7], [-0.5, 0.7], [-0.8, 0.45], [-0.8, 0]],
+  minerMedium: [[1.2, 0.15], [0.9, 0.15], [0.85, 0.6], [0.1, 0.9], [-0.7, 0.9], [-0.95, 0.5], [-0.95, 0]],
+  minerLarge:  [[1.3, 0.2], [1.0, 0.2], [0.95, 0.7], [0.2, 1.0], [-0.8, 1.0], [-1.1, 0.6], [-1.1, 0]],
+};
+let shipRoles=new Map();
+const shapeOf=u=>{const m=shipRoles.get(u.id);return m&&m.role==='miner'&&['small','medium','large'].includes(m.size)?'miner'+m.size[0].toUpperCase()+m.size.slice(1):null;};
+// GPU ship renderer: ships share modular polygon parts, class meshes are instanced.
+// B toggles Canvas vs WebGL2 to enable identical-scene comparison.
+const shipGPU = AmannShipGPU.makeRenderer(HULLS);
+if (shipGPU) document.getElementById('stage').appendChild(shipGPU.canvas);
+let useGPUShips = !!shipGPU;
+let gpuShipsActive = false;
+const fxGPU = AmannProjectileGPU.makeRenderer();
+if (fxGPU) document.getElementById('stage').appendChild(fxGPU.canvas);
+let useGPUProjectiles = !!fxGPU;
+let gpuProjectilesActive = false;
+const worldGPU=AmannWorldGPU.makeRenderer();
+if(worldGPU)document.getElementById('stage').appendChild(worldGPU.canvas);
+let useGPUWorld=!!worldGPU,gpuWorldActive=false;
+let gasVeilOn = !!(wxGPU && wxGPU.veilCanvas);
+// Slider travel (0-100) maps to the real tint strength (0-0.40) along a square curve: the first half of the travel only reaches
+// 0.10, so the low end changes gently and the strong tint is reserved for the top of the slider. Saved settings store the strength.
+const GAS_MAX = 0.4;
+function gasFromPos(p) { const t = Math.max(0,Math.min(100,Number(p)||0))/100; return GAS_MAX*t*t; }
+function gasToPos(v) { return 100*Math.sqrt(Math.max(0,Math.min(GAS_MAX,Number(v)||0))/GAS_MAX); }
+const gasPct = v => (v*100).toFixed(v < 0.1 ? 1 : 0) + '%';
+let gasVeilStrength = gasFromPos(document.getElementById('gasDepth').value);
+if (wxGPU) wxGPU.setVeilStrength(gasVeilStrength);
+const gpuOnlyToggle=document.getElementById('gpuOnlyWorld');
+gpuOnlyToggle.disabled=!(shipGPU&&fxGPU&&wxGPU);
+if(gpuOnlyToggle.disabled)document.getElementById('gpuOnlyStatus').textContent='GPU-only view unavailable: this browser could not initialize all WebGL2 renderers.';
+gpuOnlyToggle.addEventListener('change',()=>{
+  gpuOnlyWorld=gpuOnlyToggle.checked&&!!shipGPU&&!!fxGPU&&!!wxGPU&&sim.mode!=='fleet';
+  gpuOnlyToggle.checked=gpuOnlyWorld;
+  if(gpuOnlyWorld){useGPUShips=true;useGPUProjectiles=true;useGPUWeather=true;projToggle.checked=true;setCamMode('fit');camState.bubble=0;}
+  else if(sim.mode==='fleet')document.getElementById('gpuOnlyStatus').textContent='Fleet Battle currently requires Canvas world graphics.';
+});
+const projToggle = document.getElementById('gpuProjectileToggle');
+const veilToggle = document.getElementById('gasVeilToggle');
+const gasDepth = document.getElementById('gasDepth');
+const gasDepthValue = document.getElementById('gasDepthValue');
+projToggle.checked = useGPUProjectiles;
+projToggle.disabled = !fxGPU;
+veilToggle.checked = gasVeilOn;
+veilToggle.disabled = !(wxGPU && wxGPU.veilCanvas);
+function toggleProjectileFX(value) { if(gpuOnlyWorld)value=true;useGPUProjectiles = !!fxGPU && !!value;projToggle.checked = useGPUProjectiles;updatePerf(); }
+function toggleGasVeil(value) { gasVeilOn = !!(wxGPU && wxGPU.veilCanvas) && !!value;veilToggle.checked = gasVeilOn;updatePerf(); }
+projToggle.addEventListener('change', () => toggleProjectileFX(projToggle.checked));
+veilToggle.addEventListener('change', () => toggleGasVeil(veilToggle.checked));
+gasDepth.addEventListener('input', () => {
+  gasVeilStrength = gasFromPos(gasDepth.value);
+  gasDepthValue.textContent = gasPct(gasVeilStrength);
+  if(wxGPU) wxGPU.setVeilStrength(gasVeilStrength);
+});
+window.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+  if (e.key==='j'||e.key==='J') toggleProjectileFX(!useGPUProjectiles);
+  if (e.key==='k'||e.key==='K') toggleGasVeil(!gasVeilOn);
+});
+window.addEventListener('keydown', e => {
+  if (!gpuOnlyWorld && (e.key === 'b' || e.key === 'B') && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) {
+    useGPUShips = !!shipGPU && !useGPUShips;
+    if (shipGPU) shipGPU.canvas.style.display = useGPUShips ? 'block' : 'none';
+    updatePerf();
+  }
+});
+// Fleet patterns, drawn in ship space (nose = +x) and clipped to the hull.
+function drawPattern(c, pattern, r) {
+  c.fillStyle = 'rgba(10,14,22,0.42)'; c.strokeStyle = 'rgba(10,14,22,0.42)'; c.lineWidth = r * 0.18;
+  if (pattern === 'stripes') { c.beginPath(); for (let x = -2 * r; x < 2 * r; x += r * 0.5) { c.moveTo(x, -2 * r); c.lineTo(x + r, 2 * r); } c.stroke(); }
+  else if (pattern === 'chevron') { c.beginPath(); for (let x = -1.2 * r; x < 1.5 * r; x += r * 0.6) { c.moveTo(x - r * 0.4, -1.5 * r); c.lineTo(x, 0); c.lineTo(x - r * 0.4, 1.5 * r); } c.stroke(); }
+  else if (pattern === 'dots') { for (let x = -1.2 * r; x < 1.5 * r; x += r * 0.5) for (let y = -1.2 * r; y < 1.3 * r; y += r * 0.5) { c.beginPath(); c.arc(x, y, r * 0.1, 0, 7); c.fill(); } }
+  else if (pattern === 'split') c.fillRect(-2 * r, 0, 4 * r, 2 * r);
+  else if (pattern === 'band') c.fillRect(-0.2 * r, -2 * r, r * 0.4, 4 * r);
+}
+function hullPath(clsName, r, c) {
+  c = c || ctx;
+  const half = HULLS[clsName] || HULLS.fighter;
+  c.beginPath();
+  c.moveTo(half[0][0] * r, half[0][1] * r);
+  for (let i = 1; i < half.length; i++) c.lineTo(half[i][0] * r, half[i][1] * r);
+  for (let i = half.length - 1; i >= 0; i--) if (half[i][1] !== 0 || i === 0) c.lineTo(half[i][0] * r, -half[i][1] * r);
+  c.closePath();
+}
+function render(dtReal) {
+  if(gpuOnlyWorld&&sim.mode==='fleet'){gpuOnlyWorld=false;gpuOnlyToggle.checked=false;document.getElementById('gpuOnlyStatus').textContent='Canvas world restored: Fleet Battle requires it.';}
+  const W = cv.clientWidth, H = cv.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const R = sim.T.arenaRadius;
+  const base = Math.min(W, H) / (R * 2.15); // whole-arena view
+
+  // Camera target for this mode.
+  const fu = focusUnit();
+  let tx = 0, ty = 0, ts = base;
+  if (camMode === 'snap' && fu) {
+    tx = fu.x; ty = fu.y; ts = base * camCfg.snapZoom;
+  } else {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, n = 0;
+    for (const u of sim.units) {
+      if (!flyable(u) || u.state === 'crystallized') continue; // Fit frames YOUR ships
+      x0 = Math.min(x0, u.x); y0 = Math.min(y0, u.y); x1 = Math.max(x1, u.x); y1 = Math.max(y1, u.y); n++;
+    }
+    if (n) {
+      const pad = camCfg.fitPadding;
+      tx = (x0 + x1) / 2; ty = (y0 + y1) / 2;
+      ts = Math.min(W / (x1 - x0 + pad * 2), H / (y1 - y0 + pad * 2));
+      ts = Math.max(base * 0.8, Math.min(base * camCfg.fitMaxZoom, ts));
+    }
+  }
+  ts *= userZoom; // trackpad pinch / mouse wheel on top of the camera mode
+  const k = 1 - Math.exp(-dtReal * camCfg.camSmooth);
+  if (!camState.s) { camState.cx = tx; camState.cy = ty; camState.s = ts; }
+  camState.cx += (tx - camState.cx) * k;
+  camState.cy += (ty - camState.cy) * k;
+  camState.s += (ts - camState.s) * k;
+  cam.scale = camState.s;
+  cam.ox = W / 2 - camState.cx * cam.scale;
+  cam.oy = H / 2 - camState.cy * cam.scale;
+
+  // Age effects once per frame (both the main view and the bubble draw them).
+  for (let i = orderMarks.length - 1; i >= 0; i--) { orderMarks[i].age += dtReal; if (orderMarks[i].age >= 0.6) orderMarks.splice(i, 1); }
+  for (let i = retargetFx.length - 1; i >= 0; i--) { retargetFx[i].age += dtReal; if (retargetFx[i].age >= retargetFx[i].dur) retargetFx.splice(i, 1); }
+  for (let i = floats.length - 1; i >= 0; i--) { floats[i].age += dtReal; if (floats[i].age >= 1.4) floats.splice(i, 1); }
+  for (let i = flashes.length - 1; i >= 0; i--) {
+    flashes[i].age += dtReal;
+    if (flashes[i].age >= (flashes[i].muzzle ? 0.12 : (flashes[i].big ? 0.6 : 0.35))) flashes.splice(i, 1);
+  }
+
+  const gpuOn = useGPUWeather && wxVisible();
+  gpuWeatherCanvas.style.display = gpuOn ? 'block' : 'none';
+  if (wxGPU && wxGPU.veilCanvas) wxGPU.veilCanvas.style.display =
+    gpuOn && gasVeilOn && gasVeilStrength > 0 ? 'block' : 'none';
+  if (gpuOn) ctx.clearRect(0, 0, W, H);
+  else { ctx.fillStyle = '#0b0e14'; ctx.fillRect(0, 0, W, H); }
+  const weatherView = geoWeatherView?.setTime() ? geoWeatherView : wxClient;
+  let wxTick = sim.tick;
+  if (NET && interpolateWeather.checked) {
+    wxTick = AAWeatherTime.weatherTick({ tick: sim.tick, prevTick: netSamplePrevTick, now: performance.now(),
+      sampleAt: netSampleAt, gap: netSampleGap, enabled: true, paused });
+    // A shorter step than the last one must not run the weather backwards.
+    if (wxTick < wxLastTick && wxLastTick - wxTick < 3 && wxLastTick - sim.tick < 6) wxTick = wxLastTick;
+    wxLastTick = wxTick;
+  }
+  wxRenderer.view.every = interpolateWeather.checked ? 1 : 2; // smooth weather shades every frame
+  if (wxVisible() && weatherView.setTime(wxTick / WX_PER_TICK)) {
+    const S = weatherView.layout.size;
+    const wxCam = { W: W, H: H, x0: -cam.ox / cam.scale + S / 2, y0: -cam.oy / cam.scale + S / 2,
+                    upp: 1 / cam.scale, fitUpp: 1 / base };
+    if (gpuOn) wxGPU.draw(weatherView, wxCam);
+    else wxRenderer.draw(ctx, weatherView, wxCam, paused ? 0 : dtReal);
+  }
+  const restorePos = smoothForDraw(dtReal);
+  gpuShipsActive = !!shipGPU && useGPUShips && camMode !== 'bubble' && sim.mode !== 'fleet';
+  if (shipGPU) shipGPU.canvas.style.display = gpuShipsActive ? 'block' : 'none';
+  gpuProjectilesActive = !!fxGPU && useGPUProjectiles && camMode !== 'bubble';
+  if (fxGPU) fxGPU.canvas.style.display = gpuProjectilesActive ? 'block' : 'none';
+  let passStart = performance.now();
+  gpuWorldActive=!!worldGPU&&useGPUWorld&&!gpuOnlyWorld&&gpuShipsActive&&gpuProjectilesActive;
+  if(worldGPU)worldGPU.canvas.style.display=gpuWorldActive?'block':'none';
+  if(!gpuOnlyWorld){
+    updateConeVisibility();
+    if(gpuWorldActive){worldGPU.begin(W,H);drawWorld(worldGPU.ctx);worldGPU.end();frameCosts.worldGpuMs+=worldGPU.stats.ms;}
+    else drawWorld();
+  }
+  if(gpuOnlyWorld&&miningView){ctx.save();ctx.translate(cam.ox,cam.oy);ctx.scale(cam.scale,cam.scale);drawMining(ctx);ctx.restore();}
+  if(bayDoors.size){ctx.save();ctx.translate(cam.ox,cam.oy);ctx.scale(cam.scale,cam.scale);drawBayDoors(ctx);ctx.restore();}
+  if(!gpuWorldActive)frameCosts.canvasMs += performance.now() - passStart;
+
+  // Bubble: magnify around the current ship, drawn over the wide view.
+  const wantBubble = !gpuOnlyWorld && camMode === 'bubble' && fu ? 1 : 0;
+  camState.bubble += (wantBubble - camState.bubble) * (1 - Math.exp(-dtReal * camCfg.bubbleGrow));
+  // Centre it on the middle of the ship's firing arc (in front of it), glided so
+  // it doesn't whip around as the ship turns.
+  if (fu) {
+    const fc = CLASSES[fu.cls], ahead = fc.coneRange * 0.5;
+    const ax = fu.x + Math.cos(fu.gunAngle) * ahead, ay = fu.y + Math.sin(fu.gunAngle) * ahead;
+    if (camState.bubble <= 0.02 || camState.bx === undefined) { camState.bx = ax; camState.by = ay; }
+    camState.bx += (ax - camState.bx) * k; camState.by += (ay - camState.by) * k;
+  }
+  if (!gpuOnlyWorld && camState.bubble > 0.02 && fu) {
+    const bcx = camState.bx, bcy = camState.by;
+    const sx = cam.ox + bcx * cam.scale, sy = cam.oy + bcy * cam.scale;
+    const br = camCfg.bubbleSize * camState.bubble;
+    const main = { scale: cam.scale, ox: cam.ox, oy: cam.oy };
+    passStart = performance.now();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(sx, sy, br, 0, 7); ctx.clip();
+    ctx.fillStyle = 'rgba(13,17,25,0.82)'; ctx.fillRect(sx - br, sy - br, br * 2, br * 2);
+    const zoomS = main.scale * camCfg.bubbleZoom;
+    cam.scale = zoomS;
+    cam.ox = sx - bcx * cam.scale; cam.oy = sy - bcy * cam.scale;
+    drawWorld();
+    cam.scale = main.scale; cam.ox = main.ox; cam.oy = main.oy;
+    // Ghosts: ships under the bubble whose magnified image falls outside it would
+    // otherwise vanish. Draw them where they really are, as bright outlines.
+    for (const u of sim.units) {
+      if (u.state !== 'alive') continue;
+      const wx = main.ox + u.x * main.scale, wy = main.oy + u.y * main.scale;
+      if (Math.hypot(wx - sx, wy - sy) > br) continue;              // not under the bubble
+      const mx = sx + (u.x - bcx) * zoomS, my = sy + (u.y - bcy) * zoomS;
+      if (Math.hypot(mx - sx, my - sy) < br - 6) continue;           // already visible magnified
+      const gr = Math.max(7, sim.T.unitRadius * CLASSES[u.cls].size * main.scale * 1.2);
+      ctx.save();
+      ctx.translate(wx, wy); ctx.rotate(u.heading);
+      hullPath(u.cls, gr);
+      ctx.fillStyle = u.team === 0 ? 'rgba(159,208,255,0.25)' : 'rgba(255,120,100,0.3)';
+      ctx.fill();
+      ctx.strokeStyle = u.team === 0 ? '#9fd0ff' : '#ff6a55';
+      ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(sx, sy, br, 0, 7);
+    ctx.strokeStyle = 'rgba(160,190,240,0.7)'; ctx.lineWidth = 2; ctx.stroke();
+    frameCosts.canvasMs += performance.now() - passStart;
+  }
+
+  if (gpuShipsActive) {
+    passStart = performance.now();
+    const boost = Math.max(1, Math.min(camCfg.shipMaxBoost, camCfg.shipMinPx / (sim.T.unitRadius * cam.scale)));
+    shipGPU.draw(sim.units, CLASSES, sim, cam, boost, myTeam, MYCTL(), sim.mode, sim.fleets, shapeOf);
+    frameCosts.shipSubmitMs += performance.now() - passStart;
+  }
+  if (gpuProjectilesActive) {
+    passStart = performance.now();
+    fxGPU.draw(sim.projectiles, flashes, cam, MINE());
+    frameCosts.projectileSubmitMs += performance.now() - passStart;
+  }
+
+  const mine = sim.aliveCount(MINE()), foes = sim.aliveCount(THEIRS());
+  const again = NET ? 'Restart in ⚙ panel' : 'tap to restart';
+  let netLine = '';
+  if (NET) {
+    if(netLobby?.storagePaused) netLine='<div style="color:#ffce8a">SERVER PAUSED · LOW DISK SPACE</div>';
+    else if (!netLobby) netLine = '<div style="color:#e8c34a">connecting to server…</div>';
+    else {
+      const side = myTeam === 0 ? '<span style="color:#9fd0ff">BLUE</span>' : myTeam === 1 ? '<span style="color:#ff9f8a">RED</span>' : 'spectating';
+      const red = netLobby.seats[1] ? 'human' : 'AI', blue = netLobby.seats[0] ? 'human' : 'AI';
+      netLine = '<div>LAN · you: ' + side + ' · server ' + location.host + '</div><div>blue ' + blue + ' vs red ' + red + ' · ' + netLobby.players + ' online</div>';
+    }
+  } else {
+    netLine = '<div style="color:#8fa3c8">SINGLE PLAYER (not connected to a server)</div>';
+  }
+  // APM: yours, and what the AI is allowed (it matches you) when it flies the other side.
+  let apmLine = '';
+  if (myTeam >= 0) {
+    const myApm = NET ? (sim._netApm || [0, 0])[MINE()] : Math.round(sim.apm(MINE()));
+    const aiApm = NET ? (sim._netAiApm || [0, 0])[THEIRS()] : Math.round(sim.aiApm(THEIRS()));
+    apmLine = '<div>APM you ' + myApm + (sim.human[THEIRS()] ? '' : ' · AI ' + aiApm) + '</div>';
+  }
+  const carrierMode = sim.mode === 'carrier';
+  const moneyLine = carrierMode && myTeam >= 0 ? '<div style="color:#ffd76a;font-weight:700">$' + Math.floor(sim.money[MINE()]) + ' <span style="color:#8fa3c8;font-weight:400">+' + sim.T.incomePerSec + '/s · salvage wrecks</span></div>' : '';
+  hud.innerHTML =
+    '<div class="big">' + mine + ' vs ' + foes + (carrierMode ? ' <span style="font-size:12px;color:#8fa3c8">DESTROY THE CARRIER</span>' : '') + '</div>' +
+    '<div>t ' + survivalTime.toFixed(1) + 's · seed ' + seed + '</div>' + moneyLine + apmLine + netLine +
+    (sim.mode === 'circular' ? (mine === 0 && foes === 0 ? '<div>Surface empty · orbital operations remain available</div>' : '') : carrierMode || gameMode === 'tutorial' ? '' :
+     mine === 0 ? '<div class="big" style="color:#e85a4a">WIPED — ' + again + '</div>' :
+     foes === 0 ? '<div class="big" style="color:#5fd08a">CLEARED — ' + again + '</div>' : '');
+  // Compact mercenary tactical HUD: reads authoritative ship properties only.
+  const ownUnit=typeof focusUnit==='function'?focusUnit():null;
+  const tactical=document.getElementById('tacticalHud');
+  const dock=document.getElementById('classDock');
+  if(ownUnit&&CLASSES[ownUnit.cls]){
+    const cc=CLASSES[ownUnit.cls],name=SHIP_INFO[ownUnit.cls]?.name||ownUnit.cls.toUpperCase();
+    tactical.hidden=!!(perfShow||sim.mode==='stress'||(sim.mode==='circular'&&new URLSearchParams(location.search).has('drop')&&!new URLSearchParams(location.search).has('classic')));
+    tactical.innerHTML='<strong>◈ '+name+'</strong><div>Unit #'+ownUnit.id+' · '+(ownUnit.state||'active')+'</div>'+
+      '<div>ENERGY '+Math.round(ownUnit.energy||0)+' / '+(cc.energyMax||'?')+'</div>'+
+      '<div class="weapon">PRIMARY  '+(cc.noGuns?'UNARMED':cc.launcher?'LAUNCHER + CANNON':'FORWARD CANNON')+'</div>'+
+      '<div>Range '+(cc.coneRange||0)+' · Reload '+(cc.cooldown||0)+' s</div>'+
+      (cc.launcher?'<div>SECONDARY  '+cc.launcher.toUpperCase()+'</div>':'')+
+      '<div style="color:#88afc1">Selected ship · player controls</div>';
+  }else tactical.hidden=true;
+  const active=!titleEl.classList.contains('show')&&sim.mode!=='carrier'&&sim.mode!=='fleet'&&sim.mode!=='stress'&&!(sim.mode==='circular'&&new URLSearchParams(location.search).has('drop')&&!new URLSearchParams(location.search).has('classic'));dock.hidden=!active;
+  if(active&&(!dock.dataset.ready)){dock.dataset.ready='1';for(const [k,info] of Object.entries(SHIP_INFO)){
+    const b=document.createElement('button');b.textContent=info.name;b.title=info.role+' — '+info.blurb;
+    b.onclick=()=>{const unit=sim.units.find(u=>u.cls===k&&u.team===MINE()&&u.state==='alive'&&u.owner===MYCTL());if(unit){selected=unit.id;dock.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}else alert('No available '+info.name+' owned by your seat.')};dock.append(b)
+  }}
+  restorePos();
+  updateBuildBar();
+  updateLaunchBtn();
+  updateHangarBar();
+  updateLaneLights();
+  if (carrierMode && sim.winner >= 0 && !bannerShown) showBanner(sim.winner === MINE() ? 'VICTORY' : 'DEFEAT',
+    sim.winner === MINE() ? 'The enemy carrier is destroyed.' : 'Your carrier was destroyed.', sim.winner === MINE() ? '#5fd08a' : '#e85a4a');
+}
+
+// Draws the whole world with the current `cam` transform.
+// One firing cone in zones: red | yellow | green | yellow | red, edged in team colour.
+const ZONE_RGB = { g: '95,208,138', y: '232,195,74', r: '232,90,74' };
+function drawCone(x, y, ang, half, range, strength, team, target=ctx) {
+  const ctx=target;
+  if (!half || !range) return;
+  const b = half / 3, base = 0.11 * strength;
+  const bands = [[-half, -2 * b, 'r'], [-2 * b, -b, 'y'], [-b, b, 'g'], [b, 2 * b, 'y'], [2 * b, half, 'r']];
+  for (const [a0, a1, z] of bands) {
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, range, ang + a0, ang + a1); ctx.closePath();
+    ctx.fillStyle = 'rgba(' + ZONE_RGB[z] + ',' + (z === 'g' ? base : base * 0.75) + ')';
+    ctx.fill();
+  }
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, range, ang - half, ang + half); ctx.closePath();
+  ctx.strokeStyle = team === 0 ? 'rgba(159,208,255,' + 0.35 * strength + ')' : 'rgba(255,120,100,' + 0.4 * strength + ')';
+  ctx.lineWidth = 1 / cam.scale; ctx.stroke();
+}
+// Which ships' cones to draw this frame (decided on the main view, in screen pixels).
+const coneVisible = new Set();
+function updateConeVisibility() {
+  coneVisible.clear();
+  const crowd = sim.units.length > 60; // big fleets: only around the ship you're flying/selected
+  const mineAlive = sim.units.filter(u => u.team === MINE() && u.state === 'alive' && (!crowd || u.held || u.id === selected));
+  if (crowd && !mineAlive.length) return;
+  const px = camCfg.enemyConePx;
+  for (const u of sim.units) {
+    if (u.state !== 'alive' || !u.guns.length) continue;
+    if (u.team === MINE()) { if (!crowd || mineAlive.indexOf(u) >= 0) coneVisible.add(u.id); continue; }
+    for (const m of mineAlive) {
+      if (Math.hypot(u.x - m.x, u.y - m.y) * cam.scale <= px) { coneVisible.add(u.id); break; }
+    }
+  }
+}
+
+// Presentation only: quantities and contacts come from committed server frames.
+// Hangar door: a solid glowing rectangle at the dropship's rear opening, drawn where the docking rule applies
+// (rear point 2.2 unit radii behind the centre, capture radius 1.8). Closed: small amber. Open: it grows and holds its shape.
+let bayDoors=new Map();
+function updateBayDoors(snap){
+  const seen=new Set();
+  for(const s of snap.deployment?.ships||[]){
+    if(s.role!=='dropship'||!s.sortie)continue;seen.add(s.id);
+    const d=bayDoors.get(s.id)||{p:s.sortie.bayOpen?1:0,open:false};d.open=!!s.sortie.bayOpen;bayDoors.set(s.id,d);
+  }
+  for(const k of [...bayDoors.keys()])if(!seen.has(k))bayDoors.delete(k);
+}
+function drawBayDoors(g){
+  for(const [id,d] of bayDoors){
+    const u=sim.units[id];if(!u||u.state!=='alive')continue;
+    d.p+=((d.open?1:0)-d.p)*0.18;if(Math.abs((d.open?1:0)-d.p)<0.004)d.p=d.open?1:0;
+    const R=sim.T.unitRadius,bay=R*1.8,rear=R*2.2,across=bay*(0.32+0.68*d.p),along=bay*0.8*(0.25+0.75*d.p);
+    g.save();g.translate(u.x-Math.cos(u.heading)*rear,u.y-Math.sin(u.heading)*rear);g.rotate(u.heading);
+    g.shadowColor=d.open?'#5fd6ff':'#edbb58';g.shadowBlur=18;
+    g.fillStyle=d.open?'rgba(95,214,255,0.38)':'rgba(237,187,88,0.30)';g.fillRect(-along,-across,along*2,across*2);
+    g.shadowBlur=0;g.lineWidth=2/Math.max(cam.scale,0.05);g.strokeStyle=d.open?'#9be8ff':'#edbb58';g.strokeRect(-along,-across,along*2,across*2);
+    g.restore();
+  }
+}
+function drawMining(target){
+  if(!miningView)return;
+  target.save();
+  for(const c of miningView.crystals){
+    const r=10+Math.min(12,Math.sqrt(c.quantity));
+    target.beginPath();target.moveTo(c.x,c.y-r);target.lineTo(c.x+r*.65,c.y);target.lineTo(c.x,c.y+r);target.lineTo(c.x-r*.65,c.y);target.closePath();
+    target.fillStyle='rgba(84,226,210,0.55)';target.strokeStyle='#a5fff0';target.lineWidth=1.5/cam.scale;target.fill();target.stroke();
+  }
+  for(const b of miningView.beams){
+    const u=sim.units[b.unit];if(!u||u.state!=='alive')continue;
+    target.beginPath();target.moveTo(u.x,u.y);target.lineTo(b.x,b.y);target.strokeStyle='rgba(132,255,220,'+(.3+.7*b.strength)+')';target.lineWidth=(1+3*b.strength)/cam.scale;target.stroke();
+  }
+  target.restore();
+}
+function drawWorld(target=ctx) {
+  const ctx=target;
+  const R = sim.T.arenaRadius;
+  // Big fleets (stress test): cones, lock lines and labels only for the ship
+  // you're flying or have selected, so the picture (and the frame rate) holds up.
+  const crowd = sim.units.length > 60;
+  const focusOnly = u => !crowd || u.held || u.id === selected;
+  // Hotkey numbers 1-9 for the ships you can fly (same order as the number keys).
+  const hotNum = new Map();
+  { let n = 0; for (const v of sim.units) if (flyable(v)) { n++; if (n <= 9) hotNum.set(v.id, n); } }
+  const px = 1 / cam.scale; // one screen pixel in world units
+  // Zoomed out, ships are drawn bigger than life (same factor for all, capped) so they stay readable.
+  const shipBoost = Math.max(1, Math.min(camCfg.shipMaxBoost, camCfg.shipMinPx / (sim.T.unitRadius * cam.scale)));
+  ctx.save();
+  ctx.translate(cam.ox, cam.oy);
+  ctx.scale(cam.scale, cam.scale);
+  drawMining(ctx);
+
+  ctx.strokeStyle = '#1d2636'; ctx.lineWidth = 3 / cam.scale;
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke();
+
+  for (const h of sim.hazards) {
+    const vr = mulberry32(((h.x * 73856093) ^ (h.y * 19349663)) >>> 0);
+    ctx.beginPath();
+    const spikes = 5 + Math.floor(vr() * 3);
+    for (let i = 0; i <= spikes * 2; i++) {
+      const a = (i / (spikes * 2)) * Math.PI * 2;
+      const rr = h.r * (i % 2 === 0 ? 1 : 0.55 + vr() * 0.2);
+      ctx[i === 0 ? 'moveTo' : 'lineTo'](h.x + Math.cos(a) * rr, h.y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fillStyle = h.salvage ? 'rgba(190,120,255,0.30)' : 'rgba(120,180,255,0.16)';
+    ctx.strokeStyle = h.salvage ? '#b87aff' : '#4f7fc0';
+    ctx.lineWidth = 1.5 / cam.scale;
+    ctx.fill(); ctx.stroke();
+  }
+
+  // Firing cones, split into entry-quality zones: a target that enters through
+  // the green middle can reach a full lock, yellow less, the red edges least.
+  // All of yours are shown; an enemy's only when it is near one of your ships.
+  for (const u of sim.units) {
+    if (u.state !== 'alive' || !coneVisible.has(u.id) || !focusOnly(u)) continue;
+    const cls = CLASSES[u.cls], mine = u.team === MINE();
+    for (const g of u.guns) {
+      const gp = sim.gunPos(u, g);
+      drawCone(gp.x, gp.y, g.gunAngle, cls.coneHalf, cls.coneRange, mine ? 1 : 0.8, u.team, ctx);
+      if (g !== u) { // turret: faint arc showing the 90 deg sector it can swing through
+        const c = u.heading + g.mount;
+        ctx.beginPath(); ctx.arc(gp.x, gp.y, cls.coneRange, c - g.traverse - cls.coneHalf, c + g.traverse + cls.coneHalf);
+        ctx.strokeStyle = u.team === 0 ? 'rgba(159,208,255,0.18)' : 'rgba(255,159,138,0.18)';
+        ctx.setLineDash([4 / cam.scale, 6 / cam.scale]); ctx.lineWidth = 1 / cam.scale; ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+  }
+
+  // Units
+  for (const u of sim.units) {
+    if (u.state === 'crystallized' || u.hidden) continue;
+    const cls = CLASSES[u.cls];
+    const r = shipBoost * sim.T.unitRadius * cls.size * (u.cls === 'bomber' || u.cls === 'heavy' || u.cls === 'torpedo' ? 1.3 : u.cls === 'interceptor' ? 0.8 : 1);
+    ctx.save();
+    ctx.translate(u.x, u.y);
+    if (myTeam >= 0 && u.team === MINE() && !flyable(u)) ctx.globalAlpha = 0.5; // a teammate's ship: dimmed so yours pop
+
+    // Energy ring = health + ammo + boost, the only bar there is
+    if (u.state === 'alive') {
+      const frac = u.energy / cls.energyMax;
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 7, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
+      ctx.strokeStyle = frac > 0.5 ? '#5fd08a' : (frac > 0.2 ? '#e8c34a' : '#e85a4a');
+      ctx.lineWidth = 3 / cam.scale;
+      ctx.stroke();
+      if (cls.battery) { // Grayzer battery: cyan outer ring
+        const bf = u.battery / (cls.battery.max * sim.T.batteryScale || 1);
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 12, -Math.PI / 2, -Math.PI / 2 + bf * Math.PI * 2);
+        ctx.strokeStyle = 'rgba(90,220,255,0.85)'; ctx.lineWidth = 2.5 / cam.scale; ctx.stroke();
+      }
+    }
+
+    ctx.rotate(u.heading);
+    if (!gpuShipsActive) {
+    hullPath(u.cls, r);
+    if (u.state === 'crystallizing') {
+      const f = u.crystallizeTimer / sim.T.crystallizeSec;
+      ctx.fillStyle = 'rgba(150,140,255,' + (0.4 + f * 0.6) + ')';
+    } else {
+      const fl = sim.mode === 'fleet' && sim.fleets ? sim.fleets.find(f => f.ctl === u.owner) : null;
+      ctx.fillStyle = u.held ? '#ffffff' : fl ? fl.color : TEAMCOL[u.team];
+    }
+    ctx.fill();
+    { // Fleet Battle: the fleet's pattern on the hull (outline stays the side's colour)
+      const fl = sim.mode === 'fleet' && sim.fleets && u.state === 'alive' ? sim.fleets.find(f => f.ctl === u.owner) : null;
+      if (fl && fl.pattern !== 'solid') { ctx.save(); ctx.clip(); drawPattern(ctx, fl.pattern, r); ctx.restore(); hullPath(u.cls, r); }
+    }
+    ctx.strokeStyle = u.held ? TEAMCOL[u.team] : TEAMLINE[u.team];
+    ctx.lineWidth = 1.2 / cam.scale;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    }
+    // Weak points ride the hull: ring = intact (colour = wear), dark X = knocked out.
+    if (u.state === 'alive') for (const w of u.weak) {
+      const wx = w.x * r, wy = w.y * r, wr = w.r * r;
+      ctx.beginPath(); ctx.arc(wx, wy, wr, 0, 7);
+      if (w.out) {
+        ctx.fillStyle = '#1a1010'; ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(wx - wr * 0.6, wy - wr * 0.6); ctx.lineTo(wx + wr * 0.6, wy + wr * 0.6);
+        ctx.moveTo(wx + wr * 0.6, wy - wr * 0.6); ctx.lineTo(wx - wr * 0.6, wy + wr * 0.6);
+        ctx.strokeStyle = '#e85a4a';
+      } else {
+        const f = w.hp / sim.T.weakHp;
+        ctx.strokeStyle = f > 0.6 ? '#ffd76a' : (f > 0.3 ? '#ff9a3c' : '#ff4a3c');
+      }
+      ctx.lineWidth = 2 / cam.scale;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Turrets (Grayzer): a dome + barrel on each side, swinging within its sector.
+    if (u.state === 'alive' && cls.turret) {
+      const damaged = u.weak.some(w => w.out && w.type === 'bridge'); // fire control hit: orange turrets
+      for (const g of u.guns) {
+        const gp = sim.gunPos(u, g);
+        ctx.beginPath(); ctx.arc(gp.x, gp.y, r * 0.28, 0, 7);
+        ctx.fillStyle = damaged ? '#3a2208' : '#0b0e14'; ctx.fill();
+        ctx.strokeStyle = damaged ? '#ff9a3c' : u.held ? '#fff' : TEAMCOL[u.team];
+        ctx.lineWidth = 2 / cam.scale; ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(gp.x, gp.y);
+        ctx.lineTo(gp.x + Math.cos(g.gunAngle) * r * 0.9, gp.y + Math.sin(g.gunAngle) * r * 0.9);
+        ctx.lineWidth = 3 / cam.scale;
+        ctx.stroke();
+      }
+    }
+    // Carrier: build progress ring while its hangar is working.
+    if (u.state === 'alive' && cls.noGuns && sim.queue[u.team] && sim.queue[u.team][0]) {
+      const job = sim.queue[u.team][0], full = CLASSES[job.cls].buildTime;
+      ctx.beginPath();
+      ctx.arc(u.x, u.y, r + 18, -Math.PI / 2, -Math.PI / 2 + (1 - job.left / full) * Math.PI * 2);
+      ctx.strokeStyle = 'rgba(200,230,255,0.8)'; ctx.lineWidth = 3 / cam.scale; ctx.stroke();
+    }
+
+    if (u.id === selected && u.state === 'alive' && !u.held) {
+      ctx.beginPath(); ctx.arc(u.x, u.y, r + 17, 0, 7);
+      ctx.setLineDash([4 / cam.scale, 4 / cam.scale]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.5 / cam.scale; ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // YOURS: keep hotkey badges; the MINE/startup pulsing rings are disabled.
+    if (u.state === 'alive' && flyable(u) && myTeam >= 0) {
+      const num = hotNum.get(u.id);
+      if (num) {
+        const bx = u.x + r + 12 * px, by = u.y - r - 12 * px;
+        ctx.beginPath(); ctx.arc(bx, by, 11 * px, 0, 7);
+        ctx.fillStyle = '#ffd76a'; ctx.fill();
+        ctx.strokeStyle = '#0b0e14'; ctx.lineWidth = 2 * px; ctx.stroke();
+        ctx.fillStyle = '#0b0e14'; ctx.font = 'bold ' + (15 * px) + 'px system-ui';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(num), bx, by + 0.5 * px);
+        ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+      }
+    }
+  }
+
+  // Launch mini-game: the lock icon bouncing in the cone, coloured by lock grade.
+  const GRADE_COL = ['#ffffff', '#ff4a3c', '#ffd23c', '#4ade80'];
+  for (const u of sim.units) {
+    // Yours and the enemy's: seeing their reticle hunt you is your cue to dodge.
+    if (!u.ml || u.state !== 'alive' || u.hidden) continue;
+    const foe = u.team !== MINE();
+    const c = Math.cos(u.heading), sn = Math.sin(u.heading);
+    const ix = u.x + u.ml.lx * c - u.ml.ly * sn, iy = u.y + u.ml.lx * sn + u.ml.ly * c, col = GRADE_COL[u.ml.grade];
+    const cls = CLASSES[u.cls];
+    ctx.beginPath(); ctx.moveTo(u.x, u.y); // the cone it bounces in
+    ctx.arc(u.x, u.y, cls.coneRange, u.heading - cls.coneHalf, u.heading + cls.coneHalf); ctx.closePath();
+    ctx.strokeStyle = foe ? 'rgba(255,110,90,0.3)' : 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1 / cam.scale; ctx.stroke();
+    if (foe) ctx.setLineDash([4 / cam.scale, 3 / cam.scale]);
+    const t = u.ml.target >= 0 ? sim.units[u.ml.target] : null;
+    if (t && t.state === 'alive' && foe && t.team === MINE()) { // you're being hunted
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 90);
+      ctx.save(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,90,70,' + (0.6 + 0.4 * pulse) + ')'; ctx.font = 'bold ' + (16 / cam.scale) + 'px system-ui';
+      ctx.fillText('!', t.x - 4 / cam.scale, t.y - sim.T.unitRadius * CLASSES[t.cls].size - 18 / cam.scale);
+      ctx.restore();
+    }
+    if (t && t.state === 'alive') {
+      const rr = lockZoneRadius(sim.T, t.cls); // solid ring = 100% zone (the health ring and inside), dashed = 1%
+      ctx.beginPath(); ctx.arc(t.x, t.y, rr, 0, 7); ctx.strokeStyle = col; ctx.lineWidth = 2 / cam.scale; ctx.stroke();
+      ctx.beginPath(); ctx.arc(t.x, t.y, rr + sim.T.lockCatch, 0, 7); ctx.setLineDash([3 / cam.scale, 5 / cam.scale]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1 / cam.scale; ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (u.ml.mode === 1 || u.ml.mode === 2) {
+      // Distinct range-band indicator: a line perpendicular to the cone centreline.
+      const w = u.ml.sweep * Math.tan(cls.coneHalf), px = -sn, py = c;
+      ctx.beginPath(); ctx.moveTo(ix - px*w, iy - py*w); ctx.lineTo(ix + px*w, iy + py*w);
+      ctx.strokeStyle = col; ctx.lineWidth = 5 / cam.scale; ctx.stroke();
+    }
+    const r = 10 / cam.scale;
+    ctx.beginPath(); ctx.arc(ix, iy, r, 0, 7); ctx.strokeStyle = col; ctx.lineWidth = 2.5 / cam.scale; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(ix - r * 1.6, iy); ctx.lineTo(ix - r * 0.5, iy); ctx.moveTo(ix + r * 0.5, iy); ctx.lineTo(ix + r * 1.6, iy);
+    ctx.moveTo(ix, iy - r * 1.6); ctx.lineTo(ix, iy - r * 0.5); ctx.moveTo(ix, iy + r * 0.5); ctx.lineTo(ix, iy + r * 1.6);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Lock lines (your ships, every gun): colour = entry quality, strength = current lock.
+  for (const u of sim.units) {
+    if (u.team !== MINE() || u.state !== 'alive' || !focusOnly(u)) continue;
+    for (const g of u.guns) {
+      if (g.targetId < 0) continue;
+      const t = sim.units[g.targetId];
+      if (!t || t.state !== 'alive') continue;
+      const gp = sim.gunPos(u, g);
+      const hue = Math.round(120 * g.entryQ); // 0 red .. 120 green
+      ctx.beginPath(); ctx.moveTo(gp.x, gp.y); ctx.lineTo(t.x, t.y);
+      ctx.strokeStyle = 'hsla(' + hue + ',85%,55%,' + (0.15 + 0.65 * g.lockQ) + ')';
+      ctx.lineWidth = (1 + 2.5 * g.lockQ) / cam.scale;
+      ctx.stroke();
+      if (u.held || u.id === selected) { // lock meter around the target for the ship you're flying/selected
+        const rr = sim.T.unitRadius * CLASSES[t.cls].size + 16;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, rr, -Math.PI / 2, -Math.PI / 2 + g.lockCap * Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 3 / cam.scale; ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, rr, -Math.PI / 2, -Math.PI / 2 + g.lockQ * Math.PI * 2);
+        ctx.strokeStyle = 'hsl(' + hue + ',85%,60%)'; ctx.stroke();
+      }
+    }
+  }
+  // Retarget cue: brackets snap in around a ship's new target (bigger + "RETARGET"
+  // after a manual retarget).
+  for (const f of retargetFx) {
+    const t = sim.units[f.target];
+    if (!t || t.state !== 'alive') continue;
+    const k = Math.min(1, f.age / f.dur), rr = (sim.T.unitRadius * CLASSES[t.cls].size + 10) * (f.strong ? 2.6 - 1.6 * k : 1.8 - 0.8 * k);
+    const L = rr * 0.45, a = 1 - k * 0.7;
+    ctx.strokeStyle = 'hsla(' + f.hue + ',90%,62%,' + a + ')';
+    ctx.lineWidth = (f.strong ? 3 : 2) / cam.scale;
+    ctx.beginPath();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      ctx.moveTo(t.x + sx * rr, t.y + sy * (rr - L)); ctx.lineTo(t.x + sx * rr, t.y + sy * rr); ctx.lineTo(t.x + sx * (rr - L), t.y + sy * rr);
+    }
+    ctx.stroke();
+    if (f.strong) {
+      ctx.fillStyle = 'hsla(' + f.hue + ',90%,70%,' + a + ')';
+      ctx.font = 'bold ' + (11 / cam.scale) + 'px system-ui';
+      ctx.fillText('RETARGET', t.x - 26 / cam.scale, t.y - rr - 6 / cam.scale);
+    }
+  }
+
+  // Grayzer battery beams: cyan line to each friendly ship it is charging.
+  for (const v of sim.units) {
+    if (v.state !== 'alive' || v.charging === undefined || sim.tick - v.charging > 2) continue;
+    let src = null, best = Infinity;
+    for (const u of sim.units) {
+      const c = CLASSES[u.cls];
+      if (!c.battery || u.team !== v.team || u.state !== 'alive' || u === v) continue;
+      const d = Math.hypot(u.x - v.x, u.y - v.y);
+      if (d <= c.battery.range && d < best) { best = d; src = u; }
+    }
+    if (!src) continue;
+    ctx.beginPath(); ctx.moveTo(src.x, src.y); ctx.lineTo(v.x, v.y);
+    ctx.strokeStyle = 'rgba(90,220,255,' + (0.35 + 0.25 * Math.sin(sim.tick * 0.6)) + ')';
+    ctx.setLineDash([5 / cam.scale, 4 / cam.scale]);
+    ctx.lineWidth = 2 / cam.scale; ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // Wrecks (Destroy the Carrier): salvage worth money to whoever flies over it.
+  for (const w of sim.wrecks) {
+    const spin = sim.tick * 0.03, sz = 7 + Math.min(8, w.value / 20);
+    ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(spin);
+    ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(0, sz * 0.7); ctx.lineTo(-sz, 0); ctx.lineTo(0, -sz * 0.7); ctx.closePath();
+    ctx.fillStyle = 'rgba(255,215,106,' + (w.ttl < 8 ? 0.25 + 0.25 * Math.sin(sim.tick * 0.5) : 0.45) + ')';
+    ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 1.5 / cam.scale; ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#ffd76a'; ctx.font = (10 / cam.scale) + 'px system-ui';
+    ctx.fillText('$' + w.value, w.x + sz + 3 / cam.scale, w.y + 3 / cam.scale);
+  }
+
+  // Projectiles (torpedoes: big, slow, red-orange with a trail)
+  for (const p of sim.projectiles) {
+    if (!p.active) continue;
+    // Torpedoes run silent: the enemy can't see one until it goes active; yours show faint.
+    const dormant = p.kind === 3 && p.arm > 0 && p.target < 0;
+    if (dormant && p.team !== MINE()) continue;
+    ctx.globalAlpha = dormant ? 0.35 : 1;
+    if (p.kind === 3) { // torpedo search cone: dashed while dormant (yours only), solid once hunting
+      const head = Math.atan2(p.vy, p.vx), R = sim.T.torpedoSearch;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, R, head - 1.0, head + 1.0); ctx.closePath();
+      ctx.fillStyle = p.team === 0 ? 'rgba(159,208,255,0.06)' : 'rgba(255,159,138,0.07)'; ctx.fill();
+      if (dormant) ctx.setLineDash([5 / cam.scale, 5 / cam.scale]);
+      ctx.strokeStyle = p.team === 0 ? 'rgba(159,208,255,0.45)' : 'rgba(255,140,120,0.55)'; ctx.lineWidth = 1.2 / cam.scale; ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // GPU renders every visible projectile with ONE instanced draw call.
+    // Keep the torpedo's tactical search cone in Canvas, but not the projectile dot.
+    if (gpuProjectilesActive) continue;
+    if (p.kind === 1 || p.kind === 2) { // missile: white dart + smoke; rocket: hot orange streak
+      const sp = Math.hypot(p.vx, p.vy) || 1, L = p.kind === 1 ? 18 : 24;
+      ctx.beginPath();
+      ctx.moveTo(p.x - p.vx / sp * L, p.y - p.vy / sp * L); ctx.lineTo(p.x, p.y);
+      ctx.strokeStyle = p.kind === 1 ? 'rgba(220,230,255,0.45)' : 'rgba(255,170,60,0.6)'; ctx.lineWidth = 2.5 / cam.scale; ctx.stroke();
+      ctx.fillStyle = p.kind === 1 ? '#f4f7ff' : '#ffb44a';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.kind === 1 ? 3.5 : 2.5, 0, 7); ctx.fill();
+    } else if (p.kind === 3 || p.vsCap > 1) {
+      const sp = Math.hypot(p.vx, p.vy) || 1;
+      ctx.beginPath();
+      ctx.moveTo(p.x - p.vx / sp * 16, p.y - p.vy / sp * 16); ctx.lineTo(p.x, p.y);
+      ctx.strokeStyle = 'rgba(255,120,60,0.5)'; ctx.lineWidth = 3 / cam.scale; ctx.stroke();
+      ctx.fillStyle = '#ff7a3c';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, 7); ctx.fill();
+    } else {
+      ctx.fillStyle = '#ffe9a8';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, 7); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // Detonation flashes (weak point knockouts are the big white ones)
+  for (const f of flashes) {
+    if (gpuProjectilesActive) break;
+    const t = f.age / (f.muzzle ? .12 : (f.big ? .6 : .35));
+    if (f.muzzle) {
+      ctx.beginPath();ctx.arc(f.x,f.y,(2+5*t)/cam.scale,0,7);
+      ctx.fillStyle=f.team===0?'rgba(160,225,255,'+(1-t)*.75+')':'rgba(255,175,105,'+(1-t)*.75+')';ctx.fill();
+      continue;
+    }
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r * t, 0, 7);
+    ctx.strokeStyle = f.big ? 'rgba(255,255,255,' + (1 - t) + ')' : 'rgba(255,190,120,' + (1 - t) * 0.7 + ')';
+    ctx.lineWidth = (f.big ? 4 : 2.5) / cam.scale;
+    ctx.stroke();
+  }
+
+  // Beat mode: a ship in its time slice glows in its lane's colour; a waiting ship is dimmed.
+  if (sim.song) for (const u of sim.units) {
+    if (u.state !== 'alive' || u.hidden) continue;
+    const rr = sim.T.unitRadius * CLASSES[u.cls].size + 6;
+    ctx.beginPath(); ctx.arc(u.x, u.y, rr, 0, 7);
+    if (u.activeLeft > 0) {
+      ctx.strokeStyle = LANE_COL[u.lane] || '#fff';
+      ctx.globalAlpha = 0.35 + 0.65 * Math.min(1, u.activeLeft / sim.T.beatSliceSec);
+      ctx.lineWidth = 3 / cam.scale; ctx.stroke(); ctx.globalAlpha = 1;
+    } else {
+      ctx.fillStyle = 'rgba(11,14,20,0.55)'; ctx.fill();
+    }
+  }
+
+  // Turn-to lines: your released ships still coming about to the direction you set.
+  for (const u of sim.units) {
+    if (u.team !== MINE() || u.state !== 'alive' || u.held || u.goal === null || !sim.human[u.team]) continue;
+    ctx.beginPath();
+    ctx.moveTo(u.x, u.y);
+    ctx.lineTo(u.x + Math.cos(u.goal) * 70, u.y + Math.sin(u.goal) * 70);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.setLineDash([3 / cam.scale, 5 / cam.scale]);
+    ctx.lineWidth = 1.5 / cam.scale;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  for (const f of floats) {
+    ctx.fillStyle = f.color; ctx.globalAlpha = Math.max(0, 1 - f.age / 1.4);
+    ctx.font = 'bold ' + (13 / cam.scale) + 'px system-ui';
+    ctx.fillText(f.text, f.x - 20 / cam.scale, f.y - (20 + 30 * f.age) / cam.scale);
+    ctx.globalAlpha = 1;
+  }
+
+  // Click-to-move markers
+  for (const m of orderMarks) {
+    const t = m.age / 0.6;
+    ctx.beginPath(); ctx.arc(m.x, m.y, (8 + 14 * t) / cam.scale * 1.5, 0, 7);
+    ctx.strokeStyle = 'rgba(160,255,190,' + (1 - t) * 0.9 + ')';
+    ctx.lineWidth = 2 / cam.scale; ctx.stroke();
+  }
+
+  // Aim line
+  if (sim.held[MYCTL()] >= 0) {
+    const u = sim.units[sim.held[MYCTL()]];
+    ctx.beginPath();
+    ctx.moveTo(u.x, u.y);
+    ctx.lineTo(u.x + Math.cos(sim.aim[MYCTL()]) * 140, u.y + Math.sin(sim.aim[MYCTL()]) * 140);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 2 / cam.scale;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+
+// ---- Title screen, garage, sound settings ----
+// Placeholder names/roles — the numbers below come live from CLASSES.
+const SHIP_INFO = {
+  fighter:     { name: 'THE JACK', role: 'Fighter',          blurb: 'Jack of all trades. Light blaster, quick to bring around.' },
+  interceptor: { name: 'NEEDLE',   role: 'Interceptor',      blurb: 'Fastest hull and tightest turn. Fragile — strike and leave.' },
+  heavy:       { name: 'ANVIL',    role: 'Heavy gunship',    blurb: 'Long-range autocannon. Precise enough to pick off weak points.' },
+  bomber:      { name: 'MANTA',    role: 'Bomber',           blurb: 'Slow bombs with a huge blast. Punishes anything that clumps.' },
+  aaa:         { name: 'BULWARK',  role: 'Flak platform',    blurb: 'Widest firing arc and rapid flak. Slow — let them come to it.' },
+  torpedo:     { name: 'HARPOON',  role: 'Torpedo bomber',   blurb: 'Slow torpedoes that wreck capitals. Small ships can dodge them.' },
+  capital:     { name: 'GRAYZER',  role: 'Capital dropship', blurb: 'Your dropship, one per side. A turret on each flank and a battery that recharges nearby allies.' },
+  missileBoat: { name: 'QUIVER',   role: 'Missile boat',     blurb: 'No guns. Hold MISSILE: catch the target with the bouncing lock icon, let go, and the missile hunts it down.' },
+  carrier:     { name: 'HIVE',     role: 'Carrier',          blurb: 'Builds your ships in Destroy the Carrier. No guns. Lose it and you lose.' },
+};
+const GARAGE_ORDER = ['fighter', 'interceptor', 'heavy', 'bomber', 'aaa', 'torpedo', 'missileBoat', 'capital', 'carrier'];
+let garageAnim = null;
+
+function shipStats(k) {
+  const c = CLASSES[k], guns = c.noGuns ? 0 : (c.turrets ? c.turrets.length : 1);
+  return {
+    hull: c.energyMax, speed: c.speed, turn: c.turnRadius, dps: guns ? c.damage / c.cooldown : 0,
+    rate: guns ? 1 / c.cooldown : 0, range: c.coneRange, arc: Math.round(c.coneHalf * 180 / Math.PI), bullet: guns ? c.projSpeed : 0,
+  };
+}
+function buildGarage() {
+  const all = GARAGE_ORDER.map(shipStats);
+  const max = key => Math.max(...all.map(s => s[key]));
+  const minTurn = Math.min(...all.map(s => s.turn));
+  const rows = [
+    ['Hull', s => s.hull / max('hull'), s => Math.round(s.hull)],
+    ['Speed', s => s.speed / max('speed'), s => Math.round(s.speed)],
+    ['Agility', s => minTurn / s.turn, s => 'r ' + s.turn],
+    ['Firepower', s => s.dps / max('dps'), s => Math.round(s.dps) + '/s'],
+    ['Fire rate', s => s.rate / max('rate'), s => s.rate.toFixed(1) + '/s'],
+    ['Range', s => s.range / max('range'), s => Math.round(s.range)],
+    ['Arc', s => s.arc / max('arc'), s => '±' + s.arc + '°'],
+    ['Shot speed', s => s.bullet / max('bullet'), s => Math.round(s.bullet)],
+  ];
+  const cards = document.getElementById('cards');
+  cards.innerHTML = '';
+  GARAGE_ORDER.forEach((k, i) => {
+    const c = CLASSES[k], info = SHIP_INFO[k], st = all[i];
+    const tags = [];
+    if (c.turrets) tags.push(c.turrets.length + ' side turrets · 90° each');
+    else if (c.noGuns) tags.push('No guns');
+    else tags.push('Fixed forward guns');
+    if (c.battery) tags.push('Battery: recharges allies');
+    if (c.noGuns) tags.push('Builds ships');
+    if (c.cost) tags.push('$' + c.cost + ' · ' + c.buildTime + 's build');
+    else if (k === 'capital') tags.push('1 per side');
+    if (c.vsCapital) tags.push(c.vsCapital + '× vs capitals');
+    if (c.weakPoints) tags.push(c.weakPoints.length + ' weak points');
+    if (c.aoe >= 60) tags.push('Big blast');
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = '<canvas width="480" height="220" data-k="' + k + '"></canvas>' +
+      '<h3>' + info.name + '</h3><div class="role">' + info.role + '</div>' +
+      '<div class="blurb">' + info.blurb + '</div>' +
+      rows.map(r => '<div class="stat"><span>' + r[0] + '</span><span class="bar"><i style="width:' +
+        Math.round(Math.max(0.04, Math.min(1, r[1](st))) * 100) + '%"></i></span><span class="v">' + r[2](st) + '</span></div>').join('') +
+      '<div class="tags">' + tags.map(t => '<span>' + t + '</span>').join('') + '</div>';
+    cards.appendChild(card);
+  });
+}
+function drawGarage(t) {
+  for (const cvs of document.querySelectorAll('#cards canvas')) {
+    const k = cvs.dataset.k, g = cvs.getContext('2d'), c = CLASSES[k];
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, cvs.width, cvs.height);
+    g.translate(cvs.width / 2, cvs.height / 2);
+    // firing arc
+    g.save(); g.rotate(-Math.PI / 2 + Math.sin(t / 1400) * 0.25);
+    const r = k === 'carrier' ? 60 : k === 'capital' ? 52 : 34;
+    const arcs = c.turrets ? c.turrets.map(t => [t.mount, t.traverse + c.coneHalf]) : c.noGuns ? [] : [[0, c.coneHalf]];
+    for (const [m, h] of arcs) {
+      g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 100, m - h, m + h); g.closePath();
+      g.fillStyle = 'rgba(120,170,255,0.10)'; g.fill();
+    }
+    hullPath(k, r, g);
+    g.fillStyle = '#9fd0ff'; g.fill();
+    g.strokeStyle = '#e4f2ff'; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+    if (c.weakPoints) for (const w of c.weakPoints) {
+      g.beginPath(); g.arc(w.x * r, w.y * r, w.r * r, 0, 7);
+      g.strokeStyle = '#ffd76a'; g.lineWidth = 2; g.stroke();
+    }
+    if (c.turrets) for (const t of c.turrets) { g.beginPath(); g.arc(t.ox * r, t.oy * r, r * 0.28, 0, 7); g.fillStyle = '#0b0e14'; g.fill(); g.strokeStyle = '#9fd0ff'; g.stroke(); }
+    g.restore();
+  }
+  garageAnim = requestAnimationFrame(drawGarage);
+}
+function showTitle() {
+  titleEl.classList.add('show'); garageEl.classList.remove('show');
+  if (garageAnim) { cancelAnimationFrame(garageAnim); garageAnim = null; }
+  // Attract mode offline: both sides AI while the menu is up.
+  if (!NET) { sim.setHuman(0, false); selected = -1; }
+  stopTutorial();
+  if (typeof closePlan === 'function') closePlan();
+  document.getElementById('fleetPage').classList.remove('show');
+  document.getElementById('banner').classList.remove('show');
+}
+function hideOverlays() { titleEl.classList.remove('show'); garageEl.classList.remove('show'); if (garageAnim) { cancelAnimationFrame(garageAnim); garageAnim = null; } }
+function startBattle(mode,stationary=false) {
+  stationaryTest=stationary;
+  SFX.unlock(); SFX.ui();
+  hideOverlays();
+  if (NET) {
+    if (mode) act({ type: 'restart', newSeed: true, mode: mode });
+  } else {
+    gameMode = mode || 'skirmish';
+    if (gameMode === 'beat') { planLanes = {}; restart(true); setPaused(true); openPlan(); return; }
+    restart(true); setPaused(false);
+    if (gameMode === 'tutorial') startTutorial(); else stopTutorial();
+  }
+  SFX.sting();
+}
+
+// ---- Beat mode: smooth movement, lane lights, planning screen ----
+// Ships only move during their slices, so on screen each ship glides toward its
+// true position instead of hopping (render-only; the sim keeps the real one).
+function smoothForDraw(dt) {
+  const interpolate = !!sim.song || (NET && interpolateNetwork.checked);
+  const predict = NET && predictNetwork.checked && !paused && netSampleGap > 0
+    ? netSampleSpan * Math.min(1, (performance.now() - netSampleAt) / netSampleGap) : 0;
+  if (!interpolate && !predict) return () => {};
+  const k = 1 - Math.exp(-dt * 8), saved = [], units = sim.units;
+  for (const u of units) {
+    let x = u.x, y = u.y;
+    if (predict && u.state === 'alive' && !u.hidden && u._dr) {
+      [x, y] = drPredict(u.x, u.y, u.heading, u._dr[3], u._dr[4], predict);
+    }
+    if (interpolate) {
+      if (u._sx === undefined || Math.hypot(x - u._sx, y - u._sy) > 200) { u._sx = x; u._sy = y; }
+      u._sx += (x - u._sx) * k; u._sy += (y - u._sy) * k;
+      x = u._sx; y = u._sy;
+    }
+    saved.push(u.x, u.y);
+    u.x = x; u.y = y;
+  }
+  return () => { let i = 0; for (const u of units) { u.x = saved[i++]; u.y = saved[i++]; } };
+}
+const laneFlash = {};
+const lanesEl = document.getElementById('lanes');
+function updateLaneLights() {
+  const on = !!sim.song && !titleEl.classList.contains('show') && !document.getElementById('plan').classList.contains('show');
+  lanesEl.classList.toggle('show', on);
+  if (!on) return;
+  if (lanesEl.dataset.song !== sim.songId) {
+    lanesEl.dataset.song = sim.songId;
+    lanesEl.innerHTML = '<b>♪ ' + sim.song.name + ' ' + sim.song.bpm + '</b>' + LANES.map(l => '<span data-l="' + l + '">' + l.toUpperCase() + '</span>').join('');
+  }
+  const now = performance.now();
+  for (const el of lanesEl.querySelectorAll('span')) {
+    const age = now - (laneFlash[el.dataset.l] || 0), lit = age < 120;
+    el.style.background = lit ? LANE_COL[el.dataset.l] : 'transparent';
+    el.style.color = lit ? '#0b0e14' : '#8fa3c8';
+  }
+}
+
+const planEl = document.getElementById('plan');
+let planSel = -1, previewTimer = null;
+function myShips() { return sim.units.filter(u => u.team === MINE() && u.state === 'alive'); }
+function setLane(u, lane) {
+  u.lane = lane; planLanes[u.id] = lane;
+  act({ type: 'lane', unit: u.id, lane: lane });
+  SFX.select();
+  renderPlan();
+}
+function openPlan() {
+  hideOverlays(); planEl.classList.add('show'); planSel = -1; renderPlan();
+}
+function closePlan() { planEl.classList.remove('show'); stopPreview(); }
+function renderPlan() {
+  const songs = document.getElementById('planSongs');
+  songs.innerHTML = Object.keys(SONGS).map(id => '<button data-song="' + id + '"' + (id === (sim.songId || beatSong) ? ' class="on"' : '') + '>' +
+    SONGS[id].name + ' · ' + SONGS[id].bpm + ' BPM</button>').join('');
+  const sg = sim.song || SONGS[beatSong];
+  const box = document.getElementById('planLanes');
+  box.innerHTML = LANES.map(l => '<div class="laneRow" data-lane="' + l + '"><div class="lname" style="color:' + LANE_COL[l] + '">' + l.toUpperCase() +
+    '<small>' + Math.round(sg.share[l] * 100) + '% of steps · ' + (sg.share[l] * 16 * 0.25).toFixed(1) + 's/bar max</small></div>' +
+    '<div><canvas width="640" height="22" data-lane="' + l + '"></canvas><div class="chips">' +
+    myShips().filter(u => u.lane === l).map(u => '<span class="chip' + (u.id === planSel ? ' sel' : '') + '" data-u="' + u.id + '">' +
+      shipNum(u) + ' ' + (SHIP_INFO[u.cls] || {}).name + '</span>').join('') + '</div></div></div>').join('');
+  for (const cv2 of box.querySelectorAll('canvas')) {
+    const g = cv2.getContext('2d'), hits = sg.hits[cv2.dataset.lane], w = cv2.width / hits.length;
+    g.fillStyle = '#1c2536'; g.fillRect(0, 0, cv2.width, cv2.height);
+    for (let b = 0; b < hits.length; b += 16) { g.fillStyle = '#2e3a52'; g.fillRect(b * w, 0, 1, cv2.height); }
+    hits.forEach((h, i) => { if (h) { g.fillStyle = LANE_COL[cv2.dataset.lane]; g.globalAlpha = h.v; g.fillRect(i * w + 1, 3, Math.max(2, w - 2), 16); g.globalAlpha = 1; } });
+  }
+}
+function shipNum(u) { return sim.units.filter(v => v.team === u.team).indexOf(u) + 1; }
+// Drag a chip onto a lane (mouse or touch); a tap selects it, then tapping a lane moves it.
+let dragChip = null;
+planEl.addEventListener('pointerdown', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  e.preventDefault();
+  const ghost = chip.cloneNode(true); ghost.classList.add('drag'); document.body.appendChild(ghost);
+  dragChip = { id: +chip.dataset.u, ghost: ghost, x0: e.clientX, y0: e.clientY, moved: false };
+  ghost.style.left = (e.clientX + 6) + 'px'; ghost.style.top = (e.clientY + 6) + 'px';
+});
+window.addEventListener('pointermove', e => {
+  if (!dragChip) return;
+  if (Math.hypot(e.clientX - dragChip.x0, e.clientY - dragChip.y0) > 6) dragChip.moved = true;
+  dragChip.ghost.style.left = (e.clientX + 6) + 'px'; dragChip.ghost.style.top = (e.clientY + 6) + 'px';
+  for (const r of planEl.querySelectorAll('.laneRow')) r.classList.toggle('hot', r.contains(document.elementFromPoint(e.clientX, e.clientY)));
+});
+window.addEventListener('pointerup', e => {
+  if (!dragChip) return;
+  const d = dragChip; dragChip = null; d.ghost.remove();
+  for (const r of planEl.querySelectorAll('.laneRow')) r.classList.remove('hot');
+  if (!d.moved) { planSel = planSel === d.id ? -1 : d.id; renderPlan(); return; }
+  const row = document.elementFromPoint(e.clientX, e.clientY);
+  const lane = row && row.closest('.laneRow') && row.closest('.laneRow').dataset.lane;
+  if (lane) setLane(sim.units[d.id], lane);
+});
+planEl.addEventListener('click', e => {
+  const sb = e.target.closest('button[data-song]');
+  if (sb) {
+    SFX.unlock(); SFX.ui();
+    beatSong = sb.dataset.song;
+    if (NET) act({ type: 'restart', newSeed: false, mode: 'beat', song: beatSong });
+    else { restart(false); setPaused(true); }
+    if (previewTimer) { stopPreview(); startPreview(); }
+    renderPlan();
+    return;
+  }
+  const row = e.target.closest('.laneRow');
+  if (row && planSel >= 0 && !e.target.closest('.chip')) { setLane(sim.units[planSel], row.dataset.lane); planSel = -1; renderPlan(); }
+});
+function startPreview() {
+  SFX.unlock();
+  const sg = sim.song || SONGS[beatSong];
+  let step = 0;
+  previewTimer = setInterval(() => {
+    for (const l of LANES) { const h = sg.hits[l][step % sg.steps]; if (h) { SFX.music(l, h.v, h.p); laneFlash[l] = performance.now(); } }
+    step++;
+  }, sg.stepSec * 1000);
+  document.getElementById('planPreview').textContent = '■ STOP PREVIEW';
+}
+function stopPreview() {
+  if (previewTimer) clearInterval(previewTimer);
+  previewTimer = null;
+  document.getElementById('planPreview').textContent = '▶ PREVIEW SONG';
+}
+document.getElementById('planPreview').addEventListener('click', () => { if (previewTimer) stopPreview(); else startPreview(); });
+document.getElementById('planStart').addEventListener('click', () => {
+  closePlan(); SFX.unlock(); SFX.sting();
+  if (!NET) setPaused(false);
+});
+document.getElementById('planBack').addEventListener('click', () => { closePlan(); SFX.ui(); showTitle(); });
+planEl.addEventListener('pointerdown', e => e.stopPropagation());
+// Tap the lane bar mid-battle to re-plan (single player pauses while you do).
+lanesEl.style.cursor = 'pointer';
+lanesEl.addEventListener('pointerdown', e => { e.stopPropagation(); if (!NET) setPaused(true); openPlan(); });
+
+// ---- Build bar (Destroy the Carrier) ----
+const buildBar = document.getElementById('buildBar');
+let buildBarSig = '';
+function requestBuild(cls) {
+  if (myTeam < 0) return;
+  const c = CLASSES[cls];
+  if (sim.money[MINE()] < c.cost) return;
+  act({ type: 'build', cls: cls });
+  SFX.ui();
+}
+function updateBuildBar() {
+  const show = sim.mode === 'carrier' && myTeam >= 0 && !titleEl.classList.contains('show') && !!sim.carrierOf(MINE());
+  buildBar.classList.toggle('show', show);
+  if (!show) return;
+  const money = Math.floor(sim.money[MINE()]), q = sim.queue[MINE()] || [];
+  const sig = money + '|' + q.map(j => j.cls + Math.ceil(j.left)).join(',');
+  if (sig === buildBarSig) return; // only rebuild the DOM when something changed
+  buildBarSig = sig;
+  let html = '<div class="money">$' + money + '<small>+' + sim.T.incomePerSec + '/s</small></div>';
+  BUILDABLE.forEach((k, i) => {
+    const c = CLASSES[k];
+    html += '<button data-b="' + k + '"' + (money < c.cost ? ' disabled' : '') + ' title="' + SHIP_INFO[k].role + ' · ' + c.buildTime + 's to build">' +
+      '<b>' + SHIP_INFO[k].name + '</b><i>$' + c.cost + '</i><kbd>' + BUILD_KEYS[i].toUpperCase() + '</kbd></button>';
+  });
+  html += '<div class="q">' + (q.length ? q.map((j, i) => (i === 0 ? '▶ ' : '') + SHIP_INFO[j.cls].name + ' ' + Math.ceil(j.left) + 's').join(' · ') : 'hangar idle') + '</div>';
+  buildBar.innerHTML = html;
+}
+buildBar.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  const b = e.target.closest('button[data-b]');
+  if (b && !b.disabled) requestBuild(b.dataset.b);
+});
+
+// ---- Victory / defeat banner ----
+function showBanner(text, sub, color) {
+  bannerShown = true;
+  const el = document.getElementById('banner');
+  document.getElementById('bannerText').textContent = text;
+  document.getElementById('bannerText').style.color = color;
+  document.getElementById('bannerSub').textContent = sub;
+  el.classList.add('show');
+}
+document.getElementById('bannerAgain').addEventListener('click', () => {
+  document.getElementById('banner').classList.remove('show');
+  startBattle(NET ? sim.mode : gameMode);
+});
+document.getElementById('bannerMenu').addEventListener('click', () => { document.getElementById('banner').classList.remove('show'); SFX.ui(); showTitle(); });
+
+// ---- Tutorial: a guided first battle. Each step waits for you to do the thing. ----
+const tutEl = document.getElementById('tut');
+let tut = null; // { i, seen: {eventType: true} }
+const TUT_STEPS = [
+  { msg: 'Welcome to <b>Amann Assault</b>. Your ships are <b>blue</b>, the enemy is red. You juggle a whole wing at once — let\'s learn the moves.', next: true },
+  { msg: '<b>Select a ship:</b> click (or tap) one of your blue ships, or press <b>1</b>.', done: () => selected >= 0, wait: 'select a ship' },
+  { msg: '<b>Send it somewhere:</b> with a ship selected, click anywhere on the map. It turns toward that spot at its own turn rate — big ships swing wide.', done: () => tut.seen.ordered, wait: 'click the map' },
+  { msg: '<b>Steer directly:</b> press and drag a ship, then let go to fling it that way.', done: () => tut.seen.dragRelease, wait: 'drag a ship' },
+  { msg: 'Each ship has a <b>firing cone</b>. Guns lock the first enemy to enter it. Entering through the <b style="color:#5fd08a">green</b> middle allows a full lock (accurate, leading, faster fire); <b style="color:#e8c34a">yellow</b> less; <b style="color:#e85a4a">red</b> edges the least. Fly so enemies cross your nose.', next: true },
+  { msg: '<b>Retarget:</b> press <b>T</b> (or the RETARGET button) to drop the current lock — the next enemy into the cone becomes the target. Watch for the bracket and beep.', done: () => tut.seen.refocus, wait: 'press T' },
+  { msg: '<b>Dodge:</b> press <b>Space</b> (or DODGE). The ship barrel-rolls in a straight line — costs energy, can\'t turn for a moment after.', done: () => tut.seen.dodge, wait: 'press Space' },
+  { msg: 'Ships you leave alone <b>slow down and drift</b> (they never stall) — keep an eye on their speed. Keep giving orders: that\'s the juggle. The AI only acts as fast as you do (APM, top left).', next: true },
+  { msg: 'Your <b>Grayzer</b> (the big ship) has a turret on each side and a <b style="color:#5adcff">battery</b>: friendly ships near it recharge (cyan beam). Watch its weak points — knocking out the bridge cripples its turrets.', next: true },
+  { msg: '<b>Camera:</b> press <b>C</b> (or the buttons top right) to try Snap and Bubble.', done: () => camMode !== 'fit', wait: 'press C' },
+  { msg: '<b>Now win:</b> destroy both enemy ships. Use everything you just learned.', done: () => sim.aliveCount(1) === 0, wait: 'destroy the enemies' },
+  { msg: '<b>Tutorial complete!</b> Try a Skirmish, or <b>Destroy the Carrier</b>: build ships with Q W E A S D from your carrier, salvage wrecks for money, and kill the enemy carrier.', finish: true },
+];
+function startTutorial() { tut = { i: 0, seen: {} }; showTutStep(); }
+function stopTutorial() { tut = null; tutEl.classList.remove('show'); }
+function showTutStep() {
+  const st = TUT_STEPS[tut.i];
+  tutEl.classList.add('show');
+  document.getElementById('tutStep').textContent = 'TUTORIAL · ' + (tut.i + 1) + ' / ' + TUT_STEPS.length;
+  document.getElementById('tutMsg').innerHTML = st.msg;
+  document.getElementById('tutWait').textContent = st.wait ? 'Waiting: ' + st.wait : '';
+  const next = document.getElementById('tutNext');
+  next.style.display = st.next || st.finish ? '' : 'none';
+  next.textContent = st.finish ? 'Main menu' : 'Next ▶';
+  document.getElementById('tutSkip').style.display = st.finish ? 'none' : '';
+}
+function tutAdvance() {
+  if (!tut) return;
+  if (TUT_STEPS[tut.i].finish) { stopTutorial(); showTitle(); return; }
+  tut.i++; tut.seen = {};
+  SFX.select();
+  showTutStep();
+}
+function tutTick() {
+  if (!tut) return;
+  const st = TUT_STEPS[tut.i];
+  if (st.done && st.done()) tutAdvance();
+}
+function tutEvent(type) { if (tut) tut.seen[type] = true; }
+document.getElementById('tutNext').addEventListener('click', e => { e.stopPropagation(); SFX.ui(); tutAdvance(); });
+document.getElementById('tutSkip').addEventListener('click', e => { e.stopPropagation(); SFX.ui(); stopTutorial(); showTitle(); });
+tutEl.addEventListener('pointerdown', e => e.stopPropagation());
+function openGarage() {
+  SFX.unlock(); SFX.ui();
+  titleEl.classList.remove('show'); garageEl.classList.add('show');
+  buildGarage();
+  if (!garageAnim) garageAnim = requestAnimationFrame(drawGarage);
+}
+const volIn = document.getElementById('volIn'), muteBtn = document.getElementById('muteBtn');
+const musIn = document.getElementById('musIn'), battleMute = document.getElementById('battleMute');
+musIn.addEventListener('input', e => { SFX.unlock(); SFX.setMusicVolume(parseFloat(e.target.value)); });
+musIn.addEventListener('change', () => SFX.music('snare', 0.8, 0));
+function syncSound() {
+  musIn.value = SFX.musicVolume;
+  volIn.value = SFX.volume;
+  muteBtn.textContent = SFX.muted ? 'Unmute' : 'Mute';
+  battleMute.textContent = SFX.muted ? 'Unmute combat audio' : 'Mute combat audio';
+}
+function toggleMute() {
+  SFX.unlock();
+  SFX.setMuted(!SFX.muted);
+  syncSound();
+}
+volIn.addEventListener('input', e => { SFX.unlock(); SFX.setVolume(parseFloat(e.target.value)); });
+volIn.addEventListener('change', () => SFX.ui());
+muteBtn.addEventListener('click', () => { toggleMute(); SFX.ui(); });
+battleMute.addEventListener('click', toggleMute);
+syncSound();
+if (NET) {
+  document.getElementById('btnPlay').textContent = 'JOIN BATTLE';
+  document.getElementById('btnCarrier').textContent = 'NEW: DESTROY THE CARRIER (everyone)';
+  document.getElementById('btnTutorial').textContent = 'NEW: SKIRMISH (everyone)';
+  document.getElementById('btnPlay').addEventListener('click', () => startBattle());
+  document.getElementById('btnCarrier').addEventListener('click', () => startBattle('carrier'));
+  document.getElementById('btnTutorial').addEventListener('click', () => startBattle('skirmish'));
+  document.getElementById('btnBeat').textContent = 'NEW: BEAT BATTLE (everyone)';
+  document.getElementById('btnBeat').addEventListener('click', () => { SFX.unlock(); act({ type: 'restart', newSeed: true, mode: 'beat', song: beatSong }); hideOverlays(); setTimeout(openPlan, 400); });
+} else {
+  document.getElementById('btnBeat').addEventListener('click', () => startBattle('beat'));
+  document.getElementById('btnPlay').addEventListener('click', () => startBattle('skirmish'));
+  document.getElementById('btnCarrier').addEventListener('click', () => startBattle('carrier'));
+  document.getElementById('btnTutorial').addEventListener('click', () => startBattle('tutorial'));
+}
+// ---- Fleet Battle: draft page ----
+const { randomFleetLook, FLEET_SHIPS, FLEET_COLORS, FLEET_PATTERNS, fleetCost } = CombatSim;
+let fleetDraft = null;
+try { fleetDraft = JSON.parse(localStorage.getItem('aa.fleet') || 'null'); } catch (e) {}
+if (!fleetDraft || !Array.isArray(fleetDraft.ships)) fleetDraft = Object.assign(randomFleetLook(Math.random), { ships: ['fighter', 'heavy', 'missileBoat'] });
+const fleetPage = document.getElementById('fleetPage');
+const budget = () => (sim.T.fleetBudget || TUNABLES.fleetBudget.value);
+const spent = () => fleetDraft.ships.reduce((a, c) => a + fleetCost(c), 0);
+function saveDraft() { try { localStorage.setItem('aa.fleet', JSON.stringify(fleetDraft)); } catch (e) {} }
+function renderFleetPage() {
+  document.getElementById('fleetName').value = fleetDraft.name;
+  document.getElementById('fleetSwatches').innerHTML = FLEET_COLORS.map(c => '<button data-c="' + c + '" style="background:' + c + '"' + (c === fleetDraft.color ? ' class="on"' : '') + ' aria-label="colour ' + c + '"></button>').join('');
+  document.getElementById('fleetPatterns').innerHTML = FLEET_PATTERNS.map(p => '<button data-p="' + p + '"' + (p === fleetDraft.pattern ? ' class="on"' : '') + '>' + p + '</button>').join('');
+  const left = budget() - spent();
+  document.getElementById('fleetMoney').textContent = '$' + left + ' left of $' + budget() + ' · ' + fleetDraft.ships.length + ' ships';
+  document.getElementById('fleetList').innerHTML = fleetDraft.ships.map((c, i) => '<span class="chip' + (i === 0 ? ' first' : '') + '" data-i="' + i + '">' +
+    (i === 0 ? 'START: ' : '<b data-star="' + i + '">★</b> ') + (SHIP_INFO[c] || {}).name + ' ✕</span>').join('');
+  document.getElementById('fleetShop').innerHTML = FLEET_SHIPS.map(c => '<button data-buy="' + c + '"' + (fleetCost(c) > left ? ' disabled' : '') + '>' +
+    (SHIP_INFO[c] || {}).name + ' · $' + fleetCost(c) + '<small>' + (SHIP_INFO[c] || {}).role + '</small></button>').join('');
+  const sec = sim.T.fleetDeploySec || TUNABLES.fleetDeploySec.value;
+  document.getElementById('fleetSec').value = sec; document.getElementById('fleetSecVal').textContent = sec; document.getElementById('fleetSecLbl').textContent = sec;
+  document.getElementById('fleetReady').textContent = NET && netLobby ? 'Drafted: ' + (netLobby.drafted || []).length + ' of ' + netLobby.seats.filter(Boolean).length + ' players' : '';
+  document.getElementById('fleetSubmit').style.display = NET ? '' : 'none';
+  // preview: the starting ship in fleet colours
+  const pc = document.getElementById('fleetPreview'), g = pc.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, pc.width, pc.height);
+  g.translate(pc.width / 2, pc.height / 2); g.rotate(-0.35);
+  const r = 50; hullPath(fleetDraft.ships[0] || 'fighter', r, g);
+  g.fillStyle = fleetDraft.color; g.fill();
+  if (fleetDraft.pattern !== 'solid') { g.save(); g.clip(); drawPattern(g, fleetDraft.pattern, r); g.restore(); hullPath(fleetDraft.ships[0] || 'fighter', r, g); }
+  g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke();
+}
+function openFleetPage() { hideOverlays(); fleetPage.classList.add('show'); renderFleetPage(); }
+fleetPage.addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.c) fleetDraft.color = t.dataset.c;
+  else if (t.dataset.p) fleetDraft.pattern = t.dataset.p;
+  else if (t.closest('[data-buy]')) { const c = t.closest('[data-buy]').dataset.buy; if (fleetCost(c) <= budget() - spent()) fleetDraft.ships.push(c); }
+  else if (t.dataset.star) { const i = +t.dataset.star; fleetDraft.ships.unshift(fleetDraft.ships.splice(i, 1)[0]); }
+  else if (t.closest('#fleetList .chip')) fleetDraft.ships.splice(+t.closest('.chip').dataset.i, 1);
+  else return;
+  SFX.unlock(); SFX.ui(); saveDraft(); renderFleetPage();
+});
+document.getElementById('fleetName').addEventListener('input', e => { fleetDraft.name = e.target.value; saveDraft(); });
+document.getElementById('fleetReroll').addEventListener('click', () => { Object.assign(fleetDraft, randomFleetLook(Math.random)); SFX.ui(); saveDraft(); renderFleetPage(); });
+document.getElementById('fleetSec').addEventListener('input', e => {
+  const v = +e.target.value; document.getElementById('fleetSecVal').textContent = v; document.getElementById('fleetSecLbl').textContent = v;
+  if (NET) act({ type: 'tune', key: 'fleetDeploySec', value: v }); else { overrides.fleetDeploySec = v; sim.T.fleetDeploySec = v; }
+});
+document.getElementById('fleetBack').addEventListener('click', () => { fleetPage.classList.remove('show'); SFX.ui(); showTitle(); });
+document.getElementById('fleetSubmit').addEventListener('click', () => { act({ type: 'fleet', fleet: fleetDraft }); SFX.ui(); });
+document.getElementById('fleetStart').addEventListener('click', () => {
+  SFX.unlock(); fleetPage.classList.remove('show');
+  if (NET) { act({ type: 'fleet', fleet: fleetDraft }); setTimeout(() => act({ type: 'restart', newSeed: true, mode: 'fleet' }), 150); hideOverlays(); SFX.sting(); }
+  else startBattle('fleet');
+});
+document.getElementById('btnFleet').addEventListener('click', () => { SFX.unlock(); SFX.ui(); openFleetPage(); });
+if (NET) document.getElementById('btnFleet').textContent = 'FLEET BATTLE (draft, then start for everyone)';
+
+// In battle: your hangar, the countdown, and what comes in next.
+const hangarBar = document.getElementById('hangarBar');
+let hangarKey = '';
+function updateHangarBar() {
+  const f = sim.mode === 'fleet' && sim.fleets ? sim.fleets.find(g => g.ctl === MYCTL()) : null;
+  const on = !!f && myTeam >= 0 && !titleEl.classList.contains('show') && !fleetPage.classList.contains('show');
+  hangarBar.classList.toggle('show', on);
+  if (!on) return;
+  const key = f.hangar.join() + '|' + f.next + '|' + Math.ceil(sim.deployIn);
+  if (key === hangarKey) return;
+  hangarKey = key;
+  hangarBar.innerHTML = '<b style="color:' + f.color + '">' + f.name + '</b> · ' + (f.hangar.length ? 'next ship in ' + Math.max(0, Math.ceil(sim.deployIn)) + 's:' : 'hangar empty') +
+    f.hangar.map((c, i) => '<button data-n="' + i + '"' + (i === f.next ? ' class="next"' : '') + '>' + (SHIP_INFO[c] || {}).name + '</button>').join('');
+}
+hangarBar.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  const b = e.target.closest('button[data-n]');
+  if (!b) return;
+  act({ type: 'nextShip', index: +b.dataset.n });
+  const f = sim.fleets.find(g => g.ctl === MYCTL()); if (f) f.next = +b.dataset.n; // show it straight away
+  hangarKey = ''; SFX.select();
+});
+
+// Find-my-ships button and shortcut disabled for the performance investigation.
+function findMine() { /* Disabled for this preview. */ }
+document.getElementById('findBtn').addEventListener('pointerdown', e => { e.stopPropagation(); findMine(); });
+
+for (const b of document.querySelectorAll('#stressRow button')) b.addEventListener('click', () => {
+  stressCount = +b.dataset.count;stationaryTest=b.dataset.stationary==='true';
+  if (NET) { SFX.unlock(); SFX.ui(); hideOverlays(); act({ type: 'restart', newSeed: true, mode: 'stress', count: stressCount, stationaryTest }); }
+  else startBattle('stress',stationaryTest);
+});
+if (NET) document.getElementById('stressRow').firstChild.textContent = 'NEW: STRESS TEST + WEATHER for everyone (ships): ';
+document.getElementById('btnGarage').addEventListener('click', openGarage);
+
+// Performance readout: shown in the stress test, or any time with G.
+function updatePerf() {
+  const on = perfShow || sim.mode === 'stress';
+  perfEl.classList.toggle('show', on);
+  if (!on) return;
+  // Two-worker conductor emits a smaller sim.perf schema than the legacy simulator.
+  // Never assume optional fields such as zones, network throughput, or weather exist.
+  const metric = (v, decimals = 0) => Number.isFinite(Number(v)) && v != null && v !== ''
+    ? Number(v).toFixed(decimals) : '—';
+  const cls = (v, bad) => '<span class="' + (Number.isFinite(Number(v)) && Number.isFinite(Number(bad)) && v > bad ? 'bad' : 'ok') + '">';
+  const alive = sim.units.filter(u => u.state === 'alive').length;
+  let t = 'SCREEN   ' + cls(60 - fps, 15) + fps.toFixed(0) + ' fps</span> · draw ' + cls(frameMs, 16) + frameMs.toFixed(1) + ' ms</span>' +
+          ' (weather ' + (wxVisible() ? (useGPUWeather && wxGPU ? 'GPU ' + wxGPU.stats.ms.toFixed(1) : 'CPU ' + wxRenderer.stats.ms.toFixed(1)) + ' ms' : 'OFF') + (wxGPU ? '' : ', WebGL2 unavailable') + ')' + '\n';
+  if (NET && netPerf) {
+    const p = netPerf;
+    const budget = Number(p.budgetMs) || 33.333;
+    const sharded = Number(p.shards) > 1 || Array.isArray(p.workerPerf);
+    t += 'SERVER   ' + metric(p.alive) + '/' + metric(p.ships) + ' ships · tick ' + cls(p.stepMs, budget * 0.6) + metric(p.stepMs, 2) + ' ms</span>' +
+         ' (max ' + cls(p.stepMax, budget) + metric(p.stepMax, 2) + '</span>, budget ' + metric(budget, 1) + ')\n' +
+         '         ' + metric(p.ticksPerSec, 1) + ' ticks/s · ' + (p.behind ? '<span class="bad">over budget ' + metric(p.behind) + 'x</span>' : 'no reported overruns') +
+         ' · ' + (sharded ? metric(p.shards || p.workerPerf.length) + ' worker shards' : 'single worker') + '\n';
+    if (sharded) {
+      const workers = Array.isArray(p.workerPerf) ? p.workerPerf : (Array.isArray(p.latestWorkers) ? p.latestWorkers : []);
+      t += 'WORKERS  ' + (workers.length ? workers.map(w => 'shard ' + metric(w.shard) + ' step ' + metric(w.stepMs, 2) + ' ms').join(' · ') : 'waiting for per-worker samples') + '\n' +
+           'NETWORK  merged shard snapshots · target ' + metric(p.snapHz, 1) + '/s (transfer rates not reported)\n' +
+           'WEATHER  zone counts and weather-service timing not reported by this conductor';
+    } else {
+      const zones = Array.isArray(p.zones) ? p.zones.map(n => metric(n)).join(' / ') : 'not reported';
+      t += 'NETWORK  snapshot ' + metric(p.snapKB, 1) + ' KB x ' + metric(p.snapHz, 1) + '/s · to you ' + cls(p.perScreenKBs, 1500) + metric(p.perScreenKBs, 1) + ' KB/s</span>' +
+           ' · total ' + metric(p.outKBs, 1) + ' KB/s · ' + metric(p.screens) + ' screens\n' +
+           'WEATHER  ' + metric(p.wxKf) + ' keyframes (' + metric(p.wxLog) + ' in log) · ships in zones ' + zones +
+           ' · service ' + (p.wxActive === undefined ? 'not reported' : p.wxActive ? 'active' : 'WAITING') +
+           ' · sim ' + (p.wxReady === undefined ? 'not reported' : p.wxReady ? 'ready' : 'WAITING') +
+           ' · received ' + metric(p.wxReceived);
+    }
+    // Build 66 (design section 9.2, 9.3): the value path and the service table (one row per process; a stopped one is red and says MISSING).
+    if (p.value && typeof p.value === 'object') {
+      t += '\nVALUE    settle ' + String(p.value.settle || '—').replace(/[<>&]/g, '') + ' · queue ' + metric(p.valueQueue) + ' (oldest ' + metric(p.valueQueueMaxAgeMs, 0) + ' ms) · ' +
+           metric(p.value.txPerSec, 2) + ' tx/s · ' + metric(p.value.msPerTx, 1) + ' ms/tx · ' + metric(p.value.effectsSeen, 1) + ' effects/s · mining dropped ' + metric(p.value.miningDropped) +
+           (p.clockFailures ? ' · <span class="bad">clock failures ' + metric(p.clockFailures) + '</span>' : '');
+    }
+    if (Array.isArray(p.services) && p.services.length) {
+      const esc = x => String(x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+      t += '\nSERVICES role       n  pid      cpu%   rssMB   tick      ms/tick  age';
+      for (const s of p.services) {
+        const row = esc(s.role).padEnd(10) + ' ' + metric(s.n).padStart(2) + ' ' + metric(s.pid).padStart(7) + ' ' + metric(s.cpuPct, 1).padStart(6) + ' ' + metric(s.rssMB, 0).padStart(7) + ' ' +
+                    metric(s.lastTick).padStart(9) + ' ' + metric(s.msPerTick, 2).padStart(8) + '  ' + (s.ageMs == null ? 'never' : metric(s.ageMs / 1000, 1) + ' s') + (s.lastError ? '  ' + esc(String(s.lastError).slice(0, 60)) : '');
+        t += '\n         ' + (s.missing ? '<span class="bad">' + row + '  MISSING</span>' : row);
+      }
+    }
+  } else if (NET) {
+    t += 'SERVER   waiting for numbers…';
+  } else {
+    t += 'SIM      ' + alive + '/' + sim.units.length + ' ships · tick ' + cls(localStepMs, 20) + localStepMs.toFixed(1) + ' ms</span> (budget 33)\n' +
+         'WEATHER  ' + (wxAgent ? wxAgent.published : 0) + ' keyframes · baked ' + wxClient.stats.bakes + ' regions';
+  }
+  t += '\nWORLD    '+(gpuOnlyWorld?'GPU-only diagnostic (overlays hidden)':gpuWorldActive?'GPU overlays · '+worldGPU.stats.drawCalls+' draw · '+worldGPU.stats.ms.toFixed(2)+' ms':'Canvas overlays');
+  t += '\nFX       ' + (gpuProjectilesActive ? 'GPU ' + fxGPU.stats.projectiles + ' projectiles / ' + fxGPU.stats.drawCalls + ' calls' : 'Canvas projectiles') +
+       ' · atmosphere ' + (gasVeilOn && wxVisible() && useGPUWeather ? 'ON' : 'OFF') + '\n';
+  t += '         Z weather ' + (wxVisible() ? 'on' : 'off') + ' · V GPU/CPU weather · B ship GPU/Canvas · J projectile GPU/Canvas · K gas veil · G hide';
+  perfEl.innerHTML = t;
+}
+document.getElementById('garageBack').addEventListener('click', () => { SFX.ui(); showTitle(); });
+document.getElementById('menuBtn').addEventListener('click', e => { e.stopPropagation(); SFX.ui(); if(!openCommandMenu?.()&&!modernDrop)showTitle(); });
+document.getElementById('menuBtn').addEventListener('pointerdown', e => e.stopPropagation());
+// Browsers start audio muted until the first touch/click/key anywhere.
+['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => SFX.unlock(), { once: true }));
+// Shared graphics controls: menu mirrors the existing panel and keyboard state.
+const graphicsChoices=[
+ ['weatherVisibleToggle','Weather display · Z',()=>wxVisible(),v=>{wxOn=v;}],
+ ['gpuWeatherToggle','GPU weather · V',()=>useGPUWeather,v=>{if(!gpuOnlyWorld)useGPUWeather=!!wxGPU&&v;}],
+ ['gpuWorldToggle','GPU world overlays',()=>useGPUWorld,v=>{useGPUWorld=!!worldGPU&&v;}],
+ ['gpuShipsToggle','GPU ship hulls · B',()=>useGPUShips,v=>{if(!gpuOnlyWorld)useGPUShips=!!shipGPU&&v;}],
+ ['gpuProjectileToggle','GPU projectiles / impacts · J',()=>useGPUProjectiles],
+ ['gasVeilToggle','Foreground weather tint · K',()=>gasVeilOn],
+ ['gpuOnlyWorld','GPU-only world · diagnostic',()=>gpuOnlyWorld],
+ ['networkInterpolation','Ship interpolation',()=>interpolateNetwork.checked],
+ ['networkPrediction','Ship prediction',()=>predictNetwork.checked],
+ ['weatherInterpolation','Weather interpolation',()=>interpolateWeather.checked]
+];
+const graphicsRows=[];
+for(const [id,label,get,set] of graphicsChoices){
+ const original=document.getElementById(id);
+ if(set)original.addEventListener('change',()=>set(original.checked));
+ const panelState=document.createElement('strong');panelState.style.marginLeft='auto';original.parentElement.append(panelState);
+ const row=document.createElement('label');row.className='gfxSwitch';row.style.justifyContent='space-between';
+ const input=document.createElement('input');input.type='checkbox';input.id='menu-'+id;
+ const text=document.createElement('span');text.textContent=label;text.style.flex='1';
+ const state=document.createElement('strong');row.append(input,text,state);document.getElementById('menuGraphicsControls').append(row);
+ input.addEventListener('change',()=>{original.checked=input.checked;original.dispatchEvent(new Event('change',{bubbles:true}));syncGraphicsMenu();});
+ original.addEventListener('change',()=>queueMicrotask(syncGraphicsMenu));
+ graphicsRows.push({id,original,input,state,panelState,get});
+}
+const menuTintLabel=document.createElement('label');menuTintLabel.textContent='Tint strength ';const menuTintValue=document.createElement('strong');menuTintLabel.append(menuTintValue);
+const menuTint=document.createElement('input');menuTint.id='menu-gasDepth';menuTint.type='range';menuTint.min=gasDepth.min;menuTint.max=gasDepth.max;menuTint.step=gasDepth.step;menuTint.style.width='100%';menuTint.setAttribute('aria-label','Foreground tint strength');
+document.getElementById('menuGraphicsControls').append(menuTintLabel,menuTint);
+menuTint.addEventListener('input',()=>{gasDepth.value=menuTint.value;gasDepth.dispatchEvent(new Event('input',{bubbles:true}));syncGraphicsMenu();});
+gasDepth.addEventListener('input',()=>queueMicrotask(syncGraphicsMenu));
+function syncGraphicsMenu(){
+ const disabled={gpuWorldToggle:!worldGPU||gpuOnlyWorld,weatherVisibleToggle:false,gpuWeatherToggle:!wxGPU||gpuOnlyWorld,gpuShipsToggle:!shipGPU||gpuOnlyWorld,gpuProjectileToggle:!fxGPU||gpuOnlyWorld,gasVeilToggle:!(wxGPU&&wxGPU.veilCanvas),gpuOnlyWorld:!(wxGPU&&shipGPU&&fxGPU)||sim.mode==='fleet',networkInterpolation:!NET,networkPrediction:!NET,weatherInterpolation:!NET};
+ for(const row of graphicsRows){
+  const enabled=!!row.get();row.original.checked=enabled;row.input.checked=enabled;
+  row.original.disabled=row.input.disabled=!!disabled[row.id];
+  const forced=gpuOnlyWorld&&['gpuWeatherToggle','gpuShipsToggle','gpuProjectileToggle'].includes(row.id);
+  const value=(enabled?'ON':'OFF')+(forced?' · required':disabled[row.id]?' · unavailable':'');
+  for(const el of [row.state,row.panelState])if(el.textContent!==value){el.textContent=value;el.style.color=enabled?'#68d9b5':'#a8b5c8';}
+ }
+ if(menuTint.value!==gasDepth.value)menuTint.value=gasDepth.value;
+ menuTintValue.textContent=gasPct(gasVeilStrength);
+ const ships=useGPUShips&&shipGPU&&camMode!=='bubble'&&sim.mode!=='fleet'?'GPU':'Canvas';
+ const shots=useGPUProjectiles&&fxGPU&&camMode!=='bubble'?'GPU':'Canvas';
+ const weather=wxVisible()?(useGPUWeather&&wxGPU?'GPU':'Canvas'):'OFF';
+ const tint=wxVisible()&&useGPUWeather&&wxGPU&&gasVeilOn&&gasVeilStrength>0?'ON':'OFF';
+ const text='Active: ships '+ships+' · projectiles '+shots+' · weather '+weather+' · tint '+tint+' · overlays '+(gpuOnlyWorld?'OFF':worldGPU&&useGPUWorld&&ships==='GPU'&&shots==='GPU'?'GPU':'Canvas')+' · camera '+camMode+(camMode==='bubble'?' (forces Canvas ships/projectiles)':'');
+ for(const id of ['menuGraphicsActual','graphicsActual']){const el=document.getElementById(id);if(el.textContent!==text)el.textContent=text;}
+}
+window.addEventListener('keydown',()=>queueMicrotask(syncGraphicsMenu));
+document.querySelectorAll('#camBar button').forEach(b=>b.addEventListener('click',()=>queueMicrotask(syncGraphicsMenu)));
+syncGraphicsMenu();
+const entryParams=new URLSearchParams(location.search);
+if(NET&&entryParams.has('drop')&&!entryParams.has('classic'))hideOverlays();
+else if(!NET&&entryParams.get('entry')==='garage')openGarage();
+else if(!NET&&['skirmish','carrier','beat','tutorial','stress','fleet'].includes(entryParams.get('entry')))startBattle(entryParams.get('entry'));
+else showTitle();
+
+requestAnimationFrame(frame);
+</script>
+<script>
+// Preserve the URL host so game samples reach Performance History via BroadcastChannel.
+for (const a of document.querySelectorAll('[data-dashboard]')) {
+ const u=new URL(location.href);u.search='';u.hash='';
+ if(a.dataset.dashboard==='operations'){u.port='8091';u.pathname='/';}
+ else {if(location.port==='8091')u.port=window.AMANN_GAME_PORT||'8080';u.pathname=({game:'/',load:'/perf.html',history:'/perf-history.html'})[a.dataset.dashboard];}
+ a.href=u.href;
+}
+</script></body>
+</html>

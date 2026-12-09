@@ -1,0 +1,303 @@
+The transcript for the video "Why (and how) I’m building an MMO for 16,000 player battles" covers the creator's technical approach to building a massive space-based MMO that avoids common performance issues like time dilation seen in games such as Eve Online.
+
+Key topics discussed include:
+
+The challenge of massive battles: Exploring why traditional zone-based map splitting fails during high-player counts (2:16-2:38).
+The Massdrift approach: Sharding players instead of geographical locations to allow for horizontal scaling across multiple workers and machines (2:39-3:12).
+Infrastructure design: Using microservices (like gateway pods, visibility workers, and collision workers) managed by a central conductor to handle game logic efficiently (3:14-4:50).
+Two-phase tick architecture: A clever way to handle interactions between players on different servers/workers, allowing one worker to fire a shot and another to resolve the hit without locks or voting (5:05-6:24).
+Future series roadmap: The creator outlines plans for the next eight episodes, which will dive into deeper technical challenges like network fan-out, GPU optimization, and final gameplay design (7:52-10:35).
+
+
+
+How does the two-phase tick process work?
+Why does time dilation occur in other games?
+What are microservices in game development?
+verbatem transcript?
+The verbatim transcript for the video is as follows:
+
+0:02 I've always been inspired by games like
+0:04 Eve Online and Planet Side where you can
+0:07 get together with friends and get
+0:09 involved in these enormous battles with
+0:11 hundreds or thousands of players and
+0:14 there's a real opportunity for you in
+0:17 these games to to be the hero or to do
+0:19 something or to beat the odds. Uh and
+0:22 not just against the computer but
+0:23 against other players. Um so I've always
+0:25 been really really inspired by these
+0:27 games and I played a lot of both of
+0:28 them.
+0:29 But for any of you that have played Eve
+0:32 Online perhaps, you know, we get this
+0:35 sandbox story that we're told where we
+0:38 can have thousands of players or even,
+0:40 you know, tens of thousands of players,
+0:42 but when it comes down to it and you get
+0:43 into one of these enormous world
+0:46 record-breaking fights, one of the first
+0:48 things you have to do is turn off all
+0:50 the graphics and follow the orders of
+0:53 one person that's telling you what to
+0:54 do. And you do this at onetenth of the
+0:58 speed that the game is supposed to play
+1:00 at.
+1:02 Now I understand that these games were
+1:05 feats of engineering with the technology
+1:08 that they had at the time both Paride
+1:09 and Paride 2 and also with Eve Online,
+1:13 but I asked myself the question, you
+1:15 know, don't we have the technology and
+1:18 the ability to do this bigger now? And
+1:23 so that was the question I asked myself
+1:25 was, can this be done? Can we make a
+1:28 game that supports not just 100 people,
+1:32 not just a thousand players, but 16,000
+1:35 players in a single seamless world
+1:39 without depending on time dilation.
+1:44 Now I thought this might be poss
+1:45 impossible
+1:48 because the common pattern here is you
+1:50 have your game server logic and it runs
+1:53 typically on a single thread. So you
+1:55 make sure that player inputs all happen
+1:56 one after the other and in sequence and
+1:58 you avoid things like race conditions
+2:00 and you avoid things like collisions.
+2:02 But the problem is as that number of
+2:04 players goes up then you don't have
+2:07 enough time in that tick window to
+2:11 process all of the inputs and process
+2:13 all the outputs.
+2:16 And the common thing that developers do
+2:17 and this is across many many different
+2:20 games is you split the players into
+2:23 different zones across the map. But of
+2:25 course, as we've seen in games like Eve
+2:27 Online, when all of the players get
+2:30 together and decide to have one big
+2:32 fight in one place, the servers can't
+2:35 cope and they can't keep up.
+2:39 So, what if we didn't shard the players
+2:41 by where they were? We just sharded the
+2:45 players themselves.
+2:48 So, now you take all of your players and
+2:50 you divide them. And let's say we split
+2:52 them into 72 different shards. Now,
+2:55 these shards aren't different worlds.
+2:57 They're not different solar systems.
+2:58 They're not separated by warp gates or
+2:59 stargates or loading screens. But all
+3:02 the logic for those players is handled
+3:05 by a different thread, different core,
+3:07 maybe even a different machine.
+3:10 So that's the idea that I had and I
+3:12 started developing it and started to
+3:14 take the microservices approach that
+3:18 many large enterprises do when they are
+3:21 trying to deal with millions and
+3:22 millions of customers.
+3:24 And so what I did is I built out the
+3:26 main functionality that this game would
+3:29 require into different microservices
+3:33 and made sure that each one of those
+3:35 microservices
+3:37 could have multiple instances and then
+3:40 using those 72 shards of players
+3:42 actually give the work to different
+3:44 workers.
+3:46 So the gateway pods for example will
+3:48 handle all of the network connectivity
+3:50 to maybe a few hundred players each. The
+3:53 validators are going to check for those
+3:55 inputs to take load and strain for maybe
+3:57 invalid or or denial of service attacks
+4:01 and then for different aspects of the
+4:02 game. So I've got the worker pods that's
+4:03 going to handle the actual ownership of
+4:06 the players themselves and when action
+4:08 is taken, what actually happens to that
+4:11 player,
+4:12 but [snorts] also for things like line
+4:14 of sight, I have visibility worker that
+4:17 sole job is to calculate who can see
+4:19 what. for the collision worker when two
+4:23 ships collide what is the outcome of
+4:25 that
+4:26 and now what I do is I say I have a
+4:29 conductor that says here's the start of
+4:31 the tick and it tells all of those pods
+4:33 to go and work and then when all of
+4:35 those pods have finished their work they
+4:38 will tell the conductor that it's
+4:39 completed and they can progress the next
+4:41 tick
+4:42 but the idea here is when we add more
+4:45 players we can actually scale this out
+4:48 horizontally
+4:51 Now, when I started this, you know,
+4:53 there's a big problem that we have to
+4:55 solve, right? If we've got different
+4:57 players on different workers on
+4:59 different servers, even how do we handle
+5:03 interactions between them? And so, this
+5:05 is where I had this idea to actually
+5:07 split every single tick into two phases.
+5:13 In phase one, we're actually going to
+5:15 apply anything that came out of the
+5:18 previous tick. So that's going to be any
+5:20 movement, any weapons fire, any damage,
+5:22 any collisions. And then in phase two,
+5:25 we're actually going to apply them. And
+5:28 so in this example here where we have
+5:31 player one, so player one in phase two,
+5:34 its worker is going to calculate can it
+5:37 fire its weapon and where does that
+5:39 weapon go? Uh and of course it's also
+5:41 going to see if to test to see if it
+5:44 hits any of the players on its own uh
+5:47 that it's responsible for. But in this
+5:49 case it hits worker two. Now worker two
+5:52 is going to in phase one claim that hit
+5:55 and say actually it hit it hit it
+5:57 hit player two. It's going to tell all of
+5:58 the other workers that this is what's
+6:00 happened and it's going to apply that
+6:02 damage to its own player which is then
+6:04 going to report to that player.
+6:07 So by taking this two-phase approach, it
+6:10 means that we can actually horizontally
+6:12 distribute the players across different
+6:14 workers completely removing that single
+6:17 threaded bottleneck, but still have
+6:20 consistency and still have
+6:22 synchronization between them.
+6:25 Now, I started this project and
+6:29 genuinely had no idea if it was going to
+6:31 work, but I've been working on it for a
+6:33 little while now. And as you can
+6:35 probably see from some of the previous
+6:37 videos on the channel, it actually does.
+6:40 So, I went from the kind of blue hot
+6:42 water bottles you see on the left where
+6:45 they uh rather rudimentary developer art
+6:48 to what you see on the right, which is
+6:50 still not complete, uh, but it's a a lot
+6:53 further along. And you can see in the
+6:55 test footage here, we've got uh in this
+6:57 case, it's a thousand players uh all
+6:59 firing torpedoes and rail guns at each
+7:00 other, bouncing off each other, and all
+7:03 running with no time dilation. And in
+7:06 fact, in the load testing I've done so
+7:08 far, I've managed to achieve zero time
+7:12 dilation at 8,000 players, all flying
+7:16 around, all shooting each other, and
+7:18 even more importantly, actually having
+7:20 the server authority cover the whole
+7:23 thing. There's no client side authority
+7:26 here, which means that players cannot
+7:28 hack, they cannot cheat. If you are hid
+7:30 hidden behind an asteroid, other players
+7:32 can't see you because the server will
+7:33 not send you the location of players
+7:35 that are outside of your line of sight.
+7:40 Now, I'm not just presenting this as an
+7:43 idea. This is actually something I've
+7:45 I've built out in in quite a uh quite a
+7:49 lot of detail now. Uh and in fact I've
+7:51 got planned for
+7:53 uh next is the uh is the whole series of
+7:56 eight videos to talk through exactly
+7:59 which challenges kind of fell out of
+8:01 this project uh and how I was able to
+8:04 solve them. So these videos are going to
+8:06 be released weekly. So I've got them all
+8:09 lined up. I've just got the footage left
+8:11 to capture for them. But it's going to
+8:13 be some of the challenges that I never
+8:15 expected to face. So things like network
+8:18 fan out. How do you send 16,000 player
+8:20 locations to 16,000 other players? How
+8:24 do we make sure the clients can actually
+8:25 render that amount of activity?
+8:29 How do we optimize this? Right?
+8:32 Although we can perhaps throw confuse at the
+8:35 problem, I'd sooner not throw a million
+8:39 dollars worth of hardware at something
+8:41 when optimization can handle it for me.
+8:43 So, I'll talk through that, how we
+8:46 handled some of the more tricky uns
+8:49 unexpected challenges, things like how
+8:51 do we assign ship trails to 16,000 chips
+8:54 uh without melting everyone's GPUs? How
+8:58 do we handle those collisions across
+9:00 different pods, right? If two ships bump
+9:02 into each other, how do we make sure
+9:04 that they they come apart correctly and
+9:06 they don't skip through each other? And
+9:08 and how do we handle that? because if
+9:09 you've got workers on different pods, we
+9:11 need to be able to do that in a way that
+9:13 uh means that we're not double counting
+9:15 and we're not missing things either. And
+9:18 then episode 7 will be a bit of a
+9:20 showcase of of what I've got so far. So
+9:22 what the functionality, the capability
+9:24 and the gameplay that is in the game.
+9:26 And then finally to finish off the
+9:28 series, episode 8 will be what's next.
+9:32 Right? Now that we've got this engine
+9:34 and we've got this infrastructure and we
+9:36 can scale to tens of thousands of
+9:38 players potentially,
+9:40 what is the game that we're going to
+9:42 build on top of this? Now, my original
+9:44 idea here was to kind of combine a bit
+9:47 of the Planet Side lore of we've got
+9:49 three factions fighting for control. I
+9:52 really like that idea. Um, but you know,
+9:55 kind of perhaps combining that with some
+9:56 of the Eve Online elements that are a
+9:59 little bit more casual, right? I think
+10:01 the Eve Online combat system is really
+10:02 really fun, but because of the economy
+10:05 around it in the sense of loss, I think
+10:08 anyone that's played it will know there
+10:09 is obviously this um uh this play
+10:13 counterplay around are you going to
+10:15 engage, are you not? And many fights
+10:17 that I was a part of when I played Eve
+10:19 ended in in boredom and disappointment,
+10:22 right? So, how can we combine some of
+10:24 those elements to make the game fun to
+10:26 play um but not overly burdensome that
+10:30 you're always just flying between empty
+10:31 space?
+10:33 So, if you are interested in following
+10:36 along, first of all, thank you very much
+10:38 for watching if you've gotten this far.
+10:39 But I do want to hear from you. You
+10:41 know, what would you put in your perfect
+10:45 MMO?
+10:46 And if you found this video interesting
+10:48 or if you want to follow along with the
+10:50 series as I start to release these new
+10:51 videos, please do like this video,
+10:53 subscribe to the channel, do hit the
+10:55 bell icon so that you can be notified of
+10:58 when these next eight videos come out,
+11:00 as well as any other test footage that I
+11:02 might be posting in the meantime. And
+11:04 finally, please do join the Discord. You
+11:07 can find it at discord.mmastdrift.com.
+11:11 And I look forward to getting your
+11:13 answers to the question, what would you
+11:14 put in your perfect MMO? Uh, and stick
+11:17 around for the next video in the series
+11:20 releasing in about a week.
+
+
+
+

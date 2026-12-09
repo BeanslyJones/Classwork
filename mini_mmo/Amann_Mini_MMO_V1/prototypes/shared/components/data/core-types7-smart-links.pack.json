@@ -1,0 +1,525 @@
+{
+ "id": "core-types-smart-links",
+ "version": "0.1",
+ "notes": "Build 40 (owner 2026-12-07: 'make sure the parts have smart interactions'). Every part that had no neighbour effect now has at least one: power routing, fuel, cargo holds, radiation vaults, hangars, manufacturing and repair, crew quarters, security. Some are cons (heat beside fuel, a vault beside crew or sensors, engines beside quarters) so placement is a trade-off. Touching parts only (within 1). Numbers are first guesses for tuning. Build 41: thrust and fire-rate effects now reach battle through Layout.fit (speed and fire multipliers).",
+ "interactions": [
+  {
+   "id": "conduit-carries-power",
+   "name": "Power conduit carries power to the parts it touches",
+   "when": {
+    "source": {
+     "id": "power-conduit"
+    },
+    "target": {
+     "tag": "power-consumer"
+    }
+   },
+   "effect": {
+    "stat": "powerFed",
+    "op": "add",
+    "value": 1,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "fuel-feeds-engine",
+   "name": "Fuel tank beside an engine: cleaner burn",
+   "when": {
+    "source": {
+     "id": "fuel-tank"
+    },
+    "target": {
+     "tag": "engine"
+    }
+   },
+   "effect": {
+    "stat": "efficiency",
+    "op": "mul",
+    "value": 0.08,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "heat-near-fuel",
+   "name": "A hot part beside a fuel tank makes it fragile",
+   "when": {
+    "source": {
+     "tag": "heat-source"
+    },
+    "target": {
+     "id": "fuel-tank"
+    }
+   },
+   "effect": {
+    "stat": "hp",
+    "op": "mul",
+    "value": -0.2,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "flux-steadies-core",
+   "name": "Flux stabilizer steadies a reactor or core: more power",
+   "when": {
+    "source": {
+     "id": "flux-stabilizer"
+    },
+    "target": {
+     "id": [
+      "reactor",
+      "radiation-core"
+     ]
+    }
+   },
+   "effect": {
+    "stat": "power",
+    "op": "mul",
+    "value": 0.05,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "emitter-speeds-charger",
+   "name": "Recharge emitter speeds a recharge bay",
+   "when": {
+    "source": {
+     "id": "recharge-emitter"
+    },
+    "target": {
+     "id": "recharge-bay"
+    }
+   },
+   "effect": {
+    "stat": "chargeRate",
+    "op": "mul",
+    "value": 0.2,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "emitter-tops-shields",
+   "name": "Recharge emitter refills a shield faster",
+   "when": {
+    "source": {
+     "id": "recharge-emitter"
+    },
+    "target": {
+     "id": "shield-generator"
+    }
+   },
+   "effect": {
+    "stat": "rechargeRate",
+    "op": "mul",
+    "value": 0.1,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "allocation-tunes-consumers",
+   "name": "Energy allocation module trims waste in the parts it touches",
+   "when": {
+    "source": {
+     "id": "energy-allocation-module"
+    },
+    "target": {
+     "tag": "power-consumer"
+    }
+   },
+   "effect": {
+    "stat": "efficiency",
+    "op": "mul",
+    "value": 0.05,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "extension-grows-hold",
+   "name": "Cargo extension joined to a bay or pod adds to its hold",
+   "when": {
+    "source": {
+     "id": "cargo-extension"
+    },
+    "target": {
+     "id": [
+      "cargo-bay",
+      "cargo-pod"
+     ]
+    }
+   },
+   "effect": {
+    "stat": "capacity",
+    "op": "mul",
+    "value": 0.25,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "holds-join-up",
+   "name": "Cargo bays side by side make one bigger hold",
+   "when": {
+    "source": {
+     "id": [
+      "cargo-bay",
+      "cargo-pod"
+     ]
+    },
+    "target": {
+     "id": [
+      "cargo-bay",
+      "cargo-pod"
+     ]
+    }
+   },
+   "effect": {
+    "stat": "capacity",
+    "op": "mul",
+    "value": 0.05,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "armor-shields-vault",
+   "name": "Armour around a radiation vault lets it hold more",
+   "when": {
+    "source": {
+     "id": [
+      "armor-plate",
+      "reinforced-hull"
+     ]
+    },
+    "target": {
+     "id": "radiation-vault"
+    }
+   },
+   "effect": {
+    "stat": "storedRadiation",
+    "op": "mul",
+    "value": 0.15,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "vault-irradiates-crew",
+   "name": "A radiation vault beside crew quarters halves their use",
+   "when": {
+    "source": {
+     "id": "radiation-vault"
+    },
+    "target": {
+     "id": [
+      "crew-accommodations",
+      "medical-bay",
+      "life-support"
+     ]
+    }
+   },
+   "effect": {
+    "stat": "crewCapacity",
+    "op": "mul",
+    "value": -0.5,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "vault-blinds-sensor",
+   "name": "A radiation vault beside a sensor blurs it",
+   "when": {
+    "source": {
+     "id": "radiation-vault"
+    },
+    "target": {
+     "tag": "sensor"
+    }
+   },
+   "effect": {
+    "stat": "range",
+    "op": "mul",
+    "value": -0.1,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "collar-feeds-hangar",
+   "name": "Docking collar on a hangar: more craft served",
+   "when": {
+    "source": {
+     "id": "docking-collar"
+    },
+    "target": {
+     "id": [
+      "four-craft-hangar",
+      "large-hangar"
+     ]
+    }
+   },
+   "effect": {
+    "stat": "capacity",
+    "op": "mul",
+    "value": 0.1,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "fab-makes-spares",
+   "name": "Manufacturing beside a repair bay makes spares on the spot",
+   "when": {
+    "source": {
+     "id": "manufacturing-system"
+    },
+    "target": {
+     "id": "repair-bay"
+    }
+   },
+   "effect": {
+    "stat": "repairRate",
+    "op": "mul",
+    "value": 0.15,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "facility-backs-bay",
+   "name": "Repair facility beside a repair bay",
+   "when": {
+    "source": {
+     "id": "repair-facility"
+    },
+    "target": {
+     "id": "repair-bay"
+    }
+   },
+   "effect": {
+    "stat": "repairRate",
+    "op": "mul",
+    "value": 0.1,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "stock-feeds-fab",
+   "name": "Cargo beside manufacturing keeps it stocked",
+   "when": {
+    "source": {
+     "id": [
+      "cargo-bay",
+      "cargo-pod"
+     ]
+    },
+    "target": {
+     "id": "manufacturing-system"
+    }
+   },
+   "effect": {
+    "stat": "capacity",
+    "op": "mul",
+    "value": 0.1,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "medbay-keeps-crew",
+   "name": "Medical bay beside quarters or a crew hub keeps more crew fit",
+   "when": {
+    "source": {
+     "id": "medical-bay"
+    },
+    "target": {
+     "id": [
+      "crew-accommodations"
+     ]
+    }
+   },
+   "effect": {
+    "stat": "crewCapacity",
+    "op": "add",
+    "value": 1,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "engine-noise-quarters",
+   "name": "Engines beside crew quarters: poor rest",
+   "when": {
+    "source": {
+     "tag": "engine"
+    },
+    "target": {
+     "id": "crew-accommodations"
+    }
+   },
+   "effect": {
+    "stat": "crewCapacity",
+    "op": "mul",
+    "value": -0.5,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "security-guards-station",
+   "name": "Internal security beside a station hardens it",
+   "when": {
+    "source": {
+     "id": "internal-security-system"
+    },
+    "target": {
+     "id": [
+      "pilot-cockpit",
+      "command-station",
+      "gunner-station",
+      "engineering-station",
+      "security-station",
+      "hangar-control-station"
+     ]
+    }
+   },
+   "effect": {
+    "stat": "hp",
+    "op": "mul",
+    "value": 0.2,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "security-cues-turret",
+   "name": "Internal security cues an interior turret",
+   "when": {
+    "source": {
+     "id": "internal-security-system"
+    },
+    "target": {
+     "id": "interior-security-turret"
+    }
+   },
+   "effect": {
+    "stat": "fireRate",
+    "op": "mul",
+    "value": 0.1,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "core-boosts-thrust",
+   "name": "A radiation core beside an engine: more thrust",
+   "when": {
+    "source": {
+     "id": "radiation-core"
+    },
+    "target": {
+     "tag": "engine"
+    }
+   },
+   "effect": {
+    "stat": "thrust",
+    "op": "mul",
+    "value": 0.08,
+    "rankScale": 0.1
+   }
+  },
+  {
+   "id": "engines-crowd",
+   "name": "Engines packed side by side choke each other",
+   "when": {
+    "source": {
+     "tag": "engine"
+    },
+    "target": {
+     "tag": "engine"
+    }
+   },
+   "effect": {
+    "stat": "thrust",
+    "op": "mul",
+    "value": -0.05,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "cooling-steadies-thrust",
+   "name": "Cooling beside an engine lets it run harder",
+   "when": {
+    "source": {
+     "tag": "cooling"
+    },
+    "target": {
+     "tag": "engine"
+    }
+   },
+   "effect": {
+    "stat": "thrust",
+    "op": "mul",
+    "value": 0.04,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  },
+  {
+   "id": "exhaust-blocked",
+   "name": "A part right behind an engine blocks its exhaust",
+   "when": {
+    "source": {
+     "tag": "engine"
+    },
+    "target": {
+     "category": [
+      "Structure",
+      "Power",
+      "Propulsion",
+      "Weapons",
+      "Sensors",
+      "Thermal",
+      "Logistics",
+      "Crew",
+      "Support",
+      "Mining"
+     ]
+    },
+    "side": {
+     "of": "source",
+     "is": "back"
+    }
+   },
+   "effect": {
+    "stat": "thrust",
+    "op": "mul",
+    "value": -0.25,
+    "to": "source",
+    "stack": "once"
+   }
+  },
+  {
+   "id": "armor-guards-critical",
+   "name": "Armour beside a critical part (reactor, battery, core) makes it tougher",
+   "when": {
+    "source": {
+     "id": [
+      "armor-plate",
+      "reinforced-hull"
+     ]
+    },
+    "target": {
+     "tag": "critical"
+    }
+   },
+   "effect": {
+    "stat": "hp",
+    "op": "mul",
+    "value": 0.15,
+    "rankScale": 0.1,
+    "stack": "once"
+   }
+  }
+ ]
+}
