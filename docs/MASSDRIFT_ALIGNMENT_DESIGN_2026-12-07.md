@@ -522,3 +522,27 @@ With both, a worker taking a shard needs nothing from the old worker.
 - M4 for the red case.
 
 Build it as part of M3/M4, not before. Without movable shards there is nothing to drain to.
+
+## 13. Owner Q&A, 2026-12-09: shard contents, shards per worker, hand-over size, why shard by player
+- **What a shard holds (ours):**
+  - a fixed group of pilots, each with their whole fleet (carrier and rooks);
+  - the projectiles and salvos those ships fired;
+  - their deployment, sortie, crew and mining state;
+  - their latest intents, kept in the intents store.
+  - A shard is not a place.
+- **How many per worker:**
+  - `AMANN_SHARDS` total, default 72, divided across the workers: 2 workers hold 36 each, 3 hold 24, and so on.
+  - The transcripts give 72 only as an example (T1 2:52).
+  - **(ours)** 72 divides evenly by 1, 2, 3, 4, 6, 8, 9, 12, 18, 24 and 36 workers, which is a likely reason for the choice.
+  - At 8000 players that is about 111 players per shard.
+- **Hand-over size (about 400 bytes per ship) is not the same as what players receive:**
+  - A hand-over sends everything the new owner needs to continue the simulation: position, velocity, energy, battery, weak points, cooldowns, orders, crew, mining and cargo links. It cannot be truncated, and it is sent once per move.
+  - MassDrift's fan-out tricks (21-bit relative coordinates, bit-packed ids, only what a player can see) cut what goes **to players** every tick. That is shelved (section L).
+  - The 400 is an estimate from compressed checkpoints and includes projectiles. A packed binary state would likely be smaller.
+  - **Where compact encoding pays off for us:** the worker-to-worker slice swap, which is sent every tick and is JSON today. It has not been measured yet.
+- **Why MassDrift always shards by player:**
+  - Zone sharding fails when everyone fights in one place (T1 2:16–2:45).
+  - One owner per player means one writer, so no locks and no tearing (T2 2:07–3:09).
+  - Ownership does not change as ships move, so there is no churn at zone borders. **(ours)** It also keeps the cache warm on a pinned core.
+  - Shards are the unit for spreading load, failover and live upgrades (T3 1:39–2:41).
+  - Interactions between workers are handled by the slice swap and hit claims, not by keeping neighbours together.
