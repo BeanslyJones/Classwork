@@ -426,3 +426,49 @@ Owner: "We want to keep the conductor only to do one job. Stop burdening it with
 3. **M5 ledger** (journal, cargo, value queue and tally become one service fed by the workers).
 4. **M3 shards plus a dynamic coordinator:** `AMANN_SHARDS`, the shard map, growing and shrinking workers, moving shards, and pinning.
 5. **M4 takeover** on worker failure, and warm spares.
+
+## 11. Moving ships between workers; the owner's "proximity gravity" idea (2026-12-09)
+### 11.1 What MassDrift keeps for a hand-over
+- **The last input of each player:** a shared intents store, Valkey "for now" (T2 7:10, T3 11:27). Any worker, including one that just received a shard, can read it.
+- **The state:** the recovery stream, holding the last 8 slices per worker, written every tick (T3 13:34).
+
+With both, a worker taking a shard needs nothing from the old worker.
+
+### 11.2 Where we are (build 66)
+- **Inputs:** we keep no per-ship last input. Commands sit in the conductor's intake and ride on the tick message. The intents store (JetStream key-value, latest input per ship, decided 2026-12-08) is not built.
+- **State:** a ship's state lives only in its worker's memory, plus the recorder's restore point once a second.
+- **Ownership is fixed for the whole round:**
+  - `deployment.ownerFor` computes the worker as `floor(id / shipsPerPilot) % WORKER_COUNT`;
+  - `sim.enableShard` refuses changes after tick 0;
+  - checkpoints are validated against that fixed map (`CHECKPOINT_ROSTER_MISMATCH`).
+- **Result:** ships cannot be moved between workers today. Changing this touches the save-fingerprint files `deployment.js`, `sim.js` and `checkpoint.js`, so it needs a fresh data folder.
+
+### 11.3 A planned move (ours, M3)
+1. The coordinator decides "shard S goes from worker A to worker B from tick N+1". It publishes this; the conductor is not involved.
+2. In tick N, A calculates S as usual and publishes the full state of S's ships, and of the projectiles S fired, with its slice.
+3. B loads it, and A drops it. The intents for S are already in the shared store.
+4. From tick N+1, B owns S. Other workers read S from B's slice.
+
+**Cost (estimate, to be measured):** about 400 bytes per ship (build 65 checkpoint: 30,704 characters for 72 ships). A 10-ship shard is about 4 KB, sent once. On one PC that is under a millisecond; over a LAN, a few. It fits inside one tick.
+
+**How the sim reacts:** done at a tick boundary, a planned move should be invisible. It is the same ships, the same state and the same tick, and the swap already sends them to everyone. MassDrift's one-tick "flash" is for **failure** takeover (T3 15:21), where the new owner reloads from the recovery stream and the simulation slows while it catches up.
+
+### 11.4 The owner's idea: proximity gravity
+**The idea:** a new battle or fleet worker pulls the ships nearest to it from the workers serving the area, pushes lighter workers outward, and battle workers are stronger or carry fewer ships.
+
+**Against the sources:** MassDrift deliberately does **not** split by location: "what if we didn't shard the players by where they were? We just sharded the players themselves" (T1 2:39). The reason is the EVE problem: when everyone fights in one place, the server for that place cannot cope. Pure proximity puts the biggest fight on one worker.
+
+**What proximity does buy:**
+- hits between ships on the same worker apply in the same tick, not one tick late;
+- fewer cross-worker claims;
+- later, a worker could read only nearby slices instead of all of them.
+
+**Recommendation (ours): proximity with a capacity cap, as one placement policy among several.**
+- **Gravity for sparse areas.** A worker pulls ships near its area until it reaches its budget, for example 60% of the tick.
+- **A hot spot never sits on one worker.** When an area is over one worker's budget, the coordinator adds workers to that area and splits its ships among them **by player**, as MassDrift does. So gravity groups the quiet parts, and a big fight spills across as many workers as it needs.
+- **Battle workers handle fewer units.** Capacity is measured in tick time, not ship count, so a worker in a fight ends up with fewer ships automatically.
+- **Battle workers can be faster.** On Intel CPUs with performance and efficiency cores, the coordinator pins battle workers to performance cores. Across machines, it places them on the faster hosts.
+- **Hysteresis:** moves are rate-limited, with a minimum stay per shard (MassDrift waits about 150 ticks before moving shards back, T3 15:57), so ships near a boundary do not bounce.
+- **Modular:** placement is a plug-in in the coordinator (`AMANN_PLACEMENT=balance|gravity`). We build `balance` (MassDrift) first, then `gravity`, and compare them with the virtual players.
+
+**Open question for the owner:** whether "geographic workers" means areas of one battle map, or separate places (planets or systems) with their own workers. Both fit the plug-in, but separate places can simply get separate worker groups.
