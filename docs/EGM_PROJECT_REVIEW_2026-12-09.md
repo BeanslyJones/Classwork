@@ -66,3 +66,6 @@ Stage-5-style zoom-out review (one Sonnet reviewer) over all docs in `docs/` plu
   - every service reports its load (time per tick, queue depth, messages per second) to the Services table, and the load is watched continuously;
   - for each service, write down what grows with player count and where it would hit a limit, and design around that before it hits (split it, shard it, or run more copies);
   - no service holds a job that grows with players unless it can run as many copies as needed.
+
+## 7. Comprehension test (2026-12-09)
+A fresh Sonnet reader given only the handoff and this review found 3 blockers (two conflicting work orders; build and launcher location unclear; no hand-off design brief or pass criteria), 7 major gaps (undefined jargon and milestones, open questions only in other docs, unclear conductor job list, shard size, which step removes each limit) and 4 nits. All were fixed in `HANDOFF_2026-12-09.md`: one authoritative order (this review's roadmap), a glossary and milestone list, the build location in git, the first hand-off task and pass criteria, a summary of open questions, and the limit-to-step table. Section 3 item 7 (the weather-effects claim) refers to the old 11-22 handoff, not the new one.
