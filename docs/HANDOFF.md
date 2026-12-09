@@ -1,5 +1,7 @@
 # Amann Assault — Handoff
 
+> **Newer handoff:** see `docs/HANDOFF_2026-12-09.md` for the current state of the Mini MMO server work.
+
 Everything a new person (or agent) needs to pick this project up: what it is, how
 to run it, how the code is laid out, what's been measured, what's decided, what's
 open, and where every idea came from.
