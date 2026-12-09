@@ -33,6 +33,7 @@ Caveats about the sources:
   - validators: stateless, so as many as needed;
   - gateways: "one of the most important ones that we do need to horizontally scale", because of fan-out bandwidth (TICK);
   - coordinator: spins up pods and places shards (copy count not stated).
+- **Moving ships between workers is MassDrift's design (section 5).** Ships are sharded by player, and shards are placed on worker replicas. When a worker stops acking, the conductor gives its shards to another worker. That worker loads them from the recovery stream (the last 8 slices) and the intents store. The game slows briefly, and the shards move back later. **Rule for us:** copy this mechanism. Only fill in detail the videos skip (for example, a failure in the middle of a move) where it is actually needed, and label it as ours.
 - **Rule for our design:** a job that grows with players belongs in a replicated pod, never in the conductor. The conductor only ticks and collects acks.
 - **Fan-out (4th source, the fan-out video summary):** bandwidth to players grows with players squared. MassDrift designs for all 16,000 players in one fight. They pack each entity into 12-16 bytes (relative 21-bit coordinates, bit-packed flags, IDs sent once in sorted order), cutting traffic from 225 to 82 Gbps. They spend scalable server CPU (a per-observer calculation for every pair) to save network. Source: `mini_mmo/research/massdrift_transcripts/FANOUT_VIDEO_SUMMARY.md` (a summary of the video, not a transcript).
 
