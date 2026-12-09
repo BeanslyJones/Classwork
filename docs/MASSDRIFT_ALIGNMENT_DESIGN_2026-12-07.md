@@ -472,3 +472,53 @@ With both, a worker taking a shard needs nothing from the old worker.
 - **Modular:** placement is a plug-in in the coordinator (`AMANN_PLACEMENT=balance|gravity`). We build `balance` (MassDrift) first, then `gravity`, and compare them with the virtual players.
 
 **Open question for the owner:** whether "geographic workers" means areas of one battle map, or separate places (planets or systems) with their own workers. Both fit the plug-in, but separate places can simply get separate worker groups.
+
+## 12. Early warning: move work to warm spares before a worker fails (owner, 2026-12-09)
+**Owner:** move workers' load to the warm copies as soon as they show a baseline of trouble, so they can be fixed straight away.
+
+**Sources:** MassDrift plans warm spares (T3 3:21) but describes only failure takeover. Early-warning draining is **ours**.
+
+### 12.1 Warning signs each worker reports (added to its build 66 heartbeat)
+| Sign | What it catches |
+| :--- | :--- |
+| Calculate and apply time **per ship** against its own baseline | the worker getting slower for the same work |
+| The same, against the other workers | one sick worker, not general load |
+| Acknowledgement margin (time left before the deadline), and late acks | about to miss ticks |
+| Event-loop delay (Node `monitorEventLoopDelay`) | the process stalling |
+| Garbage-collection pause time per second | memory pressure |
+| Heap and memory growth over minutes | a leak |
+| Errors, retries, bus reconnects | a failing connection or bad state |
+| Slice-wait time (waiting for other workers) | the network or bus, which is not the worker's fault |
+
+### 12.2 Baseline and levels (ours, to tune)
+- Each sign keeps a rolling baseline per worker: the median over the last few minutes, and its normal spread.
+- A sign is "troubled" when it stays above baseline by several times its spread for a set time, for example 10 s.
+- **Green:** normal.
+- **Yellow (watch):** one sign is troubled. It is logged, and the row turns yellow in the Services table.
+- **Orange (drain):** two signs are troubled, or one stays troubled for longer, for example 30 s. The coordinator moves this worker's shards to a warm spare as **planned moves** at tick boundaries, one shard per tick. This is invisible to players (section 11.3). The worker is then restarted and checked.
+- **Red (failed):** a missed acknowledgement. This is the failure takeover (M4). Players see a slow-down and a one-tick flash, but it should now be rare, because most failures are drained at orange.
+
+### 12.3 Not confusing load with sickness
+- **If every worker slows together, that is load, not sickness.** The coordinator adds a worker (section 10.4) instead of draining.
+- **Per-ship cost decides:** a worker is sick when its time per ship is well above its peers' for similar work.
+- **Limits against flapping:**
+  - at most one drain at a time;
+  - a minimum stay before shards move back (MassDrift: about 150 ticks);
+  - a worker that was drained must run healthy for a soak period before it becomes a spare again.
+
+### 12.4 Warm spares
+- A warm spare is a running worker process, already pinned to its core, with the world settings loaded and subscribed to the tick. It holds **no shards**, so it takes over in one tick.
+- `AMANN_WARM_SPARES` sets how many, default 1. The coordinator keeps that many spares at all times, and starts a new one when a spare is used.
+- On one 8-core PC, a spare costs one idle core. The coordinator can let the spare share a core with a light service until it is needed.
+
+### 12.5 Where it runs
+- The **coordinator** owns the baselines, the levels, the drains and the spares.
+- The **conductor** only reports late or missing acknowledgements.
+- The Services table shows each worker's level and its troubled signs, linked to the existing performance screens.
+
+### 12.6 Depends on
+- M3 (movable shards and the coordinator);
+- the build 66 heartbeats, which gain the signs above;
+- M4 for the red case.
+
+Build it as part of M3/M4, not before. Without movable shards there is nothing to drain to.
