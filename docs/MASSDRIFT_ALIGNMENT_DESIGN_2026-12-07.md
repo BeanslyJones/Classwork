@@ -354,3 +354,75 @@ All of this is the same `sim.perf` stream, so the screens stay linked.
   - the services table lists every role, and a stopped role shows `missing`;
   - a slow first clock tick (simulated delay over 2 s) completes under the first-tick timeout.
 - `node --check` on every changed file.
+
+## 10. Reset (owner, 2026-12-09): the conductor does one job; workers grow dynamically; core pinning
+Owner: "We want to keep the conductor only to do one job. Stop burdening it with more work." "We need the workers to grow dynamically." "Determine how and what and why MD is keeping in a single core."
+
+### 10.1 What the sources say about cores (all of it; nothing else in the three transcripts)
+- **T3 3:38:** "pin these workers to specific cores on a CPU."
+- **T3 3:47:** "these pods can run on the same server. They can run on different servers. But whatever we do, we do want to try and minimize the amount of hopping between cores that any given thread will do."
+- **T3 4:00:** more on this and other optimisations is promised "in a later video". We do not have that video.
+- **T1 2:48–3:07:** players are split into 72 shards, and "all the logic for those players is handled by a different thread, different core, maybe even a different machine."
+- **T2 2:07–3:09:** the reason for one owner per player. If two threads write the same memory you get tearing or crashes. Locks cause lock contention, which is "back to square one", so each worker writes only its own slice and reads the others after the swap.
+
+**What this means (our reading, not stated in the sources):**
+- They keep **one worker = one thread = one core**, holding the same players tick after tick.
+- Each core has its own fast caches. When the operating system moves a thread to another core, that thread's working data must be fetched again into the new core's caches, which costs time and makes tick times jumpy.
+- Pinning keeps a worker's players hot in one core's cache, and the two-phase tick means no two cores ever write the same data.
+- **It is not about compression or retransmission.** Nothing is compressed or resent between cores on one machine. Messages between pods go over NATS, whether the pods are on one server or several. Compression belongs to the fan-out to players, which is shelved.
+
+**Should we do the same? Yes, cheaply:**
+- Node runs one main thread per process, so one worker process per core is natural.
+- On Windows the coordinator can set each worker's processor affinity, with a setting `AMANN_PIN=on|off`. It is measured against off, because Node also runs helper threads (garbage collection, I/O).
+- Keep the conductor, gateway, cargo, ledger and recorder off the worker cores.
+
+### 10.2 How MassDrift grows workers (from the sources)
+- **T3 1:07:** a dedicated coordinator, separate from the conductor, "help[s] spin all of this up and help[s] to maintain and manage the load on the system and the configuration".
+- **T3 1:39–2:41:**
+  - with one pod, all shards are on it;
+  - add replicas, and shards are divided across them;
+  - shards move between pods while the game runs, which is also how live upgrades work.
+- **T3 3:21:** planned warm spares, workers holding no shards that are ready to take over.
+- **T3 14:10:** on a missed acknowledgement, "the conductor" tells another worker to take the shards.
+  - **(ours)** To keep the conductor to one job, the conductor only reports the missing acknowledgement, and the coordinator decides the move.
+
+### 10.3 Where we drifted, and why
+- **The cause:** we kept the original conductor-centred durable design (journal, proposals, cargo two-phase) and optimised it one problem at a time. Each fix was put where the data already was, which was the conductor.
+- **What the conductor does today:**
+  - starts ticks and collects acknowledgements;
+  - **plus** command intake and its database;
+  - the journal client and the value queue;
+  - the mining tally;
+  - publishing the economy;
+  - recorder tick records;
+  - the service table;
+  - spawning and restarting workers, cargo, journal and recorder;
+  - recovery;
+  - in conductor mode, the whole merge.
+- **MassDrift's conductor does only the first item.**
+
+### 10.4 Target: one job per service
+| Service | Its one job | Moves out of the conductor |
+| :--- | :--- | :--- |
+| Conductor | publish `combat.sync.tick`, collect `combat.sync.ack.*`, report missing acknowledgements | — |
+| Coordinator (new process) | start and stop workers, keep the shard → worker map, grow and shrink workers by load, move shards, warm spares, core pinning, collect the service table | process spawning, recovery decisions, service table |
+| Ledger (journal and cargo, one service, M5) | value events straight from the workers, the mining tally, settlement, publishing the economy | journal client, value queue, tally, economy |
+| Validators (M2) | check commands from the `raw.inputs` stream and put them on `combat.input.<shard>` | command intake and its database |
+| Recorder | reads the slices and inputs itself, from the bus | tick records |
+| Gateway | merges slices for players | (already done in clock mode) |
+
+**Growth rule (ours, to be tuned):**
+- The coordinator watches each worker's calculate time from the heartbeats. When the busiest worker uses more than a set share of the tick budget for a set time (for example 60% for 10 s), it starts a new worker, pins it to a free core, and moves shards to it.
+- When load falls, it moves shards back and stops the extra worker.
+- Moving a shard: the old owner publishes that shard's state at a tick boundary, the new owner loads it, and from the next tick the new owner owns it. This is M3 and M4.
+
+### 10.5 Proposed order (each behind a setting, old path kept until signed off)
+1. **Conductor diet:**
+   - the recorder subscribes to slices itself;
+   - the economy is published by the value service, not the conductor;
+   - service-table collection and process spawning move to a new coordinator process.
+   - After this step the conductor still holds intake and the value queue. Those move in steps 2 and 3.
+2. **M2 validators** (intake leaves).
+3. **M5 ledger** (journal, cargo, value queue and tally become one service fed by the workers).
+4. **M3 shards plus a dynamic coordinator:** `AMANN_SHARDS`, the shard map, growing and shrinking workers, moving shards, and pinning.
+5. **M4 takeover** on worker failure, and warm spares.
