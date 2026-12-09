@@ -1,0 +1,832 @@
+Source: https://massdrift-game-bible-vision-combat-cgii.pages.grok.bot/ fetched 2026-12-09 (rendered text). AI-written (Grok) from MassDrift's videos, website and legal pages. SECONDARY SOURCE: the transcripts win on conflict.
+
+Massdrift Game Bible
+
+Everything learned from Massdrift's 11 videos, website and legal pages, organised like a game bible: vision, combat, architecture, data formats, tests, roadmap and open questions, then our own build plan.
+
+Contents
+
+1. Vision and pillars
+2. Setting and fantasy
+3. Core gameplay and combat
+4. Player experience and scale
+5. Technical architecture
+6. Networking and data formats
+7. Test history
+8. Production status and roadmap
+9. Open questions
+10. Our build (our suggestions)
+Appendix: video-by-video log
+1. Vision and pillars
+
+Massdrift is a tactical space-combat MMO whose goal is up to 16,000 players in one seamless, uninterrupted universe, with no time dilation. The developer designs for the worst case: everyone fighting in the same spot.
+
+16,000
+Player design target
+One world, no time dilation
+72
+Player shards
+shipID mod 72
+400 ms
+Server tick
+2.5 ticks a second
+12,000
+Largest test shown
+Simulated bots, home lab
+Pillar
+What it means
+Why (developer's reasoning)
+One universe
+16,000 players in a single seamless world; no zones, no loading screens, no separate solar-system servers.
+Splitting the map into zones breaks when everyone jumps into one fight.
+No time dilation
+The simulation never slows the game to cope with crowds.
+Eve's record fights run at about 1/10 speed and need you to turn graphics off and obey one fleet commander.
+Worst case first
+Design for every player in one place, all moving and colliding.
+Area-of-interest culling helps, but he wants to support the furball.
+Shard the players, not the places
+Players are split into 72 virtual shards, regardless of position.
+A single thread cannot fit all inputs and outputs in the tick window.
+Server authority
+No client-side authority. The server never sends the position of a ship you cannot see.
+Stops cheating, including wallhacks.
+Tactical, not twitch
+A 400 ms tick; damage lands one tick after firing.
+The two-phase design trades latency for no locks. He says it is not for twitch shooters.
+Scale on modest hardware
+Horizontally scalable pods; tests ran on a 'very small home lab'.
+Wants to avoid 'a million dollars worth of hardware'.
+
+Inspirations named in ep.1: Eve Online (huge battles, time dilation) and PlanetSide. The original idea was PlanetSide-style three factions plus casual EVE elements.
+
+2. Setting and fantasy
+
+The website pitches an upcoming space combat MMO with railguns, torpedoes and point-defence cannons, physics-simulated asteroids with inertia, and real-time line of sight you can hide behind. The trailer frames it as three escalating scales.
+
+Trailer caption
+What is on screen
+THIS IS THE FIGHT
+One ship shooting an asteroid into polygon debris.
+THIS IS THE BATTLE
+A dozen streaks and a cyan beam.
+THIS IS THE WAR
+Thousands of cyan and red trails and orange sparks filling the screen.
+16,000 PLAYERS / ONE UNIVERSE
+Closing claim, then the end card 'THIS IS MASSDRIFT, ALPHA COMING SOON'.
+World size (design)
+64-bit integer coordinates in 12.5 cm units: a 244 light-year cube, about 122 ly each way from the sun, about 40,000 stars
+Travel
+He says jump or warp gates would be needed at that scale
+Persistence
+The trailer description says 'persistent, uninterrupted universe'; the mechanism is not shown
+Factions, lore, economy
+Not shown in any source found. Only the original three-faction idea from ep.1.
+3. Core gameplay and combat
+
+Combat is inertial and time-of-flight based. Ship design is a trade: go fast and light, or heavy and hard-hitting. Subsystems have mass and bigger ships are harder to turn around (website).
+
+System
+How it plays
+How the server resolves it
+Inertial flight
+Throttle readouts seen from 350 up to 679; speeds on the HUD about 447-449 m/s and 977.5 m/s.
+Each tick's move is a line segment from start to end, which prevents tunnelling. Input in tick N is processed in tick N+1.
+Railguns
+Hard-hitting time-of-flight slugs.
+Every worker tracks every slug and tests it against its own ships. Hits are filed as claims; next Phase 1 the closest claim wins and the slug is retired.
+Torpedoes
+Launch, coast, burn (the dev compares it to The Expanse), then home in. Real blast radius against swarms; damage scales with proximity to the centre.
+One worker owns the salvo and shares it. The defender's worker decides PDC losses and detonation (defender authority). Blast damage is applied next Phase 1.
+Point-defence cannons (PDCs)
+Defensive against torpedoes, or usable in a brawl.
+The defender's worker announces activation and resolves hits against the salvo.
+Ship collisions
+Ships bump and spin away; a demo showed one ship hitting two others on four workers.
+Collision pods sweep every pair one tick ahead. The owner sends both impulses; workers apply them in phase 2. Each pair is resolved once.
+Line of sight
+Asteroids block sight. You can hide from salvos and slugs.
+Visibility pods build per-player bitmaps. Computed from the player's position, not the camera.
+Asteroids
+Physics-simulated; trailer shows cracked, glowing-orange rocks that break into polygon debris.
+Not explained in the videos beyond occlusion and collisions.
+
+The weapon bar reads RAIL, TORP, FLAK, PDC in the early clips and RAIL, BEAM, TORP, PDC in later ones. A thick cyan beam is fired in the pre-alpha clip. FLAK and BEAM are not explained anywhere.
+
+UI seen in the pre-alpha clip and trailer
+Element
+Where
+What it shows
+Enemy bar
+Top
+Name 'LEVIATHAN' with three orange diamonds and a segmented bar
+Target card
+Top left
+Range and a number (e.g. 44.0 km, 251)
+Radar ring
+Lower left
+Planar radar
+Spherical 3D radar
+Lower right
+3D contacts
+Throttle bar
+Side
+Number such as 673, 679, 580
+Weapon and ability bar
+Bottom
+Four weapon icons
+Ship markers
+In space
+White diamonds for other ships; your own ship in a green dashed circle
+Trails
+In space
+Orange dashed arcs for torpedoes; cyan beams and tracers for railguns and beams
+
+Earlier dev art (ep.1) was blue blobs with white '1200 HP' labels and a bottom bar of 'Laser, Torpedo Launcher'.
+
+4. Player experience and scale
+Topic
+What the player gets
+Source
+Single world
+16,000 players in one place; no zone borders or loading screens.
+Ep.1, website
+Pace
+Tactical. A 400 ms server tick; damage lands one tick after firing.
+Ep.2, HUD
+Input
+Clients send inputs any time and receive state at the end of every tick.
+Ep.2
+Smoothing
+Client keeps an interpolation buffer: fill about 440-453 ms against a 400 ms tick, jitter about 0.3-10 ms. HUD modes SLERP and SQUAD.
+Test clips
+Fairness
+Server authoritative. Hidden ships are never sent to you.
+Ep.1, fan-out
+Failure
+If a worker dies, the whole sim slows, ships flash for one tick as they migrate, then it catches up.
+Ep.3 demo
+Accounts
+Account with 2FA; 18 or over; one account per person; progress may be wiped in the alpha.
+Terms, privacy policy
+Client
+Godot 4.7 stable, .NET (C#). Windows, macOS 15+, Linux x86-64 launchers.
+Clip 02, download page
+
+How many players fit on screen is a separate problem: ep.1's roadmap lists 'Rendering a huge battlefield' (floating origin, projection) and 'Trails at 16,000 ships' as upcoming topics.
+
+5. Technical architecture
+
+The server is split into single-purpose pods on Kubernetes, tied together by a NATS message bus. Three views follow: who talks to whom, the tick, and how the pieces fail over.
+
+Input path: from your keyboard to a worker
+Game client
+Edge proxy
+Hetzner, Germany
+Gateways
+QUIC edge, sessions; a few
+hundred players each
+Validators
+Stateless; filter bad or DoS input
+Workers
+Own the 72 shards
+Valkey
+Flight intents, entity registries
+game traffic
+raw.inputs.shard.* (RAW_INPUTS stream)
+validated.input.shard.N
+flight intents
+State path: from workers back to every player
+Workers
+Publish positions, state, salvos
+Visibility pods
+Line-of-sight bitmaps, returned to workers
+Collision pods
+Swept collisions, impulses returned to owners
+Gateways
+Per-player packing and fan-out
+Admin console
+Reads the same subjects
+Game client
+loc.shard.N
+loc.shard.N
+loc / state / salvo .shard.N
+per-viewer packets
+One tick, pod by pod
+Conductor
+Singleton
+Workers
+Visibility
+Collision
+Gateways
+SyncPulse: combat.sync.tick
+combat.sync.tick
+combat.sync.tick
+positions (tick N, Phase 2)
+ACK combat.sync.ack.*
+ACK
+ACK
+state; gateways assemble and send
+Phase 1 apply last tick's results. Phase 2 calculate, read-only;
+cross-worker effects are buffered.
+No apply phase: they use the whole tick window.
+Barrier: waits for every ACK before the next tick.
+
+Validators and gateways are outside the barrier. Validators filter inputs as they arrive; clients can send at any time.
+
+What each piece does, and why
+Piece
+Job
+Why it is built this way
+Gateways
+QUIC edge: sessions, per-client assembly, fan-out. A few hundred players each.
+Fan-out bandwidth is enormous, so they scale horizontally and Kubernetes gives failover.
+Validators
+Filter client input; write flight intents. Hold no shards and are stateless.
+Rejects invalid or malicious input early and takes load off workers. They need not fit the tick window.
+Workers
+Own the players: physics, weapons, damage for their shards.
+Sharding the players removes the single-thread bottleneck. No locks between workers.
+Visibility pods
+Line of sight between ships, blocked by asteroids.
+LOS is an N-squared problem; spread it over pods.
+Collision pods
+Swept collisions; send impulses to the owners.
+No shards, so no apply phase; they use the whole tick window.
+Conductor
+Singleton tick metronome and ACK barrier.
+Keeps every pod in sync.
+Coordinator
+Creates the streams; tracks which pods are alive; load and config.
+Pods come and go without reconfiguring others.
+Valkey
+Shared state: flight intents, entity registries.
+Intents are stored there 'for now'.
+NATS + JetStream
+Topics instead of a full mesh. Core NATS for lossy state, JetStream for inputs and recovery.
+A direct mesh needs 55 links for the pods shown; a new pod adds 7 or 8.
+Kubernetes
+Runs the pods; can pin them to CPU cores.
+Live shard moves, live rollouts with no downtime, failover.
+The two-phase tick and its rules
+Phase
+Fixed order of rules
+Phase 1: Apply
+Settle hit claims, apply damage, announce kills
+Phase 2: Calculate
+Get player inputs, resolve moves, railgun hits, PDCs, torpedoes, launches
+Swap
+Workers exchange slices; each has a full read-only picture for the next tick
+
+Each worker reads every slice and writes only its own, so there are no locks, no tearing and no contention. Writes happen at the tick boundary. He says the idea is inspired by MapReduce and credits the fixed ordering for replacing 'who acted first'.
+
+Line of sight: the parity rule
+
+LOS is symmetric, so each pair is tested once. A parity rule on the sum of the two entity IDs picks the resolver: odd sum, the smaller ID's side; even sum, the larger. The result is a per-player visibility bitmap with an O(1) lookup. Partial bitmaps are streamed early to avoid a bandwidth spike, and workers merge them. In the ep.2 timeline the bitmaps built through tick N+1 are used to aim and fire in tick N+2 Phase 2.
+
+Failover
+1.
+Workers publish live to core NATS and also write to the COMBAT_RECOVERY stream (newest 8 slices per shard topic).
+2.
+The conductor sees missed ACKs. After a timeout it tells a surviving worker to take over from the latest committed state.
+3.
+The simulation slows and ships freeze, flashing for one tick as they migrate.
+4.
+Shards return home after 150 ticks (about 60 s at 400 ms, my arithmetic), and only once the original worker has been up about a minute.
+5.
+Planned: hot or warm spare workers with no shards.
+Hosting
+Where
+What runs there
+Source
+Own hardware, UK
+Game servers; a home-lab Kubernetes cluster in testing (three nodes, ARM in the October test)
+Privacy policy, test clips
+Hetzner, Germany
+A network proxy that game traffic passes through; encrypted backups
+Privacy policy
+Google Cloud, London
+Account service (account.massdrift.com); Google Workspace email
+Privacy policy
+Cloudflare
+Website; encrypted backups (EU)
+Privacy policy
+
+No AWS GameLift, Hathora, SpatialOS, SpacetimeDB or Agones is mentioned in any source. The Hetzner proxy's purpose (for example DDoS shielding) is my inference.
+
+6. Networking and data formats
+Messages and streams
+Subject or stream
+Kind
+Carries
+combat.sync.tick
+Core NATS
+SyncPulse: the conductor's tick start, every pod subscribes
+combat.sync.ack.>
+Core NATS
+ACKs, e.g. combat.sync.ack.collision.1 and .vision.1; conductor wildcard-subscribes
+loc.shard.N
+Core NATS
+Positions, read by visibility, collision and gateways
+state.shard.N
+Core NATS
+Ship state: hit points, activations, power, modules
+salvo.shard.N
+Core NATS
+Torpedo salvos (and railgun shots per narration)
+raw.inputs.shard.*
+JetStream stream RAW_INPUTS
+Raw player inputs (fire, warp, join); durable pull consumer combat-validator
+validated.input.shard.N
+NATS
+Checked inputs sent only to the worker owning that shard
+COMBAT_RECOVERY
+JetStream stream
+Newest 8 slices per shard topic (loc, state, salvo)
+
+Why two kinds: a missed position update is fine because the next tick is 400 ms away, but a lost player input is a bug. Streams are kept in memory, so they survive a pod restart but not a NATS restart. If a validator dies without acking, another validator gets the message. NATS maintainers at Synadia reviewed the NATS architecture, per the ep.3 description.
+
+Fan-out and the bandwidth wall
+Naive (44 B per ship)
+225.28 Gbps · 256M pairs x 44 B x 8 x 2.5 ticks/s
+Packed (16 B per ship)
+81.92 Gbps · 256M pairs x 16 B x 8 x 2.5 ticks/s
+
+These are worst-case upper bounds (everyone in one place, rotation sent every tick) using an illustrative 44 B record. He describes the trade as 'trading CPU for network': every player gets their own packet, which needs over a quarter of a million offset calculations per tick. The CPU cost is marked 'TBC' on his slide.
+
+Wire format
+Piece
+Size
+Layout
+Entity ID word
+32 bits
+bits 0-19 entity ID (up to 1,048,575); 20-23 scale level (0 = no position, 1-15 pick the grid); 24 locking you; 25 reserved; 26-27 status (drifting, thrusting, warping, dead); 28 HasState; 29 HasVfx; 30 HasRotationPrecise; 31 reserved
+Position word
+64 bits (8 B)
+bits 0-20 x, 21-41 y, 42-62 z: signed 21-bit offsets from the viewer's ship, shifted down by scale level; bit 63 HasRotation
+Rotation
+4 B, optional
+Smallest-three quaternion packed in one 32-bit word; +4 B when turning (angular velocity)
+State and VFX
+8 B each, optional
+Parallel arrays; VFX array has a count first
+Packet shape
+per viewer
+One array per data kind; the client re-weaves them by order so an ID is never repeated. Your own absolute position arrives once a tick, at the end.
+Per visible ship
+12-16 B vs 28-44 B
+57.1% to 63.6% smaller; protobuf fixed-width fields; framing overhead not counted
+
+The server rounds each axis toward you, so a ship is drawn up to one grid step nearer, never further. The scale-level shifts are 0, 1, 2, 3, 4, 5, 6, 7, 9, 12, 16, 21, 27, 33, 44 for levels 1-15 (the ladder follows Fibonacci-style gaps of +1 up to +11).
+
+Precision ladder (one 21-bit axis)
+Level
+Grid snap
+Reach
+Use
+1
+12.5 cm
+131 km
+Dogfight (exact)
+2
+25 cm
+262 km
+Close engagement
+3
+50 cm
+524 km
+Capital-ship line
+4
+1 m
+1,049 km
+Low orbit
+5
+2 m
+2,097 km
+6
+4 m
+4,194 km
+7
+8 m
+8,389 km
+8
+16 m
+16,777 km
+9
+64 m
+67,109 km
+Cislunar
+10
+512 m
+536,871 km
+Lunar distance
+11
+8.2 km
+8.6M km
+Planetary system
+12
+262 km
+1.84 AU
+Interplanetary
+13
+16,777 km
+118 AU
+14
+1.07M km
+7,526 AU
+Oort cloud
+15
+14.7 AU
+15.4 million AU
+Interstellar
+
+Why it is invisible: at level 13 one grid step is 0.0035 degrees, about 0.15 px on a 4K screen. Under a fifth of a pixel out to about 7,500 AU.
+
+7. Test history
+3k test
+2,999 · 2026-10-07
+4k LOS / 4k bots / Ep.3 NATS
+about 4,000 · 2026-10-07 and ep.3
+6,000 test (ep.2 demo)
+6,000 · stated in narration
+8k simulated, 3 nodes
+8,000 · 2026-10-07, tick 900 ms
+Scale test (HUD)
+8,825 · 2026-10-09 footage, tick 400 ms
+12k stress (ep.2)
+12,000 · narration, home lab
+Design target
+16,000 · no public run found
+Test
+Players (HUD)
+Tick
+Fill / jitter
+Nodes
+Notes
+4,000 LOS
+4,004 (vis about 3,780-3,830)
+400 ms
+439-446 ms / 0.9-1.1 ms
+Not shown
+Speed about 447-449 m/s
+3k test
+2,999
+464 ms (partly unreadable)
+Not read
+Not shown
+FPS about 136-163 in Godot editor; about 8.4M primitives
+4k bot fireball
+3,998
+400 ms
+453 ms / 0.3 ms
+Not shown
+Speed 977.5 m/s
+8,000 simulated
+8,000
+900 ms
+900-1,022 ms / 5.9-10 ms
+3 physical nodes
+First multi-node test
+8,256 scale test
+8,825
+400 ms
+448 ms / 5.2 ms
+3-node ARM cluster
+Caption 8,826, title 8,256, description 8,226
+Pre-alpha UI
+96 visible
+400 ms
+Not read
+Not shown
+UID 101
+Ep.3 NATS stress
+4,000 visible
+400 ms
+Not read
+3-node Kubernetes cluster (shard demo)
+NATS 87% CPU, about 13.6k msgs/s out, 129.1 MB/s out, P99 about 2.9-3 ms, 15 connections
+Ep.2 stress
+12,000 (narration only)
+Not shown
+Not shown
+'Very small home lab'
+Torpedoes and railguns firing
+
+Discrepancies to remember
+
+The 8,000-player clip shows a 900 ms tick, while the 'zero time dilation at 8,000' claim matches the 8,825-player clip at 400 ms. The 8,2xx player count appears four ways (8,826, 8,825, 8,256, 8,226). All tests are the developer's own footage with simulated players; no independent verification and no 16,000 run was found.
+
+8. Production status and roadmap
+Studio
+Stellarum Parallax Ltd, England and Wales, company 17542380, registered office in London (legal notice)
+Developer
+A solo dev who speaks in the first person in the videos. Companies House data lists Mark Semenenko as sole director and owner; linking him to the narrator is my inference, not stated.
+Incorporated
+2026-10-26 (OpenCompanies, via Companies House data)
+Status
+Closed alpha. Launcher 0.1.0 (build 33). Trailer end card says ALPHA COMING SOON.
+Platforms
+Windows x64, macOS 15 or later (Apple Silicon and Intel), Linux x86-64 (glibc 2.39+). Linux ARM64 not available yet.
+Launcher
+Unsigned and not notarized yet (issue #2096), so expect warnings on first install.
+Terms
+18 or over; alpha progress may be wiped between phases.
+Date
+Milestone
+2026-10-07
+Four test clips published (4k LOS, 3k, 4k bot fireball, 8,000 simulated over three nodes)
+2026-10-08/09
+8,256-player scale test (footage from 10-09)
+2026-10-11
+Pre-alpha UI and torpedo test
+2026-10-16
+Ep.1: why and how
+2026-10-23
+Ep.2: two-phase tick
+2026-10-30
+Ep.3: NATS and microservices
+2026-12-02
+Fan-out and bit packing
+2026-12-03
+Announcement trailer and a short teaser
+2026-12-05
+massdrift.com goes live (one news post)
+Eight videos ahead (ep.1 slide)
+#
+Title on the slide
+What it promises
+Closest published video (my mapping)
+1
+One simulation, many services
+The services, NATS, the 400 ms tick, 72 shards, defender-authority weapons
+Ep.3 and Ep.2 cover most of this
+2
+Fan-out, bit packing and the Fibonacci logic
+The wire format and how data is packed
+Overcoming fan-out (2026-12-02)
+3
+Rendering a huge battlefield
+Floating origin and projection for draw distance
+None found
+4
+Line of sight for every ship, every tick
+No area-of-interest culling: the BVH and per-observer bitmaps
+Partly in Ep.2 (bitmaps, parity rule)
+5
+Trails at 16,000 ships
+Per-tick waypoints and the radar-echo look
+None found
+6
+Collisions across pods
+Sweep-and-prune; each pair resolved exactly once
+Partly in Ep.2
+7
+What I've built so far
+The overview: current state of play
+None found
+8
+What's next
+The gameplay vision and the road to 16,000 players
+None found
+
+Ep.1's description promises 'the next eight episodes' and 'New episodes weekly'. Publication was not weekly: gaps are 7 days, 7 days, then about 33 days to the fan-out video.
+
+Developer journal: what exists and where
+Place
+Result
+massdrift.com/news
+One post, 2026-12-05 'The website is up'. Says news and updates will be posted here alongside the Discord and YouTube. Still to come: download page (now live), server status page, full legal pages.
+massdrift.com/devlog, /blog, /sitemap.xml, /about
+All returned 404
+massdrift.com/rss.xml
+Contains only the same one news item
+Steam
+No Massdrift page found in a Steam search; the closest results (Massive Frontier, Stellar Drift) are unrelated games
+GitHub
+github.com/massdrift returned 404 in the earlier research; no public repo found
+YouTube descriptions
+Used throughout this page (they are the de facto devlog)
+Discord (discord.massdrift.com)
+Not included yet. The ep.2 description says the Discord is for 'tech discussions', and the website says to follow the alpha there. I could not access it.
+9. Open questions
+Question
+What we know
+Server language and engine
+Client is Godot 4.7 C#. The server language is never shown.
+Persistence and database
+Valkey for intents; account DB unnamed; how the persistent universe is stored is not shown. Workers' state goes to an in-memory JetStream stream.
+Client prediction
+Client interpolates (fill, target, jitter, SLERP/SQUAD). Whether it predicts your own ship is not stated.
+Transport security
+Gateways use QUIC. Encryption details are not stated.
+Real 16,000 run
+Ep.2 said a 16,000 test is 'to come'. None found; bots only; no real-player load.
+CPU cost of per-player packing
+Slide marks it 'TBC'.
+Hardware and cost for 16,000
+Not given. Target egress about 82 Gbps after compression.
+Rendering 16,000 ships
+Planned video; not published.
+HUD mysteries
+BEAM, FLAK, LEVIATHAN and two visibility pod kinds (game versus mdms1) are not explained.
+Test oddities
+900 ms tick in the 8,000 test; the 464 ms tick in the 3k clip; the 8,2xx counts.
+Gameplay content
+Factions, economy, NPCs, ship classes: no source found.
+Discord tech discussions
+Not included yet.
+10. Our build (our suggestions, not Massdrift facts)
+
+Read this label first
+
+Everything in this section is a recommendation from the research notes. Parts marked 'known' are things Massdrift is publicly documented doing; the rest is advice.
+
+Step zero: decide whether you need 16,000 in one fight. If not, normal spatial partitioning plus area-of-interest is far cheaper and has proven tools. Fix the target 'players in one spot' number and the tick budget first.
+
+Build order
+
+Define the target concurrent-in-one-spot number and tick budget
+
+Step 0
+
+Single-process sim with a fixed tick, server authority, and a bot client running 1,000 fake players. Measure.
+
+Phase 1
+
+Split gateways and validators from the sim; put NATS between them.
+
+Phase 2
+
+Add the apply/calculate tick with 2 workers on one box, then on 3 machines. Prove cross-worker hits.
+
+Phase 3
+
+Add visibility pods (LOS bitmap) and collision pods.
+
+Phase 4
+
+Add JetStream recovery and kill-a-worker drills.
+
+Phase 5
+
+Build the bandwidth layer (quantisation, ID packing). Run bot tests at 4k, 8k, 12k and watch Gbps.
+
+Phase 6
+
+Only then real clients at scale (rendering thousands of ships is a separate problem).
+
+Phase 7
+
+Status as of Dec 9, 2026: this is a plan, so nothing here is recorded as started. Ask me to update the page when a phase moves.
+
+Component choices
+Concern
+Suggested
+Why and tradeoff
+Partitioning
+Player shards for dense battles; spatial zones only for the rest if needed
+Every worker reads everyone's slice (memory and bandwidth). Zones are cheaper but fail under crowds.
+Concurrency
+Two-phase apply/calculate tick with slice swap (known)
+No locks; one-tick latency, so only for non-twitch combat.
+Authority
+Fully server-authoritative; withhold unseen entities (known)
+Strong anti-cheat; needs client prediction for the own ship (not documented by Massdrift).
+Tick rate
+Start low (about 2-10 Hz) and measure; interpolate on the client
+Higher Hz multiplies bandwidth and CPU linearly.
+Message bus
+NATS core for lossy state, JetStream for inputs and recovery (known)
+Alternatives: Redis Streams (simpler, weaker fan-out), Kafka (too heavy), gRPC mesh (link explosion).
+Shared ephemeral state
+Valkey or Redis (known)
+Keep it off the per-tick hot path.
+Failover
+Recovery stream plus conductor reassigning shards, plus warm spares
+Warm spares avoid the slowdown but cost idle capacity.
+Fan-out
+Gateway AOI and LOS culling first; then distance quantisation, ID elision, delta compression
+Biggest cost driver; compress in the gateway layer so workers stay simple.
+Transport
+UDP-based (QUIC or custom channels) client to gateway
+QUIC avoids hand-rolling congestion control; WebSocket/TCP fine for prototypes.
+Language and engine
+Server: Rust, Go or C++ for the hot path; client by team skill
+Pick predictable latency, no GC pauses in workers. Massdrift's server language is not public.
+Hosting
+Kubernetes on cloud or rented bare metal; pin sim pods to cores; dedicated hardware if egress dominates
+Public clouds charge heavily for egress. Managed game-server products suit session instances, not one huge sim.
+Persistence
+Postgres for accounts, inventory, results; workers never write to the DB inside the tick
+Periodic flush via a persistence service, as Photon describes.
+Observability
+Per-tick timing, per-pod ACK latency, egress per gateway
+Find the real bottleneck early.
+Risks
+What the design buys
+No locks and no tearing between workers
+Handles a furball in one place
+Pods scale and fail over live
+Server authority and line-of-sight culling cut cheating
+What it costs
+Damage lands one tick later; combat must be slow-paced
+Per-player packing trades CPU for bandwidth; the CPU cost is unmeasured
+Bandwidth, not CPU, is the likely wall at 16,000 (about 82 Gbps egress after compression)
+Massdrift numbers are bots on a home lab, self-reported, 12,000 at most
+Rendering 16,000 ships on clients is unsolved in his own roadmap
+
+Photon: building a seamless MMO backend across machines
+
+photonengine.com
+
+SpatialOS VP says platform can support 20k concurrent players
+
+mmos.com
+
+Improbable: how a team of 15 builds a physics-based MMO
+
+gamedeveloper.com
+
+Appendix: video-by-video log
+
+Open a video for its scene timeline and takeaways. Timestamps are approximate where marked.
+
+1
+
+Ep.1: Why (and how) I'm building an MMO for 16,000 player battles
+
+YouTube · 11:24 · 2026-10-16
+
+2
+
+Ep.2: Why (and how) my MMO uses a two-phase tick to run 16,000 player battles
+
+YouTube · 18:38 · 2026-10-23
+
+3
+
+Ep.3: How I'm using NATS to build an MMO for 16,000 player battles
+
+YouTube · 16:16 · 2026-10-30
+
+4
+
+Overcoming fan-out in a 16,000 player MMO
+
+YouTube · 15:59 · 2026-12-02
+
+5
+
+16,000-Player Space MMO | Massdrift Announcement Trailer
+
+YouTube · 0:54 · 2026-12-03
+
+6
+
+Real-time Line of Sight with 4,000 Players
+
+YouTube · 1:21 · 2026-10-07
+
+7
+
+3k Player Test
+
+YouTube · 0:44 · 2026-10-07
+
+8
+
+4k Bot Fireball Test
+
+YouTube · 0:32 · 2026-10-07
+
+9
+
+Loadtest 8,000 Simulated Players
+
+YouTube · 0:32 · 2026-10-07
+
+10
+
+8,256 Player Scale Test
+
+YouTube · 1:46 · 2026-10-08 (footage 2026-10-09)
+
+11
+
+Pre-alpha UI and Torpedo Test
+
+YouTube · 2:20 · 2026-10-11
+
+One more video, the 'Announcement Teaser' short (2026-12-03), is at https://www.youtube.com/shorts/rj_B6Q47sw4. YouTube blocked the download, so it was not analysed.
+
+Ep.1: Why (and how) I'm building an MMO for 16,000 player battles
+Ep.2: Why (and how) my MMO uses a two-phase tick to run 16,000 player battles
+Ep.3: How I'm using NATS to build an MMO for 16,000 player battles
+Overcoming fan-out in a 16,000 player MMO
+16,000-Player Space MMO | Massdrift Announcement Trailer
+Real-time Line of Sight with 4,000 Players
+3k Player Test
+4k Bot Fireball Test
+Loadtest 8,000 Simulated Players
+8,256 Player Scale Test
+Pre-alpha UI and Torpedo Test
