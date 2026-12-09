@@ -546,3 +546,11 @@ Build it as part of M3/M4, not before. Without movable shards there is nothing t
   - Ownership does not change as ships move, so there is no churn at zone borders. **(ours)** It also keeps the cache warm on a pinned core.
   - Shards are the unit for spreading load, failover and live upgrades (T3 1:39–2:41).
   - Interactions between workers are handled by the slice swap and hit claims, not by keeping neighbours together.
+
+## 14. Buffered journal writes (owner question, 2026-12-09)
+Owner asked: should journal writes go through a delayed buffer, with timestamps, except fungible value (cargo, money, inventory)?
+Proposed three lanes, each keyed by tick number + worker + sequence (not wall-clock time), so a resend applies once:
+1. **Buffered, flushed about once a second, one disk flush per batch:** the input/replay log, anti-cheat log, stats, combat events. A crash loses at most the unflushed second, which is inside the restore window.
+2. **Single-owner value (mining, loot, a player's own purchases):** also buffered and batched, but "pending until saved": nothing can be spent, sold or traded until the ledger confirms it. On a crash, unsaved items are dropped together with the rewind, so nothing is paid twice or spent before it exists. Build 66's background queue is the start of this.
+3. **Two-party value (trades between players, market, transfers):** one atomic commit covering both sides; neither side sees the result until it is saved. May wait a few hundred ms; never on the tick.
+Status: proposal, awaiting owner answer.
