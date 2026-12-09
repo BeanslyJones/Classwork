@@ -57,3 +57,12 @@ Stage-5-style zoom-out review (one Sonnet reviewer) over all docs in `docs/` plu
 1. **Unproven base:** build 66 is not run, the 16-pilot fix is a guess, and the design runs ahead of a hand-off that does not exist.
 2. **Coordinator or ledger becomes the next overloaded component,** while stopgap code survives in two or three paths.
 3. **Feature sprawl on a moving server:** crew, weather and doctrine designs assume dropped models, weather has three competing models, and the MMO's identity (fractal fleets, contracts) is on no roadmap.
+
+## 6. Owner notes on this review (2026-12-09)
+- **Dated docs are expected.** Designs emerged over time; older docs are history, not errors. Mark superseded ones rather than rewrite them.
+- **The game is fun.** It has been played with several players and is worth continuing to build.
+- **The drift was not the owner's.** From the start the owner asked to copy MassDrift's design; the sideways designs cost weeks of tokens. The MassDrift design is the reference; any difference from it must be stated and justified.
+- **No component may become the next bottleneck** (conductor, coordinator, ledger or anything else). Design for thousands of players:
+  - every service reports its load (time per tick, queue depth, messages per second) to the Services table, and the load is watched continuously;
+  - for each service, write down what grows with player count and where it would hit a limit, and design around that before it hits (split it, shard it, or run more copies);
+  - no service holds a job that grows with players unless it can run as many copies as needed.
