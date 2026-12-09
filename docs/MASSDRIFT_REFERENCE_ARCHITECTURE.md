@@ -24,6 +24,18 @@ Caveats about the sources:
 
 ---
 
+## 0. Scaling model at a glance (read this first)
+**One conductor. Many of everything else.**
+- **Conductor: one.** It keeps everything in sync: it announces each tick and collects every pod's ack ("we have to have a conductor that keeps everything in sync", TICK ~17:15; it subscribes to all pods' acks by wildcard, NATS 5:23-5:46). The owner, who watched the videos, confirms there is a single conductor.
+- **Everything else is pods with replicas** ("instead of having all of the game logic run on a single server in a single process, we split specific processes off into what we call pods", NATS):
+  - workers: shards are spread over replicas ("put them on this replica ... that replica", NATS);
+  - visibility pods and collision pods: numbered copies (vision.1, vision.2, collision.1, collision.2), "benefits the most from the horizontal scaling" (TICK ~14:10);
+  - validators: stateless, so as many as needed;
+  - gateways: "one of the most important ones that we do need to horizontally scale", because of fan-out bandwidth (TICK);
+  - coordinator: spins up pods and places shards (copy count not stated).
+- **Rule for our design:** a job that grows with players belongs in a replicated pod, never in the conductor. The conductor only ticks and collects acks.
+- **Fan-out (4th source, the fan-out video summary):** bandwidth to players grows with players squared. MassDrift designs for all 16,000 players in one fight. They pack each entity into 12-16 bytes (relative 21-bit coordinates, bit-packed flags, IDs sent once in sorted order), cutting traffic from 225 to 82 Gbps. They spend scalable server CPU (a per-observer calculation for every pair) to save network. Source: `mini_mmo/research/massdrift_transcripts/FANOUT_VIDEO_SUMMARY.md` (a summary of the video, not a transcript).
+
 ## 1. Overview
 
 **Problem.** Support many players in one battle without time dilation.
@@ -67,7 +79,7 @@ Scaling rule for all services: "made sure that each one of those microservices c
 - **Does (return):** Moves shards back after a set number of ticks (see section 5).
 - **Talks to:** Publishes the tick start on the NATS subject "combat sync tick". Subscribes to the ack subjects with a wildcard, "all of the pods that start with that combat sync act" (NATS, 5:30-6:18).
 - **Does NOT do:** Game logic is not described for it. The transcripts do not say what else it does.
-- **Scaling:** Not stated in the transcripts. Only one conductor is ever described. The transcripts do not say whether there is one or more.
+- **Scaling:** one conductor (see section 0). It is the only singular service; everything else is pods with replicas.
 
 ### 2.2 Coordinator
 - **Does:** "a dedicated coordinator that's going to help spin all of this up and help to maintain and manage the load on the system and the configuration." (NATS, 1:07-1:30)
