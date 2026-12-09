@@ -51,6 +51,6 @@ I kept fixing problems where the data already sat, which was the conductor, so i
 ## Waiting on you
 1. Run `START_VIRTUAL_PLAYERS.bat` and `START_VIRTUAL_PLAYERS_CLOCK.bat` on build 66 and send both `virtual-lan-*.json` files.
 2. Say "go" for reset step 1, the conductor diet.
-3. Tell me what "geographic workers" means: regions of one battle map, or separate places such as planets or systems.
+3. ~~What "geographic workers" means~~ answered: shard by location and likelihood of interacting (design doc section 15).
 
 Full detail: `docs/MASSDRIFT_ALIGNMENT_DESIGN_2026-12-07.md` (sections 4a–13) and `docs/PENDING_WORK_2026-12-07.md`.
