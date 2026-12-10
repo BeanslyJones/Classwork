@@ -19,10 +19,11 @@ Source of truth for MassDrift: `MASSDRIFT_REFERENCE_ARCHITECTURE.md`.
 
 ## C. Scale
 12. **Built for thousands of players.** No service may become a bottleneck. Every service reports its load (time per tick, queue depth, messages per second).
-13. **Nothing hard-coded.** Counts, sizes, timeouts and limits are settings. Small shards are the default.
+13. **Everything is scalable and modular.** Every part can run as more copies, be swapped out, or be moved to another core or machine without a rewrite.
+14. **Nothing is hard-coded.** Every count, size, limit, timeout, rate and threshold is a setting with a default, so changing it never means redoing code. This covers worker, shard, seat and player counts, tick length, batch sizes, retention windows and caps. Small shards are the default.
 
 ## D. Value safety
-14. **Money and items count only once saved** to the JetStream hot log, each with a unique event id. Duplicates are rejected. Pending items cannot be used.
+15. **Money and items count only once saved** to the JetStream hot log, each with a unique event id. Duplicates are rejected. Pending items cannot be used.
 
 ## E. Game
-15. **Weather is emergent.** Performance comes first.
+16. **Weather is emergent.** Performance comes first.
