@@ -249,3 +249,23 @@ A contract = a **goal type** + **zone** + **time** + **payment terms** + any num
 
 **Payment terms:** full escrow up front, partial, or on completion only; refund rules on failure; poster approval or automatic payout. **Board:** everyone sees it, filterable, nearby first. **Service:** contracts service reads mission events from the bus (kills, damage, ring presence) and writes payouts to the value hot log; nothing on workers or conductor.
 - **Radiation wheel (owner, 2026-12-10):** use the planetary plan: own type 100%, neighbouring types 33% worse, opposite type 66% worse. Opposite types are NOT neutral (the fleet doctrine's version is superseded). All three numbers are settings.
+
+### 13g. Owner answers to the comprehension test (2026-12-10)
+- **Crew:** only Medium (frigate) ships and larger have crew. Every ship can have AI modules. Crew need life support; AI modules do not. A fighter's stations are run by its pilot and AI modules.
+- **Terms (fixed):**
+  - **Contract:** a job with strangers.
+  - **Mission:** you are under someone's control, or control others, with strangers.
+  - **Fleet action:** with your clan.
+  - **Mission ring:** the area you are responsible for.
+  - **Area of operations:** where you are fighting.
+  - **Tether** = leash. **Landing ring:** the descent guide only.
+- **Energy:** one pool, stored in batteries, refilled by reactors; the shield draws on it; an empty shield alone does not crash the ship, an empty energy pool does. The hull is separate.
+- **Crystallising:** the shield also covers the underside of a ship, so live ships with energy do not crystallise; wrecks and ships with no energy do.
+- **Radiation effect:** a core outside its own type gets more energy drain, less weapon damage and lower shield efficiency (neighbour 33%, opposite 66%; all settings).
+- **Contract events:** the contracts service reads kills, damage and ring presence from the recorded history, after the fact; it need not be immediate. No new work on the workers.
+- **Money unit:** the **Amann**.
+- **Delivery point:** an area, set in the contract (not a moving unit).
+- **Several players:** a contract can let several players deliver or take part, if set that way; split per the contract.
+- **Posting:** from anywhere; every contract has a deadline.
+- **Size names:** naval classes, smallest to largest, as data: **Fighter, Corvette, Frigate, Destroyer, Cruiser, Battleship, Carrier, Dreadnought (Titan)**. Fighter and Corvette = small craft (no crew); Frigate and up = crewed. The dropship is a Frigate, treated as Cruiser size in the collision table for now.
+- **Rook:** a fighter that can mine. **Seams:** the edges between radiation types. **Hive:** a carrier ship type.
