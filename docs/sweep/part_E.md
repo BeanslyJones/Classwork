@@ -384,3 +384,50 @@
 | Per-ship hull choice for owned ships | SHELVED | TODO s10 "hangar placement in the builder (shelved build 68)" | Hull library is a sandbox only |
 | Interior scanner (not built) | PLANNED | Work order s9a (scanner service) | Same as interior doc |
 | Crew inside view (not built) | SHELVED | TODO s10 "Interior view in battle" (build 67) | Shelved |
+
+## SHIP_COMPONENTS_AND_GARAGE_REQUIREMENTS_2026-11-29.md
+
+| Item | Status | Where in TODO/work order | Note |
+|---|---|---|---|
+| Launch needs cargo doors open; warning message if not | DONE | Source s1 (B12) | |
+| Charging needs doors closed; opening stops charging, no auto restart | DONE | Source s1 (B12) | |
+| Charge slots and charge rate fields (defaults 2 and 1) | DONE | Source s1 (B12) | |
+| Launching works while another ship charges | DONE | Source s1 (B12) | Redraw bug fixed |
+| Orbital Hangar shows hull and energy red, yellow, green | DONE | Source s1 (B12) | |
+| Cannot descend with components listed for sale; reason shown | DONE | Source s1 (B12) | Server rule redeployReason |
+| Old menu shell removed from lobby | DONE | Source s1 (B12) | |
+| Recharge all and repair all in orbital Hangar | DONE | Source s6 (B13) | Flat $5, only when needed |
+| Dynamic repair and recharge costs and the price rule | PLANNED | TODO s10 "Miners... station shop, price rule" | Price rule deferred |
+| Charging rate and ships charged at once from components | DONE | Interior bible s12 (build 15) | Conflicts with B13 "not built"; later build wins |
+| Ascent and descent effects by engine type and components | MISSING | Not in TODO or work order | Engine effects not built (B13) |
+| Location-based component damage, more on larger ships | MISSING | Not in TODO or work order | Same idea as interior trace doc |
+| Internal structure private; only captain sees internals | SUPERSEDED | Interior bible s14 item 1; work order s9a | Crew and boarders now see inside |
+| Damage applied internally from hit direction relative to front | MISSING | Not in TODO or work order | Interior hit model not planned |
+| Adjacency boons and nerfs on parts | DONE | Interior bible s5 | Twelve starter rules; build 40 adds 20 |
+| Pipes and conveyors inside ships (Mindustry-like) | PLANNED | TODO s10 "conveyors and pipes" | |
+| Hidden internals filtered at gateway (hull and visible damage only) | DONE | Interior bible s13 (build 16) | |
+| Component-driven speed and charge from owning worker | DONE | CREW_WALKING build 41; interior bible s12 | Speed and charge built |
+| Component-driven energy, cargo and effects | PLANNED | TODO s10 "Heat, power and manoeuvre abilities" | Energy and cargo not built |
+| Per-cell rolled attributes and item or power flow on pipes | PLANNED | TODO s10 "conveyors and pipes" | Needs catalogue decided first |
+| Effects by engine type: renderer picks effect from snapshot data | MISSING | Not in TODO or work order | Presentation only; engine type not in snapshot |
+| Garage services use cargo store, service marker and receipts | DONE | Source s3 item 5; s6 (B13) | Recharge and repair protocol |
+| "All ships" order expands to one service per ship | DONE | Source s3 item 5; s6 (B13) | |
+| Catalogue of categories (structural to crew) | NEEDS INFO | Source s4; not in TODO | Scope of parts to build not decided |
+| Three construction systems: external LEGO-style blocks | MISSING | Not in TODO or work order | Not scheduled |
+| Three construction systems: internal Tetris-style grids | DONE | Interior bible s6 and s14 | Built as tile grid |
+| Three construction systems: hull-specific hardpoints | MISSING | Not in TODO or work order | Not scheduled |
+| Radiation core efficiency by alignment (100, 67, 34 percent) | MISSING | Not in TODO or work order | Adjacency rule not built |
+| Exact adjacency formulas | PLANNED | Interior bible s11 (placeholders) | Open in review |
+| Footprint catalogue of parts | NEEDS INFO | Source s4 open list | Part shapes built; catalogue status unclear |
+| Power routing, heat and coolant networks | PLANNED | TODO s10 "Heat, power and manoeuvre abilities" | Open in review |
+| Rarity distribution for loot | NEEDS INFO | Source s4 open list | Not decided |
+| In-field repair (surface repair from crystals) | PLANNED | TODO s10 "surface repair from crystals" | |
+| Ship Construction and Component Bible written first | DONE | Source s5 item 1 | SHIP_COMPONENT_BIBLE doc |
+| Garage id-table refactor | MISSING | Not in TODO or work order | Named in proposed order only |
+| Component-driven battery, charger and engine type | PLANNED | TODO s10 "Heat, power and manoeuvre abilities" | Charger built; battery and engine type open |
+| Repair of Rook parts (Rooks have none) | MISSING | Not in TODO or work order | Not planned |
+| Miner ships in the roster | PLANNED | TODO s10 "Miners and miner docks" | |
+| Three miner hull outlines in renderer | DONE | Source s6 (B13) | |
+| Hangar door glow in battle view and Hangar page | DONE | Source s6 (B13) | |
+| Six hangar type shapes with miner door widths | DONE | Source s6 (B13) | |
+| Garage buy and replace of parts | MISSING | Not in TODO or work order | Market buy built (interior bible s14); garage buy not planned |
