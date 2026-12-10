@@ -97,7 +97,7 @@ Gathered from the project review (section 2), the pending-work doc and the memor
 - [ ] WebGL weather path, low-graphics toggle, tablet testing
 
 ## 11. Fitting the backlog into the MassDrift layout (proposal, 2026-12-10)
-Rule: each new feature is either worker simulation logic or a **new service** of its own. Never add it to the conductor or the coordinator. Every service reports its load and can run as several copies.
+Rule (see `CORE_RULES.md`): each new feature is a **new service** of its own; workers keep only MassDrift's worker job. Never add it to the conductor or the coordinator. Every service reports its load and can run as several copies.
 
 | Backlog item | Conflict with the MassDrift layout | Where it goes |
 | :--- | :--- | :--- |
@@ -106,9 +106,10 @@ Rule: each new feature is either worker simulation logic or a **new service** of
 | Contracts, hiring, escort and insurance | Needs the value path | New **contracts service** on the hot log |
 | Reputation, ratings, after-action reports | None | New **reputation service** that reads the hot log and battle events |
 | Boarding (its own rate) | Two writers to one ship | New **boarding service** (its own small world); the hull's shard is locked while a boarding is active |
-| Crew and interior systems (conveyors, atmosphere, droids) | Per-tick cost on workers | Worker logic at first; a separate **interior service** at a lower rate if it costs too much |
+| Crew and interior systems (conveyors, atmosphere, droids) | Per-tick cost on workers | New **interior service** at its own rate |
 | Replay log | None: the raw-inputs stream already is one | The archiver keeps the raw-inputs stream |
 | Anti-cheat log | None | Validators publish rejects to a stream; a new **anti-cheat checker service** reads it and the hot log |
 | Hiding what players can't see | None | Visibility services (MassDrift) |
 | Weather affecting ships | Must use the shard model | **Weather service** publishes maps; workers read them |
-| Heat, power, abilities, bursts, skills from commands | Save-fingerprint files | Worker logic, done in the one fresh-data-folder step |
+| Heat, power, abilities, bursts | They change ship simulation | **Owner decision first** (core rule 10): a ship-systems service, or an approved worker change |
+| Skills from commands | None | **Crew service** counts accepted commands |
