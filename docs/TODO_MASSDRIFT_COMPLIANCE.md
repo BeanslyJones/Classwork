@@ -1,0 +1,65 @@
+# To do: MassDrift compliance and our own changes
+
+One checklist from build 66 to the target. [MD] = copies MassDrift; [OURS] = our own addition, needs owner approval; [OWNER] = owner action.
+Detail: `HANDOFF_2026-12-09.md` (order), `MASSDRIFT_SERVICE_MAP_2026-12-10.md` (per service), `MASSDRIFT_REFERENCE_ARCHITECTURE.md` (source of truth).
+
+## 0. Owner actions and decisions
+- [ ] [OWNER] Run `START_VIRTUAL_PLAYERS.bat` and `START_VIRTUAL_PLAYERS_CLOCK.bat` on build 66; send both `virtual-lan-*.json` files
+- [ ] [OWNER] Approve the hot-log design for money and items (service map, last section)
+- [ ] [OWNER] Collision services: still no?
+- [ ] [OWNER] Confirm the 75 ms tick (MassDrift uses 400 ms)
+- [ ] [OWNER] Confirm the conductor also hands a dead worker's shards to another worker
+- [ ] [OWNER] Open questions: value-hold tiers, projectile bursts, standby copies
+
+## 1. Clean-up
+- [ ] Mark superseded docs (NEXT_PHASE, RECORDER_LEDGER, INTERIOR sections 4 and 8)
+- [x] Freeze the stopgap value code (mining tally, value queue, `AMANN_SETTLE`, `AMANN_JOURNAL`)
+- [ ] Short load table: what each service owns, and its load metric [OURS, owner rule]
+
+## 2. Foundation
+- [ ] Turn on JetStream in NATS [MD]
+- [ ] Hand-off brief: on ack timeout the conductor reassigns shards; the new worker loads from the recovery stream and the inputs store; shards move back after a set time; a live move uses the same path; pass/fail numbers [MD]
+- [ ] Recovery stream: last 8 slices per worker, replacing the recorder [MD]
+- [ ] Inputs store: latest input per ship, JetStream key-value [MD idea; our tool choice instead of Valkey]
+- [ ] Coordinator service: starts service copies, places shards, runs as several copies [MD]
+- [ ] Settings for shard count, shard size (small by default), move-back delay; nothing hard-coded [OWNER rule]
+- [ ] Remove the exactly-2-workers restore limit [MD]
+
+## 3. Shards and hand-off (M3), one fresh data folder
+- [ ] Ships grouped into small shards by player; shards movable between workers [MD; small shards = owner decision]
+- [ ] Any number of workers; add and remove with load [MD]
+- [ ] Shots in flight and hit claims move with their shard; claims carry the map version [MD + detail ours]
+- [ ] Measure slice bytes and parse time; fix only what fails a threshold
+
+## 4. Conductor back to one job (ticks, "done" reports, reassignment) [MD]
+- [ ] Gateway publishes inputs to the raw-inputs stream [MD]
+- [ ] Validators (stateless, many copies) check inputs and feed workers and the inputs store (M2) [MD]
+- [ ] Spawning and the Services table move to the coordinator [MD]
+- [ ] Economy publishing, journal client, value queue and mining tally leave the conductor (see section 6)
+
+## 5. Players at scale [MD]
+- [ ] Several gateway copies, a few hundred players each
+- [ ] Visibility services (M7): only send each player what they can see
+- [ ] Packed frames later (12-16 bytes per ship, as in the fan-out video)
+- [ ] Collision services, if the owner approves
+
+## 6. Money and items (M5) [OURS, owner's idea]
+- [ ] Separate cargo, money and mining services, split by account, several copies each
+- [ ] JetStream hot log: unique event id (tick, worker, sequence), duplicate window, keep the last X
+- [ ] Archiver service: copies old events to permanent storage
+- [ ] Items are "pending" (unusable) until the hot log confirms them
+- [ ] Crash tests with the owner
+
+## 7. Failure handling (M4) [MD]
+- [ ] Crash takeover and move-back after a set time
+- [ ] Warm spares, off by default
+- [ ] Crash tests with the owner
+
+## 8. Finish (M6)
+- [ ] Re-measure at 8, 16, 32+ pilots
+- [ ] Remove the old paths (`AMANN_TICK=conductor`, the recorder, the 2-worker code) after owner sign-off
+
+## 9. After the server is proven
+- [ ] Weather: pick one model, run as one service
+- [ ] Stations in battle, polish checks (market sale, crash to crystal)
+- [ ] One fleet doctrine piece; then contracts, reputation, fractal fleets
