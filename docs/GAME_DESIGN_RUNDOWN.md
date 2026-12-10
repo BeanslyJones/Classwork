@@ -330,4 +330,4 @@ Docs in brackets: CR = CORE_RULES, WO = WORK_ORDER_TARGET_ARCHITECTURE, TODO = T
 60. **Engine choice** waits for measurement; no switch now. (WO 13; MP)
 
 ## 13. Owner answers (2026-12-10)
-Questions 5 (partly), 7, 9, 16, 24, 25, 31, 45, 48 and 49 are answered in `WORK_ORDER_TARGET_ARCHITECTURE.md` section 13e, which overrides the text above. Still open: question 2 (radiation wheel numbers) and the contract starter set.
+Questions 5 (partly), 7, 9, 16, 24, 25, 31, 45, 48 and 49 are answered in `WORK_ORDER_TARGET_ARCHITECTURE.md` section 13e, which overrides the text above. Question 2 answered: planetary plan numbers (WO 13e). Contract starter set proposed in WO 13f.

@@ -248,3 +248,4 @@ A contract = a **goal type** + **zone** + **time** + **payment terms** + any num
 | Penalty | Leaving the ring early or friendly fire costs $ |
 
 **Payment terms:** full escrow up front, partial, or on completion only; refund rules on failure; poster approval or automatic payout. **Board:** everyone sees it, filterable, nearby first. **Service:** contracts service reads mission events from the bus (kills, damage, ring presence) and writes payouts to the value hot log; nothing on workers or conductor.
+- **Radiation wheel (owner, 2026-12-10):** use the planetary plan: own type 100%, neighbouring types 33% worse, opposite type 66% worse. Opposite types are NOT neutral (the fleet doctrine's version is superseded). All three numbers are settings.
