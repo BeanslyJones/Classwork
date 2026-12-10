@@ -24,3 +24,15 @@ Source: `MASSDRIFT_REFERENCE_ARCHITECTURE.md` (transcripts) plus the bible (seco
 | Recorder | Replaced by the recovery stream |
 | Weather service | Keep; one service, later |
 | Services table and monitor | Keep (owner rule: every service reports its load) |
+
+## Owner idea (2026-12-10): separate cargo, money and mining; shared hot log; archiver
+- **Cargo, money and mining become separate services.** Each owns its own rules, can run as several copies (split by account) and never writes to disk itself.
+- **All of them send value events to one "hot" log:** the most recent writes, used for recovery checks and anti-dupe checks. Each event carries a unique id (tick, worker, sequence), so a resend is recognised as a duplicate.
+- **An archiver service** copies events older than X from the hot log into permanent storage.
+- **Proposal: the hot log is a JetStream stream, not a disk-writer service we write ourselves.** JetStream already:
+  - writes events to disk and confirms when they are stored;
+  - drops duplicates by message id within a configurable time window;
+  - keeps events for a configurable time or size, so this is the "last X seconds" area;
+  - lets a recovering service, the archiver or an anti-cheat checker read back from any point;
+  - runs as a cluster, and the log can be split by subject (for example by account range), so it does not become a single bottleneck.
+- **This is our gap-fill**, because MassDrift does not show its economy. It reuses MassDrift's own tools (NATS and JetStream). Status: proposal, awaiting the owner.
