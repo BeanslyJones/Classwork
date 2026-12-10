@@ -140,3 +140,18 @@ Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and 
 - **Next:**
   - run a sensors pass and a content-data pass to check nothing is hard-coded and the libraries match the design;
   - then freeze the game design as a single game design doc rundown.
+
+## 12. Viewing and targeting across planes (owner ideas + proposal, 2026-12-10)
+- **Switching planes:**
+  - modifier + scroll (for example Ctrl or Shift, a setting) jumps between planes and lands at each plane's default zoom;
+  - optionally, zooming out past a plane's maximum steps out to the next plane;
+  - keys and an on-screen plane picker as well.
+- **What each view shows:**
+  - your current plane in full detail;
+  - other planes your ship or fleet network is allowed to see, shown dimmed (toggleable);
+  - the transition plane shows both neighbouring planes, dimmed.
+- **Targeting:** only planes your ship's capabilities allow (plane rules data). Targets on another plane are clearly marked.
+- **Fleet sensor network:** ground, transition and air sensors shared by uplink. Their contacts use different colours or icons on the map and minimap.
+- **Radar front:** a group of distant ships shows as one cloud shape, like a wall. You see its front edge, not what is behind it.
+- **Who sends what:** the server (visibility service) sends only what you are allowed to see; switching views is client-side. Subsurface is a future plane added by configuration.
+- **Open:** default zoom per plane, which modifier key, how dim other planes appear, and the cluster size for the radar front.
