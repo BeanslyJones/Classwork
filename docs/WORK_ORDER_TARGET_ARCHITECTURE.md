@@ -110,3 +110,17 @@ Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and 
   - doors close automatically on a pressure loss, or by command;
   - a destroyed ship falls for a few seconds before crystallising, so docked ships must undock in that time.
 - **Interior/boarding crash recovery:** a **boarding recovery helper service** saves every player's position and the interior state to its own stream every N sub-steps (a setting); after a crash, the boarding world reloads from it.
+
+## 10. Owner notes (2026-12-10, end of week)
+- **Positioning:** MassDrift's architecture is the core. Our own features are built on top of it and are kept, not given up.
+- **Line profile** means how many radiation zones a line crosses, and of which types. The Air plane has no radiation.
+- **Collision by size (proposal, held as a data table and setting, not code).** Only allowed pairs are checked, which also cuts collision checks.
+
+| | Fighter | Small | Medium | Large | XL |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Fighter | no | no | no | ? | ? |
+| Small | no | no | yes | ? | ? |
+| Medium | no | yes | ? | yes | maybe no |
+| Large | ? | ? | yes | ? | ? |
+
+"?" = to decide. The owner's rule: same-size ships do not collide, except at large sizes (threshold to be set).
