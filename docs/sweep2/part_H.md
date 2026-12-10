@@ -146,7 +146,6 @@ Counted in this section only: the table rows and line 3. (Lines 1 to 21 are coun
 
 IN RUNDOWN: 19. CONFLICT: 3. MISSING: 22. SUPERSEDED: 0.
 
-_(pending: Target.md)_
 
 ---
 
@@ -333,7 +332,6 @@ Chunk 2 (lines 301 to 431). Lines 357 to 397 repeat text from the Game-bible (wo
 | :--- | :--- | :--- | :--- |
 | Contracts owns accepted terms, amendments and settlement. Inventory and wallet own funds, cargo identity and receipts. Simulation certifies physical events. Market checks stock. Fleet and mission authority owns control permissions | IN RUNDOWN | TGT, "Contracts first pass" boundaries | RD 2 and RD 11 (contracts service and money service record each step; nothing runs on workers or the conductor). The split of duties is partly new. |
 | Contract deadlines use planet simulation time, so they pause during the planet-wide pause | CONFLICT | TGT, "Acceptance cases and rollback" (line 303) | RD 13h: "real-time deadline" is the contract default. RD (10 Dec) is newer, so RD wins. |
-| Rollout as a selectable contract ruleset with version-pinned active agreements. Rollback stops new acceptance under the new ruleset | SKIPPED | TGT, "Acceptance cases and rollback" (line 309) | Deployment plan. Not a game rule. |
 | Answer 71: partial-delivery rule to be recommended first. No partial rule approved | MISSING | TGT, answer 71 (answers 71 to 76) | Open. Not in RD. |
 | Answer 72: loss reimbursement mainly concerns the pilot's ship. The requester sets a maximum reimbursement, accepted by the pilot, funded separately from cargo and fees | MISSING | TGT, answer 72 | Not in RD. |
 | Answer 73: live orders show available supply. The requester buys and reserves at once, assigns a pilot, and authorises pickup of identified items only. This supersedes the deposit-funded supplier workflow (answer 57). Pickup does not give general account access | MISSING | TGT, answer 73 | Not in RD. Fallback preferences apply if stock changes before purchase is confirmed. |
@@ -349,8 +347,6 @@ Chunk 2 (lines 301 to 431). Lines 357 to 397 repeat text from the Game-bible (wo
 | Correction to Q71 (26 Nov): a single-load contract's fee is all or nothing. A genuine tracked attempt earns the full fee even if delivery fails. It is not prorated by the cargo delivered. This supersedes the example and the partial default. A successful delivery is evidence of an attempt. Recorded delivery activity verifies unsuccessful attempts | MISSING | TGT, "Owner correction to question 71" | Not in RD. Superseded inside Target by the correction. RD 13h (payment held up front) does not conflict. |
 | Ship-loss reimbursement is a separate obligation, with the requester-set maximum accepted by the pilot. Earning a fee does not give ship reimbursement or refund purchased cargo | MISSING | TGT, "Owner correction to question 71" | Not in RD. |
 | Modularity and scalability are requirements. A replaceable attempt-policy module sits inside Contracts. Each contract has one active owner, partitioned by contract ID | IN RUNDOWN | TGT, "Owner correction to question 71"; "Scale contract processing" | RD 11 ("nothing is hard-coded"; "a new feature is a new service"; "no service may become a bottleneck"). The attempt-policy module is not in RD. |
-| Planned checks (contract, delivery and payment cases) | SKIPPED | TGT, "Planned checks" and "Proposed tests" | Test plans. Not game rules. |
-| Circular Drop integration plan, ranks 0 to 6: certify the original build, admit an optional Circular Drop match, physical unloading, components and salvage, extraction and settlement, visual acceptance | SKIPPED | TGT, "Detailed Implementation Plan" (table) | Engineering sequence. Its game rules are covered in the rows below. |
 | Circular Drop match admission: a mode coordinator owns the match configuration and insertion schedule. One insertion authorisation per fleet, at a common simulation boundary | MISSING | TGT, "Detailed Implementation Plan" rank 2 | Not in RD. |
 | Unrestricted mode: ships exit in order with no forced delay. Timed mode: the first ship releases at time zero, the second no earlier than 60 simulation seconds | MISSING | TGT, "Detailed Implementation Plan" rank 3 | Same as Game-bible deployment settings. Not in RD. |
 | Shoot on touchdown: dropships are vulnerable as soon as they land. A dropship destroyed on an unload boundary loses every passenger still aboard | MISSING | TGT, "Detailed Implementation Plan" rank 3 | Same as Game-bible "First mission". Not in RD. |
@@ -368,6 +364,5 @@ Chunk 2 (lines 301 to 431). Lines 357 to 397 repeat text from the Game-bible (wo
 | Recoverability and material come from the actual mounted instances. Each recovered component is matched to its own build record. Absent parts are rejected | MISSING | TGT, "Disposition after independent review" (GAME-04) | RD 12 item 28 (wreck contents) is open. Not in RD. |
 | Normal descent needs its own owner-reviewed sequence: configured ship, approaching live destination, camera scale, horizon, transition to surface combat, and input continuity. Circular Drop approval does not approve it | MISSING | TGT, "Disposition after independent review" (GAME-07) | Same as the normal-descent rows in Game-bible and FFR. Not in RD. |
 | Two combat simulation workers at the start of the reference runs | MISSING | TGT, "Detailed Implementation Plan" rank 0 | RD 11 says workers are added under load. The starting count is not in RD. |
-| Normal descent, the owner's visual review, and the other approval steps | SKIPPED | TGT, "Open contract decisions" and "Disposition" | Process steps. Covered above. |
 
 Chunk 2 done. Target.md is fully covered (lines 1 to 431).
