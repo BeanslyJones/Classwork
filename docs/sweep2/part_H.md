@@ -58,7 +58,7 @@ Source abbreviations (all under `mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/revie
 | A player may leave a valuable wreck to save a damaged ship | MISSING | GB, "Persistent sortie" | Not in RD. |
 | The owner rejected the simplified normal-descent presentation. A separate visual review is needed with owner art | MISSING | GB, "Persistent sortie" | Process decision, not a rule. RD 3 has the descent but not this review. |
 | Roster names: THE JACK, GRAYZER, NEEDLE, ANVIL, MANTA, BULWARK, HARPOON, HIVE, QUIVER | MISSING | GB, "Fleet and combat" | Only HIVE is in RD (a carrier type, RD glossary and 4). The rest need a catalogue check, per GB. |
-| Friendly fire defaults off and can be enabled separately | CONFLICT | GB, "Fleet and combat" | RD 5 and WO 13e: friendly fire is a toggle; "the real game will have it on"; set per weapon. RD (10 Dec) is newer, so RD wins. |
+| Friendly fire defaults off and can be enabled separately | SUPERSEDED | GB, "Fleet and combat" | WO 13e (10 Dec): friendly fire is a toggle for now; "the real game will have it on"; may be set per weapon. The WO decision replaces the Nov 25 default. RD 5 agrees with the toggle. |
 | IFF targeting and damage eligibility are separate rules | MISSING | GB, "Fleet and combat" | RD glossary: IFF stops guns locking onto friends. The split into two rules is not in RD. |
 | Optional AI defaults off, including for empty crew stations | MISSING | GB, "Fleet and combat" | RD 6 and WO 13e: an empty station does not work unless crew, AI or a backup fills it. The default-off setting is not in RD. |
 | Human crew need physical support, stations and life support, bought with build resources | MISSING | GB, "Fleet and combat" | RD 6 says crew need life support. Buying it with build resources is not in RD. |
@@ -77,7 +77,7 @@ Source abbreviations (all under `mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/revie
 
 ## Counts for prior/Game-bible.md
 
-IN RUNDOWN: 12. CONFLICT: 6. MISSING: 33. SUPERSEDED: 0.
+IN RUNDOWN: 12. CONFLICT: 4. MISSING: 44. SUPERSEDED: 1. Total rows: 61.
 
 (Skipped as not game design: "Source boundaries", and the acceptance-test tables and proposed checks, which are evidence, not owner rules.)
 
@@ -144,7 +144,7 @@ Lines 1 to 21 repeat the Game-bible text word for word. Section 1 covers them, s
 
 Counted in this section only: the table rows and line 3. (Lines 1 to 21 are counted in section 1.)
 
-IN RUNDOWN: 19. CONFLICT: 3. MISSING: 22. SUPERSEDED: 0.
+IN RUNDOWN: 21. CONFLICT: 2. MISSING: 27. SUPERSEDED: 0. Total rows: 50.
 
 
 ---
@@ -172,7 +172,7 @@ Lines 1 to 300 (chunk 1):
 | If planetary manufacturing is later allowed, a ship is built on the surface. Moving it to orbit still needs physical extraction | CONFLICT | TGT, answers 17 to 19 | RD 4: ships are designed in the orbital garage and frozen at launch. Target is conditional ("if later allowed"). RD (10 Dec) is newer. |
 | Moving a ship or material to orbit requires physical extraction | IN RUNDOWN | TGT, answers 17 to 19; answers 22 to 24 | RD 1 step 4 (climb back to orbit with cargo). |
 | Destruction puts hull, parts and cargo at risk. Each component has a salvage chance, and remaining material crystallises. Odds are open | IN RUNDOWN | TGT, answers 20 to 21 | RD 3 (wreck crystallises; components encased with a chance) and RD 9 (wreckage with a chance of loot). Odds are open, RD 12 item 28. |
-| Players can sell minerals for credits, or keep them in finite, expandable orbital storage | CONFLICT | TGT, answers 20 to 21 | RD 9: money is Amann. RD 3: the resource is crystals, not minerals. Target says credits. RD (10 Dec) is newer. The storage rule itself is MISSING. |
+| Players can sell minerals for credits, or keep them in finite, expandable orbital storage | SUPERSEDED | TGT, answers 20 to 21 | WO 13g (10 Dec): the money unit is the Amann, which replaces "credits". The minerals-vs-crystals naming still conflicts with RD 3 (crystals are the resource). The finite storage rule itself is MISSING (next row). |
 | Finite, expandable orbital storage for minerals or cargo | MISSING | TGT, answers 20 to 21 | Not in RD. |
 | Direct player-to-player trades are future work | MISSING | TGT, answers 22 to 24 | RD 9 covers trading at stations and a market. Direct trades are not in RD. |
 | Some parts may bind on installation, to preserve custom builds | MISSING | TGT, answers 22 to 24 | Not in RD. |
@@ -339,7 +339,7 @@ Chunk 2 (lines 301 to 431). Lines 357 to 397 repeat text from the Game-bible (wo
 | Answer 75: airdrop completion is judged by where cargo is released, against the accepted method, cargo, quantity, area and deadline. Drift, a missed catch and ground crystallisation do not reverse it | MISSING | TGT, answer 75 | Confirms answer 67. Not in RD. |
 | Answer 76: proportional payment for guaranteed energy actually delivered, and a refund of the unearned reserve after an unrecoverable interruption. Proposed default, subject to contract terms | MISSING | TGT, answer 76 | Not in RD. RD 13h (payment terms are per contract). |
 | Decision brief, Q71: each planned load is a delivery lot. A lot is "divisible" (pays for delivered items) or "complete" (pays only when the full set is delivered). Fee shares are weighted by value. The same cargo fulfils its obligation once. Replacements are assigned explicitly | MISSING | TGT, "Decision brief for question 71" | Recommendation. The illustrative example is superseded by the correction below. |
-| Illustrative example: 10 power cells, a 100-"credit" fee, 8 delivered. The example has no approved value | CONFLICT | TGT, "Illustrative proposal" | Target says "credits". RD 9 and RD 13g say the money is the Amann. RD (10 Dec) is newer, so Amann wins. The example itself is superseded by the correction below. |
+| Illustrative example: 10 power cells, a 100-"credit" fee, 8 delivered. The example has no approved value | SUPERSEDED | TGT, "Illustrative proposal" | WO 13g (10 Dec): the money is the Amann, not credits. The example itself is also superseded by the correction to Q71 (chunk 2). |
 | Live order behaviour: availability shows live. Purchase is confirmed only when stock, debit and reservation all succeed. An assigned pilot gets scoped pickup for those lots. After acceptance, changes need the affected pilot's agreement. Cancellation releases pickup authority. A stock race must not double-debit | MISSING | TGT, "Live order behavior proposed for review" | Not in RD. |
 | The Contracts service is an independent server service with explicit APIs and durable state. Each agreement has one active writer | IN RUNDOWN | TGT, "Contracts service recommendation" | RD 2 and RD 11 (contracts service, one writer per owner). Implementation detail is skipped. |
 | Per-frame motion and aiming stay on simulation workers. Contracts does not run per frame | IN RUNDOWN | TGT, "Contracts service recommendation" | RD 2 ("nothing about contracts runs on the workers or the conductor") agrees in principle. RD 11 (workers simulate). |
@@ -366,3 +366,264 @@ Chunk 2 (lines 301 to 431). Lines 357 to 397 repeat text from the Game-bible (wo
 | Two combat simulation workers at the start of the reference runs | MISSING | TGT, "Detailed Implementation Plan" rank 0 | RD 11 says workers are added under load. The starting count is not in RD. |
 
 Chunk 2 done. Target.md is fully covered (lines 1 to 431).
+
+## Counts for Target.md
+
+IN RUNDOWN: 31. CONFLICT: 5. MISSING: 159. SUPERSEDED: 2. Total rows: 197.
+
+## Overall counts
+
+IN RUNDOWN: 64. CONFLICT: 11. MISSING: 230. SUPERSEDED: 3. Total rows: 308.
+
+## Every CONFLICT item
+
+- **Ruling 3: initial mining yields minerals, not crystals. A weapon-style mining cone drains crystal health most at its centre** (GB, ruling 3). RD 3 says crystals are the planet's resource (four types, one per radiation) gathered on the ground. RD has no mining cone or mineral yield. RD (10 Dec) is newer than GB (25 Nov), so RD wins.
+- **On-planet fleet-building: each player starts with one miner, mines minerals on the surface and spends them there to build ships during the match, using a shipbuilding carrier** (GB, "On-planet fleet-building mode" (owner, 25 Nov)). RD 4 says ships are designed in the orbital garage and frozen at launch. RD 3 says crystals, not minerals. RD (10 Dec) is newer and does not have on-planet building.
+- **Joining a launched crew remotely as a new member is excluded. New arrivals use actual travel** (GB, "Fleet and combat"). RD 10: "players join and leave at any time; no fixed seats". RD (10 Dec) is newer, so RD wins. The travel rule for new arrivals is not in RD.
+- **Layers: upper air, planetary battlefield and a radiation-submerged layer, with airborne support, anti-air and future cross-layer weapons** (GB, "World and presentation"). RD 2.5D planes are Air, Transition and Ground (RD 3). RD has no radiation-submerged layer. Anti-air and cross-layer weapons are not in RD. RD (10 Dec) is newer.
+- **Upper-air, surface and radiation-submerged layers in one geography** (FFR, table "Altitude, AA and artillery"). RD 3 has three planes (Air, Transition, Ground) and no radiation-submerged layer. RD (10 Dec) is newer. Same as the Game-bible layer row.
+- **Prelaunch physical boarding governs new crew** (FFR, table "Carrier, boarding and EVA"). RD 10 says players "join and leave at any time". RD 6 says you walk to a hatch to change ships. RD (10 Dec) is newer. Same as the Game-bible joining row.
+- **Orbit is a menu-based abstraction for now. Locate and inspect the earlier orbital GUI before designing another** (TGT, answers 6 to 8). RD 1 and RD 3 describe orbit as a place with a planet turning beneath a fixed gateway, and an orbital feed. RD (10 Dec) is newer.
+- **If planetary manufacturing is later allowed, a ship is built on the surface. Moving it to orbit still needs physical extraction** (TGT, answers 17 to 19). RD 4: ships are designed in the orbital garage and frozen at launch. Target is conditional ("if later allowed"). RD (10 Dec) is newer.
+- **Answer 34: supply ships are flown by other players. The outer atmospheric layer is a merged radiation field, treated as impassable. A gateway of crystals found in orbit orbits the planet and provides passage. Damage outside the window is unspecified** (TGT, answer 34 (answers 30 to 37)). RD 3 says the orbital gateway is fixed and the planet turns beneath it. Target says the gateway orbits the planet. RD (10 Dec) is newer. The outer shell rule is MISSING (see the next row).
+- **Gateway is a fixed point (RD) vs a ring of multiple crystal stations (Target answers 38 to 40)** (TGT, answers 38 to 40 and "Pending design questions"). RD 3 and RD glossary: the orbital gateway is a fixed launch point. Target: multiple crystal-built stations in a circle. RD (10 Dec) is newer.
+- **Contract deadlines use planet simulation time, so they pause during the planet-wide pause** (TGT, "Acceptance cases and rollback" (line 303)). RD 13h: "real-time deadline" is the contract default. RD (10 Dec) is newer, so RD wins.
+
+## Every MISSING item
+
+- Circular Drop: a team-configurable, closed-lobby first mission (vertical slice). The real game is one continuous shared planet with live drop-ins (GB, opening paragraph; "First mission · Circular Drop")
+- Persistence by location: a drop at a new location finds new crystals; returning restores what was left there, including wreck crystals (GB, "World persistence" (owner, 25 Nov))
+- Standalone or test modes keep their assets isolated. Only successful upper-atmosphere extraction moves ships and materials to orbit (GB, "World persistence" and opening paragraph)
+- Service outage: if Contracts or Inventory is offline, surface combat carries on and affected extraction payouts wait for recovery (GB, "World persistence")
+- A lookup failure never triggers the default contract. A pending lookup is not evidence of an entitlement (GB, "Salvage ownership at extraction")
+- A live ship cannot be deployed twice, and a standalone asset cannot enter orbital inventory (GB, "World persistence" (acceptance test))
+- Ruling 1: after the dropship leaves, the player may abandon remaining ships and return to orbit. Another player may pick them up before abandonment (GB, "November 25 owner rulings", item 1)
+- Ruling 1: abandoning self-destructs the remaining ships and ends pickup eligibility. A player may self-destruct their own ships at any time (GB, ruling 1)
+- Ruling 1: once a player leaves the surface, they cannot return to that sortie (GB, ruling 1)
+- Ruling 1: market access (buy and sell) opens at dropship departure (GB, ruling 1; "Dropship departure and trading")
+- An unattended, powered ship slows to cruise and drifts (GB, ruling 2; "Fleet and combat" (reconciled 25 Nov))
+- Ruling 7: on disconnect, the ship flies to the edge of its sphere and turns around. AI takeover, a circling module and a one-per-fleet AI limit are proposals. Any AI help runs server-side. Autonomous shooting is parked (GB, ruling 7)
+- Ruling 3: a depleted crystal despawns (GB, ruling 3)
+- Ruling 3, salvage (GB 41, 51): recoverable components return 50% of their material value. The denominator is the component's own material value. Preserved as the wreck-material rule (GB, ruling 3; "Salvage ownership at extraction"; "First mission")
+- Ruling 4: the earlier universal salvage rule is superseded. Circular Drop features Rooks, every ship or at least every other ship. Wreck claims are immediate and independent of faction for capable ships, including under fire (GB, ruling 4; "First mission")
+- Ruling 4 (detail): a salvage-capable ship may salvage any wreck at once, including under fire. One ship can fight and salvage in the same mission (GB, "First mission")
+- Ruling 5: Radiant Warfront is an earlier name for Amann Assault. Directional Front is a separate game (GB, ruling 5)
+- Ruling 5: current control is one ship at a time. Multi-ship selection is kept as an option for later, server-side (GB, ruling 5)
+- Ruling 5: requiring a command module is a proposal (GB, ruling 5)
+- Ruling 6: ships and parts vary in size; larger ships carry larger parts; each hull has its own outline; ships must physically fit their hangars. Small craft in small hangars in larger hulls; medium craft in medium bays in large hulls (GB, ruling 6)
+- The miner must dock inside the carrier to unload. Only delivered minerals can be used to build. Each player has their own carrier, including in team play (GB, "On-planet fleet-building mode")
+- Win conditions: destroying the enemy carrier wins a 1v1 at once, even if enemy ships survive. In 2v2 both enemy carriers must be destroyed. After the first loss, the owner may keep piloting; the second loss ends it (GB, "On-planet fleet-building mode")
+- The next Circular Drop launches all participants together, only when everyone is ready. Departure alone does not mean ready (GB, "Circular Drop owner decision")
+- Only cargo actually extracted on the departing dropship settles through Contracts. Ships left on the surface stay in the match and run down their energy (GB, "Dropship departure and trading")
+- Salvage submitted on the extraction manifest goes to Contracts first. Applicable salvage terms decide recipients and amounts. With no applicable salvage contract, a default contract gives all recovered material to the extracting player. The original salvager may differ from the extractor (GB, "Salvage ownership at extraction")
+- Circular Drop insertion: fleets arrive at once. Touchdown makes dropships vulnerable. Ships unload into the same battle. A dropship destroyed during unloading loses the ships still aboard. Ships already released stay in the fight (GB, "First mission · Circular Drop")
+- Deployment settings: "unrestricted sequential" (no set interval) and "timed" (first ship at once, then one every 60 s). The default is not chosen (GB, "First mission · Circular Drop")
+- Simultaneous insertion describes fleet arrival only. It does not give every carried ship an immediate launch (GB, "First mission · Circular Drop")
+- A new dual-purpose combat and salvage ship is required. Loadout, capacity and balance are open (GB, "First mission · Circular Drop")
+- Extraction records: who extracted, what was left aboard, which ships were lost, which wreck claims were met. Concurrent claims and retried settlement must conserve the same material. Rounding and contention rules are undefined (GB, "First mission · Circular Drop")
+- A player may leave a valuable wreck to save a damaged ship (GB, "Persistent sortie")
+- The owner rejected the simplified normal-descent presentation. A separate visual review is needed with owner art (GB, "Persistent sortie")
+- Roster names: THE JACK, GRAYZER, NEEDLE, ANVIL, MANTA, BULWARK, HARPOON, HIVE, QUIVER (GB, "Fleet and combat")
+- IFF targeting and damage eligibility are separate rules (GB, "Fleet and combat")
+- Optional AI defaults off, including for empty crew stations (GB, "Fleet and combat")
+- Human crew need physical support, stations and life support, bought with build resources (GB, "Fleet and combat")
+- Carrier passengers may be vulnerable during transport (GB, "Fleet and combat")
+- Formation command is voluntary within a mission. Pilots can accept contracts for results without handing over control (GB, "Fleet and combat")
+- Mission command, ship ownership, assigned stations and simulation authority are four separate things (GB, "Fleet and combat")
+- Independent mercenaries may take concurrent work under the disclosure and conflict-approval terms (decision of 24 Nov) (GB, "Fleet and combat")
+- A reconnecting player may reclaim their existing ghost (GB, "Fleet and combat")
+- Anti-air and airborne support as a combat role (GB, "World and presentation")
+- Keep combat altitude separate from weather sampling and camera zoom (GB, "World and presentation")
+- Surface multiplayer and GPU rendering stay central. Keep the established GPU combat presentation and existing controls (GB, "World and presentation" and "Reconciled 25 November")
+- Opening orbital menus and settling extracted cargo are separate events (FFR, opening paragraph)
+- Regional and local weather sampling, separate from ship authority (FFR, table "Radiation and weather")
+- Bounded exposure, gap fallback, and the link between visual colour blending and physical mixing (FFR, table "Radiation and weather")
+- Fleet intelligence reflects equipment, observation, local weather and altitude (FFR, table "Sensors, radar, scanning and fog")
+- What contacts each observer may receive, with freshness and error (FFR, table "Sensors, radar, scanning and fog")
+- Relay range, loss, delay, authority and permitted recipients (FFR, table "Communications and relays")
+- Anti-air (FFR, table "Altitude, AA and artillery")
+- Missiles and beams (FFR, table "Altitude, AA and artillery")
+- Assign mounts and stations separately, with real crew support (FFR, table "Multicrew, turrets and AI")
+- Some mounts aim independently (turrets) (FFR, table "Multicrew, turrets and AI")
+- Slow small turret hull (planned) (FFR, table "Multicrew, turrets and AI")
+- Ghost reclaim without restoring destroyed cargo (FFR, table "Multicrew, turrets and AI")
+- Client trust, revocation and scrutiny (FFR, table "Multicrew, turrets and AI")
+- Disconnect fallback for crew stations (FFR, table "Multicrew, turrets and AI")
+- Exterior repair (EVA) (FFR, table "Carrier, boarding and EVA")
+- Docked transfers, off-line ghost duration, damage to life support, evacuation (FFR, table "Carrier, boarding and EVA")
+- Safe repair economics (FFR, table "Carrier, boarding and EVA")
+- Storage of components (FFR, table "Ship construction and salvage expansion")
+- Every ship keeps Circular Drop salvage access (FFR, table "Ship construction and salvage expansion")
+- Later rescue markets, bounties, levies (FFR, table "Mercenary society")
+- Escrow resolution and verified conduct (FFR, table "Mercenary society")
+- Clone outcomes, fine and levy rates, tribunal process (FFR, table "Mercenary society")
+- Persistent career events, participant commendations, source-linked reporting (journalism) (FFR, table "History, replay and journalism")
+- Separate verified events, opinion and private moderation evidence; publication, corrections, retention, privacy (FFR, table "History, replay and journalism")
+- Seam ecology, radiation-adapted crews, potential bio-ships, private stations (FFR, table "Specialized modes, ecology and factions")
+- Public station protection (the recorded rule) (FFR, table "Specialized modes, ecology and factions")
+- Target: 8,000 players and a response faster than 400 ms (FFR, table "Large-world deployment")
+- Radiation is the primary limit on travel (TGT, answers 1 to 3)
+- Circular Drop is the controlled vertical slice: set teams in the lobby, land the participating players together, exclude outside entrants. Drop-in rules apply outside the slice (TGT, answers 4 to 5)
+- Consequences keep running while a location is empty: energy depletion, crashes, crystallisation (TGT, answers 6 to 8)
+- Contested outcomes need a reproducible server order. First come first served was suggested, not decided (TGT, answers 9 to 13)
+- On broker or service failure the owner prefers a pause with an error until recovery. Pause dependent play and show connection status locally (TGT, answers 14 to 16; "Architecture recommendations")
+- Standalone carrier fleet mode supplies test assets. Label them and isolate their inventory (TGT, answers 17 to 19)
+- Real-game ships arrive by descent. A ship gets a UID, and ownership is recorded at its surface location (TGT, answers 17 to 19)
+- Finite, expandable orbital storage for minerals or cargo (TGT, answers 20 to 21)
+- Direct player-to-player trades are future work (TGT, answers 22 to 24)
+- Some parts may bind on installation, to preserve custom builds (TGT, answers 22 to 24)
+- Once a player leaves the sortie personally, there is no return. There is no second active mode (TGT, answers 22 to 24)
+- A dropship can extract a full load while its pilot stays planetside. The pilot fills another ship and requests a contracted pickup (TGT, answers 22 to 24)
+- Abandonment self-destructs the remaining ships. A player may instead stay until death or extraction (TGT, answers 22 to 24)
+- A successful climb from the upper atmosphere into orbit is the only live-world export boundary for ships and materials. Modes without evacuation export nothing (TGT, answers 22 to 24)
+- Natural and wreck crystals use the same beam. Construction value, surviving parts and cargo all count toward wreck accounting. An intact recovered item must not also count as crystal (TGT, answers 25 to 29)
+- The starter beam's efficiency is open to recommendation (TGT, answers 25 to 29)
+- Miners earn their own contributions per second. Requests are granted first come first served against the remaining stock. A full hold stops mining (TGT, answers 25 to 29)
+- Field transfers: docking, a transfer module, and physical jettison and pickup (TGT, answers 30 to 32)
+- A contracted pickup by B for A binds the covered cargo. Otherwise B acquires cargo on handoff, and may return it to A in orbit once trading is available. Conflict resolution is delegated for proposal (TGT, answers 30 to 32)
+- Hull is the identity. The blueprint governs visuals, spatial fit, hits, power and salvage (TGT, answers 33 to 37)
+- Loaded mass counts toward hangar capacity (TGT, answers 33 to 37)
+- Base commands: set heading, retarget, dock, self-destruct, select weapon. More commands invited (TGT, answers 38 to 40)
+- Landing sites must be physically reachable (TGT, answers 41 to 44)
+- Descending ships are present in the live world. Surface detection needs range, altitude, and suitably oriented sensors or shared contacts (TGT, answers 41 to 44)
+- Preserve physical state across transitions. Sensor contacts last only within valid coverage (TGT, answers 41 to 44)
+- No descent abort for now (TGT, answers 45 to 48)
+- During ascent, reduce throttle and land gently to abort (TGT, answers 45 to 48)
+- Low-altitude dropship hops burn a lot of energy in high gravity. Replacement energy must be delivered (TGT, answers 45 to 48)
+- Rescue requires a dock request, acceptance and open doors (TGT, answers 45 to 48)
+- Number keys switch between a boosting dropship and other ships during flight (TGT, answers 45 to 48)
+- Player-made permanent environmental changes are deferred, possibly future construction (TGT, answers 49 to 52)
+- Weather service loss freezes its last state (TGT, answers 49 to 52; answer 28)
+- Separate altitude layers, lower cross-layer data rates. The final interface design is delegated (TGT, answers 53 to 56)
+- Server authority. Pending requests are kept durably on the bus for recovery and catch-up (TGT, answers 57 to 61)
+- Pending payouts allow other play and use of settled funds, subject to one active session and confirmed departure (TGT, answers 57 to 61)
+- After an authoritative server failure, pause affected play, restore the fallback, and process outstanding accepted commands oldest first before resuming (TGT, answers 57 to 61)
+- Independent combat continues during a settlement-only outage (TGT, answers 57 to 61)
+- The operator is the person running the server. Viewer priorities: bus congestion, command path, service failures, ownership lookup (TGT, answers 62 to 64; "Architecture" operations row)
+- Rollback preserves all committed player transactions (TGT, answers 62 to 64)
+- Two reference sessions at original defaults: a top battle mode with one human and AI, and a four-player local test. Protect frame rate, motion, input latency and ship rendering. Preserve existing designs and silhouettes (TGT, answers 65 to 68)
+- Circular Drop must show landing, mining, fighting, mining again and launching ships (TGT, answers 65 to 68)
+- Failure-test order is delegated. A candidate is adopted only when it shows modularity, performance or capability. The owner leads player experience and rules, and wants direct bus visibility (TGT, answers 69 to 72)
+- First implementation milestone is Circular Drop. Architecture tests belong inside that milestone (TGT, answers 69 to 72)
+- Bus diagnostic view with Circular Drop, approved in answer 29. It shows message rate, queue age, failures, redeliveries and a ship trace (worker, latest command, native radiation, active emitter) with historical timestamps (TGT, answer 29; "Architecture" operations row)
+- Mining math: the starter beam recovers 50% of mineral value removed, once. Angular falloff controls how fast it drains crystal health. Other beams trade efficiency against throughput. Tuning is unapproved (TGT, "Proposed mining math")
+- The crystal's owner assigns a server sequence, checks hold capacity, and grants only the remaining quantity. No material is lost on a full hold (TGT, "Architecture" (assigned simulation worker))
+- Contracts keep reservations of cargo lots. They separate custodian, beneficiary and recipient. They reject overlapping exclusive obligations. Explicit splits and consented amendments are allowed. The default gives unencumbered cargo to its extractor. Only disputed quantities freeze (TGT, "Architecture" (Contracts row))
+- A ship has a hull UID. A core is a replaceable internal module (power or command). Replacing one keeps hull identity (TGT, "Architecture" (Inventory row))
+- Weather caches the last common version during an outage. Unattended outcomes come from elapsed time and recorded field history (TGT, "Architecture" (Weather row))
+- Never fire a stale button press as a new live shot. Retryable transactions get durable IDs (TGT, "Proposed transport")
+- Historical radiation cycle (Cinder beats Bloom, Bloom beats Brine, Brine beats Halo, Halo beats Cinder) and multipliers 0.25 / 0.6 / 1.0 / 1.6 (TGT, "Radiation owner interview" (opening paragraph))
+- Players can change their core's radiation type in orbit, for free. The ship-wide setting is kept. Permanent identity and the core's physical form are open (TGT, "Owner rulings" and answer 17)
+- Players may land during storms and see live weather during descent (TGT, "Owner rulings")
+- Storm reactions occur along the front that touches a different radiation type. Whether an area is isolated depends on the radiation involved (TGT, "Owner rulings")
+- Dropship modules can protect or recharge their units. Artificial radiation emitters create protective fields (TGT, "Owner rulings"; answers 1 to 17)
+- Projection coverage can be 360 degrees, or trade arc width for longer directional support (TGT, "Owner rulings")
+- Weapon definitions can weaken or strengthen in-flight in the local radiation, and give bonuses for changing type. Some mining beams interact with radiation (TGT, "Owner rulings")
+- Energy accounting, beam effects, seam-crossing qualification and stacking are open (TGT, "Owner rulings")
+- With a flight battery, a matched colour gives 100 s of flight; either adjacent colour gives 67 s; opposite gives 34 s (identical throttle and load) (TGT, "Owner clarification on flight endurance")
+- Artificial dropship protection keeps the underlying type and halves the mismatch penalty. Under one protective field: 100% base, 83.5% energy efficiency adjacent, 67% opposite. Recharge excluded (TGT, "Owner clarification on flight endurance")
+- Some mining beams deal more damage across types, others less. The modifier applies to crystal health. Mineral yield per health point is not changed (TGT, "Owner clarification on flight endurance")
+- Overlapping fields: native radiation always applies. Only the first artificial field covering a location affects a unit there. Later overlaps add no protection. In opposite radiation, two protective cones give the same 67% as one (TGT, "Overlapping radiation fields and emitter aiming")
+- Field handoff: when the active artificial field stops covering a location, the next-oldest covering field takes effect at once. With none left, only native radiation applies (TGT, "Owner ruling on field handoff")
+- Native radiation changes when a boundary passes the ship's centre (TGT, answer 7 (Q batch 1 to 17))
+- Artificial field effects apply to everyone in the field, regardless of allegiance. The first artificial field applies, and handoff is immediate (TGT, answers 1 and 2 (Q batch 1 to 17); answer 21)
+- Emitter colour can contradict the ship and give a negative or positive effect. The "always beneficial" table is conditional (TGT, answer 3 (Q batch 1 to 17))
+- Rotation depends on the module. Hull-mounted and gimballed emitters are possible. Fixed emitters follow the hull (TGT, answers 4, 20 and 31)
+- Projection is horizontal only, with no upward or downward aiming (TGT, answer 5 (Q batch 1 to 17))
+- Recharge allocation: equal sharing, nearest-first or farthest-first. Manual prioritising may suit larger multicrew vessels (TGT, answer 6 (Q batch 1 to 17))
+- Core mismatch percentages are fixed. Storm severity changes interference with surrounding types and the number of effects (TGT, answer 8 (Q batch 1 to 17))
+- Detailed mining-beam path behaviour is deferred (TGT, answer 14 (Q batch 1 to 17))
+- Special weapons grow or weaken with time spent in a radiation type. Crossing bonuses are rare. Weapon-specific maximum, with exposure duration and crossing records kept on worker handoff (TGT, answer 15 (Q batch 1 to 17))
+- The starter beam has a flat, predictable response. Its interaction with the ship-level weapon-efficiency penalty needs clarifying (TGT, answer 16 (Q batch 1 to 17); answer 22 (chunk 2))
+- Architecture: module data defines mounting, aiming, coverage, output and distribution. The oldest covering artificial emitter takes priority (TGT, "Architecture implications")
+- Harmful artificial field case: an additive opposite-colour penalty of 33 points on 34% gives 1%. Provisional; confirm the lower bound (TGT, "Consequences and proposed acceptance checks")
+- Answer 18: try an extra half-strength penalty for contradictory artificial radiation as provisional playtest tuning. The positive cases and the full table need defining (TGT, answer 18 (follow-up 18 to 29))
+- Answer 19: terrain blocks artificial projection. Horizontal projection still applies (TGT, answer 19 (follow-up 18 to 29))
+- Answer 21: recharge serves allies only. Artificial radiation effects still apply to everyone in the active field (TGT, answer 21 (follow-up 18 to 29))
+- Answer 23: the planet rotates under the orbital window. Landing on the far side gives more time, because rotation carries the landing area toward the departure side. Delaying extraction is a push-your-luck tradeoff (TGT, answer 23 (follow-up 18 to 29))
+- Answer 25: supply ships can descend outside the window, take heavy damage, and stay until the next window. Damage source, delivery ownership and control are open (TGT, answer 25 (follow-up 18 to 29))
+- Answer 26: window timing starts at 20 minutes available, then 20 minutes unavailable. More windows by population. Geographic duration and thresholds need confirming (TGT, answer 26 (follow-up 18 to 29); answer 32 (chunk 2))
+- Answer 27: Circular Drop includes an orbital window (TGT, answer 27 (follow-up 18 to 29))
+- Answer 28: pause on weather service failure. This supersedes the earlier proposal to keep moving, mining and exposure running against frozen weather. The scope of the pause is to be clarified (TGT, answer 28 (follow-up 18 to 29))
+- Answer 29: approves the bus diagnostic view (see the diagnostic row above) (TGT, answer 29 (follow-up 18 to 29))
+- Answer 30-half rule: halve the harmful case (34% becomes 17%), replacing the earlier additive 1% (TGT, answer 30 (answers 30 to 37, 26 Nov))
+- Answer 31: gimballed aiming is slower than hull rotation. Fast hull rotation; fixed emitters follow the hull; gimballed slower, per module (TGT, answer 31 (answers 30 to 37))
+- Answer 32: 20 minutes available and 20 unavailable at a location, repeating every 40 minutes (TGT, answer 32 (answers 30 to 37))
+- Answer 33: a ship that misses its window must return to the surface. Control on that return is open (TGT, answer 33 (answers 30 to 37))
+- Outer atmospheric shell: a merged radiation field that is impassable outside the gateway passage (TGT, answers 34 and 38 to 43 (26 Nov))
+- Answer 35: pause the whole planet during a Weather outage (movement, combat, mining, energy drain and the extraction countdown). Use one planet simulation clock for rotation and windows (TGT, answer 35 (answers 30 to 37))
+- Answer 36: additional windows are open to everyone. Accept advance announcements, and honour announced closing times when population falls (TGT, answer 36 (answers 30 to 37))
+- Answer 37: Circular Drop teams start in the same native radiation type (TGT, answer 37 (answers 30 to 37))
+- Orbital window service outputs: gateway passage region, schedule revision and simulation time. Only a successful extraction settles inventory (TGT, "Terminology and architecture review implications")
+- Pending design questions: aperture vs regional corridor, which ships may reach orbit, whether gateways can be attacked or blocked, damaged descent outside the window, manual or automatic return (TGT, "Pending design questions")
+- Answer 39: ascent guidance shows a reachable corridor and an estimated arrival time (TGT, answer 39 (answers 38 to 47))
+- Answer 40: ships without dropship-capable ascent must be carried. Ships are designed for operating regions. Energy and thrust alone do not give orbital capability (TGT, answer 40 (answers 38 to 47))
+- Answer 41: manual control is kept when the window is missed. The pilot returns to the surface (TGT, answer 41 (answers 38 to 47))
+- Answer 42: combat is allowed during ascent and descent. The gateway cannot be touched. All ships in the high-altitude transition share one plane (TGT, answer 42 (answers 38 to 47))
+- Answer 44: mixed deliveries of replacement ships, ammunition, repair parts and energy, within cargo limits (TGT, answer 44 (answers 38 to 47))
+- Answer 45: field-selectable recharge access. Example thresholds under 25 (squad), under 50 (faction), under 75 (fleet), under 99 (allies) (TGT, answer 45 (answers 38 to 47); "Recharge recommendation")
+- Recharge recommendation: tiers are cumulative. Interpret thresholds on the supplier's stored energy. Self-reserve cutoff with hysteresis (TGT, "Recharge recommendation for owner review")
+- Answer 46: generation cannot keep up with planetary shield drain. Generation continues, stored energy is depleted (TGT, answer 46 (answers 38 to 47))
+- Answer 47: a short synchronised countdown before resuming the planet after recovery (TGT, answer 47 (answers 38 to 47))
+- Answer 54 (gateway opening): the station ring makes a wide opening, miles across, for broad passage (TGT, answer 54 (chunk 2))
+- Contract agreement record: parties, operation, quantity, location, deadline, method, completion evidence, budget, fee, alternatives, partial-delivery terms, loss cover, cancellation, amendments. Both parties accept one version. Later changes apply only going forward (TGT, "Contracts first pass", "Agreement and version")
+- Funding: purchase funds are restricted to accepted supplies. The delivery fee is reserved at acceptance. Order lines have fallbacks, price caps and quantity basis. No acceptable option voids the order and unused funds are returned (TGT, "Funding and procurement")
+- Delivery: airdrop, landed unloading, transfer, extraction and energy supply each have their own completion event. Several lots per contract. The fee is released per fulfilled lot (TGT, "Delivery and payment")
+- Loss and reimbursement: configurable clauses for cargo loss, carrier loss and fee guarantees. Template: the requester bears cargo bought from their deposit, the pilot bears their own ship risk, and a fulfilled delivery earns its fee. Unapproved (TGT, "Loss and reimbursement")
+- Reimbursement moves funded credits; it does not recreate cargo or ships. Server destruction evidence triggers the loss clause once. Later recovery must not settle the same value twice (TGT, "Loss and reimbursement")
+- Guaranteed energy outranks ordinary access tiers and reserve preferences. Reserve capacity on acceptance. Reject overlapping guarantees. The system cannot transfer energy that does not exist (TGT, "Guaranteed energy and permissions")
+- Fleet and mission permissions govern ship control. They can reference participants but are not granted by a commercial contract (TGT, "Guaranteed energy and permissions"; answer 70 (chunk 2))
+- Recharge access thresholds use the supplying ship's remaining energy, and are adjustable. Group accumulation was not resolved (TGT, answer 48)
+- The 99% figure is for supply access, not a recipient charge ceiling (TGT, answer 49)
+- Supply designs vary. Expensive ships do atmospheric supply and orbital transit. Cheap atmospheric craft are released from carriers and rely on carriage to return. Both are supported (TGT, answers 50 to 51)
+- Physical supply cargo is dropped in a predesignated area. It may be intercepted or collected. Existing contracts govern covered cargo (TGT, answer 52)
+- Players may stay on the shared high-altitude plane to escort or ambush supply traffic, while sustaining their energy (TGT, answer 53)
+- Delivery completion and method are contract-specific. Airdrops have quantity and item-type limits. Heavy items need landing and physical unloading, or they are damaged or destroyed. No universal completion event (TGT, answer 55)
+- For supply jobs, the requester makes a deposit and the delivering player buys the supplies with it. Custody, spending limits, unused funds and loss are open (TGT, answer 57)
+- The requester may propose a new drop area. The delivery pilot must accept the change (TGT, answer 58)
+- Other cargo-drop designs (jettison, other pods) and their catch rules (TGT, answer 59)
+- Recharge tiers are cumulative: each tier keeps the groups eligible at lower tiers (TGT, answer 60)
+- Support contracts may temporarily authorise recipients outside the supplier's normal groups. Whether that overrides energy-reserve cutoffs is open (TGT, answer 61)
+- "Fleet" means a clan in the social and access system. Use "personal ship roster" for one player's collection. Clan membership alone does not give permission to control another player's ships (TGT, answer 62)
+- Cargo release, arrival, pickup and orbital extraction are separate authoritative events, so a contract can say which one completes delivery (TGT, "Proposed modular contract" (after answer 54))
+- Server-held purchase funding, restricted to the agreed supplies (TGT, answer 63)
+- Partial delivery is acceptable only if it fits in one load. The meaning is open. Reimbursement applies when a supplier is shot down (TGT, answer 64)
+- Loss and reimbursement rules depend on the contract. An initial contract design pass was requested (TGT, answer 65)
+- Delivery-fee reservation and release is delegated for recommendation (TGT, answer 66)
+- A correctly dropped airdrop fulfils its obligation inside the designated area. Absence, death or a missed catch does not invalidate it. Later crystallisation does not reverse it. This supersedes the suggestion that crystallisation fails an airdrop (TGT, answer 67)
+- Orders may list primary, secondary and tertiary acceptable items. For power cells, a lower-grade item may replace the energy quantity. If nothing acceptable can be bought, the order is void. Unlisted substitutions need an amendment (TGT, answer 68)
+- Contractually guaranteed energy outranks ordinary supply controls. Contracts can override access and reserve settings within the accepted obligation. Allocation between conflicting contracts is open (TGT, answer 69)
+- Control of another player's ships is a unique fleet-operation or mission permission, outside contracts. Clan membership does not grant it automatically (TGT, answer 70)
+- Answer 71: partial-delivery rule to be recommended first. No partial rule approved (TGT, answer 71 (answers 71 to 76))
+- Answer 72: loss reimbursement mainly concerns the pilot's ship. The requester sets a maximum reimbursement, accepted by the pilot, funded separately from cargo and fees (TGT, answer 72)
+- Answer 73: live orders show available supply. The requester buys and reserves at once, assigns a pilot, and authorises pickup of identified items only. This supersedes the deposit-funded supplier workflow (answer 57). Pickup does not give general account access (TGT, answer 73)
+- Answer 74: self-destruct and deliberate destruction by the covered pilot are excluded from ship-loss cover. Qualifying combat loss is evidenced by the server. Jettison and release follow the chosen clause. Authorised airdrops are valid (TGT, answer 74)
+- Answer 75: airdrop completion is judged by where cargo is released, against the accepted method, cargo, quantity, area and deadline. Drift, a missed catch and ground crystallisation do not reverse it (TGT, answer 75)
+- Answer 76: proportional payment for guaranteed energy actually delivered, and a refund of the unearned reserve after an unrecoverable interruption. Proposed default, subject to contract terms (TGT, answer 76)
+- Decision brief, Q71: each planned load is a delivery lot. A lot is "divisible" (pays for delivered items) or "complete" (pays only when the full set is delivered). Fee shares are weighted by value. The same cargo fulfils its obligation once. Replacements are assigned explicitly (TGT, "Decision brief for question 71")
+- Live order behaviour: availability shows live. Purchase is confirmed only when stock, debit and reservation all succeed. An assigned pilot gets scoped pickup for those lots. After acceptance, changes need the affected pilot's agreement. Cancellation releases pickup authority. A stock race must not double-debit (TGT, "Live order behavior proposed for review")
+- Preserve the owner-approved planet-wide Weather pause, separate from a contract-only outage policy (TGT, "Contracts service recommendation")
+- Correction to Q71 (26 Nov): a single-load contract's fee is all or nothing. A genuine tracked attempt earns the full fee even if delivery fails. It is not prorated by the cargo delivered. This supersedes the example and the partial default. A successful delivery is evidence of an attempt. Recorded delivery activity verifies unsuccessful attempts (TGT, "Owner correction to question 71")
+- Ship-loss reimbursement is a separate obligation, with the requester-set maximum accepted by the pilot. Earning a fee does not give ship reimbursement or refund purchased cargo (TGT, "Owner correction to question 71")
+- Circular Drop match admission: a mode coordinator owns the match configuration and insertion schedule. One insertion authorisation per fleet, at a common simulation boundary (TGT, "Detailed Implementation Plan" rank 2)
+- Unrestricted mode: ships exit in order with no forced delay. Timed mode: the first ship releases at time zero, the second no earlier than 60 simulation seconds (TGT, "Detailed Implementation Plan" rank 3)
+- Shoot on touchdown: dropships are vulnerable as soon as they land. A dropship destroyed on an unload boundary loses every passenger still aboard (TGT, "Detailed Implementation Plan" rank 3)
+- Components and salvage: a capable ship may start salvage on any wreck at once. One consumption and one credit of 50% of material value, as one unique operation. Rounding is to be settled before the schema is committed (TGT, "Detailed Implementation Plan" rank 4)
+- Extracting one player while the others keep playing yields one reproducible manifest and one receipt. No local preview reward enters the live world (TGT, "Detailed Implementation Plan" rank 5)
+- Settlement: the extracting player's cargo and ship condition are frozen at the extraction boundary. Only the authoritative result is credited, once (TGT, "Detailed Implementation Plan" rank 5)
+- Ordering: simultaneous destruction and release, and claim, destruction and extraction, must be ordered. No passenger may be aboard and on the surface at the same tick (TGT, "Open contract decisions")
+- The 60-second rule clock, and whether it pauses, is open (TGT, "Open contract decisions")
+- Salvage rate, range, rounding, interruption and dual-purpose ship statistics are open. Immediate eligibility does not set them (TGT, "Open contract decisions")
+- Simultaneous insertion does not mean every ship unloads at once (TGT, "Open contract decisions")
+- Departed player's remaining ships keep consuming energy while the others play (TGT, "Disposition after independent review" (GAME-01))
+- An accepted claim consumes the wreck component once and creates carried material on the claimant. The station balance changes only on successful extraction. After carrier loss, no station credit is given, and field cargo is reconciled by the loss rule. Example: a 20-value part gives 10 carried, 0 at the station before extraction, 10 once on success (TGT, "Disposition after independent review" (GAME-02, GS-03))
+- Pause the affected encounter if an acknowledgement is missing. Timed-path boundaries are at 60 and 120 seconds on the agreed clock. A carrier destroyed mid-release counts every ship still aboard as lost (TGT, "Disposition after independent review" (GAME-03, GS-02))
+- Recoverability and material come from the actual mounted instances. Each recovered component is matched to its own build record. Absent parts are rejected (TGT, "Disposition after independent review" (GAME-04))
+- Normal descent needs its own owner-reviewed sequence: configured ship, approaching live destination, camera scale, horizon, transition to surface combat, and input continuity. Circular Drop approval does not approve it (TGT, "Disposition after independent review" (GAME-07))
+- Two combat simulation workers at the start of the reference runs (TGT, "Detailed Implementation Plan" rank 0)
+
+## Every SUPERSEDED item
+
+- Friendly fire defaults off and can be enabled separately (GB, "Fleet and combat"). WO 13e (10 Dec): friendly fire is a toggle for now; "the real game will have it on"; may be set per weapon. The WO decision replaces the Nov 25 default. RD 5 agrees with the toggle.
+- Players can sell minerals for credits, or keep them in finite, expandable orbital storage (TGT, answers 20 to 21). WO 13g (10 Dec): the money unit is the Amann, which replaces "credits". The minerals-vs-crystals naming still conflicts with RD 3 (crystals are the resource). The finite storage rule itself is MISSING (next row).
+- Illustrative example: 10 power cells, a 100-"credit" fee, 8 delivered. The example has no approved value (TGT, "Illustrative proposal"). WO 13g (10 Dec): the money is the Amann, not credits. The example itself is also superseded by the correction to Q71 (chunk 2).
