@@ -88,6 +88,9 @@ Gathered from the project review (section 2), the pending-work doc and the memor
 - [ ] Crew skills earned from commands, not time (`sortie.js` `crewStep` still gives timer XP)
 - [ ] Boarding on its own sub-bus; droids; scanner; sightlines; interior sim; conveyors and pipes; atmosphere
 
+**Open-ended content**
+- [ ] Move the ship class and weapon table hard-coded in `sim.js` (`CLASSES`, about lines 115-175) into data packs, so new ships and weapons need no code change (core rule 14)
+
 **Server extras**
 - [ ] Deterministic input log and replay (gate G5); separate anti-cheat log
 - [ ] Open roster: join mid-game, bots; remove the 8-seat and 128-player caps
