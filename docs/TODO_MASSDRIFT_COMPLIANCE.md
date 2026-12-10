@@ -93,6 +93,8 @@ Gathered from the project review (section 2), the pending-work doc and the memor
 
 - [ ] Expandable 2.5D combat planes (`docs/design/MULTIPLANE_COMBAT_2026-12-10.md`): design only; after the MassDrift compliance steps; plane-aware hits need owner approval (core rule 10)
 
+- [ ] Ship zones (owner idea): hulls divided into zones such as Engineering, Propulsion, Weapons, Command, Hangar, Cargo and Crew/Life support. A part placed in a matching zone gets a bonus (for example heat or power). Zones and bonuses come from hull data; the garage service computes them at build time. A hit to a zone hits its systems. Proposal in chat 2026-12-10; needs design.
+
 **Server extras**
 - [ ] Deterministic input log and replay (gate G5); separate anti-cheat log
 - [ ] Open roster: join mid-game, bots; remove the 8-seat and 128-player caps
