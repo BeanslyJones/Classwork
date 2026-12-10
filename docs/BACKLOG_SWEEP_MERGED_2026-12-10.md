@@ -73,7 +73,7 @@ Not added to the to-do. Listed so nobody re-adds them by mistake.
 - Conservation tests (energy, crystals); command floods with injected latency; gateway memory cap per slow client; launch, dock and ascent races; weather determinism; every menu field has an id and data source.
 
 ## 3. Conflicts for the owner to settle
-1. Orbit servicing costs credits, but there is no money during play (WO 13).
+1. ~~Orbit servicing costs credits, but there is no money during play.~~ Resolved: money exists and is tracked from the start; trading happens off-map (WO 13b).
 2. Captain-only interior filter: one doc says built (build 16), another says not built.
 3. Station bonuses "never make work", but an unmanned large-ship gunner never fires.
 4. Cloning stations: small craft or medium hulls and up?

@@ -185,3 +185,6 @@ Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and 
   - The boarding world must handle several sides and several docked ships.
   - Docked ships are linked to the target until they undock.
   - The blast-door and explosion rules apply to every docked ship.
+
+### 13b. Owner update (2026-12-10): money is tracked from the start
+The game will have money. Track it now in the value services and hot log, even though buying, selling and trading happen off-map at stations, not mid-battle. Orbit servicing may cost credits (resolves sweep conflict 1).
