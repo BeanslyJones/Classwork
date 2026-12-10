@@ -129,3 +129,6 @@ Rule (see `CORE_RULES.md`): each new feature is a **new service** of its own; wo
 Every genuinely missing item is grouped in `BACKLOG_SWEEP_MERGED_2026-12-10.md` section 2 (server safety, bots, early design decisions, descent/ascent flow, weather and crystals, interiors and repair, boarding, ship moves, MMO flow, client, tests). Each group gets placed into a step above when the game design rundown is written. Conflicts for the owner: section 3 of that file.
 - [ ] Value queue must never drop items when full (build 66 drops the oldest).
 - [ ] Scale proof at 12,000 simulated players.
+- [ ] First full game loop test: post a contract in game with payment, another player accepts, drops in, completes it, rest of the money transfers (WO 13d)
+- [ ] Simple test bots: turn to nearest target, shoot, keep scanning (WO 13c)
+- [ ] Out of energy: ship crashes and turns into surface crystal (WO 13c)

@@ -196,10 +196,18 @@ The game will have money. Track it now in the value services and hot log, even t
 - **Artillery:** yes, a big feature.
 - **Camera modes:** yes.
 - **Salvage:** yes.
-- **Out of energy:** ships do NOT drift, crash or crystallise when not under control. Dropped.
-- **Bots for testing:** Claude's choice. Proposal: bots connect through a gateway like players, land, mine, and attack only when they can win.
+- **Out of energy (corrected by owner):** a ship that runs out of energy crashes and turns into crystal on the surface. (No slow drift first.)
+- **Bots for testing (owner):** keep them simple: turn toward the nearest target, shoot, keep scanning for new targets. They connect through a gateway like players.
 - **Descent, landing, surface and climb flow:** owner believes it is built from the owner's drawing. Check the code in the reuse review before planning any of it.
 - **Maneuver modules** (drift, jink, phase hop, cloak and so on): yes.
 - **Weather and crystal items from the sweep:** approved.
 - **Interior view:** every owner can zoom into their own ship and see its modules and damage, even a fighter. Walking and repair need crew or a droid aboard.
 - **Unmanned gunners:** AI modules can man stations. They run as an AI service that sends inputs like a player (through the validators), not inside the workers (core rule 3).
+
+### 13d. Contracts need money; first full game loop to test (owner, 2026-12-10)
+Money exists because contracts pay. A contract normally needs money (salvage-only contracts may come later). The first full loop to build and test:
+1. A player in a battle posts a contract asking for help, with a payment.
+2. Another player sees the contract and accepts it (part of the payment may be held up front).
+3. That player drops in and completes the mission.
+4. The rest of the money transfers to them.
+Services: contracts service and value (money) services on the hot log; nothing on the workers or conductor.
