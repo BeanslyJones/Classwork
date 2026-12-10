@@ -176,3 +176,12 @@ Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and 
 - **Crew:** dead crew stay dead, unless the ship has a respawn chamber (respawn costs energy). Crew count is dynamic, every crew member is a player, and modules can replace crew.
 - **Weather model:** the latest one (Band Lab bands).
 - **Engine:** no switch now (see the handoff). The server design does not depend on the engine.
+- **Open roster is the plan (MMO).**
+  - Players join and leave at any time; no fixed seats.
+  - AI-controlled stand-in players fill in for testing, joining through the admission service like real players.
+  - Build for the final MMO now; caps are settings.
+- **Multi-ship boarding.**
+  - Several ships can dock to one target at once: for example 2 enemy boarders and 1 friendly ship retaking it.
+  - The boarding world must handle several sides and several docked ships.
+  - Docked ships are linked to the target until they undock.
+  - The blast-door and explosion rules apply to every docked ship.
