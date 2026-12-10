@@ -223,3 +223,28 @@ Services: contracts service and value (money) services on the hot log; nothing o
 - **Transition plane:** no single radiation type; a mix of everything near the surface. Bad for atmosphere ships: it drains their energy fast.
 - **Crystal formation:** anything touching the surface turns to crystal, including every wreck. Components in a wreck have a chance to be encased inside the crystal and recovered. Storms also cause crystal rain.
 - **Friendly fire:** a toggle for now; the real game has it on. May be set per weapon. Keep it adaptable (data).
+
+### 13f. Contract starter set (Claude's proposal, 2026-12-10; all data, combinable)
+A contract = a **goal type** + **zone** + **time** + **payment terms** + any number of **milestones** and **modifiers**. Every number is a setting on the contract.
+
+| Goal types (easy) | Done when |
+| :--- | :--- |
+| Defend | The protected ship or point survives until the timer ends |
+| Hold zone | Contractor stays inside the mission ring for X seconds |
+| Destroy | X enemy ships (or a named target) destroyed in the zone |
+| Escort | Protected ship reaches a point or orbit |
+| Mine / haul | X crystal of a colour delivered |
+| Salvage | Recover parts or crystal from wrecks in the zone (salvage-only pay possible) |
+| Scout | Scan X targets or a zone with a scanner |
+
+| Milestones and modifiers | Example |
+| :--- | :--- |
+| Time in zone | Paid per minute held, up to a cap |
+| Per kill | $Y per enemy destroyed in the zone, by size tier |
+| Damage-based | Start with a bonus pool; lose $Z per hull point the protected ship loses |
+| Arrival | Bonus for arriving within X seconds of acceptance |
+| Staged | Pay part at each milestone instead of all at the end |
+| Salvage rights | Contractor keeps wreck salvage in the zone |
+| Penalty | Leaving the ring early or friendly fire costs $ |
+
+**Payment terms:** full escrow up front, partial, or on completion only; refund rules on failure; poster approval or automatic payout. **Board:** everyone sees it, filterable, nearby first. **Service:** contracts service reads mission events from the bus (kills, damage, ring presence) and writes payouts to the value hot log; nothing on workers or conductor.
