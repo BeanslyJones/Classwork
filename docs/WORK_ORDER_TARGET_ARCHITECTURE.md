@@ -269,3 +269,14 @@ A contract = a **goal type** + **zone** + **time** + **payment terms** + any num
 - **Posting:** from anywhere; every contract has a deadline.
 - **Size names:** naval classes, smallest to largest, as data: **Fighter, Corvette, Frigate, Destroyer, Cruiser, Battleship, Carrier, Dreadnought (Titan)**. Fighter and Corvette = small craft (no crew); Frigate and up = crewed. The dropship is a Frigate, treated as Cruiser size in the collision table for now.
 - **Rook:** a fighter that can mine. **Seams:** the edges between radiation types. **Hive:** a carrier ship type.
+
+### 13h. Owner answers to the second comprehension test (2026-12-10)
+- **Steering and standing orders:** you give your own ship a direction; if the ship has a pilot, the pilot steers. Standing orders = the last order given.
+- **Missions:** created by players with high leadership; their rank sets how many missions they can create and how many players they can hire. Fully described in the game tree's `MASTER_GAME_BIBLE_R13.md` (Command Rank, mission quotas, hires per mission, escrow, histories and reviews).
+- **COP (contract operations area):** the name for a contract's area. "Zone" is used only for radiation.
+- **Ground ships** live on the **Ground plane** (the lowest), not in Transition. (Overrides 13: big ground ships in Transition.)
+- **Two shields:** a **damage shield** and a **crystal shield** (stops the ship crystallising). Open: what happens when the crystal shield module is destroyed.
+- **Transition plane:** has the worst radiation effect; default -33% (a setting, for testing). Staying there needs a special shield or hull. Entering and leaving a plane takes time. Dropships punch straight through and must save energy to do it.
+- **Air ships** take the biggest penalty in Transition, so they cannot camp ground ships from above.
+- **Weather does not run out:** the Band Lab replenishes itself (very low pressure spawns new gas and a storm; measured steady near 74% gas over an hour). The rundown's "gas runs out" reading was wrong.
+- **Contract defaults (owner asked Claude to choose):** first loop uses **Defend**; payment held in full up front; one taker; real-time deadline; automatic payout if the poster does not approve within a set time; all settings.
