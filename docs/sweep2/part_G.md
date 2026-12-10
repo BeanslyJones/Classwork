@@ -283,3 +283,213 @@ Note: the top of this file repeats the Owner-review text (World persistence, the
 | Reconciliation CON-21-23: 30 Hz original, 75 ms conductor target and historical 400 ms reference are separate contexts; the two-worker implementation is an experiment | IN RUNDOWN | Decision-registry.md, Reconciliation CON-21-23 | Rundown section 11 (75 ms tick). The 30 Hz and 400 ms figures are historical and not in the rundown. |
 | Reconciliation SUP-01-05: boundary death and anchoring removed; the arc-sweep radar is open | MISSING | Decision-registry.md, Reconciliation SUP-01-05 | Not in the rundown. Arc-sweep radar is an open item. |
 | Reconciliation GAP-05-08: the v12 weather pair matrix and pair-event specification, the unrecovered original documents and the July reputation chat are missing | MISSING | Decision-registry.md, Reconciliation GAP-05-08; Original decisions 22 | Open gap. Rundown section 12 does not list the pair matrix. Owner to decide whether it is needed. |
+
+## Counts
+
+| Status | Rows |
+| :--- | ---: |
+| IN RUNDOWN | 44 |
+| CONFLICT | 9 |
+| MISSING | 183 |
+| SUPERSEDED | 18 |
+| Total | 254 |
+
+Counts are of table rows in this file. Rows sharing a source row (for example, a note repeated in two sections) are counted once each.
+
+## Every CONFLICT item
+
+- Orbit is a menu-based abstraction for now; locate the earlier orbital GUI before designing another
+- Players can change their core radiation type in orbit
+- Orbital map: zoom into current live weather before committing; in-game forecasts deferred; third-party forecasting possible later
+- Selecting the core radiation type in orbit is free; equipment may respond differently; selection is ship-wide
+- The orbital gateway is a fixed launch point; the planet turns beneath it
+- Outer atmospheric layer was a merged radiation field; now impassable outside the gateway passage (damaged traversal superseded)
+- Payment terms: reserve only the delivery fee (interview) versus full up-front payment (WO 13h, first Defend loop)
+- The earlier universal salvage rule is superseded; wreck salvage is immediate and independent of faction for capable ships, including under fire
+- Original DEC 3: friendly field has three mechanics: crowded fields share load, charge latecomers, drain the field or suspend recharge; some shields lose shelter at low battery; cargo drains the hauling ship and loads the field
+
+## Every MISSING item
+
+- Radiation is the primary limit on travel
+- Circular Drop: controlled vertical slice; set teams in the lobby; land participating players together; outside entrants excluded; live drop-in rule applies outside the slice
+- Circular Drop must demonstrate landing, mining, fighting, mining again, and launching ships
+- Broker failure: pause dependent play with an error until recovery (owner preference)
+- After an authoritative server failure: pause affected play, restore fallback, replay accepted commands oldest first, then resume. Independent combat continues during a settlement-only outage
+- Standalone carrier fleet mode supplies test assets; label them and isolate their inventory
+- Real-game ships arrive by descent; possible future planetary manufacturing gives a ship a UID and records ownership at its surface location; moving to orbit still needs physical extraction
+- Players can sell minerals for credits or keep them in finite, expandable orbital storage
+- Direct player-to-player trades are future work
+- Some parts bind on installation to preserve custom builds
+- No second active mode, and no return after personally leaving a sortie
+- A dropship can extract a full load while its pilot stays planetside, fills another ship, and requests contractual pickup
+- Choosing abandonment self-destructs the remaining ships; a player may instead stay until death or extraction
+- Crossing from the upper atmosphere into orbit is the only live-world export boundary for ships and materials; modes without evacuation export nothing; menu access at dropship departure is separate from making cargo spendable
+- Natural and wreck crystals use the same mining beam; miners earn their own contribution per second; requests granted first come first served against remaining stock; a full hold stops mining
+- Wreck accounting: construction value, surviving parts and cargo all count; an intact recovered item must not also count as crystal
+- Field transfers: docking, a transfer module, and physical jettison and pickup; a contracted pickup binds covered cargo; otherwise B acquires cargo on handoff and may return it in orbit once trading exists
+- The hull is the ship's identity; the blueprint governs visuals, spatial fit, hits, power and salvage
+- Hangars count loaded mass; nested carriers may carry ships inside them
+- Ship switching is instant; the previous ship continues along its last heading
+- Base commands: set heading, retarget, dock, self-destruct, select weapon; more invited
+- Landing sites must be physically reachable; descending ships are present in the live world; surface detection needs range, altitude and suitably oriented sensors or shared contacts
+- Preserve physical state across transitions; sensor contacts last only within valid coverage
+- No descent abort for now; during ascent, reduce throttle and land gently to abort
+- Low-altitude dropship hops burn substantial energy in high gravity; replacement energy must be delivered
+- Rescue requires a dock request, acceptance and open doors
+- Number keys switch between a boosting dropship and other ships during flight
+- Player-made permanent environmental changes are deferred (possible future construction)
+- Pending payouts allow other play and use of settled funds, subject to one active session and confirmed departure
+- Two reference sessions at original defaults: top battle mode with one human and AI, and a four-player local test
+- Protect frame rate, motion, input responsiveness and latency; preserve existing ship designs and silhouettes
+- Owner leads player experience and rules and wants direct bus visibility (basic bus diagnostic view with Circular Drop)
+- Radiation design questions 1-16 (starter ship survival and trip range; whether an opening through a band must exist; descent into a lethal field; overlap rules; shelter; gear; weapon reliability; dropship detours; storm pairs; seam crystals; sensing and warnings; exposure build-up; freezing; first encounter)
+- Players may land during storms and see live weather during descent; storm reactions usually occur along the front touching a different type; isolation depends on the radiation involved
+- Dropship modules protect or recharge units; coverage can be 360 degrees, or narrower for longer support
+- Weapon definitions may specify in-flight weakening or strengthening in local radiation and bonuses for changing radiation type; some mining beams interact with radiation
+- Flight endurance: a battery that gives 100 s in matched colour gives 67 s in an adjacent colour and 34 s in the opposite colour, at identical throttle and load
+- Artificial dropship protection keeps the underlying type and halves the mismatch penalty; under one protective field, effectiveness and efficiency are 100%, 83.5% and 67%
+- Mining beams: some deal more damage across radiation types, some less; the modifier applies to crystal health, not mineral yield
+- Overlapping fields: native radiation always applies; only the first artificial field covering a location affects a unit there; later overlaps add nothing and cannot displace the first; two protective cones in opposite radiation give 67%
+- Field handoff: when the active artificial field stops covering a location, the next-oldest covering field takes effect at once; with none left, only native radiation applies
+- Emitter aiming: hull rotation fast; fixed emitters follow the hull; gimballed emitters slower relative to the hull (rates per module, tuned in playtest)
+- Artificial projection is horizontal only (no up or down aiming); terrain blocks artificial projection
+- Recharge allocation depends on the module: equal, closest-first or farthest-first; manual prioritisation possible for larger multicrew vessels
+- Native radiation changes when a boundary passes the ship's centre; a boundary between types gives a mildly damaging discharge zone; lingering or repeated crossing is dangerous
+- Core mismatch percentages stay fixed; storm severity changes interference with surrounding types and the number of triggered effects
+- Mining-beam path behaviour is deferred
+- Special weapons grow or weaken with time spent in a radiation type; crossing bonuses are rare; proposed weapon-specific maximum with exposure records kept on handoff (tuning unapproved)
+- The starter beam has a flat, predictable response; interaction with the universal ship-level penalty is open
+- A harmful artificial field (contradicting emitter colour) halves remaining effectiveness: 34% becomes 17%
+- Everyone within a dropship's field gets the field effect, enemies included; recharge eligibility is separate
+- The first artificial field covering a location applies regardless of allegiance; immediate handoff to the next-oldest field still applies
+- Emitter colour can contradict the ship and give a negative effect; the earlier table treating all artificial fields as beneficial is conditional
+- Recharge serves allies only; artificial radiation effects apply to everyone in the active field
+- Starter mining beam gets the universal 100% / 67% / 34% effectiveness
+- Planet rotates under the orbital window; landing on the far side gives more time; delaying extraction is a push-your-luck tradeoff
+- The ship must reach orbit before its extraction window closes; starting ascent before closure is not enough
+- Circular Drop includes an orbital window
+- Bus diagnostic view with historical timestamps for each stop (message traffic, queue age, failures, ship trace with worker, command, native radiation and active emitter)
+- Extraction window timing: 20 minutes available, 20 minutes unavailable, repeating every 40 minutes at a location; extra windows for everyone; announced closing times honoured when population falls
+- Missing the window: the ship returns to the surface; exact control on the return is open
+- Supply ships are flown by other players
+- Gateway geometry: a circle of multiple crystal-built stations; the opening is miles wide
+- Outer shell is explicitly impassable outside the gateway passage; supersedes damaged traversal and outside-window survival
+- Supply crews fly sideways through the upper atmosphere in smaller atmospheric supply ships, then land or drop cargo; the trip is longer
+- Ascent guidance shows a reachable corridor and estimated arrival time
+- Ships without dropship-capable ascent technology must be carried; ships are designed for operating regions; energy and thrust do not establish orbital capability
+- Combat is allowed during ascent and descent; the gateway cannot be touched; all ships in the high-altitude transition share one plane
+- Mixed deliveries of replacement ships, ammunition, repair parts and energy, within cargo limits (tentative)
+- Recharge access by supplier's remaining energy: under 25 squad, under 50 faction, under 75 fleet, under 99 allies (adjustable)
+- Recharge tiers are cumulative: squad below 25%; squad and faction below 50%; plus fleet below 75%; all approved allies at 75% and above (self-reserve cutoff with hysteresis is an unapproved recommendation)
+- Generation cannot keep up with planetary shield drain; generation continues but stored energy depletes; net rates are balance parameters
+- Short synchronised countdown before the planet resumes after recovery
+- Expensive supply ships can do atmospheric supply and independent orbital transit; cheaper atmospheric craft are released from carriers and rely on carriage to return
+- Supply cargo is dropped into a predesignated area; it may be intercepted or collected; existing contracts govern covered cargo
+- Players may stay on the shared high-altitude plane to escort or ambush supply traffic while sustaining their energy
+- Planet-wide pause during a weather outage: movement, combat, mining, energy drain and the extraction countdown all pause; one planet simulation clock drives rotation and windows
+- Circular Drop teams start in the same native radiation type
+- Orbital-window service outputs; the simulation authority validates crossing and issues extraction; inventory settles only on successful extraction
+- Open gateway questions: physical aperture versus corridor; which ships reach orbit; whether gateways can be attacked or blocked; damaged descent rules outside the window; manual versus automatic return on a missed deadline
+- Supply mission: drop area, cargo manifest, accepted agreement and delivery state; cargo release, arrival, pickup and extraction are distinct authoritative events
+- Delivery completion and method are contract-specific; airdrops have quantity and item-type limits; heavy items need landing and unloading or suffer damage
+- Partial acceptance is in the contract; a universal proportional-payment default is not confirmed
+- Requester makes a deposit; the delivering player buys supplies with it; custody, spending limits and unused funds are open
+- Requester may propose a new drop area; the delivery pilot must accept
+- Cargo drop: the cheapest pod is a parachute that a ship can catch; hitting the ground crystallises it; the rule applies to that pod type only
+- Support contracts may temporarily authorise recipients outside the supplier's normal groups; whether that overrides energy reserves is open
+- Controlling another player's ships needs a unique fleet-operation or mission permission; clan membership does not grant it
+- Server-held purchase funding, restricted to agreed supplies
+- Partial delivery is acceptable only in one load (meaning open); reimbursement when a supplier is shot down
+- Loss and reimbursement are contract-dependent; an initial contract design pass is requested
+- Delivery-fee reservation and release delegated for recommendation
+- An agreed airdrop fulfils its obligation when correctly dropped in the area; recipient absence or failure to catch does not void it; later crystallisation does not reverse it (supersedes the earlier "crystallisation fails the airdrop" idea)
+- Orders list primary, secondary and tertiary acceptable items; lower-grade power cells may replace by equivalent energy; no acceptable item means the order is void; whether one void line voids a whole contract is open
+- Guaranteed energy outranks ordinary access and reserve settings; contracts can supersede them within the accepted obligation; allocation among conflicting contracts is open
+- Contracts first pass: each agreement records parties, operation type, quantity, location, deadline, method, completion evidence, budget, fee, alternatives, partial terms, loss cover, cancellation and amendment; both parties accept the same version; changes apply prospectively
+- Reserve the delivery fee at acceptance as a separate amount; purchases debit the reserved budget and create identified cargo lots; unused reserved funds return when the agreement voids
+- Delivery and payment: airdrop, landed unloading, transfer, extraction and energy supply each have their own completion event; energy counts energy actually transferred; a release of the fee against fulfilled lots
+- Loss and reimbursement clauses: configurable; template has the requester bearing cargo bought from the deposit, the pilot bearing their own ship risk, and a fulfilled delivery earning its fee; unapproved
+- Reimbursement moves funded credits, does not recreate cargo or ships; destruction evidence triggers the loss clause once; salvage must not settle the same value twice
+- Intentional destruction and self-destruct eligibility are explicit policy fields; a failed attempt can close a contract, leave replacement delivery due, or allow retry
+- Guaranteed energy: reserve capacity on acceptance; reject incompatible overlapping guarantees; the system cannot transfer energy that does not exist; interruptions are judged by contract terms
+- Rollout: selectable contract ruleset with version-pinned active agreements; rollback stops new acceptance under the new ruleset while existing handlers finish accepted obligations
+- Planned acceptance checks: a valid drop pays even if the recipient is absent and cargo later crystallises; a heavy item released against terms fails; guaranteed recharge overrides ordinary cutoffs for the accepted quantity; fleet control stays permission-gated
+- Ship-loss reimbursement is a separate obligation with a requester-set maximum that the pilot accepts; funded separately from cargo and delivery fees
+- Live procurement: the requester buys and reserves supplies immediately, names the pilot in the agreement, and authorises collection of those identified items under the requester's account; pickup is limited to the reserved cargo with no general account access; fallback preferences still apply if stock changes before purchase is confirmed
+- Ship-loss exclusions: self-destruct and deliberate destruction by the covered pilot are excluded; qualifying combat loss is server-evidenced; jettison and release are judged by the delivery or loss clause; authorised airdrops are valid operations
+- Airdrop completion is judged by where cargo is released; the method, cargo, quantity, area and deadline must match; later drift, a missed catch or ground crystallisation do not reverse a completed release
+- Guaranteed energy: proportional payment for energy actually delivered, and refund of the unearned reserved remainder after an unrecoverable interruption
+- Each planned load is a delivery lot with its own manifest, method, destination and fee share; the same cargo can fulfil its obligation only once; replacement cargo is assigned explicitly after a loss
+- Live order behaviour: availability shows live; a purchase is confirmed only when stock, debit and reservation all succeed; after acceptance, changes need the pilot's agreement; cancellation releases pickup authority; a stock race fails without a duplicate debit
+- A contract-only outage policy is separate from the owner-approved planet-wide weather pause; the contract-only policy is still pending
+- Owner correction (Nov 26): a single-load delivery fee is all-or-nothing; a genuine tracked delivery attempt earns the full fee even if delivery fails; not prorated; a successful delivery is enough evidence of an attempt; recorded delivery activity verifies failed attempts
+- Attempt evidence architecture: simulation produces shipment and attempt evidence (pickup, departure, route progress, release, interception, destruction, cancellation); a versioned attempt policy (a replaceable module inside Contracts) evaluates it; Contracts records one fee entitlement per load; inventory settles once with a stable operation ID
+- A pilot must genuinely get into position to try a delivery; travelling or retreating alone does not earn the fee; distance to the target area is suggested as qualifying evidence; no threshold approved
+- Recommended, not approved: a contract-defined approach area matched to method and altitude; cargo custody plus server-certified delivery action or obstruction; a landing load must attempt landing or unloading; an airdrop uses release geometry; circling creates no repeat fee; the policy version is pinned in the accepted contract
+- Ambush destroying cargo before arrival: unresolved; options are an explicit en-route risk clause, or requiring arrival at the approach area for the fee; returning with undelivered cargo does not transfer ownership or earn the full fee; cancellation terms and payout timing open
+- Wreck conversion (confirmed Nov 26): destroyed parts create a crystal mineral pool equal to 50% of their original material value; mining draws from the pool; the 50% is not applied again when mined material is granted; the rule is modular and changeable; the rule version is kept in crystal provenance
+- 17% confirmed: the harmful artificial-field rule halves 34% to 17%, superseding 16%; effects must be visible to players, as "34% to 17% effectiveness" with the active field explained, using icons and labels as well as colour
+- Circular Drop is a team-configurable, closed-lobby vertical slice; the real game is one continuous shared planet with live drop-in battles
+- Opening orbital menus and settling extracted cargo are distinct events
+- A drop at a new location meets new crystals; returning to the same location restores the crystals left there, including wreck crystals; live-world assets persist
+- Standalone modes without evacuation keep test assets isolated; only successful upper-atmosphere extraction moves live units or materials into orbit
+- If Contracts or Inventory goes offline, surface combat continues and affected extraction payouts wait for recovery
+- Live holdings tracked by UID and physical location; a standalone asset cannot enter orbital inventory; one ship cannot be deployed twice
+- Mined-out crystal stays depleted when the location is revisited (acceptance test for persistence)
+- After dropship departure the player may abandon remaining ships and return to orbit; another player can pick them up before abandonment
+- Choosing abandonment self-destructs the remaining ships and ends pickup eligibility; a player may self-destruct ships at any time
+- Once a player leaves the surface, they cannot return to that sortie
+- Market access opens at dropship departure while the sortie continues
+- An unattended powered ship drifts; neglect causes cruising drift, not stalling or death (DEC 18)
+- Initial mining yields minerals; the mining cone drains crystal health most strongly at its centre; wrecks crystallise on impact; a depleted crystal despawns
+- Recovery efficiency set per beam type on the server, tuned separately from the crystal-health drain rate across the cone; no numbers approved
+- Rooks are to feature in Circular Drop (every ship or at least every other ship); exact roster and other salvage-capable classes open
+- A single ship may fight and salvage
+- Recoverable components return 50% of material value
+- Radiant Warfront is an earlier name for Amann Assault; Directional Front is a separate game; no RTS or Unity port approved
+- Multi-ship selection kept as an option for later server-side enablement; requiring a command module is a proposal
+- Ships and parts vary in size; larger ships support larger parts; each hull has its own outline; ships must physically fit their hangars
+- Candidate nesting: small craft in small hangars installed in larger hulls; medium craft in medium bays installed in large hulls (unconfirmed)
+- On disconnect the ship flies to the edge of its sphere and turns around; AI takeover and a circling module are proposals; any AI help runs server-side; autonomous shooting parked
+- On-planet fleet-building mode: each player starts with one miner, mines minerals on the surface and spends them to build more ships in the same match; a shipbuilding carrier builds them
+- The miner must physically dock inside the carrier to unload; only delivered minerals count for construction; each player has their own carrier, including in team play
+- Carrier win condition: destroying the enemy carrier wins a 1v1 at once, even if enemy ships survive; in 2v2 both enemy carriers must fall; after the first carrier loss the owner may keep piloting surviving ships while a teammate's carrier stands
+- Circular Drop: after a dropship leaves, the player can buy, sell and build in orbit while others keep playing on the surface
+- The next Circular Drop launches all participating players together only when everyone is ready; departure alone does not mean ready
+- Historical fleet-builder numbers (18-ship cap, 18-block builder, 10x7 bay, 20 block types) are not confirmed as game rules
+- Dropship departure: contracts run on the server; a departed player can start selling and buying at once; ships left on the surface stay in the match until their energy runs out; only cargo actually extracted on the departing dropship enters contract settlement
+- Salvage ownership at extraction: salvage on the actual extraction manifest goes to Contracts first; accepted salvage terms set recipients and amounts; with no applicable salvage contract, the default contract gives all recovered material to the extracting player; the original salvager may differ from the extractor
+- A failed or unavailable contract lookup is never evidence of a default entitlement
+- Player-by-player extraction is approved; a departing dropship can leave ships on the surface
+- Governing decision (Circular Drop, 25 Nov): simultaneous fleet insertion, physical unloading, immediate vulnerability on touchdown; a destroyed transport loses the ships still embarked in it
+- Circular Drop deployment: unrestricted sequential unloading, or first ship then one ship every 60 seconds; both settings in scope
+- Circular Drop salvage: salvage-capable ships may salvage any wreck at once, under fire; a single ship may fight and salvage
+- Extraction is individual; preserve multiplayer surface gameplay and GPU rendering; review normal-descent visuals on their own
+- Player-operated turrets keep their own traverse; a very slow new small ship may fire independently of its heading (turret class, 23 Nov; exact stats open)
+- New crews must physically board before launch; later arrivals travel; open items: timeout, docking transfers, unattended behaviour (23 Nov)
+- Same-player reconnect reclaims the ghost and restores the current surviving state (23 Nov)
+- Installed life support and emplacements enable crew and consume build resources; more crew trades build capacity for multitasking; numeric costs open (23 Nov)
+- Optional AI stays off by default; when enabled, its default execution is server-side; future trusted client help can be revoked one by one; optional scrutiny workers are a direction only (23 Nov)
+- Voluntary missions alone grant player command; command rank relates to verified performance
+- Contracts specify independent deliverables, sign-on pay, bonuses and disclosure or conflict terms
+- R15 local persistent sortie with optional switchable modules; ownership, inventory, idempotency, audit and settlement survive module disablement
+- Original DEC 1: no extra descent energy bank; fuel, hull and real geographic arrival matter in normal flight
+- Original DEC 2: battery capacity and shield/field strength are two separate upgrade tracks
+- Original DEC 8: ground gathering and mission pay are historical economy rules; Circular Drop also recovers components from any wreck
+- Original DEC 9: descent is on the live map (replaces fixed scatter numbers); the shared geographic destination governs normal descent; Circular Drop is a separate mission entry
+- Original DEC 10: part attributes are weighted random, per cell; multiple prototype grids still need reconciling
+- Original DEC 13: no auto-turn toward enemies; historical automatic gunnery depends on a later AI-off policy
+- Original DEC 14: turning radius and ship-specific turn speed; no instant heading change
+- Original DEC 15: optional AI and empty stations default off
+- Original DEC 17: grayzer and carrier mode rules and UI are mode-specific; carrier construction and flyover loot cannot override Circular Drop
+- Original DEC 18: no stalling; neglect causes cruising drift; supersedes the old stall and death mechanic
+- Original DEC 23: lock-release missiles, Fleet Battle and extra seats are mode- or revision-specific; timed Circular Drop follows the newer rule
+- Original DEC 25: update levels from a distance map are experimental; quality and cost need validating
+- Blind reverse-auction job pricing
+- Reconciliation CON-05-08: friendly fire independently switchable (default off, see SUPERSEDED above); real travel separates late arrivals from instant reinforcement; carrier income and ground gathering scoped to their own modes
+- Reconciliation CON-09-11: optional AI off by default; ghost reclaim keeps state; reservation lifetime open; the disconnected ship flies to the sphere edge and turns
+- Reconciliation CON-15-16: legacy torpedo multiplier (4x vs 2.9x) and skirmish size (6v6 vs 7v7) conflict in archives; recheck before any balance proposal
+- Reconciliation CON-17-18: colour blending alone cannot show gas mixing; the pair matrix is not recovered; physical interactions open
+- Reconciliation CON-19-20: the 10x7 orbital bay and the 18-block builder are different prototypes; reconcile catalogues; Directional Front merge dispute parked
+- Reconciliation SUP-01-05: boundary death and anchoring removed; the arc-sweep radar is open
+- Reconciliation GAP-05-08: the v12 weather pair matrix and pair-event specification, the unrecovered original documents and the July reputation chat are missing
