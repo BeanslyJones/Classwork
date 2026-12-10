@@ -295,3 +295,245 @@ Skipped as process or status, not game design: source section 0 (agent instructi
 | Authorised ships dock by entering an opened bay; fleet-owned ships need a configurable minimum fleet rank | MISSING | 2026-11-29 note (line 851) | Rundown has carrier hangars but no docking by bay entry or fleet rank gate. |
 | Modular bus and services with explicit authority and separate feature gates | MISSING | 2026-11-29 note (line 851) | Owner rule. Keep one feature gate per system. |
 | Open roster: players join and leave at any time with no fixed seats | IN RUNDOWN | Source note 2026-11-29 (line 851) contrasts with the experimental fixed-roster build; rundown section 10 | The fixed roster is an implementation status, not a design change. |
+
+## Not turned into rows
+
+Process, status or implementation text with no game rule: source section 0 (agent instructions), section 6 (status ledger), section 9 (R13 phase plan), section 10 (I/O matrix), section 12 (handoff prompt), section 13 (provenance), section 16.8 (reuse table), section 16.9 (vertical slice), section E (R12 test log), the 2026-11-24 and 2026-11-29 execution notes beyond the rows above, the NATS subject lists (section D and 16.7, which are proposals), and server-only detail (SQLite DDL, ports, worker counts). Where one of these carried an owner rule, the rule has a row.
+
+Not covered here: COMMAND_MENU_DESIGN_2026-11-28.md, which the 2026-11-28 note links to, was not in this read. The 13h pointer to "Command Rank, mission quotas, hires per mission, escrow, histories and reviews" resolves to section 18 of this same file, which was read.
+
+## Counts
+
+- CONFLICT: 11
+- IN RUNDOWN: 53
+- MISSING: 214
+- SUPERSEDED: 5
+- TOTAL rows: 283
+
+## MISSING and CONFLICT items
+
+- MISSING: Persistent player career record
+- MISSING: Annotate verified battle replays; commend teammates
+- MISSING: Journalist players publish source-linked battle reporting
+- MISSING: Target 8,000 simultaneous players
+- MISSING: Deliberate powerful AoE that can clear large visible ship groups
+- MISSING: AoE: one explosion event, not thousands of projectiles or fragments
+- MISSING: AoE: spatial broad phase, then narrow phase
+- MISSING: AoE: one authorised owner applies damage, once per victim
+- MISSING: AoE: cap event storms without losing legitimate damage
+- MISSING: Destruction is bounded: one idempotent wreck record per ship
+- MISSING: AoE critical test fixtures
+- MISSING: Banking and loop manoeuvres (scripted), keeping predictable base movement
+- MISSING: Hardpoints, turret arc and traverse, weapon groups
+- MISSING: Player-operated turrets and missiles on larger ships
+- MISSING: Slow small ship that can fire independently of heading
+- MISSING: AI OFF by default
+- MISSING: Private stations may be attackable in a future release
+- MISSING: Dropships carry players and ships; passengers take damage if the dropship is hit
+- MISSING: Missiles, rockets and torpedoes as weapon types; capital-ship missiles and beams
+- MISSING: Weather fronts and fields persist across orbital, regional and local views (planetary to regional to local zoom)
+- MISSING: GPU batching and instancing; preserve the R10 combat renderer
+- MISSING: Descent is steerable in continuous third-person 3D; trajectory and drift set the shared-world spawn
+- MISSING: Atmosphere and cloud visuals reflect altitude and speed
+- MISSING: Weather affects energy drain, mining and extraction costs, scanners, engine and weapon performance, and equipment mitigation
+- MISSING: No stacked bonuses for crossing borders between weather zones
+- MISSING: Scanners identify crystal and resources; cutters, drones, moving wrecks
+- MISSING: Weather-dependent harvesting efficiency
+- MISSING: Tetris-style cargo grid with weight, volume, compatibility, detachment and equipment limits
+- MISSING: Push-your-luck is the economic centre: stay longer for more loot at growing risk
+- MISSING: Persistent missions, manifests, cargo, recovered commodities, sales, repairs and upgrades
+- MISSING: No client-provided market prices or payouts
+- MISSING: Escrow, player-created missions, rescue contracts, REP and corporate factions (future)
+- MISSING: Corporate factions
+- CONFLICT: Conductor owns scaling decisions, worker lifecycle, leases and handoff
+- CONFLICT: Mobile combat territories follow fleets (amoeba envelopes); boundaries are authority lines, not walls
+- MISSING: Ownership transfer protocol: 8 steps with epoch and fencing token
+- MISSING: Scaling thresholds: prewarm at about 78%, split at about 80%, merge at 45-50%
+- MISSING: Scaling on tick slack and available CPU and memory, not CPU% alone; forecast pressure (projectile count, contact density, action rate)
+- MISSING: Several logical workers may share one CPU core; scaling is capped by total CPU and memory
+- CONFLICT: Warm spare: one idle worker when affordable; prewarm when a worker struggles
+- MISSING: Top-down or bottom-up partition for handoff
+- MISSING: Three weather tiers: planetary, regional, local (tiles activated only near subscribed ships)
+- MISSING: Weather tick rates: planetary about 5 s, regional about 750 ms, local about 350 ms
+- MISSING: Regional weather runs with zero players; storms persist across empty regions and seams
+- MISSING: Weather tiles send material-change deltas; ships cache weather and sample it locally
+- MISSING: Player-made local weather changes survive tile retirement; effects aggregate upward
+- MISSING: No server-side weather render worker; GPU draws visual weather
+- MISSING: Android and tablet browser compatibility matters
+- MISSING: Tablet companion or remote display
+- MISSING: SQLite retained for local previews until evidence justifies a server DB
+- MISSING: Visualiser collapsed by default; read-only NATS bus viewer; ops controls later and never public by default
+- MISSING: Open: crew invites, seat switching, disconnect behaviour, cameras, reward sharing, station counts
+- CONFLICT: Planet diameter and atmosphere dimensions
+- MISSING: Server authoritative for scans, weather bonuses, damage, loot, cargo, escrow, credits and REP
+- MISSING: Threat model: validators alone do not stop exploitation; account and crew authorisation, anti-cheat and economic abuse controls are needed
+- MISSING: Fleet travel between regions (world topology)
+- CONFLICT: Shared XY world with altitude layers: SURFACE, LOW_AIR, HIGH_AIR, ORBIT
+- MISSING: Simulation domains are not dedicated cores and do not match fleet or weather ownership
+- MISSING: Cross-layer actions are tick-stamped messages; no direct access to another worker's memory
+- MISSING: Bombing runs: air unit drops a bomb on a ground footprint; surface worker resolves; AA may intercept in windows
+- MISSING: Dedicated anti-air guns on dropships (targetLayers, traverse arc, ammo or energy, line of sight)
+- MISSING: Artillery shot as an analytic ballistic trajectory with sparse interception checks
+- MISSING: Long-range guided missiles and torpedoes: update only on material change; bounded lifetime; one damage outcome across layers
+- MISSING: Huge beams: authoritative swept-volume event with firing interval; server samples hits; batch casualties through spatial index; clients draw GPU beam
+- CONFLICT: Aerial weather is derived from the same planetary/regional/local state using altitude profiles
+- MISSING: One WebGL renderer draws each layer camera; no large per-object CPU canvas loops
+- MISSING: Topology or layer is not authority: one owner applies damage, even when a fleet shard spans altitudes
+- MISSING: Fleet tracker is a logical service (membership, wings, rally zones, roles, hangars, command, contracts), not a permanent process
+- MISSING: Small fighters subordinate in scale, with specialised uses (interception, scouting, weak-point attack, covering a retreat)
+- MISSING: Command inputs target wing and rally abstractions; server checks commander permission, contracts and fleet version; a wing order is one event plus durable per-member assignments
+- MISSING: Mercenary contracts: offer, counteroffer, accept; escrow; wage shares; rescue; REP; defection and retreat terms; settlement server-side and idempotent
+- MISSING: AI off by default unless an authorised mode enables it; old bot maths is reusable only as prototype
+- MISSING: Isolate combat tick traffic from ledger durability and admin telemetry (NATS subjects)
+- MISSING: Scale only when measured; load scenarios: 500-unit mass casualty, 1,000-missile worst case, mass beams and bombing
+- MISSING: Exact boundary and transition immunity rules, decided before build, to stop exploits at the orbit boundary
+- MISSING: Enter on the right-hand side of the window and escape near the left-hand side, before the planet carries the region out
+- MISSING: More valid orbital entry windows activated as population grows; window geometry and world longitude are authoritative
+- MISSING: Manual descent: fly the real dropship through the shared air layer; no minigame
+- MISSING: Turbulence, interceptors and forced evasion consume mission energy; poor control gives a wrong landing zone or a low arrival reserve; attackers can shoot the craft down before arrival
+- MISSING: Surface mission: fighters, miners, infantry, mechs and support ships; ship loss and damage change the extraction plan
+- MISSING: Physical loading under fire: recover into hangars; pack irregular cargo into hull-specific cargo grids; choose what to leave
+- MISSING: Deliberately abandon fighters to make room for loot
+- MISSING: Contested ascent: energy, cargo mass, damaged parts and escort decide the climb; enemy air mercenaries may intercept
+- MISSING: Voluntary jettison of cargo to survive, to bait attackers, or to let allies recover it
+- MISSING: Descent uses the same mission energy pool; no separate arcade energy bank
+- MISSING: Submerged band ships: rad-divers (slow, stealthy, affinity-specific risks) and hunter or anti-diver craft (passive then active torpedoes)
+- MISSING: Upper-air craft are mostly paid mercenaries (escorts, interdiction, bombing, AA suppression, salvage), since they often cannot descend to the resource layer
+- MISSING: Boarding and repair can happen while the containing ship moves and is under attack
+- MISSING: One canonical planet frame (position, time, entity ID, altitude or depth, radiation affinity); layers are regimes, not copies of ships
+- MISSING: AA coverage drawn as geometry (circles, sectors or cones); detection depends on distance, angle, altitude and line of sight; no leak of hidden sensor data
+- MISSING: AA platforms: dropships, medium, heavy and super-capital craft, fixed batteries; rotating turrets and direction-locked batteries
+- MISSING: Bomber variants: fighter-bomber, interceptor, escort, rear gunner; bombing the lower layer is deliberately inaccurate; big ships are good bomber targets
+- MISSING: Weapon build = descriptor + modules + orientation + heat and energy budget + legal firing arcs + sensor state; thousands of effective builds from combinations and quality, not hard-coded subsystems
+- MISSING: Hangar: a carrier may hold hundreds of fighters; bay types, launch and recovery rate, repair slots, cargo, shielding, crew and energy trade off
+- MISSING: Fleet hierarchy numbers: up to about four directly commanded large ships per leader; about four medium per large wing; about four small per medium wing; reading of "four" (with or without the leader's ship) is open
+- MISSING: Some dropships are fighter-only carriers; others carry mixed small craft, medics, infantry and vehicles; some reach only high altitude
+- MISSING: Docking inside a moving friendly carrier: recover, repair, switch into a carried ship and relaunch; subject to permission, slot, velocity, door state and life support
+- MISSING: Hangar doors can be damaged; emergency evacuation of carried ships has costs and risks
+- MISSING: Hull has a silhouette and a hull-specific internal cell mask, not one rectangular cargo bay
+- MISSING: Per-cell rolled traits; builder previews the neighbour effects; no hidden bonuses
+- MISSING: Crew capacity is earned by installed life support and stations; crew compete with weapons, cooling, cargo and defence
+- MISSING: Corridors, crawlspaces, maintenance conduits and Jefferies tubes: narrow, slow routes that mechs cannot use
+- MISSING: Mount weapons anywhere, or only on defined hardpoints? Turret and capital-only limits are historical and may conflict
+- MISSING: Shield-energy and hull shown as separate status arcs on opposite sides of the ship (blue and yellow or green)
+- MISSING: Battery capacity and shield or field strength are separate upgrade tracks (decision 2)
+- CONFLICT: Overheating: systems disabled or weakened; fire risk; forced cooldowns; corridor damage; exposed radiators as targets
+- CONFLICT: Interior fires and hidden damaged systems create repair decisions under pressure
+- MISSING: Cooling changes with the radiation layer and altitude; keep physics stylised, not full CFD
+- MISSING: Open heat and energy questions: regen model, shield collapse, hull penetration, overheating outcomes, thermal stealth signature, radiators per layer, medics and engineers intervening
+- MISSING: Boarding craft breaches the hull, seals, opens its front and lands infantry and slower armoured mech suits
+- MISSING: Boarding interior controls: WASD to move, mouse to aim and fire, top-down camera; no cinematic cost
+- MISSING: Crew leave hatches and walk or tether along the outside of a moving ship to reach radiators, breaches and external systems
+- MISSING: EVA crew can die from fire, explosions, heat or the ship's own manoeuvres; crew loss cuts crew capacity until replaced or rescued
+- MISSING: Boarding teams can land outside and cut into a hatch; small hull-mounted security weapons guard the routes
+- MISSING: No free-flying jetpack combat: movement is surface-bound or tethered; brief controlled traversal is allowed
+- MISSING: Infantry equipment: gun, laser, grenade, rocket launcher, cutting torch, medkit; mechs are slower, resist frontal fire and can carry anti-small-ship launchers; medics and engineers support crews
+- MISSING: Breach and repair consequences: access, fire, hull integrity, lost parts, door power, life support, radiation leakage
+- MISSING: Boarding and damage must not create duplicate loot or a second reactor reward
+- MISSING: Reconnect: reclaim your own ghost; you cannot join an already-launched ship as a new crew member
+- MISSING: Rad-divers submerge into one or more radiation types; slow and stealthy; affinity-specific risks
+- MISSING: Radiation can be pushed, dragged or sprayed to open safe paths or cast hazards; the weather service validates and stores the effect, not the client
+- MISSING: Future bio-engineered ship and faction seed (crystallised strange shapes); biological weapons, mutant boarders and living ships are speculative, not release content
+- MISSING: Dynamic markets; ship building and repair take time, parts and currency; no artificial rarity by hiding items
+- MISSING: Clans and fleets earn collective resources, taxes and revenue; they pay for capitals and recruits
+- MISSING: Insurance or ship-loss reimbursement as a contract benefit
+- MISSING: Hire mercenaries by level, approximate material or fleet worth, and reputation
+- MISSING: Saved contract templates, negotiation, wages, repair cover and mission roles
+- MISSING: Jettisoned cargo is a unique authoritative world item; owner claims and pickup restrictions; never also in the original inventory
+- MISSING: Insurance, escrow and fraud rules: capped payout; no profit from self-destroying insured ships or farming allied kills; separate clan budgets; marketplace manipulation review
+- MISSING: Anonymised rapid tribunals for cheating complaints (evidence, defence, anonymous jury vote, one reply, final vote)
+- MISSING: Independent watchdog workers scrutinise suspicious players without slowing combat; impossible actions are blocked outright; statistical suspicion is a review prompt only
+- MISSING: Mouse-movement telemetry as a cheat signal (EXPLORE): not reliable proof; use bounded authoritative intent and aim logs instead; any input telemetry needs purpose, retention limits and privacy review
+- MISSING: Good-standing players may get lighter optional scrutiny but never weaker core validation; no account skips authorisation, speed, hit or anti-duplication checks
+- MISSING: Tribunal policy before launch: evidence redaction, juror eligibility, conflicts, privacy, appeal, moderator oversight, false-accusation protection; a vote is one input, not irrevocable punishment
+- MISSING: Client draws only the camera-visible hemisphere on the GPU; server keeps weather and regions for the whole globe, including the far side
+- MISSING: Orbital scanners: free or basic local scans; paid, electricity-consuming global scans; accuracy depends on radiation; results hidden from unsubscribed clients; computed server-side
+- MISSING: Sortie state flow: ORBIT_STAGED, INBOUND, AIR_COMBAT, MAIN_LAYER, EXTRACTING, ASCENDING, ORBIT_SAFE, SETTLED; damage and energy carry across phases; transitions are idempotent; some players stay in air or submerged careers
+- MISSING: Performance: 8,000 players and 75 ms are not established capacity; use AOI, batch damage, capped wrecks; per-engagement barriers only with proof; GPU visuals never decide outcomes
+- CONFLICT: A new feature is a new service (rundown) versus content as data and no service per weapon or craft (source)
+- MISSING: Four-affinity system: environment radiation, crystals, weapon energies, shields, plating, fleet outfitting and EVA survival form one system
+- MISSING: Colour examples (red, green, blue) are illustrative only; keep icon and pattern cues for colourblind players
+- CONFLICT: Radiation drain multipliers: same 0.25, strong 0.6, opposite 1.0, weak 1.6
+- MISSING: Same-colour fields add influence and merge; competing colours give a seam whose strength depends on the fields; battery-weighted boundary control; shelter; attrition; boost cost; crystallisation on energy loss
+- MISSING: Seam pressure visuals: colliding fronts spark and glow; separating fronts tear and darken
+- MISSING: Ten named pair events from the v12 spec (The Forge, Sinkmaw, Overbloom, Flashover, Quench Fracture, Wildfire Front, Detonation, Frost Lattice, Squall, Pollen Storm) are not implemented; recover the spec, do not invent
+- MISSING: Weapons, shields and plating carry affinity (crystal, plating and shield types); same-colour protection resists the same energy kind
+- MISSING: Four separate rule tables: radiationExposure, energyDamage, hullDamage, stormReaction; data-driven, not final numbers
+- MISSING: Balance guardrail: consistent four-way language, not identical coefficients; kinetic, heat, pressure and explosion still work; no universal best colour and no permanent immunity
+- MISSING: Gear mix trade-off: a homogeneous fleet is strong in its own conditions but can be countered; mixed fleets cover more at the cost of storage, repair and logistics
+- MISSING: Exterior EVA or a breached interior exposes crew to radiation, atmosphere, fire, heat and projectiles; intact hull plating shields crew; a breach opens a protected area to radiation
+- MISSING: Infantry: less health and shorter unprotected EVA time; possibly stronger personal shield with less health (tentative)
+- MISSING: Exosuit or mech: heavier armour and health, more power, larger reactor, battery and heat needs; possibly weaker active shield (tentative)
+- MISSING: Affinity-specific shields and plating chosen at loadout, limited by slot, power, heat and manoeuvrability; exterior repair is a risk and reward trade
+- MISSING: Separate values: shieldCharge, powerReserve, health or armour, radiationDose, heat, oxygen or life support; no single HP pool
+- MISSING: EVA HUD: affinity, exposure estimate and run-time, charge, health, equipment heat, safe return route; estimates are imperfect under poor sensors and not spoofable
+- MISSING: Tactical rule: cross a seam roughly perpendicular to limit time in the band; avoid following it
+- MISSING: Seam authority: weather publishes seamDanger, flowVector, fieldType, intensity, revision and persistent disturbances per subscribed tile; ships integrate exposure along the moved segment each tick
+- MISSING: Seam effects: shield drain, overload, heat, sensor interference, navigation disturbance, component damage, brief immobilisation; fast travel along a seam means sustained exposure, quick crossing is less punishing
+- MISSING: Weather pair-event matrix: versioned symmetric and asymmetric pairs (same-type merge, dominant and consumed, opposite, pressure gradients, wind, reaction intensity)
+- MISSING: Derived crystals are persistent world resources under the same mining, claim, value and anti-duplication rules; not created from cosmetic rendering or a client's seam report
+- MISSING: Weather manipulation ships (pushers, tugs, sprayers) change authoritative local weather; energy budgets, cooldowns, area caps and decay stop global manipulation
+- MISSING: Two-stage hit resolution: shield and plating in turn, producing module damage or crew injury
+- MISSING: Crystal affinity open choices: hybrid affinities or one primary type; cost of switching type mid-sortie
+- MISSING: Typed guns: are guns typed only when they fire crystal energy, or can kinetic and thermal beams have their own damage types?
+- MISSING: Which seam pairs generate mineable crystal, at what controlled spawn rate and depletion rule
+- MISSING: How radiation types consume each other: absolute conversion, decay, counterpressure, or reactions at the overlap
+- MISSING: Crystal yield tracking and anti-farming against players who shape the weather
+- MISSING: A crew member in an exposed corridor when a breach crosses a seam: what happens and what gear repairs it
+- MISSING: Exosuit versus infantry shielding, health and energy trade-off; per-faction baseline equipment
+- MISSING: Crystal spawns have one resource authority, and a spawn identity stops seam-replay duplicates
+- MISSING: Do not spawn a process per actor or room for infantry and EVA; they run as a bounded capability inside live ship interiors
+- MISSING: Player career history: stable player ID; role-aware contributions (escort saved, AA coverage, medics, extraction, spotting, journalism); public, private, faction-only and moderation views kept distinct
+- MISSING: Replay annotations: stored against the replay ID and tick, with an optional actor or object; visible only to entitled viewers; delayed release and fog-of-war redaction
+- MISSING: Commendations and honours: verify participation; limit repeats between the same pair; diminishing returns; attach to a timestamped action; honour names are examples only
+- MISSING: Journalist role: bookmark battles; view eligible replays; link evidence; publish articles marked verified, statement, speculation or opinion; corrections; no unrestricted live view
+- MISSING: Conduct, contract reliability, faction standing and wanted or bounty status are separate tracks; do not combine into one score
+- MISSING: Legal events (warrants, bounties) are in-world events, not proof of poor conduct; no self-capture, friendly collusion or alt bounty farming
+- MISSING: Not joining a mission, refusing a voluntary order, or being an outlaw does not lower conduct reputation; fulfilled contracts and punctual rescues can raise reliability
+- MISSING: Gameplay event backbone: one durable, idempotent event store with versioned event IDs (tick, authority epoch, actors, targets, causation, visibility scope)
+- MISSING: One common world, one factual event authority; overlays and matchmaking policies must not create a second timeline
+- MISSING: Unresolved: which career categories are mandatory, optional or private; can participants hide fleet or trade information before declassification?
+- MISSING: Unresolved: can any player be a journalist, or is a licence needed? What publication and moderation rules apply?
+- MISSING: Unresolved: are commendations symbolic, slow reliability evidence, direct rewards or a mix; how is farming prevented?
+- MISSING: Unresolved: replay delay levels for participants, press and public; whether all item custody events stay visible to buyers
+- MISSING: Fleet mass, command rank and experience rank kept as separate signals, alongside conduct, reliability, faction REP and wanted or bounty status
+- MISSING: Fleet mass totals are kept as separate fields: owned, deployed, assigned command and allied mass; a hull is never counted at two levels of the chain
+- MISSING: Command Rank: earned from completed command duties and outcomes, not from owning capital ships
+- MISSING: Experience Rank: regulates official station market purchases and licences, not whether salvaged gear works
+- MISSING: Credit levies and fines for verified in-world offences (contraband, unpaid docking fees, contract breach, destroyed protected assets)
+- MISSING: Levy process: charge, then adjudication or appeal, then payment or lien; bounded schedule; no debt spiral; protected recovery path; no double payment
+- MISSING: Real-world misconduct (harassment, cheating, abuse) is handled by conduct moderation, not a credit tax; wealth cannot buy immunity
+- MISSING: Bounty target is worth more captured alive than killed; hunters need reasons to disable, board, contain and transport
+- MISSING: Bounty contracts: lawful criteria, payout escrow, warrant validity, anti-farming; a warrant has a unique adjudicable lifecycle (no respawn to dodge a case, no repeat capture for rewards)
+- MISSING: Capture is not permanent imprisonment: bounded custody, rule-driven escape or settlement, timely return to play; release affects wanted or faction records, not conduct
+- MISSING: Death: player identity is separate from physical body, seat, inventory location and crew authority
+- MISSING: Critical injury: bounded incapacitation at a health threshold; rescue window for medic, ally or enemy; body stays in world; no invulnerability
+- MISSING: Captured alive: bounded custody, higher bounty only after custody validation; no duplicate body, loot bag or teleport through suicide, disconnect or cloning
+- MISSING: Death and cloning: a recorded identity enables a replacement body at an authorised facility; NOT owner-confirmed; alternatives listed
+- MISSING: After death: career, command record, faction relations, warrants and item histories persist; wreck, cargo and gear stay where they were; replacement loadout only from real inventory
+- MISSING: Clone facilities: lawful orbital station for eligible players; clinics or outlaw bases where supported; criminal status limits access but never strands a player
+- MISSING: Mass casualties (AoE or beams): record the death once and enqueue clone, career and insurance accounting outside the 75 ms tick; settle money and items idempotently
+- MISSING: Lifecycle transitions are atomic and server-authoritative (active, incapacitated, rescued, captured, dead, clone-authorised, clone-activated); a client "I died" or "I captured" message is never accepted
+- MISSING: Bounty release and credit levy never block the tick or double-pay under retries, worker recovery or concurrent transfers
+- MISSING: Exploit tests required before broad multiplayer: spawn-camping, insurance abuse, staged bounties, death teleport, clone hopping, reconnect escape
+- MISSING: Open: cloning as the canonical recovery; incapacitation for infantry and exosuit hits; what Fleet Mass counts; evidence for Command Rank; which factions may levy, enforce warrants or license cloning
+- MISSING: Contracts are independent, enforceable agreements to deliver results; a contract never grants tactical command to the buyer
+- MISSING: Contract example: 1,000 total, 500 on sign-on for committing service and up to 500 for objectives; define sign-on vesting and cancellation; pay held in escrow before acceptance
+- MISSING: Bonus predicates use combat, position, mission, cargo and event records, never client self-report; payout is server-authoritative, idempotent and auditable
+- MISSING: No-opportunity case: if a defender stays on station and no enemy appears, fulfilled service still pays; kill-linked bonuses may go unpaid; the employer may pay them anyway
+- MISSING: Reviews: mercenaries review employers and employers review hires; reviews refer to verified contracts and replay events; anti-retaliation and anti-collusion; a review is not proof of wrongdoing
+- MISSING: Concurrent contracts allowed only when active commitments are disclosed; the server flags opposing interests, time clashes, exclusive tasks and hostile targets; standard terms: Strict, Approval Required (default), Open
+- MISSING: Secret or espionage contracts: a future optional mechanic; secrecy is not an automatic conduct or anti-cheat violation
+- MISSING: Mission creation quota per day and hires per mission depend on Command Rank; numeric caps undecided; new pilots not presumed bad; poor employers may need higher pay or escrow
+- MISSING: Drop-location UI blocks the R12 preview: globe selection works only in orbit; drop button rejects misalignment beyond about 15 degrees; no explicit confirm; no advance or align aids
+- CONFLICT: Orbital navigation versus direct-click planetary map: R14 (2026-11-24) replaces the orbital window with a click-to-destination map; ships go straight into descent; lat/long targeting
+- MISSING: Map zoom from 100x wide view to close view by landing time
+- MISSING: Eight optional module switches (combat, salvage, weather, rescue drafts, wreck recovery, commodity market, map terrain, tactical overlay); each optional module can be paused; essential identity, command, mission truth and settlement stay on
+- MISSING: Mission status note: cross-player MMO, multi-layer live capital combat, interiors, crew, trading, mercenaries, reputation and 8,000 players NOT built
+- MISSING: Command menu: seven-tab menu as the direct entry; existing modes and garage reachable from it
+- MISSING: Faction and ancient-crystal concepts in the command-menu addendum
+- MISSING: Miniature persistent MMO: repeat deployment; no arbitrary economy or ship resets
+- MISSING: Orbital activity continues independently when no pilots are on the surface
+- MISSING: Dropship status panel: a compact bottom panel for the selected dropship showing bay and cargo or ship status without covering the tactical view
+- MISSING: Authorised ships dock by entering an opened bay; fleet-owned ships need a configurable minimum fleet rank
+- MISSING: Modular bus and services with explicit authority and separate feature gates
