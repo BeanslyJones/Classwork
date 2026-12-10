@@ -13,7 +13,7 @@ Replaces the first-pass `BACKLOG_SWEEP_2026-12-10.md`. Five Haiku reviewers read
 ## 1. "Missing" that is really dropped (drift removed by Stage 8, or replaced by owner answers)
 Not added to the to-do. Listed so nobody re-adds them by mistake.
 - Two-phase prepare/commit hand-off, ack aggregators, map keeper as its own service, separate health service, recovery stream keyed by shard (Stage 8: copy MassDrift's mechanism first).
-- Early-warning levels and drain, per-worker baselines (wait until shards exist; re-raise then).
+- ~~Early-warning levels and drain~~ Re-approved by the owner 2026-12-10 (WO 13c): planned with spares.
 - Gravity placement and battle workers on fastest cores (kept as a later plug-in idea only; balance first).
 - Up-front binary or filtered slice swap (measure first).
 - Small 5-10 pilot shards (superseded: copy MassDrift's shard size, WO 13).
@@ -74,8 +74,8 @@ Not added to the to-do. Listed so nobody re-adds them by mistake.
 
 ## 3. Conflicts for the owner to settle
 1. ~~Orbit servicing costs credits, but there is no money during play.~~ Resolved: money exists and is tracked from the start; trading happens off-map (WO 13b).
-2. Captain-only interior filter: one doc says built (build 16), another says not built.
-3. Station bonuses "never make work", but an unmanned large-ship gunner never fires.
+2. Resolved (WO 13c): every owner can zoom in and see their own ship's modules and damage; verify in code.
+3. Resolved (WO 13c): AI modules can man stations, run as an AI service.
 4. Cloning stations: small craft or medium hulls and up?
 5. Component-driven rates: build 13 says not built, build 15 says built.
 6. Radiation wheel numbers: doctrine vs planetary plan (later plan assumed).

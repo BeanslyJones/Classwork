@@ -188,3 +188,18 @@ Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and 
 
 ### 13b. Owner update (2026-12-10): money is tracked from the start
 The game will have money. Track it now in the value services and hot log, even though buying, selling and trading happen off-map at stations, not mid-battle. Orbit servicing may cost credits (resolves sweep conflict 1).
+
+### 13c. Owner decisions on the sweep (2026-12-10)
+- **Warm spare plus early warning: yes.** When a worker shows warning signs, the spare starts copying that worker's shards ahead of time, so the switch is quick. Moved back from "deferred" to planned (with shards and spares, M4).
+- **Two-step hand-off:** fine as a fallback; start with MassDrift's reassign-and-load.
+- **Friendly fire:** a toggle (setting); plan around both modes.
+- **Artillery:** yes, a big feature.
+- **Camera modes:** yes.
+- **Salvage:** yes.
+- **Out of energy:** ships do NOT drift, crash or crystallise when not under control. Dropped.
+- **Bots for testing:** Claude's choice. Proposal: bots connect through a gateway like players, land, mine, and attack only when they can win.
+- **Descent, landing, surface and climb flow:** owner believes it is built from the owner's drawing. Check the code in the reuse review before planning any of it.
+- **Maneuver modules** (drift, jink, phase hop, cloak and so on): yes.
+- **Weather and crystal items from the sweep:** approved.
+- **Interior view:** every owner can zoom into their own ship and see its modules and damage, even a fighter. Walking and repair need crew or a droid aboard.
+- **Unmanned gunners:** AI modules can man stations. They run as an AI service that sends inputs like a player (through the validators), not inside the workers (core rule 3).
