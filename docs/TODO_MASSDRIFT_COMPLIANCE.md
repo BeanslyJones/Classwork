@@ -5,11 +5,12 @@ Detail: `HANDOFF_2026-12-09.md` (order), `MASSDRIFT_SERVICE_MAP_2026-12-10.md` (
 
 ## 0. Owner actions and decisions
 - [ ] [OWNER] Run `START_VIRTUAL_PLAYERS.bat` and `START_VIRTUAL_PLAYERS_CLOCK.bat` on build 66; send both `virtual-lan-*.json` files
-- [ ] [OWNER] Approve the hot-log design for money and items (service map, last section)
-- [ ] [OWNER] Collision services: still no?
-- [ ] [OWNER] Confirm the 75 ms tick (MassDrift uses 400 ms)
-- [ ] [OWNER] Confirm the conductor also hands a dead worker's shards to another worker
-- [ ] [OWNER] Open questions: value-hold tiers, projectile bursts, standby copies
+- [ ] [OWNER] Hot-log design: step back and review options (no money during play; destroyed ship drops cargo; WO 13)
+- [x] [OWNER] Collision: on hold, built so it can switch on; first test fighters vs dropship (WO 13)
+- [x] [OWNER] 75 ms tick kept (WO 13)
+- [x] [OWNER] Conductor hands a dead worker's shards to another worker, as MassDrift (WO 13)
+- [x] [OWNER] Value holds 1 s each as a setting; 1 warm spare; bursts = one line per gun burst, later (WO 13)
+- [ ] [OWNER] Settle the conflicts in `BACKLOG_SWEEP_MERGED_2026-12-10.md` section 3
 
 ## 1. Clean-up
 - [ ] Mark superseded docs (NEXT_PHASE, RECORDER_LEDGER, INTERIOR sections 4 and 8)
@@ -123,3 +124,8 @@ Rule (see `CORE_RULES.md`): each new feature is a **new service** of its own; wo
 | Weather affecting ships | Must use the shard model | **Owner decision first** (core rule 10): the weather service publishes maps; ships feeling weather is a change to the workers' simulation |
 | Heat, power, abilities, bursts | They change ship simulation | **Owner decision first** (core rule 10): a ship-systems service, or an approved worker change |
 | Skills from commands | None | **Crew service** counts accepted commands |
+
+## 12. From the full backlog sweep (2026-12-10)
+Every genuinely missing item is grouped in `BACKLOG_SWEEP_MERGED_2026-12-10.md` section 2 (server safety, bots, early design decisions, descent/ascent flow, weather and crystals, interiors and repair, boarding, ship moves, MMO flow, client, tests). Each group gets placed into a step above when the game design rundown is written. Conflicts for the owner: section 3 of that file.
+- [ ] Value queue must never drop items when full (build 66 drops the oldest).
+- [ ] Scale proof at 12,000 simulated players.
