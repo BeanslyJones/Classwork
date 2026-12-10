@@ -95,3 +95,20 @@ Gathered from the project review (section 2), the pending-work doc and the memor
 **Weather and graphics**
 - [ ] Pick one weather model; weather affects ships in durable mode; battle-scale weather
 - [ ] WebGL weather path, low-graphics toggle, tablet testing
+
+## 11. Fitting the backlog into the MassDrift layout (proposal, 2026-12-10)
+Rule: each new feature is either worker simulation logic or a **new service** of its own. Never add it to the conductor or the coordinator. Every service reports its load and can run as several copies.
+
+| Backlog item | Conflict with the MassDrift layout | Where it goes |
+| :--- | :--- | :--- |
+| Buying ships, mid-game join, bots, no seat caps | Today's fixed roster and 8 seats | New **admission service**: adds players and ships to shards; bots connect through a gateway like players |
+| Market, station shop, price rule | Needs the value path | New **market service** on the hot log |
+| Contracts, hiring, escort and insurance | Needs the value path | New **contracts service** on the hot log |
+| Reputation, ratings, after-action reports | None | New **reputation service** that reads the hot log and battle events |
+| Boarding (its own rate) | Two writers to one ship | New **boarding service** (its own small world); the hull's shard is locked while a boarding is active |
+| Crew and interior systems (conveyors, atmosphere, droids) | Per-tick cost on workers | Worker logic at first; a separate **interior service** at a lower rate if it costs too much |
+| Replay log | None: the raw-inputs stream already is one | The archiver keeps the raw-inputs stream |
+| Anti-cheat log | None | Validators publish rejects to a stream; a new **anti-cheat checker service** reads it and the hot log |
+| Hiding what players can't see | None | Visibility services (MassDrift) |
+| Weather affecting ships | Must use the shard model | **Weather service** publishes maps; workers read them |
+| Heat, power, abilities, bursts, skills from commands | Save-fingerprint files | Worker logic, done in the one fresh-data-folder step |
