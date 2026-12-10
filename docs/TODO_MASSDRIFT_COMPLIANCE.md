@@ -31,6 +31,9 @@ Detail: `HANDOFF_2026-12-09.md` (order), `MASSDRIFT_SERVICE_MAP_2026-12-10.md` (
 - [ ] Shots in flight and hit claims move with their shard; claims carry the map version [MD + detail ours]
 - [ ] Measure slice bytes and parse time; fix only what fails a threshold
 
+## 3b. Worker audit (core rule 3)
+- [ ] List every job the build 66 workers do beyond MassDrift's (simulate ships, two-step tick, swap slices). Known so far: mining effects (`mining.js`), crew stations and timer XP (`sortie.js crewStep`), deployment and docking (`deployment.js`, `sortie.js`), the per-tick fingerprint added in build 64, and the garage fit bonuses. For each, move it to its own service or get the owner's approval to keep it.
+
 ## 4. Conductor back to one job (ticks, "done" reports, reassignment) [MD]
 - [ ] Gateway publishes inputs to the raw-inputs stream [MD]
 - [ ] Validators (stateless, many copies) check inputs and feed workers and the inputs store (M2) [MD]
@@ -110,6 +113,6 @@ Rule (see `CORE_RULES.md`): each new feature is a **new service** of its own; wo
 | Replay log | None: the raw-inputs stream already is one | The archiver keeps the raw-inputs stream |
 | Anti-cheat log | None | Validators publish rejects to a stream; a new **anti-cheat checker service** reads it and the hot log |
 | Hiding what players can't see | None | Visibility services (MassDrift) |
-| Weather affecting ships | Must use the shard model | **Weather service** publishes maps; workers read them |
+| Weather affecting ships | Must use the shard model | **Owner decision first** (core rule 10): the weather service publishes maps; ships feeling weather is a change to the workers' simulation |
 | Heat, power, abilities, bursts | They change ship simulation | **Owner decision first** (core rule 10): a ship-systems service, or an approved worker change |
 | Skills from commands | None | **Crew service** counts accepted commands |
