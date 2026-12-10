@@ -91,6 +91,8 @@ Gathered from the project review (section 2), the pending-work doc and the memor
 **Open-ended content**
 - [ ] Move the ship class and weapon table hard-coded in `sim.js` (`CLASSES`, about lines 115-175) into data packs, so new ships and weapons need no code change (core rule 14)
 
+- [ ] Expandable 2.5D combat planes (`docs/design/MULTIPLANE_COMBAT_2026-12-10.md`): design only; after the MassDrift compliance steps; plane-aware hits need owner approval (core rule 10)
+
 **Server extras**
 - [ ] Deterministic input log and replay (gate G5); separate anti-cheat log
 - [ ] Open roster: join mid-game, bots; remove the 8-seat and 128-player caps
