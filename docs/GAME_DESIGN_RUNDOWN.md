@@ -328,3 +328,6 @@ Docs in brackets: CR = CORE_RULES, WO = WORK_ORDER_TARGET_ARCHITECTURE, TODO = T
 58. **Shard size:** CR says small shards by default; HO defines a cell as 5-10 pilots; WO 13 says copy MassDrift's size; SW marks 5-10 superseded. Default unset. (CR 14; HO; WO 13; SW 1)
 59. **75 ms tick versus MassDrift's 400 ms** still needs a written justification. (HO)
 60. **Engine choice** waits for measurement; no switch now. (WO 13; MP)
+
+## 13. Owner answers (2026-12-10)
+Questions 5 (partly), 7, 9, 16, 24, 25, 31, 45, 48 and 49 are answered in `WORK_ORDER_TARGET_ARCHITECTURE.md` section 13e, which overrides the text above. Still open: question 2 (radiation wheel numbers) and the contract starter set.

@@ -211,3 +211,15 @@ Money exists because contracts pay. A contract normally needs money (salvage-onl
 3. That player drops in and completes the mission.
 4. The rest of the money transfers to them.
 Services: contracts service and value (money) services on the hot log; nothing on the workers or conductor.
+
+### 13e. Owner answers to the rundown's open questions (2026-12-10)
+- **Dropship size:** the fleet doctrine lists it as Medium (frigate). For now treat it as **Large** in the collision table, so the "fighters don't hit medium" rule stays and the first test is fighters hitting a large ship. Tier is data, so this is a setting.
+- **Empty crew station:** the part does **not work** unless crew, an AI module or a backup fills the station.
+- **Leash:** turns the ship back at the edge, for now. Leash strictness is an option (a drop-down: from off to strict). Useful for fleets: 15 leashed ships turn around at the edge on their own.
+- **Money:** can be spent anywhere, any time (contracts, payouts). Buying, selling and trading items happen at stations.
+- **Contract board:** everyone sees every contract on the main board; filterable; nearby players get priority, players in orbit see it too. Teams are loose; a player can be on their own.
+- **Contracts are a deep system (contracts service):** milestones and bonuses, all data-driven and combinable. Claude to propose a starter set (see rundown 12). Whether the payment is held up front, and refunds, depend on the contract's terms. The helper drops in like any player.
+- **Health model:** the **hull** is the ship's health. The **shield** is powered by **energy**; energy is the shield's health. Some weapons pass through shields, some do partial hull damage through a shield; shield types differ. Energy can be restored but hull damage stays. Energy and shield amounts depend on the build. **Out of energy: the ship crashes** (and turns to crystal). Exact balance to be decided.
+- **Transition plane:** no single radiation type; a mix of everything near the surface. Bad for atmosphere ships: it drains their energy fast.
+- **Crystal formation:** anything touching the surface turns to crystal, including every wreck. Components in a wreck have a chance to be encased inside the crystal and recovered. Storms also cause crystal rain.
+- **Friendly fire:** a toggle for now; the real game has it on. May be set per weapon. Keep it adaptable (data).
