@@ -155,3 +155,24 @@ Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and 
 - **Radar front:** a group of distant ships shows as one cloud shape, like a wall. You see its front edge, not what is behind it.
 - **Who sends what:** the server (visibility service) sends only what you are allowed to see; switching views is client-side. Subsurface is a future plane added by configuration.
 - **Open:** default zoom per plane, which modifier key, how dim other planes appear, and the cluster size for the radar front.
+
+## 13. Owner answers before building (2026-12-10)
+- **Build 66 has not been run yet.**
+- **Conductor:** does what MassDrift's does, including reassigning a dead worker's shards. **Tick:** stays at 75 ms.
+- **Workers keep only their MassDrift job.** Mining, crew, deployment, the fingerprint and the garage fit all move off them.
+- **Heat, power, abilities, bursts:** ship attributes switched on or off by what is inside the ship, handled by a service. Not a worker job.
+- **Weather and radiation:** checked only when they change under a ship, never polled.
+- **Money and items:** no money during play; trading happens off-map at stations. Needed now: a destroyed ship drops its cargo, using the existing item history tracking. The hot-log design needs a step back and a look at the options before it is decided.
+- **Value holds:** 1 second for every tier, as a setting.
+- **Shard size:** copy MassDrift for now (dozens of shards), as a setting.
+- **Standby:** 1 warm spare worker; test warming it up, shutting it down and moving shards to it.
+- **Collision:** on hold, but the code must support it. First test: fighters can hit the dropship (medium); nothing else collides.
+- **Zoom:** the default view is wider than StarCraft's, and players can zoom in. Plane modifier key: Shift.
+- **Transition plane:**
+  - dive bombers and strike craft drop into it, lose energy faster, fight for a few minutes, then leave to recharge;
+  - big ground ships live permanently in the transition plane, so fighters can hit them (Titan-size: to decide);
+  - ships above a set size are always visible from other planes.
+- **Leash:** on by default. Later, the mission creator can allow off-leash roles such as interdiction or flank guards.
+- **Crew:** dead crew stay dead, unless the ship has a respawn chamber (respawn costs energy). Crew count is dynamic, every crew member is a player, and modules can replace crew.
+- **Weather model:** the latest one (Band Lab bands).
+- **Engine:** no switch now (see the handoff). The server design does not depend on the engine.
