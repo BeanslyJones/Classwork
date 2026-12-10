@@ -183,7 +183,7 @@
 | Bursts as one object; send "fires from tick A to B" | PLANNED | TODO 10 "Projectile bursts" | Missiles stay separate objects |
 | Missiles stay separate objects | PLANNED | TODO 10 | |
 | Doc nits: session summary geographic question; intents store listed open; M2-M5 order | MISSING | none | Doc upkeep not in TODO; TODO 1 covers only other docs |
-| Pinning, early warning, gravity, value tiers, write lanes, bursts: design ahead of hand-off | PLANNED | TODO 2; TODO 3; TODO 7 | Review point, not a new task |
+| Pinning, early warning, gravity, value tiers, write lanes, bursts: design ahead of hand-off | NEEDS INFO | TODO 2; TODO 3; TODO 7 | Review says park these until the hand-off exists; owner to decide |
 
 ## EGM_DESIGN_CRITIC_2026-12-09.md
 
