@@ -124,3 +124,19 @@ Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and 
 | Large | ? | ? | yes | ? | ? |
 
 "?" = to decide. The owner's rule: same-size ships do not collide, except at large sizes (threshold to be set).
+
+## 11. Owner notes: view, mission zones, sensors (2026-12-10)
+- **Riding on big ships (idea):** fighters and small ships can fly on top of bigger ships to disable turrets and similar parts. This needs a rule in the collision-by-size table (section 10).
+- **Zooming out never changes your assigned area.** A player in a fleet action or contract can zoom out, look around and use their tools, and may leave the area if needed.
+- **Mission ring:** visible only to the players assigned to that mission (the team, or the one player); the enemy never sees it. An arrow at its centre shows the direction it is, or will be, moving.
+- **Orbital view:** players see the radiation layout and incoming storms within their view range (a feed from orbit), whatever their mission area.
+- **Sensors (open-ended, all data-driven):**
+  - radar or a radar uplink shows far-away ships outside visual range as radar contacts;
+  - distant groups show as one vague cluster signal, not exact ships with sizes;
+  - detail depends on the sensor, the distance and the radiation zones crossed (line profile);
+  - sensor data can be shared through uplinks.
+  - Runs in the visibility and scanner services, never the workers.
+- **All content comes from data libraries, never code:** ships, parts, sensors, weapons, scanners, plane rules and the collision table, held in the ship library / garage module.
+- **Next:**
+  - run a sensors pass and a content-data pass to check nothing is hard-coded and the libraries match the design;
+  - then freeze the game design as a single game design doc rundown.
