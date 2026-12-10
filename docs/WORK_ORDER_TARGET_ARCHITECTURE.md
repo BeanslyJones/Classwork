@@ -85,3 +85,28 @@ Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and 
 - the interior world crashing (restore from its own recovery stream);
 - client prediction for walking;
 - anti-cheat for interior actions.
+
+### 9a. Owner answers (2026-12-10)
+- **No fires are modelled.** "Breach" means a hole in the hull (pressure loss), not boarding. Crew death does not report out.
+- **Report-back is event-only.** Nothing changed means nothing is sent. Optional long heartbeat (example 10 s) as a setting.
+- **Sub-steps:** default 4 per main tick (about 19 ms), as a setting.
+- **Who sees inside a ship:**
+  - boarders docked to it;
+  - players on the ship being boarded;
+  - players with a scanner, which sees only part-way in from the hull ("pen test" depth).
+- **Scanner service (main world, new):** works out the scan depth from a saved formula:
+  - inputs are the scanner type and its attributes, the target hull material, and the distance;
+  - plus the **line profile** between the two ships.
+- **Line profile (new, shared helper):** for a line from A to B, it gives:
+  - how much of the line lies in each radiation type;
+  - how many times the type changes;
+  - any storms crossed;
+  - any ships in the way.
+
+  The plan is to sample the weather band grid along the line (a grid walk) and take blockers from visibility. It is used by the scanner, by weapons and by visibility. It must be cheap and read from the bus.
+- **Ship destroyed mid-boarding:**
+  - explosion damage travels through the interior and into docked ships;
+  - closed blast doors and airlocks absorb damage until they fail, then the rest carries on;
+  - doors close automatically on a pressure loss, or by command;
+  - a destroyed ship falls for a few seconds before crystallising, so docked ships must undock in that time.
+- **Interior/boarding crash recovery:** a **boarding recovery helper service** saves every player's position and the interior state to its own stream every N sub-steps (a setting); after a crash, the boarding world reloads from it.
