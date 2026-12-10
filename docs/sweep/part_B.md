@@ -43,15 +43,11 @@
 | Front danger: damage, fuel drain, scrambled instruments | MISSING | — | Decision 11 / task F1 |
 | Battle weather: whole arena takes landing-site weather | DONE | — | G1; owner confirmed 2026-12-07 |
 | Carry weather and front danger in the durable tick | PLANNED | TODO §10 Weather ("weather affects ships in durable mode") | Task G2 |
-| A1-A2 station rule for large ships: marking and operator checks | MISSING | — | Duplicate of rows above; ship builder and battle both needed |
-| A4 size step change to 4x (data already exists) | MISSING | — | Same as size row above |
 | A5 station bonuses carried into battle | MISSING | — | Bonuses show only in ship builder |
 | B1 interior service outside the battle tick | PLANNED | Work order §4 (Interior service, own rate) | 8 walking crew costs nothing on tick |
 | B2 station leases on the server, durable | PLANNED | TODO §3b; work order §4 | Lease survives restart |
 | B3 battle view for crew: walk and work stations | PLANNED | TODO §10 "Walking during battle" | Done when a battery needs crew to fire |
-| B4 ship death: crew die, seats return to lobby | PLANNED | TODO §10 "crew death"; work order §13 | |
 | C2 separate player identity from seat and team | MISSING | — | Planned refactor; not in TODO |
-| E1 crew count visibility by scanner type and range | PLANNED | TODO §10; work order §11 (sensors) | |
 | F1 front danger meter acts on ships in battle | MISSING | — | Three effects, each tested |
 | H1 live two-pilot market sale test | PLANNED | TODO §10 "Live market sale and crash-to-crystal checks" | |
 | H2 shot-down ship crashes to crystals; out-of-energy crash rule | PLANNED | TODO §10 "crash-to-crystal checks"; §10 Ships "crystal cores" | |
@@ -141,4 +137,161 @@
 | Mining settled into the ledger once per restore point (R4) | MISSING | — | Not in TODO or work order |
 | Warning when restore point too old (`AMANN_RECORDER_WARN_S`) | MISSING | — | Design 3.2; not built |
 | REJECTED status for command that committed value before crash (R4) | MISSING | — | Result status wrong; value correct |
-| Full recorder-free mode when recorder not running (crash restarts from tick 0) | MISSING | — | Play lost; no duplication |
+| No restore point when recorder not running: crash restarts from tick 0 | MISSING | — | Play lost; no duplication |
+| Hard-coded 2 workers: ghosts, input hashes in `coordinator.js` and old step | PLANNED | TODO §2 ("Remove the exactly-2-workers restore limit") | Modular-rule item; `stepR3` uses shards |
+| Build 63 owner run: median tick 12.9 ms, 13.33 ticks/s | DONE | — | Measured |
+| Build 63 load ladder: 144 ships pass, 288 ships stop | DONE | — | Measured |
+| Track services: service table in `sim.perf`, panel and reports | DONE | — | Build 66 (`service-beat.js`, Services table) |
+| Value-tick counter and cost per value tick in `sim.perf` | MISSING | — | Proposed in builds 63 and 64; not confirmed built |
+| Copy and hash pass: hash only commands and cursors, not ghost arrays | MISSING | — | Remaining cost is copying and hashing data |
+| Stop repeated full frame copies (`JSON.parse(JSON.stringify)`, `structuredClone`, `fastClone`) | MISSING | — | Not in TODO or work order |
+| MassDrift-style ghost exchange directly between workers | PLANNED | Work order §1 (workers swap slices) | |
+| M1: conductor as clock; workers swap slices; gateway reads slices | DONE | Work order §1 | Build 64 opt-in `AMANN_TICK=clock`; default still old tick |
+| M2: input stream and stateless validators | PLANNED | TODO §4 (raw-inputs stream, validators); work order §2 | Commands still go via conductor |
+| M3: virtual shards and a coordinator | PLANNED | TODO §2, §3, §4 | |
+| M4: recovery stream and per-worker takeover | PLANNED | TODO §2 (recovery stream), §7 | |
+| M5: value services fed from workers, plus service tracking | PLANNED | TODO §6; work order §5 | Ledger vs hot log still open |
+| M6: crash tests with the owner | PLANNED | TODO §7, §8 ("crash tests with owner") | |
+| M7: visibility pods | PLANNED | TODO §5 ("Visibility services (M7)") | Owner: build later |
+| Collision pods | SUPERSEDED | Work order §13 (collision on hold, code must support it) | Owner 2026-12-08 said no pods; later answer holds it |
+| Recovery slices every tick, last 8 per worker | PLANNED | TODO §2 ("last 8 slices per worker") | Owner answer 2026-12-08 |
+| When a worker dies, move only its shards | PLANNED | TODO §0 (conductor hands dead worker's shards); TODO §2 | |
+| Shards as a setting | PLANNED | TODO §2 (settings for shard count and size) | |
+| JetStream on for NATS | PLANNED | TODO §2 ("Turn on JetStream in NATS") | Owner answer 2026-12-08 |
+| Keep the 75 ms tick | PLANNED | TODO §0 (confirm 75 ms); work order §13 | Owner answer 2026-12-08 |
+| Shard count (72?) and shard size | PLANNED | Work order §13 (copy MassDrift, dozens of shards) | |
+| Where inputs wait: per-shard NATS subjects (decision 4) | NEEDS INFO | — | Still open per design section 4b |
+| Visibility and collision pods timing (decision 7) | PLANNED | TODO §5 Visibility; §5 collision "if the owner approves" | |
+| Rule: new performance screens link up with existing ones | MISSING | — | Owner rule; not in TODO or work order |
+| Build 64 clock mode: two round trips per tick (apply, calculate) | NEEDS INFO | — | Owner measured 9.3 ms vs 12.8 ms |
+| Clock mode: gateway waits for economy message each tick | DONE | — | Fixed in build 65 |
+| Clock mode: `gatewayMergeMs` missing from `sim.perf` | MISSING | — | Only on in-game panel |
+| Clock mode tested with real NATS, separate processes | PLANNED | TODO §10 "Live NATS runs and crash tests" | Owner's test |
+| Clock mode tested with real gunfire (not injected claims) | MISSING | — | In-process check injected hit claims |
+| Checkpoint restore points require exactly 2 workers | PLANNED | TODO §2 (remove exactly-2-workers limit) | Pre-existing |
+| Build 65 mining settles once a second (`AMANN_SETTLE=point`) | DONE | — | Default; `tick` mode kept |
+| Build 65 review fix: recovery and shutdown drop the waiting tally | DONE | — | Prevents paying same ore twice |
+| Crash between settlement and restore-point verify: up to 1 s mining twice | MISSING | — | Pre-existing edge; not in TODO |
+| Clock mode 16-pilot step: no samples, clients got 0 frames | MISSING | — | Diagnosis pending; owner asked for console text |
+| Clock mode recorded 0 cargo saves in 60 s (unexplained) | MISSING | — | Counter or no mining; not explained |
+| Settlement save moved off the tick (background queue) | DONE | — | Build 66 |
+| Build 66 journal as its own process (`AMANN_JOURNAL=process`) | DONE | TODO §4 (journal leaves conductor) | Inline mode kept as fallback |
+| Journal process over real NATS and runtime-host spawn and health path | PLANNED | TODO §10 "Live NATS runs" | Owner's next run |
+| Build 66 value queue full (600): oldest dropped and counted | MISSING | Conflicts with work order §5 (pending until confirmed) | Drops value; needs owner review |
+| Build 66 economy announced at start of next tick | DONE | — | Build 66 deviation |
+| `perf-overlay.test.js` re-run after Services table added | MISSING | — | Not re-run |
+| Build 66 services table in `combat.html` and `perf-history.html` | DONE | — | Build 66 |
+| R4 folded into M5 (ledger part becomes M5) | SUPERSEDED | TODO §6 (money services, hot log) | Owner 2026-12-08 |
+| R5 crash tests with the owner | PLANNED | TODO §7 ("crash tests with owner") | |
+
+## LATER_NOTES_2026-11-29.md
+
+| Item | Status | Where in TODO/work order | Note |
+| :--- | :--- | :--- | :--- |
+| Surface command HUD (roster, energy, hold, bay, ascend, cargo) | DONE | — | In game since build 10 |
+| Orbital Command overlay (Home, Hangar, Manifest, Market, Fleet) | DONE | — | In game since build 10 |
+| Demo numbers differ from game (Rook 60, dropship 240, station 1000) | SUPERSEDED | — | Build 10 feeds the UIs from server snapshot |
+| Surface HUD `can()` knows only rook and dropship roles | PLANNED | TODO §10 Ships and economy ("Miners and miner docks") | Miner role command needed |
+| Launch and garage commands in the surface HUD | PLANNED | Work order §4 (Garage service) | |
+| HUD window rule hard-coded (2400 and 1200 ticks), use `sortie.RULES` | MISSING | — | Not in TODO or work order |
+| Keep `command-menu.js` snapshot binding as the data path | DONE | — | Build 10 bridge `aa-orbital-bridge.js` |
+| New HUD fields need ids and a data source (gate G6) | MISSING | — | Spec gate; no TODO entry |
+| Client weather interpolation between confirmed samples | DONE | — | Build 56 "Interpolate weather" option |
+| Surface repair needs only matching crystals, no credits | PLANNED | TODO §10 ("surface repair from crystals") | |
+| Surface recharge uses energy from dropship batteries | MISSING | — | Not in TODO or work order |
+| Orbit servicing is better and credits can speed it up | SUPERSEDED | Work order §13 (no money during play) | Conflicts with owner's no-money-in-play answer |
+| Orbital page: repair and recharge from Hangar | MISSING | — | Build 10 "still to connect" list |
+| Orbital page: ship sale and purchase | PLANNED | TODO §10 ("Buy ships in game") | |
+| Orbital page: layout editing | MISSING | — | Build 10 "still to connect" list |
+| Orbital page: contracts, fleet, hiring, reputation | PLANNED | TODO §10 MMO identity | |
+| Orbital page: radiation and weather values | PLANNED | Work order §11 (orbital view feed) | |
+| Orbital page: ship condition | MISSING | — | Build 10 "still to connect" list |
+| Lobby still uses the earlier menu shell | MISSING | — | Build 10 note |
+
+## MINI_MMO_BASELINE_2026-11-29.md
+
+| Item | Status | Where in TODO/work order | Note |
+| :--- | :--- | :--- | :--- |
+| Master build 3 pinned as workable baseline (zip and checksum) | DONE | — | Owner pinned 2026-11-29 |
+| Journal hotfix: indexed lookups, not re-reading past ticks | DONE | — | Master build 3 |
+| Proposal ring (`AMANN_PROPOSAL_RING=5`) | DONE | — | Master build 3 |
+| Worker apply reuses previous checkpoint; native clone | DONE | — | Master build 3 |
+| Server Load page shows durable stages; ops server by launcher | DONE | — | Master build 3 |
+| `SET_DATA_FOLDER.bat` to keep data on SSD | DONE | — | Master build 3 |
+| Windows end-to-end run with real NATS under this build | PLANNED | TODO §10 "Live NATS runs and crash tests" | |
+| Extraction and sale with economy on | PLANNED | TODO §10 "Live market sale and crash-to-crystal checks" | |
+| Crash and power-loss tests | PLANNED | TODO §7; §10 | |
+| Long idle-in-station runs | MISSING | — | Not in TODO or work order |
+| Proposal write p95 33 ms spikes (suspected WAL flush) | MISSING | — | Same as K1 in PENDING_WORK |
+| Weather not started by launcher; durable mode rejects weather | PLANNED | TODO §10 Weather ("weather affects ships in durable mode") | |
+| Deterministic input log, anti-cheat log designs | PLANNED | TODO §10 Server extras | |
+| Station service design | PLANNED | Work order §9 / §11 (boarding and stations) | |
+| Idle throttle design | MISSING | — | Not in TODO or work order |
+| Replay feasibility test passed on 2-ship scripted game | DONE | — | `tools/replay-test.cjs` |
+
+## LIVE_NATS_RUN_2026-11-29.md
+
+| Item | Status | Where in TODO/work order | Note |
+| :--- | :--- | :--- | :--- |
+| Normal load run: 13.4 frames/s per pilot, 0 failed commands | DONE | — | Build 9, container |
+| Flood 60 commands/s per pilot: 0 dropped, 21,483 buffered | DONE | — | Build 9 |
+| Flood 250 commands/s per pilot: gateway limit drops excess at 60/s | DONE | — | Build 9 |
+| Broker tests (5 of 5) pass | DONE | — | Build 9 |
+| Lobby login after roster closed works live | DONE | — | Build 9 |
+| Live NATS run on the owner's machine | PLANNED | TODO §10 "Live NATS runs and crash tests with the owner" | Container numbers not a certification |
+
+## NEXT_PHASE_REVIEW_REPORT_2026-11-29.md
+
+| Item | Status | Where in TODO/work order | Note |
+| :--- | :--- | :--- | :--- |
+| Replay log not built; replay gate G5 conditional | PLANNED | TODO §10 ("Deterministic input log and replay (gate G5)") | |
+| Open roster: hidden costs, 128 cap, economy clone | PLANNED | TODO §10 Open roster; work order §13 | |
+| Miner class role-capability table | PLANNED | TODO §10 "Miners and miner docks" | |
+| Launch is economic; reuse release queue | MISSING | — | Not in TODO or work order |
+| Transfer as pilot command spends economic limit | MISSING | — | Proposed state-derived effect |
+| Stranded miner at ascent (rule proposed) | NEEDS INFO | — | Owner decision Q8 |
+| Weather: ship multipliers only, pure-function sampling | PLANNED | TODO §10 Weather and graphics | |
+| Gas vs radiation effects (radiation has no ship type) | NEEDS INFO | — | Owner decision Q6 |
+| Slot reuse collides with loss receipts (slot generation id) | MISSING | — | Proposed fix R2; not in TODO |
+| Garage "service owed" marker with ack | PLANNED | Work order §4 (Garage service) | |
+| Missing spec sections (alternatives, risks, goals) | DONE | — | Spec revision 2 |
+| Glossary, build numbers, lifecycle, MassDrift references | DONE | — | Spec revision 2 |
+| Baseline mis-stated (40.6 ms vs 12.4 ticks/s) | DONE | — | Spec revision 2 labels owner-reported |
+| Gates not measurable; crash matrix | DONE | — | Spec sections 9 and 10 |
+| Checkpoint build and manifest invalidation; new worlds only | DONE | — | Schema change refuses old saves (build 58) |
+| Bots: lobby, identity, state read path, seats | PLANNED | TODO §10 Open roster ("bots"); work order §13 | Default yes (Q5) |
+| "Conductor as fast as possible" not honoured | SUPERSEDED | Work order §1, §13 (conductor does one job) | Owner rule replaces it |
+| Lobby wording, "no auto replacement", dropship hold 240 | DONE | — | Spec revision 2 |
+| Menu surface-state projection; `windowOpen` constants | MISSING | — | Proposed fix F11 |
+| "Costs cheap" ambiguity (in-game price; number Q1) | NEEDS INFO | — | Owner number needed |
+| Mid-world admission mechanism for the lobby (Q4) | PLANNED | Work order §11 (admission service) | Work order answers it; owner to confirm |
+| Heading template per proposal | DROPPED | — | Reviewer contested; kept as is |
+| Line numbers in spec | DROPPED | — | Declined; kept to find code |
+| Re-pin baseline (Q11) | NEEDS INFO | — | Owner decision |
+| Review Stage 8 not yet run | MISSING | — | Spec review incomplete |
+
+## CLAUDE_MEMORY_NOTES_2026-12-09.md
+
+| Item | Status | Where in TODO/work order | Note |
+| :--- | :--- | :--- | :--- |
+| Ask owner before runs over 5 minutes | DONE | — | Standing rule in force; not a deliverable |
+| Subagent standing orders (model tier per task) | DONE | — | Standing rule in force |
+| Conductor does one job; other services take the rest | PLANNED | TODO §4 (Conductor back to one job) | |
+| Modular and scalable hard rule: no exactly-2 workers, no fixed core | PLANNED | TODO §2 (remove 2-worker restore limit) | |
+| Remove shard 0/1 literals (`validateCheckpoints` loops over `[0,1]`) | PLANNED | TODO §2 | |
+| Boarding or distant skirmishes as their own worlds | PLANNED | Work order §9, §11 (boarding service) | |
+| Restore = rolling recovery window, not archive | SUPERSEDED | TODO §2 recovery stream (8 slices per worker) | Also supersedes 2026-12-07 rolling window |
+| Recovery slice every tick, last 8 per worker (2026-12-08) | PLANNED | TODO §2 | |
+| Recovery data does not commit per tick | DONE | — | Build 63 checkpoint only on restore points |
+| Restore data may be 5-10 s old | SUPERSEDED | TODO §2 (every tick) | 2026-12-08 answer |
+| Game-state log: start positions plus each validated action | PLANNED | TODO §10 Server extras (deterministic input log) | |
+| Anti-cheat log batched off the tick | PLANNED | TODO §10 ("separate anti-cheat log"); work order §2 | |
+| Full disk commit for value, receipts, custody and game-state log | PLANNED | TODO §0 (approve hot-log design); §6 | |
+| Ledger covers inventory, crystals, crystallized parts, surface items | PLANNED | Work order §5 (cargo, money, mining services) | |
+| Replay = every tick's inputs plus a starting picture | PLANNED | TODO §10 (replay gate G5) | |
+| MassDrift alignment: 75 ms tick kept | PLANNED | TODO §0 (confirm 75 ms); work order §13 | |
+| Never delete the owner's old database | MISSING | — | Data-safety rule; not in TODO |
+| Mini MMO baseline master build 3 pinned | DONE | — | 2026-11-29 |
+| Crew: walking during battle, crew count visible, crew fleet, death | PLANNED | TODO §10 Crew and interiors | |
+| Crew skills from accepted commands, not timer XP | PLANNED | TODO §10; TODO §3b (`crewStep`) | Replace +16 XP per 16 ticks |
+| Remove old paths (`AMANN_TICK=conductor`, recorder, 2-worker code) | PLANNED | TODO §8 | After owner sign-off |
