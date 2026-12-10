@@ -262,3 +262,59 @@
 | Colour on cores and ships in the circular game | PLANNED | TODO 10, Colour on ships and crystal cores | Before radiation moves |
 | Crew inside view and movement (captain, multicrew) | SHELVED | TODO 10, Interior view in battle (build 67) | Walking in battle still planned |
 | Fractal fleet rule: leader, captains, pilots | PLANNED | TODO 10, Fractal fleets | Tier structure |
+
+## MULTIPLANE_COMBAT_2026-12-10.md
+
+| Item | Status | Where in TODO/work order | Note |
+| :--- | :--- | :--- | :--- |
+| Discrete flat 2D planes, no precise altitude or 3D aim | PLANNED | TODO 10, Expandable 2.5D combat planes | Design only |
+| Initial planes: Air, Air/Ground Transition, Ground | PLANNED | TODO 10, Expandable 2.5D combat planes | Test scope is three planes |
+| Future planes: high orbit, subsurface, underground | PLANNED | Work order 12 (subsurface added by configuration) | Only subsurface named in work order |
+| Fourth plane added by configuration only, old IDs unchanged | PLANNED | TODO 10, Expandable 2.5D combat planes | Acceptance test |
+| Asymmetric interaction permissions per plane | PLANNED | Work order 12, Targeting by plane rules | Detection, fire, movement separate |
+| Huge ground ships extend into transition, visible from above | PLANNED | Work order 13, Transition plane | Titan size still to decide |
+| Dive bombers enter transition during attack runs | PLANNED | Work order 13, Transition plane | Lose energy faster |
+| Specialized ships may break default rules | PLANNED | TODO 10, Expandable 2.5D combat planes | Example only |
+| Size tier holds about four ships of next lower tier | NEEDS INFO | - | Capacity, not a set 4x scale; dimensions open |
+| Maximum zoom-out per ship type, changed by parts | MISSING | - | Not in TODO or work order |
+| Only large ships zoom far; tiny fighters become icons | MISSING | - | Screen LOD not in TODO |
+| Screen-space LOD with hysteresis and decluttering | MISSING | - | Not in TODO or work order |
+| Camera-relative rendering if precision needs it | MISSING | - | Not in TODO or work order |
+| Onboard infantry combat | PLANNED | TODO 10, Walking during battle; boarding | Preserve interior design |
+| Engine switch: Bevy, Godot, Unity, PixiJS, wgpu | SUPERSEDED | Work order 13, Engine: no switch now | Benchmark existing renderer first |
+| Stable plane IDs, explicit directed transition graph | PLANNED | TODO 10, Expandable 2.5D planes | Never infer adjacency from ID |
+| Ship has one owner and current plane; occupancy spans planes | PLANNED | TODO 10, Expandable 2.5D planes | Data model |
+| Separate movement, detection, target, collision, docking grants | PLANNED | TODO 10, Expandable 2.5D planes | Resolved and cached on change |
+| New planes default deny existing capabilities | PLANNED | TODO 10, Expandable 2.5D planes | Data model |
+| No fixed plane arrays; configurable limits | PLANNED | TODO 10, Expandable 2.5D planes | Data model |
+| Transition duration, vulnerability, cooldown, energy cost | NEEDS INFO | - | Open decisions |
+| Transition permanent or energy-limited | NEEDS INFO | - | Dive bombers energy-limited per work order 13 |
+| Transition timing and projectile interception | NEEDS INFO | - | Open decisions |
+| Multi-plane proxies; damage once per attack and target | PLANNED | TODO 10, Expandable 2.5D planes | Data model |
+| Projectile source and target plane policy explicit | NEEDS INFO | - | Plane-aware projectiles need owner approval (rule 10) |
+| Plane-aware collision needs owner approval | NEEDS INFO | Work order 13, Collision on hold | Owner approval required |
+| Transition event at effective tick and sequence | PLANNED | TODO 10, Expandable 2.5D planes | Resolved at tick boundary |
+| No worker ownership transfer on plane change alone | PLANNED | TODO 10, Expandable 2.5D planes | Design rule |
+| Plane registry and capability service | PLANNED | TODO 10, Expandable 2.5D planes | Proposed; owner approval |
+| Garage sets initial capabilities; event-driven after damage | PLANNED | Work order 4, Garage | Damage-change path not itemised |
+| Visibility pods evaluate sensor permissions; gateways filter | PLANNED | TODO 5, Visibility services (M7) | Server-side hiding |
+| Camera bounds, sensor range and weapon range kept separate | PLANNED | TODO 5, Server-side hiding | Hidden entities never sent |
+| Leash radius tied to max zoom (decision 26) | NEEDS INFO | Work order 11, Leash on by default | Do part upgrades change leash? |
+| Plane state survives snapshots, deltas, handoffs, restore | PLANNED | TODO 2, Recovery stream; TODO 3 hand-off | Plane IDs and transition state |
+| Existing saves need a migration plan, not a silent reset | MISSING | - | Not in TODO or work order |
+| Keep 75 ms main tick and existing recovery paths | PLANNED | TODO 0, Confirm 75 ms tick | Owner confirms tick |
+| Interior: independent ship-local worlds | PLANNED | Work order 9a, Interior and boarding | Owner answers |
+| Four interior sub-steps per main tick, as a setting | PLANNED | Work order 9a, Sub-steps default 4 | Setting only |
+| Event-only report-back with optional heartbeat | PLANNED | Work order 9a, Report-back is event-only | Heartbeat setting |
+| Interior damage to exterior by keyed changes, no duplicates | PLANNED | Work order 9a, keyed input per tick | Interior results |
+| Soldiers not transformed every tick on ship move | PLANNED | Work order 9a, interior world | Design rule |
+| Interior service not migrated with parent shard | NEEDS INFO | - | Reconcile with boarding shard lock |
+| Capture and loot follow the JetStream hot log | PLANNED | TODO 6, JetStream hot log | Value path |
+| Seamless planet-to-infantry zoom | DROPPED | - | Design draft says not required |
+| Prototype: three planes, fighter, tank, dive bomber, fortress | PLANNED | TODO 10, Expandable 2.5D planes | Proposed scope |
+| Acceptance tests: asymmetric rules, hit once, no false collisions | PLANNED | TODO 10, Expandable 2.5D planes | Owner runs tests |
+| Baseline comparison: tick p50/p95/p99, CPU, NATS bytes | PLANNED | TODO 8, Re-measure at 8, 16, 32+ pilots | Owner runs benchmarks |
+| Ships above a set size always visible from other planes | PLANNED | Work order 13, Transition plane | Titan size to decide |
+| Component conflict precedence | NEEDS INFO | - | Open decisions |
+| Exact ship dimensions and capacity geometry | NEEDS INFO | - | Open decisions |
+| Zoom bounds per plane and default zoom | NEEDS INFO | Work order 12, Open | Default zoom per plane open |

@@ -274,3 +274,33 @@
 | Small shards by default, size a setting (72 only an example) | SUPERSEDED | TODO 3; WO 13 | WO 13: copy MassDrift dozens of shards for now |
 | Services table and load metrics for each service | PLANNED | TODO 1 "Short load table" | Table exists in build 66 |
 | Weather as a service | PLANNED | TODO 9; TODO 10 | Only after server proven |
+
+## EGM_NOW_VS_TARGET_2026-12-10.md
+
+| Item | Status | Where in TODO/work order | Note |
+| :--- | :--- | :--- | :--- |
+| Client to gateway: several gateways instead of one | PLANNED | TODO 5 "Several gateway copies" | Build 66 has one gateway |
+| Gateway publishes inputs to the raw-inputs stream | PLANNED | TODO 4 "Gateway publishes inputs" | Needs JetStream on (TODO 2) |
+| Validators check inputs (stateless, many copies) | PLANNED | TODO 4 "Validators" | Conductor checks today |
+| Inputs store read by workers | PLANNED | TODO 2 "Inputs store" | Missing in build 66 |
+| Conductor tick and acks, cut from about nine jobs to one | PLANNED | TODO 4 "Conductor back to one job" | Tick and acks already built (M1) |
+| Workers' two-step tick and slice swap | DONE | WO 1 | Built in M1 clock mode |
+| Ship ownership fixed per round (move to shards) | PLANNED | TODO 3; TODO 2 "Remove the exactly-2-workers restore limit" | |
+| Visibility services | PLANNED | TODO 5 "Visibility services (M7)" | |
+| Packed frames out through many gateways | SHELVED | TODO 5 "Packed frames later" | Owner shelved fan-out compression; TODO still lists it as later |
+| Cargo, money and mining services write to the JetStream hot log | PLANNED | TODO 6 | Hot-log design needs owner review |
+| Archiver copies to permanent storage | PLANNED | TODO 6 "Archiver service" | |
+| Crash takeover from recovery stream and inputs store | PLANNED | TODO 7 | Recorder exists; restore needs exactly 2 workers |
+| Shards and hand-off (M3), plus the coordinator | PLANNED | TODO 2; TODO 3 | Top gap 1 |
+| JetStream turned on | PLANNED | TODO 2 "Turn on JetStream" | Top gap 3; owner said yes 12-08 |
+| Recovery stream | PLANNED | TODO 2 "Recovery stream" | Top gap 4 |
+| Value path: separate cargo, money and mining services, hot log, archiver | PLANNED | TODO 6 | Top gap 5; money service conflicts with WO 13 |
+| Money service during play | SUPERSEDED | TODO 6; WO 13 | WO 13: no money during play; trading off-map |
+| Stopgap value code frozen (mining tally, value queue, switches) | DONE | TODO 1 (checked) | |
+| Journal write lanes absorbed by the hot log | NEEDS INFO | none | Owner review of hot-log options (WO 13) |
+| "One ledger" replaced by the hot-log proposal | NEEDS INFO | TODO 0 "Approve the hot-log design" | Owner decision open |
+| Milestone numbers do not match roadmap order; roadmap order wins | SUPERSEDED | WO 8 "Follow TODO_MASSDRIFT_COMPLIANCE.md" | Milestone numbers are labels only |
+| Coordinator and JetStream go into step 4 of the roadmap | PLANNED | TODO 2 | |
+| Intents store and inputs store are one thing; JetStream KV choice needs a reason | PLANNED | TODO 2 "Inputs store" | Reason is in design 4b (no extra program) |
+| Collision services: owner confirmation | NEEDS INFO | TODO 0 "Collision services: still no?" | Owner said no 12-08; TODO still asks |
+| 75 ms tick: owner confirmation and justification | PLANNED | TODO 0 "Confirm the 75 ms tick"; WO 13 | Owner chose 75 ms |
