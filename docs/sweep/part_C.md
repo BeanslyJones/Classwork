@@ -298,3 +298,75 @@
 | Suggested order step 1: fixture and live market test | PLANNED | TODO §10 | Same as live market sale item |
 | Suggested order step 2: live crash to crystal with real fire | PLANNED | TODO §10 | Same as real shot-down ship item |
 | Suggested order step 5: owner 30-minute run to re-pin baseline | PLANNED | TODO §8 | Re-pin after the MassDrift builds |
+
+## EGM_PROJECT_REVIEW_2026-12-09.md
+
+| Item | Status | Where in TODO/work order | Note |
+|---|---|---|---|
+| Server goal: MassDrift shards, growing workers, ticking-only conductor, ledger | PLANNED | TODO §2 to §6 | Core server plan |
+| Build 66 not yet run by owner | PLANNED | TODO §0 | Owner actions: run both launchers on build 66 |
+| Conductor still has about nine jobs | PLANNED | TODO §4 | Conductor back to one job |
+| No hand-off design yet; restore needs exactly 2 workers | PLANNED | TODO §2 | Hand-off brief and removal of 2-worker limit |
+| Ships: heat, power, manoeuvre, condition rules are data only | PLANNED | TODO §9, §10 | Heat, power and manoeuvre abilities to simulate |
+| Ships: live market test unconfirmed | PLANNED | TODO §10 | Live market sale check |
+| Crew: stations in battle designed (builds 50 to 55) | PLANNED | TODO §9 | Stations in battle |
+| Crew: walking in battle, boarding, droids, scanner design only | PLANNED | TODO §10 | Crew and interiors backlog |
+| Weather: Band Lab, server thread, front-danger rule built | DONE | - | Built in builds 27 to 38 per review |
+| Weather: durable mode rejects weather, ships unaffected | PLANNED | TODO §9 | Weather affects ships in durable mode |
+| Fleet doctrine: v0 draft, placeholder numbers | PLANNED | TODO §9 | One fleet doctrine piece |
+| Polish: failing tests fixed in build 46 | DONE | - | Per review; live checks still open |
+| Parked: fractal fleets, contracts, hiring, REP, turn mode | PLANNED | TODO §10 | Backlog, after server proven |
+| Parked: escort contracts, insurance, after-action, call in supplies | PLANNED | TODO §10 | MMO identity list |
+| Parked: deterministic input log and replay (G5) | PLANNED | TODO §10 | Server extras |
+| Parked: anti-cheat log | PLANNED | TODO §10 | Separate anti-cheat log |
+| Parked: open roster, mid-world admission, bots, caps | PLANNED | TODO §10 | Server extras |
+| Parked: miners, docks, surface repair, station shop, price rule | PLANNED | TODO §10 | Ships and economy |
+| Parked: crew count and death, crew own fleet, battle-scale weather | PLANNED | TODO §10 | Crew and weather backlog |
+| Parked: colour on ships and crystal cores | PLANNED | TODO §10 | Radiation effects depend on it |
+| Parked: ability and heat sim, droids, interior sim, conveyors, atmosphere | PLANNED | TODO §10 | Crew and interiors backlog |
+| Parked: server-side hiding of hidden things | PLANNED | TODO §10 | Server-side hiding |
+| Parked: WebGL weather path | PLANNED | TODO §10 | Weather and graphics |
+| Parked: low-graphics toggle | PLANNED | TODO §10 | Weather and graphics |
+| Parked: weather interpolation | MISSING | - | Not in TODO or work order |
+| Parked: tablet testing | PLANNED | TODO §10 | Weather and graphics |
+| Parked: live NATS runs on builds 4 to 66 | PLANNED | TODO §0, §10 | Live NATS runs and crash tests |
+| Parked: deferred crash tests | PLANNED | TODO §6, §7 | Crash tests with the owner |
+| Skills rule: crewStep still gives time-based XP | PLANNED | TODO §10 | Crew skills from commands, not time |
+| Contradiction: fixed two-worker and fixed roster assumptions | SUPERSEDED | TODO §3; WO §13 | Any-number workers and open roster replace them |
+| Contradiction: old recovery model (1 per second or 200-tick ring) | SUPERSEDED | TODO §2 | Last 8 slices per worker is the decision |
+| Re-decide interior and crew recovery sections | PLANNED | TODO §1 | Mark INTERIOR sections 4 and 8 superseded |
+| Conductor-side work moved under one job and ledger | PLANNED | TODO §4, §6 | Garage markers and journal capture move |
+| Shard size: 72 default versus owner wants small shards | SUPERSEDED | WO §13 | Dozens of shards, as a setting |
+| Shard by player, never location, versus gravity placement | NEEDS INFO | - | Gravity placement section not covered here |
+| Order conflict: ledger before shards versus hand-off first | SUPERSEDED | WO §8; TODO §2 | Follow TODO; hand-off first |
+| Three weather models (storm, planet, Band Lab) | SUPERSEDED | WO §13 | Latest Band Lab model chosen |
+| Weather: every worker steps the sky versus one server thread | SUPERSEDED | WO §4 | Weather service publishes maps |
+| Crystals from scripted storms versus emergent gas-to-crystal | NEEDS INFO | - | Two plans conflict; owner has not chosen |
+| Weather effects: handoff says off, front danger assumes on | SUPERSEDED | WO §13 | Ship effects now wanted; change-driven checks |
+| Data freeze: POLISH freezes unused data, builds 39 to 47 added more | MISSING | - | Freeze not in TODO or work order |
+| Hard-coded numbers: fit refresh, automation runs, clamps, caps, timeouts | PLANNED | TODO §2; WO §1 | Nothing hard-coded; settings for each limit |
+| Superseded docs not marked (11-22 HANDOFF, NEXT_PHASE) | PLANNED | TODO §1 | HANDOFF banner exists; TODO item unchecked |
+| Roadmap 1: owner runs build 66 with both launchers | PLANNED | TODO §0 | Same as build 66 owner action |
+| Roadmap 2: freeze stopgap value code | DONE | TODO §1 | Checked in TODO §1 |
+| Roadmap 2: mark superseded docs | PLANNED | TODO §1 | Still unchecked |
+| Roadmap 3: hand-off design on paper, versioned pull-based map | PLANNED | TODO §2 | Hand-off brief and recovery stream |
+| Roadmap 4: hand-off network simulation, no game files touched | PLANNED | WO §9 | Hand-off simulation for measurements |
+| Roadmap 5: conductor diet, coordinator split into map keeper and services | MISSING | TODO §2 | Single coordinator in TODO; split not planned |
+| Roadmap 6: shards and hand-off in game, one fresh data folder | PLANNED | TODO §3 | One fresh data folder |
+| Roadmap 7: validators (M2) scale with players | PLANNED | TODO §4 | Validators stateless, many copies |
+| Roadmap 8: ledger (M5), crash tests with owner | PLANNED | TODO §6, §7 | Money and items hot log |
+| Roadmap 9: takeover and spares (M4), visibility (M7), M6 sign-off | PLANNED | TODO §5, §7, §8 | Failure handling and finish |
+| Roadmap 10: Band weather as one bus service, after step 6 | PLANNED | TODO §9 | Weather model and service |
+| Roadmap 11: re-measure tick budget, stations, walking, live checks | PLANNED | TODO §8, §9 | Re-measure and polish checks |
+| Roadmap 12: one doctrine slice, then contracts, REP, fractal fleets | PLANNED | TODO §9 | After server proven |
+| Risk: unproven base, build 66 not run, hand-off missing | PLANNED | TODO §0, §2 | Owner run and hand-off brief |
+| Risk: coordinator or ledger becomes overloaded component | MISSING | - | Split of coordinator not in TODO |
+| Risk: feature sprawl on a moving server | PLANNED | TODO §9 | Contracts and fractal fleets wait |
+| Owner: dated docs are history; mark superseded, do not rewrite | PLANNED | TODO §1 | Same action as superseded docs item |
+| Owner: copy MassDrift; any difference must be stated and justified | PLANNED | WO §10 | MassDrift architecture is the core |
+| Owner: no component may become next bottleneck | PLANNED | WO §1; TODO §1 | Every service reports load |
+| Owner: every service reports load to Services table | PLANNED | TODO §1; WO §1 | Short load table |
+| Owner: write what grows with player count per service | PLANNED | TODO §1 | Short load table item |
+| Owner: no job that grows with players without many copies | PLANNED | WO §1 | Workers and gateways run many copies |
+| Comprehension-test fixes in HANDOFF_2026-12-09 | DONE | - | Per review: order, glossary, build location, open questions |
+| Hand-off brief pass criteria and first task | PLANNED | TODO §2 | Pass or fail numbers listed |
