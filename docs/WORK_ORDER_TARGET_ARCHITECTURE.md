@@ -55,3 +55,33 @@ Only the inputs store, the recovery stream and other workers' slices. Each is re
 
 ## 8. Build order
 Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and validators. Section 5 comes after the owner approves the hot-log design.
+
+## 9. Multi-rate worlds (ship interiors and boarding) — status and gaps
+**Written already:** boarding, in `STATIONS_IN_BATTLE_DESIGN_2026-12-07.md` section 10:
+- its own boarding world at its own sub-step rate;
+- subjects `boarding.<id>.*` on the existing bus, with only attached players subscribed;
+- a fixed number of sub-steps per main tick, set in configuration (example 4);
+- one owner per thing: boarding owns the interior, the main world owns the hull;
+- results enter the main world as one keyed input per main tick, so they never apply twice;
+- start and end are explicit hand-overs;
+- checkpoints are taken on main-tick boundaries.
+
+**Not yet written (to do):**
+- **Interior combat as its own world.** Turn the boarding design into a general "interior world" service for every ship in a fight, not only boarded ones.
+- **Report-back rules,** event-driven only: station disabled or restored, equipment offline or online, fire rate or speed change, fire or breach started or ended, crew death, boarding started, ended or captured.
+- **Baselines, all as settings with no numbers decided yet:**
+  - interior sub-steps per main tick;
+  - the maximum report rate per ship;
+  - how often a summary may go out, even when nothing changes;
+  - how many interior worlds one service copy hosts;
+  - how many players each boarding allows.
+- **Logging:** interior and boarding events go to the hot log only when they move value (capture, loot). Everything else goes to the raw-inputs stream for replay, plus an interior event stream that is kept for a short time.
+- **How to find the numbers:** a small interior-world simulation, like the hand-off simulation. Vary the sub-steps and the ships per service copy; measure CPU and report rate; the owner picks the defaults.
+
+**Other things not yet covered:**
+- what players see of another ship's interior (visibility rules);
+- a ship destroyed mid-boarding;
+- crew moving between ships;
+- the interior world crashing (restore from its own recovery stream);
+- client prediction for walking;
+- anti-cheat for interior actions.
