@@ -63,3 +63,35 @@ Detail: `HANDOFF_2026-12-09.md` (order), `MASSDRIFT_SERVICE_MAP_2026-12-10.md` (
 - [ ] Weather: pick one model, run as one service
 - [ ] Stations in battle, polish checks (market sale, crash to crystal)
 - [ ] One fleet doctrine piece; then contracts, reputation, fractal fleets
+
+## 10. Backlog and wish list (older to-dos not yet scheduled)
+Gathered from the project review (section 2), the pending-work doc and the memory notes. These come after the server is proven unless the owner moves one up. Full detail: `PENDING_WORK_2026-12-07.md`, `EGM_PROJECT_REVIEW_2026-12-09.md`.
+
+**MMO identity**
+- [ ] Fractal fleets (leader, captains, pilots), contracts, hiring market, reputation (REP), turn mode (decisions 21, 26-30)
+- [ ] Escort contracts, insurance, after-action reports and ratings, "call in supplies"
+
+**Ships and economy**
+- [ ] Buy ships in game, carrier first; test money; hangar placement in the builder (shelved build 68)
+- [ ] Heat, power and manoeuvre abilities simulated (data only today)
+- [ ] Miners and miner docks, surface repair from crystals, station shop, price rule
+- [ ] Colour on ships and crystal cores (radiation effects on ships depend on them)
+- [ ] Value-hold tiers for buying, selling and trades
+- [ ] Live market sale and crash-to-crystal checks
+
+**Crew and interiors**
+- [ ] Interior view in battle: see inside owned ships, damage shown (shelved build 67)
+- [ ] Walking during battle; crew count visible; crew death; crew's own fleet while crewing
+- [ ] Crew skills earned from commands, not time (`sortie.js` `crewStep` still gives timer XP)
+- [ ] Boarding on its own sub-bus; droids; scanner; sightlines; interior sim; conveyors and pipes; atmosphere
+
+**Server extras**
+- [ ] Deterministic input log and replay (gate G5); separate anti-cheat log
+- [ ] Open roster: join mid-game, bots; remove the 8-seat and 128-player caps
+- [ ] Projectile bursts (fast guns as one object)
+- [ ] Server-side hiding of what players can't see
+- [ ] Live NATS runs and crash tests with the owner
+
+**Weather and graphics**
+- [ ] Pick one weather model; weather affects ships in durable mode; battle-scale weather
+- [ ] WebGL weather path, low-graphics toggle, tablet testing
