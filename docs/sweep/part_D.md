@@ -318,3 +318,59 @@
 | Component conflict precedence | NEEDS INFO | - | Open decisions |
 | Exact ship dimensions and capacity geometry | NEEDS INFO | - | Open decisions |
 | Zoom bounds per plane and default zoom | NEEDS INFO | Work order 12, Open | Default zoom per plane open |
+
+## MASSDRIFT_BIBLE_COMPARISON_2026-12-09.md
+
+| Item | Status | Where in TODO/work order | Note |
+| :--- | :--- | :--- | :--- |
+| Tick: 400 ms (MassDrift) vs 75 ms (ours), justify in brief | PLANNED | TODO 0, Confirm 75 ms tick; TODO 2, hand-off brief | Keep tick as a setting |
+| Shards by mod 72 rule | DROPPED | - | Roadmap: do not adopt mod 72 |
+| Small shards of 5 to 10 pilots | SUPERSEDED | Work order 13, Shard size: copy MassDrift for now | Owner answer: dozens of shards |
+| Gravity placement rule | DROPPED | - | Drift; roadmap says drop it |
+| Balance placement rule (our gap-fill) | PLANNED | TODO 2, Coordinator places shards | Stated as our gap-fill |
+| Account service with 2FA and hosting | DROPPED | - | Not game architecture (verdict) |
+| Persistence mechanism for worker state | NEEDS INFO | TODO 6, Hot log | Bible silent; reference silent |
+| Gateway assignment and count | NEEDS INFO | TODO 5, Several gateway copies | Still open in both sources |
+| Conductor ack timeout, reassign, live move, double failure | NEEDS INFO | TODO 2, Hand-off brief | Double failure and conductor death open |
+| Double failure and conductor death handling | MISSING | - | Not in TODO or work order |
+| Live shard move uses the takeover path | PLANNED | TODO 2, Hand-off brief | Our gap-fill; keep simple version |
+| Shards return after a set move-back delay | PLANNED | TODO 2, Settings for move-back delay | Bible 150 ticks or 60 s assumes 400 ms |
+| Coordinator tracks pod liveness | DROPPED | - | Liveness stays with conductor ack timeout |
+| Conductor as singleton metronome, one job | PLANNED | TODO 4, Conductor back to one job | About nine jobs today |
+| Recovery stream per shard topic | DROPPED | - | Bible rejected; keep per worker |
+| Recovery stream: last 8 slices per worker | PLANNED | TODO 2, Recovery stream | Replaces recorder |
+| Recovery stream kept in memory, lost on NATS restart | NEEDS INFO | - | Bible only, unverified |
+| Intents store in Valkey, with entity registries | SUPERSEDED | TODO 2, Inputs store (JetStream key-value) | Our tool choice instead of Valkey |
+| Validated inputs sent only to owning worker | PLANNED | TODO 4, Validators feed workers | Subject name unverified |
+| Input in tick N processed in tick N+1 | NEEDS INFO | TODO 2, Hand-off brief (input mapping) | Bible only, unverified |
+| Visibility bitmaps built N+1 used in N+2 | NEEDS INFO | TODO 5, Visibility services | Bible only, unverified |
+| Visibility BVH and collision sweep-and-prune | NEEDS INFO | TODO 5, Collision if owner approves | Promised, not shown |
+| Collision pods sweep pairs; impulses in phase 2 | PLANNED | TODO 5, Collision services if approved | Decide at step 7 |
+| Packed wire format, 12 to 16 bytes per ship | PLANNED | TODO 5, Packed frames later | Target only after measuring |
+| Wire bit layout and precision ladder | NEEDS INFO | - | Bible only, unverified |
+| Godot 4.7 C# client and interpolation of 440 to 453 ms | NEEDS INFO | - | Bible only; our client is web |
+| Client prediction of own ship | NEEDS INFO | - | Unstated in both sources |
+| Scale proof at 12,000 simulated players | MISSING | - | TODO 8 has 8, 16, 32+ pilots only |
+| 8,825 test on ARM cluster | NEEDS INFO | - | Bible only, unverified |
+| Zero time dilation at 8,000 (vs 900 ms clip) | DROPPED | - | Transcripts win; claim rejected |
+| Slice swap: measure bytes and parse time | PLANNED | TODO 3, Measure slice bytes and parse time | Step 5 |
+| Recorder replaced by recovery stream | PLANNED | TODO 2, Recovery stream replaces recorder | Recorder removed later (TODO 8) |
+| Ledger with Postgres and periodic flush | NEEDS INFO | TODO 6, Money and items | Pending owner sign-off |
+| Hot-log ledger design for money and items | PLANNED | TODO 0, Approve hot-log design; TODO 6 | Owner approval needed |
+| Warm spares, off by default | PLANNED | TODO 7, Warm spares off by default | Step 8 |
+| Gateways: a few hundred players each, several copies | PLANNED | TODO 5, Several gateway copies | Step 7 |
+| Step zero: need 16,000 in one fight? | NEEDS INFO | - | Zones and area-of-interest question |
+| Seven-phase build order from the bible | DROPPED | - | Does not match our milestone order |
+| Low tick of 2 to 10 Hz | SUPERSEDED | Work order 13, Tick stays at 75 ms | Owner answer |
+| NATS core plus JetStream | PLANNED | TODO 2, Turn on JetStream in NATS | Not yet on |
+| Valkey off the hot path | SUPERSEDED | TODO 2, Inputs store (JetStream key-value) | Replaced by JetStream key-value |
+| UDP or QUIC transport | NEEDS INFO | - | May not suit a browser client; check |
+| Rust, Go or C++ servers | DROPPED | - | Do not rewrite |
+| Kubernetes with pinned cores | NEEDS INFO | - | Bible advice; not in our plan |
+| Postgres with periodic flush as ledger candidate | NEEDS INFO | TODO 6, Money and items | Candidate, not decision |
+| Per-tick and per-gateway observability | PLANNED | TODO 1, Short load table; work order intro | Every service reports load |
+| Workers never touch a database inside the tick | PLANNED | TODO 6, Hot log; work order 5 | Value goes to the ledger |
+| Zones (rejected by MassDrift) | DROPPED | - | Ignore |
+| Gateway area-of-interest culling first | NEEDS INFO | - | Drift until measured |
+| Scale proof: 16-pilot virtual run, step 1 | PLANNED | TODO 8, Re-measure at 8, 16, 32+ pilots | Step 1 |
+| Bible-only unverified claims to add to the reference | NEEDS INFO | - | List in roadmap section 4 |
