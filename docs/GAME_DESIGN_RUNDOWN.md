@@ -103,10 +103,13 @@ Words kept apart: an **orbital station** is a service in orbit (market, hangar, 
 | Term | Meaning |
 | :--- | :--- |
 | **MassDrift** | An existing, proven server design for very large space battles, described in the project's MassDrift reference. This game copies its layout, and the owner has frozen that layout as the project's core rules. |
-| **Conductor** | The single process that starts each tick and waits for every worker to report "done". If a worker dies, it hands that worker's shards to another worker at once. Nothing else. |
+| **Conductor** | The single process that starts each tick and waits for the tick-gated parts (workers, collision, visibility) to report "done". Its tick-start message also names the map version and the last good tick. If a worker dies, it hands that worker's shards to the workers the coordinator listed in advance. Nothing else. |
 | **Coordinator** | The role (run as several copies) that starts and stops service copies and, in normal running, decides which worker simulates which shard. The conductor only steps in when a worker dies. |
-| **Worker** | A process that only simulates ships: movement, firing, hits and part damage. |
-| **Shard** | A group of ships, grouped by player, simulated by one worker. Shards move between workers only at a tick boundary. |
+| **Worker** | A process that only simulates ships: movement, firing, cooldowns and ammo, shots in flight, hits on hull, shields, energy and armour layers (including spotting a breach). Damage to parts inside the ship is the damage service's job, and only after a breach. A docked ship takes its position from its host. |
+| **Slot** | A small group holding a few players' ships and everything they fired. Players are assigned to slots by a hash; the slot count is a setting. |
+| **Shard** | A group of slots simulated by one worker. Slots and shards move between workers only at a tick boundary. |
+| **Tick-gated** | Takes part in every tick and must report "done" before the next one: only workers, collision and visibility. Everything else (validators, gateways, all other services) works outside the tick and never makes the world wait. |
+| **Last good tick** | The newest tick every tick-gated part has finished. Services that create anything lasting (wrecks, cargo moves, captures, contract steps, the journal) act only on ticks up to it. |
 | **Slice** | One worker's results for one tick (the state of its ships), shared with the other workers. |
 | **Service / service copy** | A separate program doing one job (weather, money, crew...). Each runs as many copies as load needs. |
 | **Change-driven** | A service that tells a worker something only when a value changes, never every tick. Workers never ask. |
@@ -121,9 +124,9 @@ Words kept apart: an **orbital station** is a service in orbit (market, hangar, 
 | **Radiation service** | Reads ship positions and the rad map, and tells a worker when a ship enters a different radiation type. |
 | **Hot log** | The saved log where every change of value (money, items) is recorded. |
 | **Archiver** | Copies older hot-log events to permanent storage. |
-| **Recorded history** | The stored streams of what happened (inputs, positions, events and value changes), readable after the fact. |
+| **Journal** | The log of everything that happened (slices, service events, value changes). It lags behind the game, keeps a permanent log sortable by tick, player, ship, item, contract or area, and is what contracts, replays, anti-cheat and reports read. "Recorded history" means the journal. |
 | **Warm spare** | An idle worker kept ready. When a worker shows warning signs, the spare starts copying its shards early so a switch is quick. |
-| **Planet-wide pause** | Everything on the planet stops together when the weather service fails, then resumes after a short shared countdown. |
+| **No pause** | The MMO never pauses. If the weather service fails, the last radiation map and storms stay frozen and an alarm is raised. |
 
 ---
 
@@ -226,7 +229,7 @@ Money exists because contracts pay. The first complete loop to build and test is
 
 **Approval** is a button on the Contracts menu, which works from anywhere, so a poster in orbit can approve. It only speeds up payment: in the first loop a poster cannot reject a completed job.
 
-A **contracts service** and the **money service** record each step on the hot log. The contracts service judges completion by reading kills, damage, positions and ring presence from the recorded history after the fact; it does not need to be instant. Nothing about contracts runs on the workers or the conductor.
+A **contracts service** and the **money service** record each step on the hot log. The contracts service judges completion by reading kills, damage, positions and ring presence from the journal after the fact; it does not need to be instant. Nothing about contracts runs on the workers or the conductor.
 
 ### The contract board
 - Everyone sees every contract on one main board, in battle or in orbit. Nearby players get priority.
@@ -425,7 +428,7 @@ Hulls divided into sections (Engineering, Propulsion, Weapons, Command, Hangar, 
 - **Locks:** guns use an **arc-entry lock** that builds while the target stays in the firing arc. Missiles, rockets and torpedoes use **hold-and-release**: hold to build, release to fire. Long-range missiles have a limited lifetime.
 - **Huge beams** on capital ships can wipe out hundreds of small craft along their path.
 - **Proposal:** damage classes (kinetic, energy, explosive, ion, radiation), with shields stopping some better than others.
-- **Damage goes inside:** a hit lands from its real direction; most stop at the armour; a penetrating hit travels inward through the tile grid, damaging parts and injuring crew. It is deterministic and never depends on who is watching.
+- **Damage goes inside only on a breach:** a hit lands from its real direction; most stop at the armour. Armour can have several layers; losing an outer layer with an inner one intact is not a breach. Hits that do not breach never touch interior systems. A breach (or boarders) lets damage travel inward through the tile grid, damaging parts and injuring crew. It is deterministic and never depends on who is watching.
 - **No fires.** A **breach** is a hole in the hull (pressure loss). Older alternative: overheating causes fire risk (section 16).
 
 ### AoE, artillery and bombing
@@ -500,7 +503,7 @@ A shared, cheap helper reports, for a line from ship A to ship B, how much lies 
 - Boarders start with **no map** (a scan fills in part of it) and see only a view cone cut off by walls and closed doors. Boarding happens while ships move and fight.
 - **Proposal:** holding the command station for a set time transfers ownership; a captured ship keeps its damaged parts; a defender may scuttle by overloading the crystal core.
 - **Hacking (design only):** a boarder at an empty, undamaged enemy crew station can take it; security crew or AI can remove them.
-- **Multi-ship boarding:** several ships can dock to one target at once and stay linked until they undock.
+- **Multi-ship boarding:** several ships can dock to one target at once and stay linked until they undock. A docked ship moves with its host (its position comes from the host each tick) and keeps its own hull, energy and crew.
 - **Blast doors** close on pressure loss or by command and absorb damage until they fail. If the target is destroyed mid-boarding, the explosion travels into every docked ship; the wreck falls a few seconds before crystallising, so docked ships must undock in time.
 - A recovery helper regularly saves positions and interior state so a crashed boarding world can reload. A capture moves value, so it goes on the hot log; boarding never creates duplicate loot.
 
@@ -556,7 +559,7 @@ A shared, cheap helper reports, for a line from ship A to ship B, how much lies 
 - **Money is the Amann**, tracked from the start. It can be spent **anywhere, any time** (contracts, payouts). **Buying, selling and trading items happen at orbital stations** (menus), not mid-battle. Repair and recharge may cost Amann.
 - **Value safety:** money and items count only once saved, each with a unique id; duplicates are rejected; pending items cannot be used. Every value change has a **1-second hold** (a setting): newly arrived money, such as contract pay, can be spent one second after it lands. A live ship cannot be deployed twice.
 - **Contract pay lands at once** in the taker's balance when a job is approved or its approval time runs out. It does not wait for extraction. Extraction settles cargo only.
-- **Item history:** items record where they came from and who held them.
+- **Item history:** items record who made, bought, sold, looted or stole them; each item carries a short summary and the full chain lives in the journal. **How far back you can see depends on your skill or technology;** players can specialise in it and sell appraisals. The same applies to seeing a player's associations.
 - **Market:** players list parts and crystals at their own price at orbital stations. A station shop making new parts is an idea.
 - **Ideas not yet designed:** escort bids, rescue alerts with sealed bids, after-action ratings. **Insurance (proposal):** capped ship-loss cover for verified losses, with no profit from self-destruction.
 
@@ -611,15 +614,15 @@ Orbit is menus only, for now. The menus sit in front of one shared rust-coloured
 
 The server copies the layout of **MassDrift**. The layout is frozen; our own features are built on top of it as separate services.
 
-- **One conductor:** starts each 75 ms tick (one simulation step) and waits for every "done". When a worker dies, it hands that worker's shards to another worker. Nothing else.
+- **One conductor:** starts each tick (75 ms by default; one simulation step) and waits for "done" from the tick-gated parts only (workers, collision, visibility). The tick-start message carries the map version and the last good tick. When a worker dies, it hands that worker's shards to the workers the coordinator listed. Nothing else.
 - **One coordinator role** (run as copies): starts service copies, places shards on workers in normal running, adds workers under load and removes them when quiet. Two battle workers are the reference setup; any kind of worker can be added as load grows.
-- **Workers only simulate ships:** movement, firing, hits and part damage. Each tick they apply inputs, calculate, then swap slices. Shards are grouped by player; shard size copies MassDrift (dozens of shards) and is a setting.
+- **Workers only simulate ships:** movement, firing, cooldowns, ammo, shots in flight, hits on hull, shields, energy and armour (spotting a breach), plus docked ships following their host. Each tick they apply inputs and change packets from services, calculate, then swap slices. Players are hashed into many small slots (each holds its players' ships and shots), grouped into shards; a slot is what moves between workers. Counts are settings.
 - **Inputs flow one way:** player, network gateway, stored input stream, validator, then the owning worker next tick. One-off commands (dock, buy, take a crew station) go to the owning service. Rejected inputs go to the anti-cheat stream.
 - **Visibility services** decide who sees whom; **network gateways** serve a few hundred players each.
 - **Everything else is its own service**, as many copies as needed: weather, radiation, orbital window, crew, admission, hangar, boarding, interior, scanner, mining, cargo, money, market, contracts, reputation, AI, archiver, anti-cheat. Most are **change-driven**.
 - **Recovery:** the recovery stream lets another worker take over a crash; a warm spare copies a struggling worker's shards early. Value goes through the hot log, checked after a crash so nothing applies twice.
-- **Outages:** if the weather service fails, the whole planet pauses together (including rotation and the window countdown), then resumes after a shared countdown. Other authoritative failures pause the affected play, restore, replay accepted commands and resume. In a money-only outage combat carries on and payouts wait.
-- **Scale target:** 8,000 players at once (not yet validated), beside MassDrift's 12,000.
+- **Outages:** there is **no pause** in the MMO. If the weather service fails, the last radiation map and storms stay frozen and an alarm is raised. A crashed worker's ships freeze briefly and snap back when another worker takes over. In a money-only outage combat carries on and payouts wait.
+- **Scale target:** proven step by step (5, 25, 50, 100, 250, 500, 1,000, 4,000, 12,000 players; the steps are a setting), with static, scripted and simple-bot players at each step.
 - **Nothing is hard-coded:** every number is a setting; every service reports its load; no service may become a bottleneck. Anything needing a change inside the workers' simulation goes to the owner first.
 
 ---
@@ -634,7 +637,7 @@ Things the owner has not decided yet. Items 1-14 are conflicts between documents
 3. **AI default:** now, every ship can have AI modules manning stations. Older: optional AI is off by default.
 4. **Fleet vs clan wording:** now, "fleet action" means play with your clan and "fractal fleet" means a command chain. Older: "fleet" means clan, with "personal ship roster" for your own ships; command gated by fleet rank rather than REP.
 5. **Payment per contract type:** now, held in full when posted (first-loop Defend). Older: supply contracts reserve only the delivery fee.
-6. **Contract times during a planet-wide pause:** now, "accept by" and "hold for" run in real time. Older: deadlines use planet time and pause.
+6. **Contract times during a planet-wide pause:** settled: there is no pause (WO 13o), so "accept by" and "hold for" run in real time.
 7. **Artificial field overlap:** now, only the first field covering a spot counts. Older: crowded fields share load, charge latecomers and drain the field.
 8. **Builder grid:** now, a square tile grid. Older: sockets, an 18-block set, or a 10x7 bay.
 9. **Altitude layers:** now, Air, Transition, Ground. Older: Surface, Low Air, High Air, Orbit, plus a radiation-submerged layer.
@@ -693,10 +696,10 @@ Things the owner has not decided yet. Items 1-14 are conflicts between documents
 
 ### Economy and MMO
 54. **Contract set:** confirm goal types and default numbers beyond the first loop; the arrival bonus ignores descent time.
-55. **First-loop edges:** what starts the "hold for" timer (acceptance, or the taker arriving in the COP); how two players accepting a one-taker contract at the same moment are resolved; what "nearby" means for board priority when a player is in orbit; how the poster marks hostiles.
+55. **First-loop edges:** what "nearby" means for board priority when a player is in orbit; how the poster marks hostiles. (Settled by WO 13q: "hold for" starts when the taker's first ship enters the COP; of two simultaneous accepts the first one recorded wins; the COP ring is seen only by poster and takers.)
 56. **Contract requirements:** a requirements field for the hangar filter is not designed.
 57. **Missions:** how many run at once, how players are assigned to a mission ring, how a COP relates to a mission ring; Command Rank numbers and evidence.
-58. **Hot log and item history:** the hot-log design is still a proposal; item history has no written design.
+58. **Hot log and item history:** the hot-log design is still a proposal. Item history is designed (MASTER_GAME_BIBLE_R13 section 17, carried into the journal; visibility by skill, WO 13p); depth levels and prices are open.
 59. **Progress and prices:** what a new player starts with beyond the starting loadout; how XP, Level, worth and ranks are computed; prices for repair, recharge and a station shop.
 60. **Reputation visibility:** which signals are hidden tracks inside REP and which are shown openly, given that Command Rank and Experience Rank gate visible things.
 61. **Supply contracts:** see Appendix A for the open points.

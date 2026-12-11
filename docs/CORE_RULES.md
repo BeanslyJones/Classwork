@@ -27,3 +27,11 @@ Source of truth for MassDrift: `MASSDRIFT_REFERENCE_ARCHITECTURE.md`.
 
 ## E. Game
 16. **Weather is emergent.** Performance comes first.
+
+## Clarifying notes (2026-12-11, from owner decisions in WO 13m-13q; the rules above are unchanged)
+- **Rule 1, "every service's done":** read as MassDrift's tick-gated pods only: workers, collision and visibility. Validators, gateways and every helper service work outside the tick and never make the world wait (WO 13o; MassDrift reference section 3). The tick-start message also carries the map version and "last good tick", both copied from what the conductor already holds (WO 13l.5, 13o). The conductor copies the coordinator's takeover lists and never picks a worker itself.
+- **Rule 2:** "places shards" includes placing slots (WO 13m.1). Early warning is read from the worker health watcher, its own service (WO 13l.8).
+- **Rule 3:** MassDrift's combat job includes movement, firing, cooldowns, ammo, projectiles, hit claims, and hull, shields, energy and armour layers (WO 13p). Two owner-approved additions under rule 10: the attach rule for docked or boarding ships, and breach detection (WO 13o). Part damage after a breach is the damage service's job.
+- **Rule 5:** players are hashed into small slots grouped into shards; a crash moves whole shards, a planned move can move one slot, by the same recovery-stream path (WO 13m.1). A live single ship never moves on its own.
+- **Rule 7:** one stream per purpose with per-slot or per-shard subjects, as MassDrift; the partition count is a setting, default 1 (WO 13n.1).
+- **Rule 12:** the scale target is `scale.targetPlayers` (default setting 12,000), proven by the test ladder in WO 13n.3.

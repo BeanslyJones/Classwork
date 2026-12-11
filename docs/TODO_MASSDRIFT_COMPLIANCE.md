@@ -27,7 +27,7 @@ Detail: `HANDOFF_2026-12-09.md` (order), `MASSDRIFT_SERVICE_MAP_2026-12-10.md` (
 - [ ] Remove the exactly-2-workers restore limit [MD]
 
 ## 3. Shards and hand-off (M3), one fresh data folder
-- [ ] Ships grouped into small shards by player; shards movable between workers [MD; small shards = owner decision]
+- [ ] Ships grouped by player into small slots, slots grouped into shards; slots movable between workers (WO 13m.1) [MD shards + OURS slots]
 - [ ] Any number of workers; add and remove with load [MD]
 - [ ] Shots in flight and hit claims move with their shard; claims carry the map version [MD + detail ours]
 - [ ] Measure slice bytes and parse time; fix only what fails a threshold
@@ -48,19 +48,19 @@ Detail: `HANDOFF_2026-12-09.md` (order), `MASSDRIFT_SERVICE_MAP_2026-12-10.md` (
 - [ ] Collision services, if the owner approves
 
 ## 6. Money and items (M5) [OURS, owner's idea]
-- [ ] Separate cargo, money and mining services, split by account, several copies each
-- [ ] JetStream hot log: unique event id (tick, worker, sequence), duplicate window, keep the last X
+- [ ] Separate cargo, money and mining services, several copies each (money and cargo split by account; mining follows the world object, D4.1)
+- [ ] JetStream hot log: unique event id from the item's life, not the tick (revised 2026-12-11, WO 13o), duplicate window, retention as a setting
 - [ ] Archiver service: copies old events to permanent storage
 - [ ] Items are "pending" (unusable) until the hot log confirms them
 - [ ] Crash tests with the owner
 
 ## 7. Failure handling (M4) [MD]
 - [ ] Crash takeover and move-back after a set time
-- [ ] Warm spares, off by default
+- [ ] Warm spares: `spares.count` default setting 1 (revised 2026-12-11; WO 13, 13c; "off by default" superseded)
 - [ ] Crash tests with the owner
 
 ## 8. Finish (M6)
-- [ ] Re-measure at 8, 16, 32+ pilots
+- [ ] Re-measure on the full scale ladder (see section 14) (revised 2026-12-11)
 - [ ] Remove the old paths (`AMANN_TICK=conductor`, the recorder, the 2-worker code) after owner sign-off
 
 ## 9. After the server is proven
@@ -140,3 +140,82 @@ Finding: build 56's "Interpolate weather" only covers the older `wxClient` path.
 - [ ] Every weather rate is a setting, adjustable at runtime: planet tick (`PLANET_MS` 5000, hard-coded), middle (`WX_REGION_MS`, already a setting), local (`WX_LOCAL_MS`, already a setting), `COOLDOWN_MS` 2800, view frame expiry (4-6 s), blend window. Into the master settings list.
 - [ ] Optional adaptive rates: faster where storms move fast or players are near, slower in quiet areas, within owner-set limits.
 - [ ] Live planetary weather on the globe, interpolated (new work).
+
+## 14. From the reviews and owner decisions WO 13m-13q (2026-12-11)
+All unticked. Order and detail: `BUILD_ORDER_2026-12-11.md` (BO) and `HANDOFF_DESIGN_BRIEF.md` (HB). Every number is a default setting; [OURS — gap-fill] unless marked [MD].
+
+**Slots, streams and the tick**
+- [ ] Small slots: `slot = hash(player) mod slots.count` (default setting 4,096); slots grouped into shards; slot is the hand-off unit; a slot includes its ships' fired projectiles; balance by measured slot tick time (WO 13m.1; HB 3)
+- [ ] Shard map + slot map in one JetStream key-value bucket; crash path writes only the small shard record (D3.5; HB 3.3)
+- [ ] One stream per purpose with per-slot or per-shard subjects; `streams.partitions` default setting 1 [MD] (WO 13n.1)
+- [ ] Recovery stream subjects per shard (`recovery.subjectBy` default `shard`); owner to confirm (HB 4.1)
+- [ ] Tick gated only by workers, collision and visibility (`tick.gatedRoles`); validators, gateways and helpers outside the tick [MD 3] (WO 13o)
+- [ ] Visibility and collision work split into partitions held by lease; a dead copy's partition is re-claimed after 2 missed ticks (default setting) (HB 5.4)
+- [ ] "Last good tick" in the tick-start message, next to the map version; services that create anything act only up to it (WO 13o)
+- [ ] Value ids from the item's lifecycle, not the tick (WO 13o, D3.2)
+- [ ] Takeover applies every claim addressed to the moved slots from last good tick onward (D3.4; HB 5.2)
+- [ ] Per-shard takeover lists computed by the coordinator; the conductor never picks a worker; all-dead list = shard marked orphaned for the coordinator (SR #9, #16; HB 5.1, 7.1)
+- [ ] Coordinator copies with one active placer by lease (SR #5)
+- [ ] Hand-off budget: `handoff.maxSlotsPerTick` = auto from measured per-slot cost, capped by `handoff.maxSlotsPerTickCap` (default setting 32) (SR #8; HB 6.2)
+- [ ] All tick-relative timings in ticks or percent of `tick.ms` (SR #10; HB 8, 9)
+- [ ] Replicas dev 1 / prod 3 (default settings) for recovery, inputs and shard map (SR #14)
+- [ ] Placement config `placement.<service>.*` and a named process supervisor (SR #13)
+- [ ] Gateways: `gateway.maxPlayersPerCopy`, client-to-gateway routing, hold the last frame on a missing slice; no seats (SR #17)
+- [ ] Admission copies with a ship-id scheme and join-rate limit (SR #18)
+- [ ] Collision service as an empty gated pod so collision never lands in workers (SR #22)
+
+**Change packets and the worker job (WO 13p)**
+- [ ] Change-packet stream `change.<slotId>`: `applyAtTick`, unique id, applied once at the apply step in MassDrift order; per-source sequence in the recovery section
+- [ ] Launch goes validator → hangar → "add ship" packet (not a worker one-off)
+- [ ] Worker keeps ammo, cooldowns and weapon heat; helpers change ammo only by packet (resupply, ammo type, magazine offline)
+- [ ] Armour layers and breach detection on the worker; damage service only after a breach (WO 13o)
+- [ ] Attach rule: docked and boarding ships derive position from the host each tick, on their own worker [owner-approved, CR 10] (WO 13o)
+- [ ] Dock link owned by the hangar service; attach/detach to both workers with the same `applyAtTick` (D3.6)
+- [ ] Validator first-pass checks as a configurable list; the worker re-checks (WO 13p)
+
+**Every service type: queue and health (WO 13n.2)**
+- [ ] Shared service skeleton: durable queue in front of each type; health reports to the health watcher
+- [ ] Missed 1 tick: work stays queued; missed a 2nd: handed to other copies of the type
+- [ ] Silent past `service.silentRestartTicks`: flagged; coordinator restarts or replaces it
+- [ ] Scale-up request when a type nears its load limit (queue depth, time per tick, CPU)
+- [ ] Cascade limits: new copies per minute, share restarting at once, cool-down, global copy cap, back-off when all slow together
+- [ ] Health watcher owns early warning and every `health.*` threshold (replaces the coordinator's `warn.*`) (WO 13l.8; SR #20)
+- [ ] Worker maximum and degrade steps when adding workers does not help (D7.3)
+
+**New services**
+- [ ] Journal: log of everything, lags behind the game, sortable by tick, player, ship, item, contract, area; archives old entries (WO 13o)
+- [ ] Relations service (friend/foe, side tags, uplink groups) (D2.1, D6.1)
+- [ ] World-object service: crystals, rain crystals, wrecks and pools, jettison, claims; single writer per object (D4.1, D4.3)
+- [ ] Environment / hazard service: radiation type, storm drain and damage, radar blank, danger meter, seam discharge, fields (D4.2; owner confirms CR 10)
+- [ ] Per-player non-frame data channel: board, balances, approvals, notifications, part conditions, boarding subscriptions (D1.2)
+- [ ] Accounts / roster service: identity, sessions, ship ownership; capture changes ownership here (D1.7, D5.2)
+- [ ] Sortie service: stages exactly once, one active sortie, deployment on the hot log (D1.7)
+- [ ] Orbital-window service: window clock, ETA, Drop gating, extra windows (D1.7)
+- [ ] Missions service: rings, arrows, assignments, hires (D6.6)
+- [ ] Tether service: steering inputs through validators at the ring edge (D6.5)
+- [ ] Appraisal / provenance service: item and association history depth by skill or technology, appraisal as a paid service (WO 13p)
+- [ ] Heat, power and abilities service (WO 13)
+- [ ] Damage service and interior service each with their own recovery stream (D2.5); `interior.events` stream, never `raw_inputs` (D5.7)
+- [ ] Missile lock as a per-tick reader partitioned by shooter slot (D2.6)
+
+**Contracts and first loop (D1.x)**
+- [ ] Escrow account per contract; release and refund mutually exclusive (D1.4)
+- [ ] Single writer per contract by compare-and-set (D1.6); hold-for starts on the taker's arrival in the COP (D1.3); COP ring visible to poster and takers only (D1.5); durable timers
+- [ ] Area population cap `area.maxPlayers` (D7.1); deployed-ship and launched-fighter caps per player (D7.2)
+- [ ] Visibility partitioned by sensor group; other planes at a lower rate on request; crowd thinning (D6.3, D6.4, D7.4)
+
+**Settings and weather**
+- [ ] `SETTINGS_INVENTORY_2026-12-11.md` (522 rows) is the input to BO step 2; fix its duplicates and conflicts first
+- [ ] Distributed settings registry with live / restart / new-world scope (SR #23)
+- [ ] A check that fails the build on new hard-coded numbers in server and sim code (BO 2.4)
+- [ ] `weather.model` choice (default `bandlab`); old weather models kept until sign-off, not deleted at step 2 (SR #25, Part G 10)
+- [ ] `weather.*` block: step independent of `tick.ms`, grid, publish rate, copies, save and restart (SR #12)
+- [ ] No planet-wide pause: on a weather outage keep the last maps and alarm (WO 13o)
+
+**Scale ladder (WO 13n.3)**
+- [ ] Ladder 5, 25, 50, 100, 250, 500, 1,000 (BO step 4)
+- [ ] Ladder 4,000 and 12,000 (BO step 10; owner runs)
+- [ ] Three modes per step: static, scripted, simple bots
+- [ ] Load profile settings: ships per player, shots per second, share in one area (D7.5)
+- [ ] Per-stream leader load measured at each step; partitions raised only where measured
+

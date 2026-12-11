@@ -1,60 +1,66 @@
 # Work order: target architecture (big picture, 2026-12-10)
 How every part should behave and connect. No code detail. Follows `CORE_RULES.md`. [MD] = MassDrift, [OURS] = our gap-fill (owner approves). Every service runs as several copies, reports its load (time, queue depth, messages per second), and reads all of its limits from settings.
 
+**Precedence (2026-12-11):** sections 13m-13q are the newest owner decisions and override everything older. Older sections below were edited in place on 2026-12-11 to match them, or carry a one-line "superseded by 13x" note. Numbers are default settings; times are in ticks (`tick.ms` default 75), with ms shown only "at 75 ms ticks".
+
 ## 1. Core loop (every tick) [MD]
 | Service | Does | Reads | Sends | Copies |
 | :--- | :--- | :--- | :--- | :--- |
-| **Conductor** | Starts each tick; waits for every "done"; on a timeout, gives a dead worker's shards to another worker | "done" reports | Tick start; shard reassignment | 1 |
-| **Workers** | Simulate their shards' ships: movement, firing, hits, part damage; two-step tick; swap slices | Tick start, inputs store, other workers' slices, change inputs (section 4) | Their slice; "done"; slice to the recovery stream | Many |
-| **Visibility** | Works out who can see whom | Slices | Visibility maps to gateways | Many |
-| **Gateways** | Connect players; packed frames out | Slices, visibility maps | Frames to players; player inputs to the raw-inputs stream | Many (a few hundred players each) |
+| **Conductor** | Starts each tick; waits for the tick-gated acks only (workers, collision, visibility; 13o); on a timeout, gives a dead worker's shards to the targets the coordinator listed (never picks one itself) | Tick-gated acks | Tick start with map version and last good tick (13l.5, 13o); shard reassignment | 1 |
+| **Workers** | Simulate their slots' ships (13m.1): movement, firing, cooldowns, ammo, projectiles, hit claims, hull / shields / energy / armour layers with breach detection (13o, 13p); attach rule for docked ships (13o); two-step tick; swap slices. **Part damage is not a worker job** (damage service, after a breach only; 13k.3, 13o) | Tick start, inputs store, other workers' slices, change packets (section 4, 13p) | Their slice; "done"; slice to the recovery stream | Many |
+| **Visibility** | Works out who can see whom; tick-gated (13o), split into partitions held by lease | Slices | Visibility maps to gateways and validators | Many |
+| **Collision** [MD] | Collision impulses, applied by workers in the next apply step (13p); tick-gated; empty and off until collision is switched on | Slices | Impulses as change packets | Many |
+| **Gateways** | Connect players; packed frames out; outside the tick window [MD 3] | Slices, visibility maps | Frames to players; player inputs to the raw-inputs stream | Many (`gateway.maxPlayersPerCopy`, default setting 300) |
 
 ## 2. Inputs (as they arrive) [MD]
 **Player** → **gateway** → **raw-inputs stream** (JetStream, stored) → **validator** (checks ownership and legality; keeps no state) → **inputs store** (latest input per ship) → the owning **worker** reads it next tick.
-- One-off commands (dock, buy, take a station) go from the validator to the service that owns them (sections 4 and 5), never straight into a worker.
+- One-off commands (launch, dock, buy, take a station) go from the validator to the service that owns them (sections 4 and 5), never straight into a worker. Their effect on a ship reaches the worker as a change packet (13p). Only fast ship one-offs (dodge, release, refocus) go to the one-off store for the owning worker.
 - Rejected inputs go to the **anti-cheat stream**.
 
 ## 3. Placement and recovery
 | Service | Does | Rate |
 | :--- | :--- | :--- |
-| **Coordinator** [MD] | Starts and stops service copies; places shards on workers; adds workers under load and removes them when quiet; moves shards back after a set time | Every few seconds |
-| **Recovery stream** [MD] | Keeps the last 8 slices per worker; a worker taking over loads from it plus the inputs store | Every tick (written by workers) |
-| **Warm spares** [MD, planned] | Idle workers ready to take shards | Off by default |
-| **Verifier** [OURS] | Checks saved slices for corruption, away from the tick | Every few seconds |
+| **Coordinator** [MD] | Starts and stops service copies; places slots and shards on workers (13m.1); adds workers under load and removes them when quiet; moves slots back after a set time. Early warning is read from the health watcher (13l.8), not computed here | `coordinator.loadCheckTicks` (default setting 40 ticks, 3 s at 75 ms ticks) |
+| **Recovery stream** [MD] | One stream with per-shard subjects (13n.1); keeps the last 8 (default setting) per subject; a worker taking over loads from it plus the inputs store | Every tick (written by workers) |
+| **Warm spares** [MD, planned] | Idle workers ready to take shards; pre-copy on a health-watcher warning (13c, 13l.8) | `spares.count` default setting 1 (13; was "off by default", superseded) |
+| **Verifier** [OURS] | Checks saved slices for corruption, away from the tick | `verifier.intervalTicks` (default setting 40) |
 
 ## 4. Change-driven services (they act only when something changes) [OURS]
-These send a worker a small **change input** only when a value changes. Workers never poll them.
+These send a worker a small **change packet** (13p: on the slot's change subject, tagged with `applyAtTick` and a unique id, applied once at the apply step) only when a value changes. Workers never poll them. Each sits behind a queue and reports health (13n.2).
 | Service | Watches | Sends to the worker when it changes |
 | :--- | :--- | :--- |
 | **Weather** | Its own emergent simulation | Band and radiation maps on the bus (no worker input) |
-| **Radiation** | Ship positions from slices plus weather maps | "Ship entered radiation type X" |
+| **Environment / hazard** (was Radiation; D4.2 via 13q) | Ship positions from slices plus weather maps | Radiation type, hazard rates and multipliers, radar blank, "danger meter full", on change only |
 | **Crew** | Who holds which station; accepted commands (from validators) | "Station quality changed" |
-| **Hangar / admission** | Launch, dock, join and buy requests; bots | "Add ship to shard" or "remove ship" |
+| **Hangar / admission** | Launch, dock, join and buy requests; bots; owns the dock link (D3.6) | "Add ship" or "remove ship" for the player's slot; "attach X to C" / "detach" to both workers with the same `applyAtTick` |
 | **Garage** | Builds before battle; parts frozen once the ship leaves orbit | The ship's fixed stats when it launches |
-| **Boarding** | Its own small world at its own rate | A shard lock on the ship while boarding; the result when it ends |
-| **Interior** | Conveyors, atmosphere, droids, at its own rate | Only results that affect the ship |
+| **Boarding** | Its own small world at its own rate | A lock on the host's slot only while boarding (D5.8); the result when it ends, committed at or before last good tick (D5.3) |
+| **Interior** | Conveyors, atmosphere, droids, at its own rate; woken by a breach or boarders (13o) | Only results that affect the ship |
+| **Damage** (13k.3) | Breach events from workers (only after a breach, 13o) | "Part Y offline" and changed stats |
+| **Relations** (D2.1 via 13q) | Clans, missions, contract hostiles, uplink groups | A side tag per ship |
 
 ## 5. Value (money and items) [OURS, owner's design]
-- **Mining service:** reads which ships are mining which crystal (from slices), works out the yield, writes it.
+- **Mining service:** reads which ships are mining which crystal (from slices), works out the yield, writes it. Partitioned by the world object being mined, not by account (D4.1 via 13q).
 - **Cargo service:** holds, items, parts.
 - **Money service:** credits.
 - **Market, contracts, reputation:** on demand, or every few seconds.
-- All of them write **value events** to the **JetStream hot log**. Each event has a unique id (tick, source, sequence), duplicates are dropped, and an item is pending (unusable) until it is saved.
-- **Archiver:** copies events older than X from the hot log to permanent storage.
+- All of them write **value events** to the **JetStream hot log**. Each event has a unique id taken from the item's life, not the tick (e.g. "ship 812, death 1"; superseded the old (tick, source, sequence) id, 13o), duplicates are dropped, and an item is pending (unusable) until it is saved. Nothing is created from a tick later than last good tick (13o).
+- **Archiver:** copies events older than `hotlog.archiveAfterTicks` (default setting to be set at step 7) from the hot log, and old journal entries (13o), to permanent storage.
+- **Journal** (13o): the log of everything, lagging behind the game, sortable; see 13o.
 - **Anti-cheat checker:** reads the hot log and the anti-cheat stream, looking for dupes, cloning and odd trades.
 - After a crash, the value services check the hot log, so nothing applies twice.
 
 ## 6. Check frequency
-- **Every tick (workers, conductor, gateways, visibility):** movement, firing, hits, part damage, slice swap, "done", frames.
-- **On change only:** radiation type, station holder and quality, launch and dock, stats after damage, shard moves.
-- **Every few seconds:** mining yield, crew XP, archiver, anti-cheat, reputation, verifier, coordinator load checks.
+- **Every tick, tick-gated (workers, collision, visibility; conductor collects their acks):** movement, firing, hits, hull/shield/energy/armour, breach detection, slice swap, "done". Gateways send frames every tick but are outside the tick window (13o).
+- **On change only:** radiation type and hazards, station holder and quality, launch and dock, part damage after a breach, slot moves.
+- **Every few seconds (each rate a setting in ticks):** mining yield, crew XP, archiver, anti-cheat, reputation, verifier, coordinator load checks, journal.
 - **On demand:** garage, market, contracts, buying ships.
 
 ## 7. What stays close to the workers
-Only the inputs store, the recovery stream and other workers' slices. Each is read once per tick. Everything else reaches a worker as a rare change input over the bus.
+Only the inputs store, the recovery stream, other workers' slices and the change packets for its own slots (13p). Each is read once per tick. Everything else reaches a worker as a change packet over the bus.
 
 ## 8. Build order
-Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and validators. Section 5 comes after the owner approves the hot-log design.
+Follow `BUILD_ORDER_2026-12-11.md` (revised for 13m-13q) and `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after slots and validators. Section 5 comes after the owner approves the hot-log design.
 
 ## 9. Multi-rate worlds (ship interiors and boarding) — status and gaps
 **Written already:** boarding, in `STATIONS_IN_BATTLE_DESIGN_2026-12-07.md` section 10:
@@ -75,7 +81,7 @@ Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and 
   - how often a summary may go out, even when nothing changes;
   - how many interior worlds one service copy hosts;
   - how many players each boarding allows.
-- **Logging:** interior and boarding events go to the hot log only when they move value (capture, loot). Everything else goes to the raw-inputs stream for replay, plus an interior event stream that is kept for a short time.
+- **Logging:** interior and boarding events go to the hot log only when they move value (capture, loot). Everything else goes to a separate `interior.events` stream kept for a short time, and the journal; never to the raw-inputs stream (superseded by D5.7 via 13q).
 - **How to find the numbers:** a small interior-world simulation, like the hand-off simulation. Vary the sub-steps and the ships per service copy; measure CPU and report rate; the owner picks the defaults.
 
 **Other things not yet covered:**
@@ -89,7 +95,7 @@ Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and 
 ### 9a. Owner answers (2026-12-10)
 - **No fires are modelled.** "Breach" means a hole in the hull (pressure loss), not boarding. Crew death does not report out.
 - **Report-back is event-only.** Nothing changed means nothing is sent. Optional long heartbeat (example 10 s) as a setting.
-- **Sub-steps:** default 4 per main tick (about 19 ms), as a setting.
+- **Sub-steps:** default setting 4 per main tick (about 19 ms at 75 ms ticks).
 - **Who sees inside a ship:**
   - boarders docked to it;
   - players on the ship being boarded;
@@ -164,7 +170,7 @@ Follow `TODO_MASSDRIFT_COMPLIANCE.md`. Section 4 services come after shards and 
 - **Weather and radiation:** checked only when they change under a ship, never polled.
 - **Money and items:** no money during play; trading happens off-map at stations. Needed now: a destroyed ship drops its cargo, using the existing item history tracking. The hot-log design needs a step back and a look at the options before it is decided.
 - **Value holds:** 1 second for every tier, as a setting.
-- **Shard size:** copy MassDrift for now (dozens of shards), as a setting.
+- **Shard size:** copy MassDrift for now (dozens of shards), as a setting. *Superseded by 13m.1: many small slots grouped into shards; slot is the hand-off unit.*
 - **Standby:** 1 warm spare worker; test warming it up, shutting it down and moving shards to it.
 - **Collision:** on hold, but the code must support it. First test: fighters can hit the dropship (medium); nothing else collides.
 - **Zoom:** the default view is wider than StarCraft's, and players can zoom in. Plane modifier key: Shift.
@@ -302,26 +308,26 @@ A contract = a **goal type** + **zone** + **time** + **payment terms** + any num
 ### 13k. Owner decisions on the code reuse map (2026-12-11)
 1. **Garage fit leaves the battle tick:** stats are frozen at launch. **Crew still earn XP**, but in the crew service, not on the workers.
 2. **Health model approved for the simulation:** hull + damage shield + crystal shield + energy pool, replacing the single energy pool.
-3. **Part damage:** applied to the parts inside ships, with each part's state (condition) tracked, by a **damage service**, not the workers. Workers report hits (impact point and direction); the damage service decides which parts are hit and their new state, then sends changed ship stats back as a change input.
+3. **Part damage:** applied to the parts inside ships, with each part's state (condition) tracked, by a **damage service**, not the workers. Workers report hits (impact point and direction); the damage service decides which parts are hit and their new state, then sends changed ship stats back as a change input. *Narrowed by 13o: only a breach (or boarders) sends work to the damage service; armour layers stay on the worker.*
 4. **Planes in the simulation:** approved (Air, Transition, Ground), and players can toggle their views between planes.
 5. **Missile lock mini-game:** moves out of the workers into its own service.
 6. **Unused files deleted:** `circular/round.js` and `circular/cargo-service.js` (no code imported them; only old hash manifests named them). Recoverable from git history.
 
 ### 13l. Owner answers to the hand-off brief (2026-12-11)
-1. Crash wait about 225 ms (3 ticks), a setting; plus **worker health indicators** (see 8).
+1. Crash wait 3 ticks (default setting; about 225 ms at 75 ms ticks); plus **worker health indicators** (see 8).
 2. After a crash: **snap** (MassDrift's one-tick flash).
 3. Move-back needs 150 ticks and 1 minute up; a spare that takes over keeps the shards: **yes**.
 4. Shard map stored in **JetStream** key-value.
 5. Map version in the tick-start message: **yes** (one number added to the conductor's existing message; no new job).
-6. Moving single ships between shards: risks explained to owner; for now only whole shards move.
+6. Moving single ships between shards: risks explained to owner; for now only whole shards move. *Superseded in part by 13m.1: planned moves move single slots (a player's ships together); a single live ship still never moves on its own.*
 7. Planned moves always load from the recovery stream: **yes**.
 8. **Worker health watcher (owner idea):** its own service (not the conductor or coordinator). Reads every worker's tick timings and heartbeats, keeps a rolling baseline per worker, and flags workers that are constantly lagging or getting worse. Signals: time to send "done" (median and slow tail) vs its own baseline and vs other workers; trend over minutes; late or missed acks; memory growth; garbage-collection pauses; CPU; message backlog; error counts. Levels green / yellow / orange / red, shown in the Services table; it tells the coordinator, which decides drains to the warm spare. If all workers slow together, that is load: add a worker, do not drain. All thresholds are settings.
 
 ## 13m. Owner answers on the scalability review (2026-12-11)
 1. **Small slots.** Players are hashed into many small fixed slots (count is a setting, default a few thousand); slots are grouped into shards, and moving a slot is the hand-off unit. A slot holds a player's ships AND everything they fired (shots, missiles, bursts), so a slot's load swells when its ships fire. Balancing uses each slot's measured tick time, not ship count; a heavy slot can move alone to a lighter worker. [OURS — gap-fill on MassDrift's shards]
-2. **Stream partitions (Claude's call, owner deferred).** Still ONE bus (NATS + JetStream); this is not a second bus. Each stream (raw inputs, inputs store, one-off commands, recovery, shard map, hot log) can be split into partitions by slot group on the same bus. Partition count is a setting, default 1, raised only when measurements show a stream leader is the limit.
-3. **Tick acks: MassDrift's way.** Every service acks each tick and the conductor waits for all of them; a worker that misses its ack has its shards reassigned. Handling for other stalled services is not described by MassDrift and stays an open gap to measure first (no own rule added yet).
-4. **Scale proof, stepping up from small:** virtual-player runs at 100, 250, 500, 1,000, 4,000, then 12,000 (the steps are a setting). The owner runs the long ones.
+2. *(Superseded by 13n.1.)* **Stream partitions (Claude's call, owner deferred).** Still ONE bus (NATS + JetStream); this is not a second bus. Each stream (raw inputs, inputs store, one-off commands, recovery, shard map, hot log) can be split into partitions by slot group on the same bus. Partition count is a setting, default 1, raised only when measurements show a stream leader is the limit.
+3. *(Superseded by 13o "Tick gating": only workers, collision and visibility gate the tick.)* **Tick acks: MassDrift's way.** Every service acks each tick and the conductor waits for all of them; a worker that misses its ack has its shards reassigned. Handling for other stalled services is not described by MassDrift and stays an open gap to measure first (no own rule added yet).
+4. *(Steps superseded by 13n.3.)* **Scale proof, stepping up from small:** virtual-player runs at 100, 250, 500, 1,000, 4,000, then 12,000 (the steps are a setting). The owner runs the long ones.
 5. **Scenario walkthrough review requested:** trace real gameplay situations backwards through every service to check they work together (`docs/EGM_SCENARIO_WALKTHROUGH_2026-12-11.md`).
 
 ## 13n. Owner answers (2026-12-11, continued)
