@@ -495,7 +495,43 @@
 - Date: 2026-11-23 (per file name)
 - Kind: transcript/source
 - Summary: Verbatim transcript (with a short intro and three questions) of a MassDrift video on sharding players, the two-phase tick, microservices, and the planned eight-episode series.
-- Authority for: none for our project; it is the primary external source for MassDrift claims (sharding by player, 72 shards as an example, two-phase tick, 8,000 players at zero time dilation, 2FA-free server authority) as cited in the bible comparison doc.
+- Authority for: none for our project; it is the primary external source for MassDrift claims (sharding by player, 72 shards as an example, two-phase tick, 8,000 players at zero time dilation, "server authority" framing) as cited in the bible comparison doc.
 - Status hint: source material (external transcript; contains a 72-shard example described as "let's say")
 - Decisions: none. The file has no owner decisions.
 - Open proposals: none
+
+## Coverage
+
+- docs/BACKLOG_SWEEP_MERGED_2026-12-10.md: read in full
+- docs/LATER_NOTES_2026-11-29.md: read in full
+- docs/MASSDRIFT_BIBLE_COMPARISON_2026-12-09.md: read in full
+- docs/SETTINGS_INVENTORY_2026-12-11.md: read in full (829 lines, read in three chunks)
+- docs/STATIONS_IN_BATTLE_DESIGN_2026-12-07.md: read in full
+- docs/WEATHER_IN_THE_MMO_PLAN_2026-12-03.md: read in full
+- docs/code_review/part_K.md: read in full
+- docs/code_review/part_N.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/assets/components/CHANGELOG.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/PERFORMANCE_HISTORY.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/R13_ROADMAP_EXECUTION.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/SHARDING_EXPERIMENT.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/SHIP_COMPONENT_BIBLE_V0_2026-11-29.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/TWO_WORKER_GAME_AND_AI_TOGGLE.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/conductor-integration/adapter-audit.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/conductor-integration/tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/inventive_catalyst.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/resources/document_standards/heilmeier-standard.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/stage9-style.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/deployment-integration/sim-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/harness-review/contract-verification.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/mining-integration/server-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/Review-consolidated.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/Target.md: read in full (431 lines, read in three chunks)
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/comprehension_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/current/Master-interview.md: read in full (346 lines, read in three chunks; content largely duplicates Target.md lines 5-351)
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Decision-registry.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/zoom_out_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/prototypes/10-sharding/README.md: read in full
+- mini_mmo/research/massdrift_transcripts/FANOUT_VIDEO_SUMMARY.md: read in full
+- mini_mmo/research/massdrift_transcripts/MANIFEST.txt: read in full
+- mini_mmo/research/massdrift_transcripts/Pasted text(20261123-000205).txt: read in full (303 lines, read in two chunks)
+- prototypes/04-fields/README.md: read in full

@@ -527,3 +527,53 @@ Decision index entries for group 4 (read-only pass).
 - Open proposals: none
 
 ### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/extraction-integration/server-tests.txt
+- Date: none
+- Kind: other (test run output log)
+- Summary: Recorded pass list for LAN server, message bus and interest-filtering tests (all passing at the time of the log).
+- Authority for: none
+- Status hint: historical (a dated-less test log from one run)
+- Decisions:
+  - none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/extraction-integration/sim-tests.txt
+- Date: none
+- Kind: other (test run output log)
+- Summary: Recorded results of simulation tests (determinism, targeting, lock, torpedo, turrets, capital weak points, Destroy the Carrier, two-phase tick order independence, beat mode, dodge, neglect gate, soak); all passed in that run.
+- Authority for: none
+- Status hint: historical (undated test log; the neglect gate refers to the old neglect rule that the bible says must not be silently reintroduced)
+- Decisions:
+  - none
+- Open proposals: none
+
+- Date: 2026-11-25 (owner rulings within; some proposals undated)
+- Kind: decision log (with proposal and acceptance-test tables)
+- Summary: Circular Drop integration proposal for owner review, recording the owner's 25 November rulings on persistence, abandonment, mining, salvage, fleet-building, departure trading and contract settlement, followed by proposed ranked rows with acceptance tests and a disposition of independent review findings.
+- Authority for: the 25 November owner rulings on Circular Drop as listed; the proposed integration sequence (ranks 0-6) is not approved
+- Status hint: current (2026-11-25 rulings); partly superseded inside (ruling 3 supersedes the component-per-threshold proposal; ruling 4 supersedes the universal salvage rule; file says the disposition is awaiting owner review)
+- Decisions:
+  - Line 7 (owner decisions, 25 Nov): a drop at a new location meets new crystals; returning to the same location restores crystals left there, including wreck crystals; live-world assets persist; standalone modes without evacuation keep test assets isolated; only successful upper-atmosphere extraction transfers live units or materials into orbit; if Contracts or Inventory is offline, surface combat continues and extraction payouts wait.
+  - Line 16 (ruling 1): after dropship departure the player may abandon remaining ships and return to orbit; another player can pick them up before abandonment; abandonment self-destructs the remaining ships and ends pickup eligibility; the player may self-destruct ships at any time; after leaving the surface the player cannot return to that sortie; market access opens at dropship departure.
+  - Line 17 (ruling 2): an unpowered surface ship crashes and crystallises (energy-depletion outcome, distinct from an unattended powered ship drifting).
+  - Line 18 (ruling 3): initial mining yields minerals; the mining cone drains crystal health most at its centre; wrecks crystallise on impact; depleted crystals despawn; the component-per-threshold proposal is superseded for the initial mode; the earlier 50% wreck-material rule is preserved pending a decision.
+  - Line 19 (ruling 4): the earlier universal salvage rule is superseded; Circular Drop is to feature Rooks (every ship or at least every other ship); wreck eligibility is immediate and independent of faction for capable ships, including under fire.
+  - Line 20 (ruling 5): Radiant Warfront is an earlier name for Amann Assault; current control is one ship at a time; multi-ship selection is kept as an option for later server-side enablement.
+  - Line 21 (ruling 6): ships and parts vary in size; larger ships support larger parts; each hull has its own outline and ships must physically fit their hangars.
+  - Line 22 (ruling 7): on disconnect the ship flies to the edge of its sphere and turns around; autonomous shooting is parked; any AI assistance runs server-side.
+  - Line 24 (on-planet fleet-building mode, owner decision 25 Nov): each player starts with one miner, mines minerals on the surface and spends them to build ships during the match; a shipbuilding carrier is part of the mode; the miner must dock inside the carrier to unload; each player has their own carrier, including in team play; 1v1, destroying the enemy carrier wins immediately; 2v2, both enemy carriers must be destroyed; after the first carrier loss the owner can keep piloting surviving ships.
+  - Line 26 (Circular Drop owner decision, 25 Nov): after a player's dropship leaves, that player can buy, sell and build in orbit while others keep playing; the next Circular Drop launches all participating players together only when everyone is ready; departure alone does not establish readiness.
+  - Line 35 (owner decision, 25 Nov): contracts run on the server; on departure the player can immediately sell materials and buy items; ships left on the surface stay in the match until energy runs out; only cargo actually extracted on the departing dropship enters contract settlement.
+  - Line 41 (owner clarification, 25 Nov): on successful extraction, salvage on the actual extraction manifest is submitted to Contracts first; applicable accepted salvage terms set recipients and amounts; with no applicable salvage contract, the default contract awards all recovered material to the extracting player; the 50% component recovery rule sets quantity before distribution.
+  - Line 61: No change to worker count, conductor replacement or a new independent game is proposed (proposal wording).
+- Open proposals (awaiting owner):
+  - Line 18: mineral quantities, recovery percentage by beam type, simultaneous-miner accounting and interaction with the 50% wreck rule.
+  - Line 20: whether a command module is required (proposal).
+  - Line 21: specific part tiers, multi-launch behaviour and interpretation of the historical 10x7 cavity.
+  - Line 22: AI takeover, circling module, one-per-fleet AI limit.
+  - Line 24: exact launch position, build costs and construction times.
+  - Line 28: numerical mining values (none approved).
+  - Line 59: contract open decisions (ordering of simultaneous events, 60-second clock and pause, salvage rate, range, rounding and interruption, dual-purpose statistics).
+  - Line 73-75 and 71: disposition of independent review findings; all awaiting owner review and implementation evidence (line 77).
+  - Lines 47-55: rank 0-6 integration sequence and acceptance tests (proposed, not run).
+
+### prototypes/02-combat/circular/README.md

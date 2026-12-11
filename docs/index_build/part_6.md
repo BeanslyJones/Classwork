@@ -132,7 +132,6 @@
   - Line 457-459: proposed service table with restarts and heartbeats (owner asked; proposed yes at line 578)
   - Line 578-581: proposed service table in sim.perf and panel (owner asked 2026-12-08; proposed yes)
   - Line 571-572: clock mode zero cargo saves and 16-pilot failure, owner asked for console text (not a decision)
-  - Line 259-264 in Build 57: "Next, owner: 2-minute Windows run" (instruction for owner, not a decision)
 
 ### docs/SHIP_COMPONENTS_AND_GARAGE_REQUIREMENTS_2026-11-29.md
 - Date: 2026-11-29 (updated with build 13)
@@ -587,4 +586,189 @@
   - Line 109 and 113 context: intact-part survival odds and natural-crystal tuning not settled
   - Line 118: full native, core and emitter composition table not approved
   - Line 122: later population-based windows (configurable, not decided)
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/README.md
+- Date: 2026-11-26 (updated)
+- Kind: readme
+- Summary: Index of the preserved EGM review and interview evidence for the Amann Assault mini MMO, pointing to entry points (mining, deployment, adapter audit, extraction, interview v15) and listing every archived local record.
+- Authority for: none
+- Status hint: historical index. It says the notes are historical snapshots and that the current handoff holds precedence.
+- Decisions:
+  - none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/readiness-v1.md
+- Date: none
+- Kind: review/report
+- Summary: Stage 9 implementation-readiness review of the Phase B bus and cargo plan, returning FAIL with six Major findings (wire schemas, economic ordering, restart fencing, ABORT handling, initialisation policies, contract failure versus ABORT).
+- Authority for: none
+- Status hint: historical. Superseded by readiness-v2.md (same folder), which closes IR-B-02 to IR-B-04 and IR-B-06 in design and partly repairs IR-B-01 and IR-B-05.
+- Decisions:
+  - none
+- Open proposals: none beyond the six Major findings, which are review findings awaiting repair
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/readiness-v2.md
+- Date: none
+- Kind: review/report
+- Summary: Stage 9 readiness re-audit of the Phase B bus plan after repairs, returning FAIL with three Major findings (wire surfaces, journal allocation and delivery lifecycle, mined-lot identity).
+- Authority for: none
+- Status hint: historical review; it re-audits readiness-v1.md and states which IR findings were closed in design.
+- Decisions:
+  - none
+- Open proposals:
+  - Findings IR-R1 to IR-R3 (lines 16-32) await repair
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/implementation_readiness_report.md
+- Date: none (reviews HANDOFF.md lines 118-130, the 2026-11-27 handoff)
+- Kind: review/report
+- Summary: Stage 9 implementation-readiness report on the Circular Drop sequence in the handoff, with the verdict FAIL (four Major findings: file boundaries, lifecycle ordering, economic durability, and the undefined "approved minimum" radiation and window scope), and appended codebase-details and style reviews (five Major, two Nit) of the same range.
+- Authority for: none
+- Status hint: historical review of the 2026-11-27 handoff text. The findings may be stale after later handoff edits.
+- Decisions:
+  - none (the report cites owner records, for example Master-interview-v15 lines 158, 191 and 211-214, as sources but does not add rulings)
+- Open proposals:
+  - IR9-1 to IR9-4 and CB9-1 to CB9-5 (per-file specification, ordering, durability protocol, radiation and window acceptance table, orbital UI reuse, mining numeric representation) await the engineering specification
+  - SY9-1 and SY9-2 wording nits (calibrate acceptance wording)
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/synthesizer.md
+- Date: none
+- Kind: other (protocol persona definition)
+- Summary: Persona definition for the EGM synthesizer agent that spawns review subagents, deduplicates findings and writes the Goldfish review report.
+- Authority for: none
+- Status hint: source material (review protocol).
+- Decisions:
+  - none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/skills/egm-review/SKILL.md
+- Date: none
+- Kind: other (protocol skill definition)
+- Summary: Skill definition for the EGM review protocol: five review stages (zoom out, comprehension, critic, intermediate zoom out, implementation readiness), intake rules, checkpoint gates and resolution semantics.
+- Authority for: none
+- Status hint: source material (review protocol).
+- Decisions:
+  - none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/stage5-zoom.md
+- Date: none (reviews HANDOFF.md lines 1-130)
+- Kind: review/report
+- Summary: Stage 5 zoom-out review of the handoff, with one Major finding (the "approved minimum" radiation and window slice is undefined) and one Nit (reuse map for the inventory store and local mission settlement).
+- Authority for: none
+- Status hint: historical review of the 2026-11-27 handoff.
+- Decisions:
+  - none (the review quotes owner-record lines 191, 158 and 211-214 as support, not as new rulings)
+- Open proposals:
+  - Z5-1: define the minimum slice list (same-native starts, supported efficiency cases, orbital-arrival and window validation, missed-window return, coherent pause)
+  - Z5-2: add a reuse map naming InventoryStore.operation as the reusable receipt primitive
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/stage9-codebase.md
+- Date: none (reviews HANDOFF.md lines 118-130)
+- Kind: review/report
+- Summary: Codebase-details review of the handoff Circular Drop sequence (five Major findings: file boundary, orbital UI and ledger reuse, durable distributed execution, round lifecycle ordering, mining and cargo numeric contract).
+- Authority for: none
+- Status hint: historical. It is the same appended content as the codebase section of implementation_readiness_report.md.
+- Decisions:
+  - none
+- Open proposals:
+  - CB9-1 to CB9-5 (see the implementation_readiness_report.md block)
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/extraction-integration/tests.txt
+- Date: none (test run log for the extraction integration)
+- Kind: transcript/source
+- Summary: A test-runner log of 85 passing tests (0 failed, 0 skipped) covering the Circular Drop extraction, mining, deployment, cargo, recovery and bus behaviour.
+- Authority for: none
+- Status hint: source material (a point-in-time test log from the extraction integration checkpoint).
+- Decisions:
+  - none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Game-bible.md
+- Date: 2026-11-25 (reconciled 25 November 2026)
+- Kind: design
+- Summary: Prior game bible for Amann Assault that records the owner's November 25 rulings on persistence, service outages, dropship departure and trading, salvage ownership at extraction, the on-planet fleet-building mode, and the Circular Drop first-mission rules, with proposed acceptance tests.
+- Authority for: the November 25 owner rulings on world persistence, dropship departure and trading, salvage ownership at extraction, fleet-building mode and Circular Drop deployment (as listed below); it names "Master-interview.md" as the latest rulings source
+- Status hint: partly superseded. Its own text says the owner's later Master interview v15 and the Nov 26 review govern; several rules were later corrected (for example the wreck 50% pool and the deployment settings). The file is named "prior" under egm-notes.
+- Decisions:
+  - Line 3: the real game is one continuous shared planet with live drop-in battles; Circular Drop is a team-configurable closed-lobby vertical slice; the standalone carrier test cannot export assets; successful upper-atmosphere extraction transfers to orbit; opening menus and settling cargo are distinct events
+  - Line 7: owner decision (Nov 25): a drop at a new location meets new crystals; returning restores crystals left there, including wreck crystals; live-world assets persist
+  - Line 7: owner decision (Nov 25): standalone modes without evacuation keep test assets isolated; only successful upper-atmosphere extraction moves live units or materials into orbit
+  - Line 7: owner decision (Nov 25): if Contracts or Inventory goes offline, surface combat continues and affected extraction payouts wait for recovery
+  - Line 16: Nov 25 ruling 1: after dropship departure the player may abandon remaining ships and return to orbit; another player can pick them up before abandonment; abandonment self-destructs remaining ships and ends pickup; self-destruct any time; cannot return to that sortie once off the surface; market access opens at departure
+  - Line 17: Nov 25 ruling 2: an unpowered surface ship crashes and crystallises (energy depletion), distinct from an unattended powered ship drifting
+  - Line 18: Nov 25 ruling 3: initial mining yields minerals; cone drains crystal health most at centre; wrecks crystallise on impact; depleted crystals despawn; component-per-threshold proposal superseded for initial mode; preserve the earlier 50% wreck-material rule pending a decision
+  - Line 19: Nov 25 ruling 4: universal salvage rule superseded; Circular Drop to feature Rooks (every ship or at least every other ship); wreck eligibility immediate and faction-independent for capable ships, including under fire
+  - Line 20: Nov 25 ruling 5: Radiant Warfront is an earlier name for Amann Assault; Directional Front is a separate game; control is one ship at a time; multi-ship selection kept as a later option; requiring a command module is a proposal
+  - Line 21: Nov 25 ruling 6: ships and parts vary in size; larger ships support larger parts; each hull has its own outline; ships must physically fit their hangars
+  - Line 22: Nov 25 ruling 7: on disconnect the ship flies to the edge of its sphere and turns around; any AI assistance runs server-side; autonomous shooting parked
+  - Line 24: owner decision (Nov 25): on-planet fleet-building mode; each player starts with one miner; a shipbuilding carrier; miner docks inside the carrier to unload; only delivered minerals count; each player has their own carrier including in team play; enemy carrier destruction wins 1v1, both must fall in 2v2; surviving ships may be piloted after the first carrier loss
+  - Line 26: Circular Drop owner decision (Nov 25): after the dropship leaves, the player can buy, sell and build in orbit while others play; the next Circular Drop launches all participants together only when everyone is ready; departure alone does not mean ready
+  - Line 35: owner decision (Nov 25): contracts run on the server; a departed player can sell and buy at once; surface ships stay until energy runs out; only cargo extracted on the departing dropship enters contract settlement
+  - Line 41: owner clarification (Nov 25): on successful extraction, salvage on the extraction manifest goes to Contracts first; accepted salvage terms set recipients and amounts; with no salvage contract the extracting player gets all recovered material; the original salvager may differ
+  - Line 44: reconciled 25 Nov 2026: the original multiplayer surface game is the playable foundation; one ship piloted at a time; keep the GPU combat presentation, readable fleets and existing controls
+  - Line 47: first mission rules: fleets arrive simultaneously; touchdown makes dropships immediately vulnerable; ships physically unload into the same battle; a dropship destroyed during unloading loses the ships still aboard
+  - Line 49: two deployment settings must be covered: unrestricted sequential, and timed (first immediately, then one per 60 seconds)
+  - Line 51: a salvage-capable ship may salvage any wreck immediately, including under fire; a ship can fight and salvage in one mission; recoverable components return 50% of their material value; players may extract individually; a dropship may leave surface ships behind
+  - Line 63: owner rejected the earlier simplified normal descent presentation; normal descent needs a separate visual review using owner art and the real ship
+  - Line 66: friendly fire defaults off and can be enabled separately; IFF targeting and damage eligibility are separate; optional AI defaults off, including empty crew stations; human crew capability depends on physical support, stations and life support bought with build resources
+  - Line 68: formation command is voluntary within a mission; mission command, ship ownership, stations and simulation authority are distinct; a reconnecting player may reclaim their existing ghost; joining a launched crew remotely as a new member is excluded; new arrivals use actual travel
+- Open proposals:
+  - Line 23 and 30: the fleet-builder numbers (18-ship cap, 10x7 bay, 20 block types) are not confirmed
+  - Line 28: mining recovery efficiency per beam type set on the server; no values approved
+  - Line 51: rounding, contention policy and extraction timing need definitions before payout implementation
+  - Line 68: the Nov 24 disclosure and conflict-approval terms for independent mercenaries (referenced, not restated)
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Integration-plan.md
+- Date: 2026-11-25 (reconciled with the Nov 25 owner rulings)
+- Kind: design
+- Summary: Integration proposal for owner review that restates the Nov 25 owner rulings and proposes a six-rank rollout sequence (certify original, observe contracts, optional Circular Drop match, physical unloading, salvage, extraction and settlement, visual and performance acceptance) with the disposition of the independent review findings.
+- Authority for: none (it is a proposal awaiting owner review; the owner rulings it restates are sourced in the Game-bible block above)
+- Status hint: partly superseded. Its rollout sequence was not approved as written; the file says it is a proposal awaiting owner review and implementation evidence. Later mini MMO docs (HANDOFF, build 66) supersede the approach.
+- Decisions:
+  - Line 3: restates the same owner framing as the game bible (one continuous shared planet; Circular Drop as a closed-lobby slice; distinct events for menus and settlement)
+  - Line 7: restates the Nov 25 owner decision on new crystals and persistence by location (owner decisions, Nov 25)
+  - Line 7: restates the Nov 25 owner decision on service outages (surface combat continues; payouts wait)
+  - Line 16-22: restates Nov 25 owner rulings 1 to 7 (same content as Game-bible lines 16-22)
+  - Line 24: restates the Nov 25 owner decision on fleet-building mode (one miner per player, shipbuilding carrier, carrier win conditions)
+  - Line 26: restates the Nov 25 owner decision on synchronized redeployment (launch only when everyone is ready)
+  - Line 35: restates the Nov 25 owner decision on contracts running on the server and departure settlement
+  - Line 41: restates the Nov 25 owner clarification on salvage ownership at extraction
+- Open proposals:
+  - Lines 47-55: six-rank rollout sequence (certify original, observe contracts, admit optional match, physical unloading, salvage, extraction and settlement, visual and performance acceptance); not approved
+  - Lines 57-61: open contract decisions (ordering of simultaneous events, clock for the 60-second rule, salvage rate, range and rounding)
+  - Line 61: "no changes to worker count" proposal
+  - Lines 69-75: reviewer dispositions GAME-01 to GS-06 (proposed decisions for the reviewed proposal, not owner rulings)
+
+### mini_mmo/Amann_Mini_MMO_V1/prototypes/01-juggle/README.md
+- Date: none
+- Kind: readme
+- Summary: Readme for the Juggle prototype (build order step 1): one momentum-driven ship juggled among four, the stall and crystallise mechanic, controls, tests and the headless tension gate.
+- Authority for: none
+- Status hint: historical prototype readme (build order step 1).
+- Decisions:
+  - none
+- Open proposals:
+  - Gate question (line 32): "Is it tense with 4 ships?" awaits a human playtest
+
+### mini_mmo/Amann_Mini_MMO_V1/prototypes/03-architecture/BASELINE.md
+- Date: none
+- Kind: other (recorded benchmark output)
+- Summary: Recorded `bench.js` output for the 02-combat sim at 100 units, showing tick time well under the 30 Hz budget (mean 0.74 to 0.93 ms, p99 1.3 to 2.1 ms).
+- Authority for: the architecture baseline numbers for the 02-combat simulation tick at 100 units (re-run after any sim change)
+- Status hint: historical measurement (Node 22.23.5, Linux, 2.10GHz); later performance baselines (for example PENDING_WORK_2026-12-07.md K0 and build 60 ladder) supersede it for current scale.
+- Decisions:
+  - none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/prototypes/06-descent/README.md
+- Date: none
+- Kind: readme
+- Summary: Readme for the descent prototype (build order step 6): a grid-builder dropship with 13 placeholder module types, a seeded descent minigame whose tracking error sets landing scatter, and the open forks.
+- Authority for: none
+- Status hint: historical prototype readme; module taxonomy is declared placeholder.
+- Decisions:
+  - none
+- Open proposals:
+  - Descent energy bank (whether good flying banks energy beyond stats and scatter) (NOT decided)
+  - Scatter radius numbers, module taxonomy and stats, and the number of the 13 types that survive (NOT decided)
 
