@@ -528,3 +528,111 @@
 - Status hint: source material (test output; date not stated)
 - Decisions: none (the checks record shared settings such as "any player can switch the shared game to Destroy the Carrier" and "any player can start beat mode", as test results, not as owner rulings)
 
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/harness-review/REPORT.md
+- Date: none (Circular Drop isolated harness checkpoint; test run on Node 24.22.3)
+- Kind: review/report
+- Summary: Checkpoint report for the isolated Circular Drop harness (cargo, journal and contract modules): 28 of 28 harness tests passing, with a list of what those tests establish and what they do not (no real NATS run, no Windows launcher test, no live worker takeover).
+- Authority for: none (test evidence for the isolated harness only; no game-level verdict)
+- Status hint: current as a harness checkpoint; the file says no whole-project verdict is inferred and the playable ZIP is unchanged
+- Decisions: none
+- Open proposals: L38-41 next integration boundary (adapter into the conductor's APPLY/CALCULATE lifecycle, then ship lifecycle, dropship unloading, mining contact proof, extraction and orbital UI); the file says physical and visual decisions remain outside the harness
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/harness-review/code-review.md
+- Date: none
+- Kind: review/report
+- Summary: Independent read-only safety review of the isolated harness; one P1 finding (initialization could reset cargo metadata on a different partition) was repaired and regression-tested, with no other material issue found in the reviewed paths.
+- Authority for: none
+- Status hint: historical review; the P1 is repaired per the file; static review only
+- Decisions: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/source_evidence.md
+- Date: none (read-only inspection of the R15, Task012 and integrated source packages)
+- Kind: review/report
+- Summary: Focused source evidence table establishing which launch paths, durability mechanisms, ownership barriers, rescue and GPU paths exist in the original R15 source versus the Task012 candidate, with file and line anchors.
+- Authority for: none (source evidence, not design authority)
+- Status hint: historical snapshot of the review package (November 2026)
+- Decisions: none
+- Open proposals: final recommendation (specify replay, fencing, command parity and persistence compatibility gates before integration)
+
+### prototypes/03-architecture/BASELINE.md
+- Date: none
+- Kind: notes
+- Summary: Recorded output of the 100-unit architecture benchmark (sim.js, 50 versus 50 ships, gating OFF and ON), with the stable-tick gate definition (p99 under half the 30 Hz budget).
+- Authority for: the recorded tick-time baseline for build step 3 (the number to re-check after any sim change)
+- Status hint: current as a recorded measurement (machine and Node version stated); must be re-run after sim changes
+- Decisions: none (the gate is a build-order gate listed in README.md; no owner ruling is stated in this file)
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Architecture-bible.md
+- Date: 2026-11-25 (owner decisions "November 25"; the file cites Nov 24 and Nov 23 sources)
+- Kind: design
+- Summary: Architecture bible for Amann Assault, recording owner rulings of November 25 (world persistence, the seven-question review, on-planet fleet-building mode, dropship departure and trading, salvage at extraction) and the proposed runtime, state-ownership and verification plan for Circular Drop.
+- Authority for: the November 25 owner rulings on Circular Drop persistence, departure, salvage, mining, fleet building and readiness (as recorded here); runtime-ownership table as proposed architecture
+- Status hint: partly superseded: L18 superseded the component-per-threshold proposal for initial mode; L19 superseded the universal salvage rule; the file is under "prior/" and points to Master-interview.md (not read) for later rulings
+- Decisions:
+  - L7 (Nov 25): a drop at a new location encounters new crystals; returning restores crystals left there, including wreck crystals; live-world assets persist; standalone modes keep test assets isolated; only successful upper-atmosphere extraction moves units or materials into orbit; if Contracts or Inventory is offline, surface combat continues and affected payouts wait
+  - L16 (ruling 1, Nov 25): after dropship departure the player may abandon remaining ships (abandonment self-destructs them and ends pickup eligibility); may self-destruct ships at any time; cannot return to that sortie after leaving the surface; market access opens at dropship departure
+  - L17 (ruling 2, Nov 25): an unpowered surface ship crashes and crystallises (energy depletion), distinct from an unattended powered ship drifting
+  - L18 (ruling 3, Nov 25): initial mining yields minerals; the mining cone drains crystal health most strongly at its centre; wrecks crystallise on impact; a depleted crystal despawns; the component-per-threshold proposal is superseded for the initial mode; the earlier 50% wreck-material rule is preserved pending a decision on beam-specific percentages
+  - L19 (ruling 4, Nov 25): the universal salvage rule is superseded; Circular Drop features Rooks (every ship or at least every other ship); wreck eligibility is immediate and independent of faction for capable ships, including under fire
+  - L20 (ruling 5, Nov 25): Radiant Warfront is an earlier name for Amann Assault; current control is one ship at a time; multi-ship selection kept as an option for later server-side enablement; requiring a command module is a proposal only
+  - L21 (ruling 6, Nov 25): ships vary in size; larger ships support larger parts; each hull has its own outline; ships must physically fit their hangars (nesting candidate proposed; part tiers and multi-launch unconfirmed)
+  - L22 (ruling 7, Nov 25): on disconnect the ship flies to the edge of its sphere and turns around; AI takeover and a one-per-fleet AI limit are proposals; any AI assistance runs server-side; autonomous shooting is parked
+  - L24 (owner decision, Nov 25): on-planet fleet-building mode: each player starts with one miner and builds ships on the surface with a shipbuilding carrier; the miner must dock inside the carrier to unload minerals; each player has their own carrier, including in team play; destroying the enemy carrier wins a one-on-one immediately; in 2v2 both enemy carriers must be destroyed; after the first carrier loss, its owner may keep piloting surviving ships; launch position, build costs and build times are open; Circular Drop has its own orbital trading, building and synchronised redeployment rules
+  - L26 (Circular Drop owner decision, Nov 25): after a player's dropship leaves, that player can buy, sell and build in orbit while others continue on the surface; the next Circular Drop launches all participating players together only when everyone is ready; departure alone does not establish readiness
+  - L35 (owner decision, Nov 25): contracts run on the server; on dropship departure the player can sell materials and buy items immediately; ships left on the surface remain and run out of energy; only cargo extracted on the departing dropship enters contract settlement; server-side contract terms decide who may receive it
+  - L41 (owner clarification, Nov 25): on successful extraction the salvage on the actual manifest is submitted to Contracts first; applicable salvage terms set recipients and amounts; with no applicable salvage contract the default contract awards all recovered material to the extracting player; the 50% component rule sets the quantity before distribution
+  - L47: Circular Drop is built inside the original shared GPU-rendered fleet battle; the experimental two-worker NATS mode is the integration baseline (stated as the November 25 owner handoff direction)
+  - L84 [O]: the 50% component recovery is recorded once per claim (attributed to the owner handoff and the proposed custody contract)
+- Open proposals: L28 (per-beam-type recovery efficiency on the server; no values approved); L36-37 (salvage and trading acceptance tests); L63 (authorisation and directional sensor filtering must be verified before competitive use); L82 (timed and sequential unload contract, proposed); L88 (verification list)
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/Appendix-access.md
+- Date: none
+- Kind: other
+- Summary: Appendix listing the source links, release-archive SHA-256 identities, document identities and changed-file verification results for the November 2026 review package.
+- Authority for: none
+- Status hint: historical access manifest; the links point to external library files that were not read here
+- Decisions: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/skills/egm-review-loop/SKILL.md
+- Date: none
+- Kind: other
+- Summary: Skill definition for the Goldfish antagonistic review loop (orchestration of isolated reviewer subagents, finding resolution, round convergence rules, turn-taking and output boundary).
+- Authority for: the review-loop procedure used by the egm review protocol (process, not game design)
+- Status hint: current as a process definition
+- Decisions: none (process rules only; the owner is not named as deciding any game rule)
+
+## Coverage
+
+- README.md: read in full
+- docs/EGM_RUNDOWN_COMPREHENSION_2026-12-10.md: read in full
+- docs/EGM_WEEK_REVIEW_2026-12-09.md: read in full
+- docs/GAME_DESIGN_RUNDOWN.md: read in full (lines 1-773, two chunks)
+- docs/INTERIOR_DAMAGE_REPAIR_AND_VISIBILITY_2026-11-30.md: read in full
+- docs/MASSDRIFT_SERVICE_MAP_2026-12-10.md: read in full
+- docs/code_review/part_M.md: read in full
+- docs/design/MULTIPLANE_COMBAT_2026-12-10.md: read in full
+- docs/sweep/part_A.md: read in full
+- docs/sweep2/part_F.md: read in full (lines 1-540, two chunks)
+- mini_mmo/Amann_Mini_MMO_V1/assets/components/README.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/CHANGELOG.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/CIRCULAR_DEPLOYMENT_CONTRACT.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/R14_MAP_DROP.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/SPEC-reviewed-v2.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/codebase-v2.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/goldfish_review_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/conductor-integration/audit-distributed-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/comprehension_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/critic_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/intermediate_zoom_out_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/resources/document_standards/feature-spec-standard.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/skills/egm-review-loop/SKILL.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/stage7-style.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/supplemental-source-audits.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/deployment-integration/lobby-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/deployment-integration/server-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/harness-review/REPORT.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/harness-review/code-review.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/Appendix-access.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Architecture-bible.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/source_evidence.md: read in full
+- prototypes/03-architecture/BASELINE.md: read in full

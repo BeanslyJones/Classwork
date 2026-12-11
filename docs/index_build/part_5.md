@@ -620,3 +620,104 @@
 - Status hint: historical (single test run; no date)
 - Decisions: none
 - Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/Milestone-proposal.md
+- Date: after the 2026-11-25 Master interview (no date given)
+- Kind: notes
+- Summary: Assistant proposal for delivery-contract milestone stages (purchased, accepted, collected, underway, progress, outcome, settled), noting the owner's single-load full-fee rule and two open questions.
+- Authority for: none (states it is a proposal, not approved policy)
+- Status hint: partly superseded (later owner correction on single-load fees and the procurement rule in the 2026-11-26 handoff and WO 13 notes)
+- Decisions:
+  - Line 5: accepted single-load owner rule: full fee for a genuine tracked delivery attempt even if unsuccessful.
+- Open proposals:
+  - Line 5: owner has not answered the forced-retreat question and has not authorised a human dispute staffing model (awaiting owner).
+  - Line 5: exact attempt eligibility and fee-release timing remain undecided.
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Baseline.md
+- Date: 2026-11-25 (decision date given in the file's first line)
+- Kind: review/report
+- Summary: Combat performance baseline built from archived Windows telemetry and historical benchmarks, with a reproduction procedure and acceptance criteria; the four-player four-fleet acceptance run is still open.
+- Authority for: the recorded historical comparison points for combat performance (rendering telemetry and broker/worker experiments) as of 2026-11-25.
+- Status hint: partly superseded (later performance runs and the 2026-12-08 build 66 changes are not reflected; the file says no new owner-hardware measurement was made)
+- Decisions:
+  - Line 3: "Decision on November 25, 2026": archived Windows telemetry establishes comparison points for rendering and broker/worker experiments; the four-player four-fleet combat acceptance run is open (decision-maker not named in the file).
+- Open proposals:
+  - Line 66: acceptable latency tails, frame loss and regression tolerances must be agreed with the owner before these become release thresholds (awaiting owner).
+  - Lines 54-64: reproduction procedure and acceptance criteria for a qualifying run (proposal).
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Compatibility.md
+- Date: 2026-11-25 (planning-only note; owner rulings dated 2026-11-25)
+- Kind: review/report
+- Summary: Compatibility review and migration decisions for the sortie and Circular Drop extensions, recording the owner's 25 November rulings and the on-planet fleet-building and Circular Drop owner decisions, with a Codex task disposition table.
+- Authority for: the owner rulings of 2026-11-25 on abandonment, unpowered ships, mining, Rooks, Directional Front naming, control, disconnects, on-planet fleet building, and Circular Drop readiness (superseded in part by later rundown and WO 13 decisions).
+- Status hint: partly superseded (dated 2026-11-25; the rundown of 2026-12-10 and WO 13e-13h are newer and win)
+- Decisions:
+  - Line 3: the real game is one continuous shared planet with live drop-in battles; Circular Drop is a team-configurable closed-lobby vertical slice; the standalone carrier test cannot export assets; successful upper-atmosphere extraction transfers ships and materials to orbit; opening menus and settling cargo are distinct events.
+  - Line 7 (ruling 1): after dropship departure the player may abandon remaining ships and return to orbit; another player may pick them up before abandonment; abandonment self-destructs remaining ships and ends pickup eligibility; self-destruct any time; no return to that sortie once off the surface; market access opens at dropship departure.
+  - Line 8 (ruling 2): an unpowered surface ship crashes and crystallises, an energy-depletion outcome, distinct from an unattended powered ship drifting.
+  - Line 9 (ruling 3): initial mining yields minerals; mining cone drains crystal health most at centre; wrecks crystallise on impact; depleted crystals despawn; original component-per-threshold proposal superseded for the initial mode; preserve the 50% wreck-material rule pending a decision on beam percentages.
+  - Line 10 (ruling 4): earlier universal salvage rule superseded; Circular Drop to feature Rooks, every ship or at least every other ship; wreck eligibility immediate and independent of faction for capable ships, including under fire.
+  - Line 11 (ruling 5): Radiant Warfront is an earlier name for Amann Assault; Directional Front is a separate game; current control is one ship at a time; multi-ship selection kept as a later server-side option.
+  - Line 12 (ruling 6): ships and parts vary in size; each hull has its own outline; ships must physically fit their hangars.
+  - Line 13 (ruling 7): on disconnect the ship flies to the edge of its sphere and turns around; any AI assistance runs server-side; autonomous shooting parked.
+  - Line 15 (on-planet fleet-building mode, owner decision 25 Nov): each player starts with one miner; minerals mined on the surface are spent on the planet to build additional ships; the mode includes a shipbuilding carrier; the miner must dock inside the carrier to unload; only delivered minerals build ships; each player has their own carrier, including in team play; destroying the enemy carrier wins 1v1 at once; in 2v2 both enemy carriers must be destroyed; a second carrier loss ends it; the exact launch position remains open.
+  - Line 17 (Circular Drop owner decision, 25 Nov): after a player's dropship leaves, that player can buy, sell and build in orbit while others play; the next Circular Drop launches all participants together, only when everyone is ready; departure alone does not establish readiness.
+- Open proposals:
+  - Line 19: proposed mining configuration (recovery efficiency per beam type set on the server); no numerical values approved.
+  - Lines 21-22: fleet-builder evidence and the 18-block / 10x7 bay descriptions are unconfirmed.
+  - Line 12: part tiers, multi-launch behaviour and 10x7 cavity unconfirmed.
+  - Line 86: retain original fleet battles, AI-off baseline and other comparison controls (reviewer's plan, not an owner ruling).
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Goldfish-state.md
+- Date: none (review of an integration-plan draft)
+- Kind: review/report
+- Summary: Independent review of the shared-state Integration-plan draft, listing six findings (GS-01 to GS-06, five High and one Medium) with required corrections and acceptance checks.
+- Authority for: none
+- Status hint: historical (review of an earlier draft; findings are open against that draft)
+- Decisions: none
+- Open proposals:
+  - GS-01 to GS-06: broker readiness and seat binding; tick barrier and incomplete acknowledgement response; atomic outcome and ledger handling; dependency behaviour during drain; checkpoint and rollback compatibility; performance measurements (all listed as open against the draft).
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Master-interview.md
+- Date: 2026-11-25 ("Master interview, November 25")
+- Kind: decision log
+- Summary: Record of the owner's numbered answers 1-72 from the EGM conversation, grouped by topic (shared world, economy and custody, ships and transitions, recovery and acceptance), plus architecture recommendations and radiation questions for later answer.
+- Authority for: the owner's answers 1-72 of 2026-11-25 on the shared planet, Circular Drop slice, custody and mining, ship switching and transitions, sensors, recovery, and acceptance order (superseded where the rundown of 2026-12-10 or WO 13e-13h says so).
+- Status hint: partly superseded (dated 2026-11-25; the file says it takes precedence over earlier review language where scope matches; the rundown 2026-12-10 and WO 13e-13h are newer)
+- Decisions (line numbers of this file):
+  - L9 (answers 1-3): one shared planet initially; the real game has a continuous surface where groups meet, compete for crystals and drop into battles in progress; radiation is the primary limit on travel.
+  - L10 (answers 4-5): Circular Drop is the controlled vertical slice; teams set in the lobby; participating players land together; outside entrants excluded; the live drop-in rule applies outside the slice.
+  - L11 (answers 6-8): consequences continue while a location is empty (energy depletion, crashes, crystallisation); certain weather interactions create crystals or events; orbit is menu-based for now.
+  - L12 (answers 9-13): owner delegates service boundaries, conductor role, worker ownership and cross-worker arbitration; use MassDrift as reference; preserve R15; a reproducible server order is to be specified for contested outcomes.
+  - L13 (answers 14-16): keep a warm replacement worker ready; workers report impending instability; on broker failure, pause with an error until recovery.
+  - L19 (answers 17-19): standalone carrier fleet mode supplies test assets, labelled and isolated; real-game ships arrive by descent.
+  - L20 (answers 20-21): destruction puts hull, parts and cargo at risk; per-component salvage chance with remaining material crystallised (odds open); players may sell minerals for credits or keep them in finite, expandable orbital storage.
+  - L21 (answers 22-24): direct trades are future work; some parts may bind on installation; no second active mode or return after personally leaving; a dropship can extract a full load while its pilot stays planetside; choosing abandonment self-destructs remaining ships; crossing from upper atmosphere into orbit is the sole live-world export boundary; modes without evacuation export nothing; menu access at departure is distinct from making cargo spendable.
+  - L22 (answers 25-29): natural and wreck crystals use the same beam; wreck accounting counts construction value, surviving parts and cargo; avoid counting an intact recovered item again; miners earn contributions per second; requests granted first come first served against remaining stock; a full hold stops mining.
+  - L23 (answers 30-32): field transfers support docking, a transfer module and physical jettison or pickup; a contracted pickup by B for A binds covered cargo; conflict resolution delegated for proposal.
+  - L29 (answers 33-37): hull is the identity; blueprint governs visuals, fit, hits, power and salvage; condition affects performance by percentage; hangars account for loaded mass; nested carriers allowed.
+  - L30 (answers 38-40): ship switching instant; previous ship continues on its last heading; base commands set heading, retarget, dock, self-destruct, select weapon; more commands invited.
+  - L31 (answers 41-44): landing sites must be physically reachable; descending ships are present in the live world; detection needs range, altitude and oriented sensors or shared contacts; physical state preserved across transitions; orbit remains abstract.
+  - L32 (answers 45-48): steer to avoid enemies or follow guidance rings; thrust to brake; multicrew manages power, shields and guns; no descent abort for now; during ascent, throttle back and land gently to abort; low-altitude hops burn energy and replacement energy must be delivered; rescue requires dock request, acceptance and open doors.
+  - L33 (answers 49-52): four radiation types create geographic separation affecting energy drain and weapon effectiveness; all ships in one field share the local field with equipment-specific consequences; player-made permanent environmental changes deferred; weather service loss freezes its last state.
+  - L34 (answers 53-56): direct visual detection works; submerged units deferred; IFF included; relays extend allied sensor sharing; owner favours separate altitude layers with lower cross-layer data rates; final interface design delegated.
+  - L40 (answers 57-61): server authority; pending requests retained durably on the bus; pending payouts allow other play and use of settled funds subject to one active session and confirmed departure; after authoritative server failure, pause affected play, restore fallback and process accepted commands oldest first; independent combat continues during a settlement-only outage.
+  - L41 (answers 62-64): operator role needs explanation; viewer priorities are bus congestion, command path, service failures and ownership lookup; rollback preserves all committed player transactions.
+  - L42 (answers 65-68): two reference sessions at original defaults (top battle mode with one human and AI, and four-player local test); protect frame rate, motion, input responsiveness, latency and ship rendering; preserve ship designs and silhouettes; Circular Drop must demonstrate landing, mining, fighting, mining again and launching.
+  - L43 (answers 69-72): failure-test order delegated; adopt a candidate for demonstrable modularity, performance, capability or better behaviour; owner leads player experience and rules and wants direct bus visibility; first implementation milestone is Circular Drop; architecture tests belong inside that milestone.
+- Open proposals:
+  - L47-61: "Architecture recommendations for approval" (authority table, transport, layers, reserved interfaces); the header marks these as awaiting approval.
+  - L63: proposed mining math (50% starter beam recovery; falloff; unapproved tuning).
+  - L65: proposed first failure drill inside Circular Drop (planned tests only).
+  - L71-86: sixteen owner questions in the radiation owner interview (unanswered in this file; the historical radiation settings are not approved).
+  - L88: engineering proposal for weather revision and seam tests (pending).
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/readiness_report.md
+- Date: none (Stage 9 fresh readiness review)
+- Kind: review/report
+- Summary: Stage 9 readiness review concluding the package is ready to finalise as a documentation review but not ready to adopt candidate code or certify gameplay or performance, with a remaining wording amendment.
+- Authority for: none
+- Status hint: historical (readiness pass on an earlier package)
+- Decisions: none
+- Open proposals:
+  - Lines 11, 17, 21-23: remaining conditions (demonstrate command parity, checkpoint compatibility, stale-writer rejection and crash recovery before adopting any adapter; pin captures for solo-AI and four-human references; apply the S1 wording amendment; complete the final assembly).

@@ -35,7 +35,6 @@
   - Line 49: Attach rule is owner-approved (CR 10): docked and boarding ships derive position from host pose each tick and stay on their own worker.
   - Line 60: Owner confirms the one-stat worker change (CR 10) for the environment/hazard service.
   - Line 95: Step 12 sign-off: crash tests with the owner; only then remove old code paths and unused weather models.
-  - Line 22 (step 1.1): Lock restart, tune, speed, pause, ai to an admin role (plan item, not yet an approval).
 
 ### docs/EGM_NOW_VS_TARGET_2026-12-10.md
 - Date: 2026-12-10
@@ -94,7 +93,6 @@
   - Line 183 (Q12 ANSWERED): orbital storage 1000, dropship hold 240.
   - Line 173/175 (Q3 default, not answered): destroyed ship replacement is open.
   - Line 182 (Q10): transfer delay and cost still open (default short delay, free).
-  - Line 95/Line 96 recommendation (for review): dormant slots with runtime pilot limit (default 8) — recommendation, not approved.
   - Open proposals (awaiting owner): Q3 (replacement fee/location), Q5 (bots count against seat limit, default yes), Q7 (confirm launch/Rook/miner requirement, default as written), Q10 (transfer delay), Q11 (re-pin baseline after owner build 6/7 run).
 
 ### docs/SWEEP2_MERGED_2026-12-10.md
@@ -117,10 +115,9 @@
 - Status hint: current for its date; it is a review, its findings still need the owner's confirmation (line 65).
 - Decisions:
   - Line 57: "the owner has decided the HARD RULE and the skills rule; the rest is direction" (reviewer's statement of which items are owner-decided).
-  - Line 38 (reviewer recommendation): keep only "nothing hardcodes the worker count" from the HARD RULE; no worker-placement mechanism until a second world exists.
+  - Line 38 (reviewer recommendation, NOT an owner decision): keep only "nothing hardcodes the worker count" from the HARD RULE; no worker-placement mechanism until a second world exists.
   - Line 39: Skills rule to move to section 7 or its own decision (reviewer recommendation).
   - Line 61-65 (main-session note, needs owner confirmation): on 2026-12-07 the owner said boarding can have its own world; the 2026-11-30 decision says not before measurements show a need. Proposed sequence Phase 1 (interior in combat worker) then Phase 2 (boarding world split on measured need). Not confirmed by owner.
-  - Line 54: Reviewer's blocker: adopt the 2026-11-30 Phase 1 as the default, with 10-12b as direction.
 
 ### docs/sweep/part_E.md
 - Date: none (sweep of docs dated 2026-11-30, 2026-12-07, 2026-11-29; sweep date not stated)
@@ -137,14 +134,8 @@
   - Line 180 (2026-12-07): skills earned from accepted commands, not holding time ("Owner rule 2026-12-07").
   - Line 254: Where crew go when they die: "dead stay dead unless respawn chamber" (owner answer per work order s13).
   - Line 124 / 183: Timer XP for crew skills SUPERSEDED by command-based skills rule (replacement is the owner rule at line 180).
-  - Line 400 / 399: Flat $5 recharge and repair only when needed in orbital Hangar (built, build 13 B13); dynamic price rule deferred.
-  - Line 275-277, 313: Miner hangars 1.5 times fighter; per-ship layouts (built).
-  - Line 255 / 251 / 252 / 253 (owner questions open): battle-scale weather, rule for holding a station while commanding a fleet, crew count visible in battle, crew's own fleet while crewing - all listed as open owner questions.
-  - Line 166-168: Capability per role; shields and sensors become roles later (NEEDS INFO, owner decision later).
   - Line 169-178 SHELVED: interior view in battle (build 67), packed resend protocol and per-turret reserved field shelved ("Not now").
-  - Line 319-320, 61-62, 66: Scanner needs line of sight; target warning; scanner grades - NEEDS INFO, owner decision pending.
-  - Line 354-355: Barrel roll deflect vs invulnerability variant - owner decision open.
-  - Line 367, 379-383: heat level steps, power net negative, cloning station on small craft, sensitive part restart mode, tile size for larger hulls - NEEDS INFO, not decided.
+  - Open (awaiting owner; NEEDS INFO or owner question open in the sweep): battle-scale weather (line 255); rule for holding a station while commanding a fleet (251); crew count visible in battle (252); crew with own fleet while crewing (253); scanner grades and schematics vs live view (61-62); scanner line of sight and target warning (319-320); shields and sensors as roles later and per-role start (166-168); penetration zone table, shield pierce matrix and repair tiers (76-78); sector count 8 or 16 (79); micromanagement levels 0-2 (51); who pays for droids, captured ship keeps droids, crew repair (54-56); barrel roll deflect vs invulnerability (354-355); heat level steps (367); power net negative and heat above cooling on Anvil and Needle (379-380); cloning station on small craft (381); sensitive part restart mode (382); tile size for larger hulls (383).
 
 ### docs/sweep2/part_J.md
 - Date: 2026-12-10 (sweep date; compares sources dated 2026-11-22 to 2026-12-10)
@@ -299,7 +290,7 @@
   - Line 431 (GAME-07 disposition): normal descent needs its own owner-reviewed sequence; approval of Circular Drop does not approve it.
   - Line 432 (GAME-02 and GS-03 disposition): custody of recovered material: accepted claim consumes wreck component once and creates carried material for the claimant; station balance changes only on successful extraction; after carrier loss no station credit.
   - Line 433 (GAME-04 disposition): recoverability and material value come from mounted instances; absent parts rejected; each component reconciled with its build record.
-  - Open proposals (awaiting owner, marked as such in source or as "owner must say/confirm"): lines 39 (no-stop rule for salvage craft), 73 (three weather tiers vs one planetary sim), 128 (players left on ground keep playing vs must call in supplies), 147 and 541 (normal descent built per owner 2026-12-10 but check needed), 157 (whether one tick is one simulation step; 75 ms tick vs 30 Hz dt), 209 (Circular Drop closed lobby vs open roster; milestone rule), 224 and 582 (AI default on or off), 239 (orbit as menu-based abstraction vs place; owner to say whether menu abstraction still stands), 332 (in-game forecasts deferred vs rundown "nobody can forecast"), 408 (component-per-threshold salvage superseded vs rundown chance of encasing), 418 (on-planet fleet-building mode still exists?), 434 and 749 (fleet builder model: whole-ship roster vs block builder vs tile grid), 196 and 563 (vocabulary: "fleet" = clan), 175 ("Owner has not ruled" entries - not decisions), 51 (command gate: fleet rank vs REP; rundown reword), 59 (re-drop energy rule to confirm), 65 (fixed roster, implemented but plan is open roster), 15-32 items marked "owner has not ruled" (not decisions).
+  - Open proposals (awaiting owner, marked as such in source or as "owner must say/confirm"): lines 39 (no-stop rule for salvage craft), 73 (three weather tiers vs one planetary sim), 128 (players left on ground keep playing vs must call in supplies), 147 and 541 (normal descent built per owner 2026-12-10 but check needed), 157 (whether one tick is one simulation step; 75 ms tick vs 30 Hz dt), 209 (Circular Drop closed lobby vs open roster; milestone rule), 224 and 582 (AI default on or off), 239 (orbit as menu-based abstraction vs place; owner to say whether menu abstraction still stands), 332 (in-game forecasts deferred vs rundown "nobody can forecast"), 408 (component-per-threshold salvage superseded vs rundown chance of encasing), 418 (on-planet fleet-building mode still exists?), 434 and 749 (fleet builder model: whole-ship roster vs block builder vs tile grid), 196 and 563 (vocabulary: "fleet" = clan), 51 (command gate: fleet rank vs REP; rundown reword), 59 (re-drop energy rule to confirm), 65 (fixed roster, implemented but plan is open roster), 15-32 items marked "owner has not ruled" (not decisions).
 
 ### mini_mmo/Amann_Mini_MMO_V1/docs/CIRCULAR_DROP_HARNESS_CONTRACT.md
 - Date: none (no date in file; refers to Node 24.22.3 test run)
@@ -540,7 +531,7 @@
 - Status hint: current for its scope (review of an integration proposal; references files not in this group).
 - Decisions:
   - Line 39: mining's initial primitive is settled (cites Target line 372); milestone choice and architectural delegation are explicit (lines 47 and 15); market access, personal departure and readiness are deliberately distinct (lines 25, 370, 380); gimbal rates delegated (line 189); Weather pause scope is settled (line 193). These are cited owner settlements in the referenced Target doc.
-  - Line 41 (reviewer recommendation): publish a current decision projection; do not ask again whether departure grants readiness or market access.
+  - Line 41 (reviewer recommendation, NOT an owner decision): publish a current decision projection; do not ask again whether departure grants readiness or market access.
   - Open proposals: owner policy still needed for genuine-attempt eligibility, unresolved commercial terms, and preservation of open composition cases (line 25 and 43).
 
 ### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Coverage.md

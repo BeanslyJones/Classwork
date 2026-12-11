@@ -62,9 +62,7 @@
   - §23 Missiles use lock mini-game; lock 100% inside health ring, 1% at catch distance 55 beyond it; torpedoes run dumb and silent until armed; ordnance can hit allies (lines 222-226).
   - §23 Fleet Battle: budgeted draft, start with one ship, shared timer (default 20 s, adjustable in lobby), player chooses next hangar ship (lines 227-230).
   - §23 More players: up to 8 seats on LAN; in Fleet Battle each player flies own fleet; otherwise side shares ships (lines 231-232).
-  - §24 Scaling is logged as OPTIONS, not decided (lines 234-237 and header).
   - §24 Option C (owner's idea): fleet tracker per fleet; engagements merge trackers, larger tracker survives, split when apart (lines 247-261).
-  - §24 Target ~8,000 players with less delay than Massdrift's 400 ms tick (line 235).
   - §25 Update-level distance map is TESTING, NEEDS REVISIT; owner's idea; tunable gateField default 1 (lines 269-279).
   - §26 Fractal fleets: design direction, details open; shape 4-16-64 wings (lines 281-285).
   - §26 Size matchups: large beats large; medium built for any; small beats small and medium (lines 286-288).
@@ -94,11 +92,10 @@
   - §30 Roles at every size: support, offence, utility; every ship customised with loadout parts (lines 402-405).
   - §31 Network traffic plan: interest filtering, binary, plan changes not positions, full refresh every 1-2 s, shots sent once, slower far updates, hidden stays hidden (lines 412-425, 427-434). Recorded as plan.
   - §24/§31 Open proposal awaiting measurement: 10-50x less data estimate "to measure on the load page" (line 433) - not a decision.
-  - §14 (none further).
   - §26 Defecting: owner dislikes it (line 323) - stated preference.
   - §23 Missiles and Fleet Battle entries are stated as settled rules (lines 221-232).
-  - Note on §27-§28 headings "(concept — to refine)": listed as decisions only where stated as owner-stated design; treat with status caution.
-- Open proposals: §24 options A/B (lines 238-246) remain logged, not decided; §25 testing; §26 details open (lines 307-308 hangar capacity; 330-331 wages open); §29 track list and level unlocks open (lines 368, 377).
+  - Note: §27 and §28 are headed "concept — to refine"; the entries listed above from them are the owner's stated rules as written in the file, not final.
+- Open proposals: §24 scaling options A/B/C (lines 234-267) are logged as options, not decided; target of ~8,000 players talked about (line 235); §24 options A/B (lines 238-246) remain logged, not decided; §25 testing; §26 details open (lines 307-308 hangar capacity; 330-331 wages open); §29 track list and level unlocks open (lines 368, 377).
 
 
 ### docs/EGM_PROJECT_REVIEW_2026-12-09.md
@@ -582,3 +579,40 @@
   - L918 (build 16): interiors private to the captain (owner: other ships should not receive or draw your interior).
   - L699 and L649 (build 45): owner can take up any corridor, door, hatch or locker tile to redesign the interior; built-in parts cannot be removed as tiles.
 - Open proposals: L303 (not in this build: repair with crystals, buying ships, orbit credit speed-up, miner ships, open roster, bots, weather on ships); L689 and L741 (owner decision asked); L908 (not built: station shop, multicrew inside view, interior scanner); L918-area and build 14 Bible items; L518 (screens for more than 8 players).
+
+## Coverage
+
+Every path on the assigned list was read in full (all 32 files; the CHANGELOG was read in three chunks covering lines 1-918). No file was skipped. Nothing was run, committed, pushed or deleted.
+
+- DECISIONS.md: read in full
+- docs/EGM_PROJECT_REVIEW_2026-12-09.md: read in full
+- docs/EGM_SCALABILITY_REVIEW_2026-12-11.md: read in full
+- docs/FLEET_DOCTRINE_V0_2026-11-30.md: read in full
+- docs/MINI_MMO_BASELINE_2026-11-29.md: read in full
+- docs/PLAN_DOCS_UPDATE_2026-12-11.md: read in full
+- docs/SESSION_SUMMARY_2026-12-09.md: read in full
+- docs/WORK_ORDER_TARGET_ARCHITECTURE.md: read in full
+- docs/egm_review_stations_2026-12-07/critic_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/CHANGELOG.md: read in full (lines 1-918)
+- mini_mmo/Amann_Mini_MMO_V1/docs/ARCHITECTURE_DECISIONS.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/CIRCULAR_MINING_CONTRACT.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/CONTINUOUS_SALVAGE_FLEET_BUILDER_AND_PHONE.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/GEOGRAPHIC_WEATHER.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/MASSDRIFT_NO_AUTONOMY.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/PERFORMANCE_CORE_AND_WEATHER.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/Master-interview-v15.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/conductor-integration/audit-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/conductor-integration/lobby-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/consolidated_review_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/structural.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/resources/document_standards/zoom-out-standard.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/resources/execution_instructions.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/stage7-structural.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/deployment-integration/REPORT.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/deployment-integration/browser-test.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/mining-integration/mining-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/current/Owner-review.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Disposition-check.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/R15-interface-map.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/prototypes/05-extraction/README.md: read in full
+- prototypes/01-juggle/README.md: read in full

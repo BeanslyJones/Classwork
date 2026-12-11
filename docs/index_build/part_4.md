@@ -403,4 +403,86 @@ Decision index entries for group 4 (read-only pass).
   - Lines 246-250: REP gates besides commanding; what Level unlocks; exact size-class list; how much more map bigger ships see; final ship names (NEEDLE, ANVIL, MANTA, BULWARK, HARPOON, HIVE, QUIVER are placeholders); weather v12 spec (never received); turn length for turn mode.
   - Line 252-262: suggested engineering order (play session, measure dead reckoning, distance-map revisit, WebGL weather, low-graphics toggle, server-side hiding, gateway onto NATS, fractal-fleet slice).
 
-### mini_mmo/Amann_Mini_MMO_V1/docs/MASTER_GAME_BIBLE_R13.md
+- Date: 2026-11-23 (consolidation); addenda dated 2026-11-23, 2026-11-24, 2026-11-28 and 2026-11-29 at the end
+- Kind: design (master game bible with owner-direction addenda and decision records)
+- Summary: Master game bible for Amann Assault: product fantasy, gameplay and architecture bible, status ledger, MassDrift deviations (8,000 players, 75 ms tick, AoE), air and ground layers, fractal command, four-affinity radiation system, player histories, bounties and cloning, plus dated owner decisions up to 2026-11-29.
+- Authority for: product vision and gameplay bible as the working synthesis for R13 planning; dated owner decisions listed below; the 2026-11-29 entry (seven-tab menu, persistent mini MMO) is later than the rest and supersedes the older isolated-sortie UI direction (stated at line 851)
+- Status hint: partly superseded (the file says so in several places: friendly fire and AI rules updated by newer owner decisions, line 159-160; 2026-11-28 command-menu addendum supersedes older navigation descriptions, line 848; 2026-11-29 supersedes isolated-sortie-only UI, line 851; line 154 keeps SQLite; section 16 and 17 are design only; the 2026-11-23 status ledger is dated)
+- Decisions:
+  - Line 3: Owner vision, 2026-11-23: every player has a persistent career record; participants can annotate verified replays and commend teammates; journalists are a player role; verified history, user opinion, faction/wanted status and confidential conduct records are kept distinct (design only in section 17).
+  - Line 6: Owner correction (2026-11-23): target 8,000 players, a faster 75 ms tick than MassDrift's 400 ms reference, and area-of-effect weapons; treated as unvalidated targets and a deliberate divergence.
+  - Line 9: Owner MassDrift correction (2026-11-23): keep the conductor-coordinated APPLY/CALCULATE tick barrier as the baseline; engagement-local ticks are a later unvalidated optimisation.
+  - Line 11: Latest scope update, 2026-11-23: add scripted banking and loop manoeuvres while keeping predictable base movement; an airborne battle layer with artillery, bombing and dedicated anti-air; capital-ship missiles and beams; fractal mercenary command.
+  - Line 20: Precedence for conflicts: latest explicit owner decision, then source-verified behaviour, then dated decision log, then historical proposal.
+  - Line 38: Friendly fire is OFF by default and separately toggleable (newer owner decision; supersedes the always-on rule).
+  - Line 39: AI is OFF by default; crew roles and seat permissions do not create multiple authoritative owners; empty crew stations are not silently AI-controlled.
+  - Line 41: Public stations are protected from attack; attackable private stations are not approved for current implementation.
+  - Line 54: Surface contact crystallisation is an existing design rule; ordinary ground landing must not be quietly made safe.
+  - Line 61: Push-your-luck is the economic centre.
+  - Line 76: All worker categories can scale on demand, including combat (latest owner direction).
+  - Line 105: The tablet companion or remote display feature was declined and must not be added to the roadmap.
+  - Line 106: Sub-100 ms configurable tick target; 75 ms is a benchmark starting point, not an SLA.
+  - Line 120: Monitoring visualiser deferred until the cycle after owner R12 testing.
+  - Line 124: Operations controls are never exposed publicly by default; read-only diagnostics first.
+  - Line 136: Mobile elastic fleet worker ownership is the owner-approved direction (not verified implemented).
+  - Line 147: Mobile logical fleet territories are the current direction (geography independent for weather).
+  - Line 154: Retain SQLite until evidence warrants migration.
+  - Line 203-206: Current prototype is local or developer-only; gateway 8080, ops 8091, NATS 4222 and monitoring 8222 are not to be exposed; the ops dashboard stays loopback-only until authenticated.
+  - Line 210: Handoff instruction to GPT-6 and Work: defer visualiser redesign and graphical NATS viewer until the cycle after owner R12 testing.
+  - Line 228-232: Owner correction: 8,000 simultaneous players at a 75 ms authoritative tick (provisional, to be measured); the faster tick supersedes any earlier assertion that Amann Assault is slower than MassDrift.
+  - Line 270: Confirmed owner directions (2026-11-23): 8,000-player target; faster authoritative tick than MassDrift; powerful AoE that reduces fleet survivability in dense combat; dynamic fleet-following workers; NATS; GPU rendering; preserve R12 for testing.
+  - Line 281-291: Addendum A (owner direction, 2026-11-23): normal flight keeps fixed class speed and bounded turn model; authoritative manoeuvre events; start with banked hard turn, S-turn or jink, and break turn; loop, Immelmann and split-S need explicit altitude transitions.
+  - Line 293-294: Owner envisions a second playable aerial battlefield above the surface battle, on a shared canonical XY world with altitude bands SURFACE, LOW_AIR, HIGH_AIR and ORBIT.
+  - Line 305: Key principle: topology or layer is not authority; no second owner may apply damage to the same ship.
+  - Line 309-313: Fractal command preserved from decisions 26-30: capital leader, captain medium wings, pilot fighter wings; fleet tracker is a logical service; small fighters stay subordinate in scale; mercenary contracts with escrow; AI stays off by default.
+  - Line 385-393 (owner DIRECTION, section 1): safe orbital staging with no combat in orbit; rotating planet with drop windows (enter on the right-hand side, escape near the left); actual manual descent in the real dropship with no minigame; surface mission; physical loading under fire with abandonable fighters; contested ascent; safe return and settlement; no separate descent reserve (consistent with decision 1).
+  - Line 395-407 (owner DIRECTION, section 2): three atmospheric realms (upper air, main surface, submerged radiation band); ship interiors and exteriors are nested local spaces, not a fourth world.
+  - Line 407: Upper-air players are primarily paid mercenaries (income from escort, interdiction, bombing, AA suppression, salvage) rather than routine crystal harvesting.
+  - Line 411-416 (DIRECTION/EXPLORE): AA coverage as geometry; bombing of the lower layer deliberately inaccurate; artillery passes over intervening troops; capital weapons batched.
+  - Line 422: Hierarchy is leader then up to about four directly commanded large ships, then medium craft, then small wings; "four including the leader" versus "four plus" left open.
+  - Line 423-427 (DIRECTION): carriers may deploy hundreds of fighters; docking inside a friendly carrier is an active game action; hangar doors are damageable; data-driven hull and bay capabilities.
+  - Line 431-435 (DIRECTION): hull-specific internal cell masks; parts consume physical space; directional neighbour effects with previews in the builder; crew capacity is physically earned by life support and stations (earlier crew decision); crawlspaces and maintenance conduits.
+  - Line 443: Owner's newest direction: shield (blue) and hull (yellow or green) shown as two semicircular status arcs on opposite sides; shield draws on energy; decision 2 keeps battery capacity and shield strength as independent upgrade tracks.
+  - Line 445-450 (DIRECTION): heat is a separate game system (weapons, engines, boosts, shields generate heat; radiators dissipate; overheating disables or weakens systems).
+  - Line 458-465 (DIRECTION): boarding breaches; top-down camera for infantry and interiors; no unrestricted free-flying jetpack combat as default vision; Line 467: reconnection follows the earlier owner decision: reclaim your ghost; do not join a launched ship remotely as a new crew member.
+  - Line 477: Markets are dynamic; ship building, rebuilding and repair take time, parts and currency; items should not be made artificially impossible to find.
+  - Line 478: Insurance and ship-loss reimbursement become a contract benefit.
+  - Line 479: Mercenaries are hired by level, material or fleet worth and reputation; hidden reputation is not published as an exact number (decision 29 bands).
+  - Line 480: REP changes slowly over days, from outcomes and behaviour.
+  - Line 481: Jettisoned cargo must be a unique authoritative world item, never also in the original inventory.
+  - Line 488-491 (owner imagines; safeguards): anonymised rapid tribunals for cheating complaints; watchdog workers; good-standing players get less optional scrutiny but never weaker core validation.
+  - Line 496-498: Rotating planet background; the server maintains authoritative weather and regions around the whole globe; scans computed server-side.
+  - Line 524-535 (open): see Open proposals.
+  - Line 549-551 (owner-stated naming): four canonical affinity names Cinder, Bloom, Brine, Halo; the user's colour examples are illustrative, not a renaming decision.
+  - Line 562 (OWNER DIRECTION): weapons may use crystal affinity; shields, hull plating and equipment may be specialised; same-colour protection resists the same energy.
+  - Line 575-579 (OWNER DIRECTION): separate values for shield charge, power reserve, health or armour, radiation dose, heat and oxygen; do not merge into one HP pool; ship-level battery and field-strength upgrades stay independent (decision section 2).
+  - Line 582-587 (OWNER DIRECTION): the seam between radiation types is dangerous and not a resting spot; cross roughly perpendicular; no infinite crossing bonuses.
+  - Line 590: Intended weather ecology (user's intended): one radiation type consumes or displaces another, flow, pressure-driven winds, collision storms, lightning and natural crystal formation at some seams (existing intent, new priority).
+  - Line 636-649 (owner vision confirmed; section 17): every player has a history; players comment on replays and commend teammates; journalists are a player role; four reputation concepts (conduct or trust, contract reliability, faction standing, wanted or bounty) are not merged into one score; item histories document makers, owners and trades.
+  - Line 651-661: Design principle: multiple views of one verified history with distinct authority and visibility per record type.
+  - Line 733-738 (owner directions confirmed in conversation, section 18): distinct fleet mass, command rank and experience rank alongside conduct, reliability, faction REP and wanted or bounty status; credit levies or fines are a possible penalty; a bounty target worth more captured alive than killed (line 735); every player keeps a verifiable career history; an outlaw career is legitimate gameplay and not automatically disruptive.
+  - Line 757: Real-world misconduct (harassment, cheating, abuse) is handled by conduct moderation, not a pay-to-grief tax; wealth does not buy immunity.
+  - Line 763-764 (owner direction, bounty): reward verified alive, custody-secured capture more than lethal neutralisation (see also line 735); capture is not permanent player imprisonment.
+  - Line 816 (owner decision, 2026-11-23, "Authority boundary — confirmed"): a mission is a voluntary group operation with a fractal chain of command, and only missions confer command authority; contracts never grant tactical command; not joining or declining unaccepted commands carries no reputation penalty.
+  - Line 818 (owner examples): a 1,000-credit contract with 500 on sign-on and up to 500 on measurable objectives; sign-on vesting and cancellation must be defined; reserve payment in escrow before acceptance.
+  - Line 820 (confirmed direction): fulfilled objective service pays even if no enemy appears; kill-dependent bonuses may stay unearned; fulfilling written terms is distinct from subjective generosity.
+  - Line 822 (confirmed): concurrent contracts allowed only when other commitments are disclosed to the relevant contractors; server flags conflicts.
+  - Line 824 (confirmed): Fleet REP from missions; commanders gain or lose visible Command Rank; numerical caps undecided.
+  - Line 830: Owner home-test finding (R12): the drop experience blocks at the choose-a-drop-location stage; descent gameplay not yet evaluated; treat as navigation or interaction problem; do not assert root cause without reproduction.
+  - Line 842 (R14, 2026-11-24, owner decision): owner deferred orbital navigation in favour of a direct-click planetary destination map; ships enter the 06 descent simulation after a map click; old orbital window kept for rollback but not presented.
+  - Line 845 (R15, 2026-11-24, owner order): continue the full integration roadmap with every optional module disableable.
+  - Line 848 (2026-11-28): approved command-menu order and screen responsibilities recorded in COMMAND_MENU_DESIGN_2026-11-28.md (approval wording as stated in this file).
+  - Line 851 (2026-11-29 owner decisions): the seven-tab menu is the direct entry to the game with legacy modes and garage accessible from it; the server is a miniature persistent MMO with repeat deployment, independent orbital activity when zero pilots are on the surface, and no arbitrary economy or ship resets; bottom status panel when a dropship is selected; authorised ships may dock by entering an open bay; fleet-owned ships require configurable minimum fleet rank; modular bus and separate feature gates; do not conflate the fixed-roster experiment with future open MMO admission or live weather.
+- Open proposals (awaiting owner):
+  - Line 422: four-ship command wording (four under direct control, or four plus own ship).
+  - Line 437: mounting weapons anywhere versus defined hardpoints (EXPLORE).
+  - Line 454 and 527: shield and energy coupling, colours; Line 527 "Shield and hull status colours finalised?" open.
+  - Line 524-535 (section 14): carrier capacity; cargo jettison ownership and claim; AA visibility; interiors; radiation naming; automation (AI off approved default); faction and tribunal policy; lore.
+  - Line 714-718 (unresolved owner choices, section 17): mandatory or optional career categories; who may be a journalist; commendation form; replay delay levels; item provenance visibility.
+  - Line 776-799 and 797-802 (sections 18): cloning as canonical recovery (not owner-confirmed; line 781); incapacitation rules; what Fleet Mass counts; evidence for Command Rank; which factions may levy or license cloning; custody drama versus play time.
+  - Line 578 and 577: exosuit versus infantry shield trade-off "tentative, not owner-locked".
+  - Line 624-635 (section 16.10): hybrid affinities; typed guns; which seams make crystals; consumption rules; crystal yield limits.
+  - Line 806 slice gates and Line 746 Fleet Mass vs Material.
+  - Line 820/824: rank-based quotas (numerical caps undecided).
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/ORBITAL_DROP_REDESIGN_AND_MODULAR_SERVICES.md
