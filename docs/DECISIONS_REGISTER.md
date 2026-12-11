@@ -474,3 +474,23 @@ Each conflict is between two current decisions with no newer ruling that settles
 | `docs/BACKLOG_SWEEP_MERGED_2026-12-10.md` | L21 radiation "owner to confirm" | WX-008 |
 | `docs/BUILD_ORDER_2026-12-11.md` | BO 2.4 deletes before sign-off; BO 3.6 "seats" | WX-006, ARC-055 |
 
+
+## 6. Owner answers, 2026-12-11 (audit questions, part B)
+| ID | Decision |
+| :--- | :--- |
+| PLY-101 | **REP is hidden.** It measures team play (trusted team player vs troll or team-killer). A few times a season it updates a vague public flag (for example trustworthy, danger, space troll). Contract posters can filter takers by it. |
+| PLY-102 | **Faction rep** is separate: how each in-game NPC faction sees you. You need a faction's rep to buy its tech. |
+| PLY-103 | **Command rank** is separate from REP: it sets how many missions you can create per hour or day, and how many players you can hire. |
+| PLY-104 | **Level** sets which ships, ship sizes and tech you can buy. |
+| CMB-101 | **Size counters depend on ship size, type and build.** Rough rule: a ship does best against one size above and below it. Large capital weapons are poor against small, fast ships. All as data per weapon and hull, not fixed rules. |
+| SHP-101 | **Ship names:** keep the original names; classify each with a naval class term (frigate, destroyer, cruiser and so on). |
+| CON-101 | **Delivery cargo depends on cargo type and the contract.** Some cargo can be airdropped with a radiation shield. Some is too sensitive and explodes (usable as a bomb). A delivery fails if it does not reach the drop point. |
+| WX-101 | **Radiation table is the planetary 100 / 66 / 33** (already decided; WO 13f). Closes the "mix table" question. |
+| BRD-101 | **Docking to another player's ship needs their acceptance.** |
+| SHP-102 | **Small ships remote-steered and AI-only shooting; the planet disrupts advanced AI:** still wanted. Large AI pods are the answer to the disruption. |
+| CRW-101 | **Field repair and healing:** med bays and medics (parts and data). |
+| SHP-103 | **All radiation shields glow by type,** so others can see a ship's radiation type and choose whether to engage. |
+| ECO-101 | **Ancient crystals, honor bids, crystal maturing:** keep for later. **Real-money concepts: dropped.** |
+| PLT-101 | **Mac:** test the browser client on Mac; the server is not a Mac target. |
+| OPS-101 | **Message tracing: do it as MassDrift does.** The transcripts show no per-message tracing tool, only the conductor's acks and service monitoring. So the old NATS Monitor V3.1 work is dropped; we use the health reports, the Services table and NATS's own built-in monitoring. |
+| — | Still open: turn mode (explained to owner), balance pass (explained), part A conflicts X-01..X-16, part C obsolete list. |
