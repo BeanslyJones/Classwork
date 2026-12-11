@@ -8,6 +8,7 @@ const CP=require('../../shared/constants').CARGO_PARTITION;
 const {openJournal}=require('./journal');
 const {createCoordinator}=require('./coordinator');
 const REC=require('./recorder-config');
+const AMS=require('../../shared/setting-defaults.js');
 const TICK=require('./tick-config');
 const SETTLE=require('./settle-config');
 const JOURNAL=require('./journal-config'); // build 66: AMANN_JOURNAL=process|inline
@@ -132,8 +133,8 @@ async function openDurableHost({bus,base,children}) {
       recorder:()=>REC.ENABLED?{mode:REC.MODE,send:{...recorderSend},status:recorderStatus,statusAgeMs:recorderStatus?Date.now()-recorderStatus.at:null}:null,
       recoverServices:()=>changeEpoch(epoch+1),
       checkHealth(){
-        P.assert(cargoChild?.exitCode===null&&!cargoChild?.signalCode&&Date.now()-heartbeatAt<3500,'CARGO_UNAVAILABLE');
-        P.assert(!JOURNAL.PROCESS||(journalChild?.exitCode===null&&!journalChild?.signalCode&&Date.now()-journalBeatAt<3500),'JOURNAL_UNAVAILABLE');
+        P.assert(cargoChild?.exitCode===null&&!cargoChild?.signalCode&&Date.now()-heartbeatAt<AMS.get('heartbeat.staleMs.health'),'CARGO_UNAVAILABLE');
+        P.assert(!JOURNAL.PROCESS||(journalChild?.exitCode===null&&!journalChild?.signalCode&&Date.now()-journalBeatAt<AMS.get('heartbeat.staleMs.health')),'JOURNAL_UNAVAILABLE');
       },
       journalMode:JOURNAL.MODE,services:()=>services.snapshot(),
       close(){offHeartbeat();offJournalBeat();offRecorder();services.close();clock?.close();coordinator.close();journal.close?.();release();}};

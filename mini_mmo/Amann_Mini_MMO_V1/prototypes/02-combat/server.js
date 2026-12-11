@@ -50,7 +50,7 @@ const STATIC = {
   '/aa-garage-editor.js': ['aa-garage-editor.js', JS],
   '/aa-combat.css': ['aa-combat.css', 'text/css; charset=utf-8'],
   '/combat.html': ['combat.html', 'text/html; charset=utf-8'], '/fleet-lab.html': ['fleet-lab.html', 'text/html; charset=utf-8'], '/fleet-lab.js': ['fleet-lab.js', JS], '/modules/fleet-blocks.js': ['modules/fleet-blocks.js', JS], '/modules/fleet-equipment.js': ['modules/fleet-equipment.js', JS], '/modules/fleet-salvage.js': ['modules/fleet-salvage.js', JS], '/modules/fleet-vector.js': ['modules/fleet-vector.js', JS], '/orbital-mission.html': ['orbital-mission.html', 'text/html; charset=utf-8'], '/settings-ui.js': ['settings-ui.js', JS], '/weather-time.js': ['weather-time.js', JS], '/orbital-mission.js': ['orbital-mission.js', JS], '/orbital-ui.js': ['orbital-ui.js', JS], '/06-descent/sim.js': ['../06-descent/sim.js', JS], '/perf.html': ['perf.html', 'text/html; charset=utf-8'], '/perf-history.html': ['perf-history.html', 'text/html; charset=utf-8'], '/world-gpu.js': ['world-gpu.js', JS], '/ship-gpu.js': ['ship-gpu.js', JS], '/projectile-gpu.js': ['projectile-gpu.js', JS], '/sim.js': ['sim.js', JS], '/sfx.js': ['sfx.js', JS],
-  '/shared/bus.js': ['../shared/bus.js', JS], '/shared/constants.js': ['../shared/constants.js', JS], '/shared/wx/rng.js': ['../shared/wx/rng.js', JS],
+  '/shared/bus.js': ['../shared/bus.js', JS], '/shared/constants.js': ['../shared/constants.js', JS], '/shared/setting-defaults.js': ['../shared/setting-defaults.js', JS], '/shared/wx/rng.js': ['../shared/wx/rng.js', JS],
   '/shared/wx/field.js': ['../shared/wx/field.js', JS], '/shared/wx/global.js': ['../shared/wx/global.js', JS],
   '/shared/wx/geo/model.js': ['../shared/wx/geo/model.js', JS],
   '/shared/wx/geo/view.js': ['../shared/wx/geo/view.js', JS],
@@ -317,7 +317,7 @@ function startGateway(bus, opts) {
   // The planet's band weather runs here from server start (shared/wx/planet-weather.js): every screen gets the same
   // rad maps, so every player sees the same planet. AMANN_PLANET_WEATHER=0 turns it off; AMANN_PLANET_SEED picks the sky.
   const planetWx = process.env.AMANN_PLANET_WEATHER === '0' ? null : require('../shared/wx/planet-weather.js').startPlanetWeather({
-    seed: (+process.env.AMANN_PLANET_SEED || 42) >>> 0, onMap: m => broadcast('wx-rad', m) });
+    seed: (+process.env.AMANN_PLANET_SEED || 42/* setting name: planet.seed (planet shape; not the battle sim.seed) */) >>> 0, onMap: m => broadcast('wx-rad', m) });
   function hello(c, id) {
     send(c, 'hello', Object.assign({ id: id, seat: c.seat, admin: c.admin === true }, lobby()));
     if (planetWx) for (const m of planetWx.latest()) send(c, 'wx-rad', m);

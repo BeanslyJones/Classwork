@@ -15,3 +15,19 @@ Build 68 merged every copy that had the SAME value into `prototypes/shared/const
 | 9 | Planet seed vs sim seed | `02-combat/server.js:320` planet seed 42 (`AMANN_PLANET_SEED`). `play-shard-conductor.js:49` and `massdrift-worker.js:12` sim seed 4242. | Different jobs (planet shape vs battle random numbers). Only documented; not a duplicate to merge. |
 
 Also noted, not merged: `02-combat/circular/runtime-host.js:63` admin request timeout 500 ms vs the 2000 ms default, `shared/bus.js:46` still has its own `|| 2000` (browser-loaded by `08-weather/weather.html`).
+
+## Decided 2026-12-11 (build 68 part 2)
+
+The owner decided every case: each differing number becomes its own named setting in `prototypes/shared/setting-defaults.js`, default equal to today's value, except the three changes marked CHANGED. Register rows: OPS-102, WX-102, ECO-102, CMB-103, CMB-104.
+
+| # | Setting name(s) | Default | Decision |
+|---|-----------------|---------|----------|
+| 1 | `tick.ms.min.conductor`, `tick.ms.max.conductor`, `tick.ms.min.recorder`, `tick.ms.max.recorder` | 50, 400, 10, 1000 | Separate settings, no behaviour change (OPS-102). Open: should the recorder follow the conductor's real tick length? |
+| 2 | `weather.leadSteps` | 2 | CHANGED (WX-102): one setting, the Band Lab value 2. Planet weather moves from 1 to 2. |
+| 3 | `heartbeat.staleMs.table`, `heartbeat.staleMs.health` | 3000, 3500 | Separate settings, no behaviour change (OPS-102). |
+| 4 | `worker.readyWait.recovery.ms`, `.firstStart.ms`, `.massdrift.ms`, `.live.ms`, `.pollMs` | 5000, 7000, 12000, 12000, 100 | Separate settings; tries = wait / pollMs, loops unchanged (OPS-102). |
+| 5 | `tick.phaseTimeoutMs.tickConfig`, `.tickConfigFirst`, `.playShard`, `.massdrift`, `.live` | 2000, 30000, 5000, 12000, 12000 | Separate settings, no behaviour change (OPS-102). |
+| 6 | `ship.costFallback.fleetDraft`, `ship.costFallback.salvage` | 600, 400 | Settings, no behaviour change (ECO-102). Real salvage (a share of ship value incl. components, only before crystallising) is not designed yet. |
+| 7 | `lock.ringOffset` | 8.5 | Value stays; stale "7" comment fixed. Open: ring should come from each ship's hull radius (CMB-104). |
+| 8 | `gate.dormantEnabled` | 0 | CHANGED (CMB-103): Dormant tier switched off; far ships are Reduced (tier 1). Code kept as LEGACY. Tooltip fixed (Dormant: no target acquisition, never fires). |
+| 9 | `planet.seed` 42, `sim.seed` 4242 | 42, 4242 | Documented only (different jobs); comments at the use sites point at the names. Not read through `get()`; `AMANN_PLANET_SEED` still works. |

@@ -14,7 +14,8 @@ const {createSystemMetrics}=require('./system-metrics.js');
 const {SEAT_LIMIT,WORKER_COUNT,SHARDS}=require('./circular/scale');
 const base='play.shard.'+process.pid+'.'+Date.now(),shards=WORKER_COUNT;
 if(shards!==2)console.warn(`AMANN_WORKERS=${shards}: only 2 battle workers have been run so far; treat this as an experiment.`);
-const interval=Math.max(50,Math.min(400,+process.env.PLAY_TICK_MS||75));
+const AMS=require('../shared/setting-defaults.js');
+const interval=Math.max(AMS.get('tick.ms.min.conductor'),Math.min(AMS.get('tick.ms.max.conductor'),+process.env.PLAY_TICK_MS||75));
 const recordTimings=process.env.PLAY_TIMING==='1';
 const maxCount=readInt(process.env.PLAY_MAX_COUNT,1000,10,1000);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -46,7 +47,7 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
  const storageGuard=durableHost&&process.env.AMANN_MINI_MMO==='1'?require('./circular/storage-guard').createStorageGuard(process.env.CIRCULAR_DATA_DIR,Number(process.env.AMANN_MMO_RESERVE_BYTES||2147483648)):null;
  let storagePaused=false,storageFreeBytes=null;
  let durableNeedsRecovery=!!durableHost?.coordinator.hasWorld(),userPaused=false;
- let tick=0,global=[],deferred=[],seed=4242,mode='skirmish',song='assault',count=Math.min(150,maxCount),overrides={},
+ let tick=0,global=[],deferred=[],seed=4242/* setting name: sim.seed (battle random numbers; not the planet seed) */,mode='skirmish',song='assault',count=Math.min(150,maxCount),overrides={},
      stationaryTest=false,aiEnabled=false,speed=1,paused=false,needsReset=true,forceFull=true;
  let weatherWorld, legacyReset, legacyActive=false, legacyClockAt=0, weatherCycleStart=0;
  bus.subscribe(ROOT+'.world.get',(_m,_s,reply)=>{if(reply&&weatherWorld)bus.publish(reply,weatherWorld)});
@@ -144,7 +145,7 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
  });
  function awaitPhase(phase,tick){const p=new Map();let resolve;p.resolve=()=>resolve();
    const promise=new Promise(r=>resolve=r);const key=`${phase}:${tick}`;acks.set(key,p);
-   return async()=>{const finished=await Promise.race([promise.then(()=>true),sleep(5000).then(()=>false)]);
+   return async()=>{const finished=await Promise.race([promise.then(()=>true),sleep(AMS.get('tick.phaseTimeoutMs.playShard')).then(()=>false)]);
       acks.delete(key);if(!finished||faults.length)throw Error(`Failure ${phase} tick ${tick}: ${JSON.stringify(faults[0])}`);return [...p.values()];};}
  const combatChildren=Array(2).fill(null);
  function spawnCombat(shard){
@@ -158,13 +159,13 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
  for(let shard=0;shard<shards;shard++)spawnCombat(shard);
  async function ensureDurableWorkers(){
    for(let shard=0;shard<shards;shard++)if(combatChildren[shard].exitCode!==null||combatChildren[shard].signalCode)spawnCombat(shard);
-   for(let i=0;i<50&&ready.size!==shards;i++){bus.publish(`${base}.hello`,{});await sleep(100);}
+   for(let i=0,tries=AMS.get('worker.readyWait.recovery.ms')/AMS.get('worker.readyWait.pollMs');i<tries&&ready.size!==shards;i++){bus.publish(`${base}.hello`,{});await sleep(AMS.get('worker.readyWait.pollMs'));}
    if(ready.size!==shards)throw Error('Workers unavailable for recovery');
  }
  let closing=false,stopBeat=()=>{};
  const stop=async()=>{closing=true;stopBeat();try{await durableHost?.coordinator.flushValue();}catch{}for(const c of children)c.kill();durableHost?.close();await bus.close();process.exit()};
  process.once('SIGINT',stop);process.once('SIGTERM',stop);
- for(let j=0;j<70&&ready.size!==shards;j++){bus.publish(`${base}.hello`,{});await sleep(100)}
+ for(let j=0,tries=AMS.get('worker.readyWait.firstStart.ms')/AMS.get('worker.readyWait.pollMs');j<tries&&ready.size!==shards;j++){bus.publish(`${base}.hello`,{});await sleep(AMS.get('worker.readyWait.pollMs'))}
  if(ready.size!==shards)throw Error(shards+' simulation workers failed to start');
  createSystemMetrics(bus,'conductor');publishSettings();
  // Build 66 (section 9.3): the conductor's own heartbeat (newest tick, mean tick time of the last report window, last error).

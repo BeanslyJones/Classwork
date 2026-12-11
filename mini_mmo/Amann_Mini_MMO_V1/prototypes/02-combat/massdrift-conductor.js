@@ -5,6 +5,7 @@
 // an implementation of MassDrift's production transport/recovery system.
 const {spawn}=require('child_process');
 const AMC=require('../shared/constants.js');
+const AMS=require('../shared/setting-defaults.js');
 const {connectBus}=require('../shared/bus-nats.js');
 const fs=require('fs'),path=require('path'),os=require('os');
 const shards=2,total=Number(process.env.SHARD_SHIPS||1000),ticks=Number(process.env.SHARD_TICKS||120);
@@ -31,12 +32,12 @@ async function main(){
    child.stdout.on('data',d=>process.stdout.write(`[worker ${shard}] ${d}`));
    child.stderr.on('data',d=>process.stderr.write(`[worker ${shard} ERR] ${d}`));
  }
- const startWait=Date.now();while(ready.size!==shards&&Date.now()-startWait<12000){bus.publish(`${base}.hello`,{});await sleep(100)}
+ const startWait=Date.now();while(ready.size!==shards&&Date.now()-startWait<AMS.get('worker.readyWait.massdrift.ms')){bus.publish(`${base}.hello`,{});await sleep(AMS.get('worker.readyWait.pollMs'))}
  if(ready.size!==shards)throw Error('Workers did not become ready; start NATS and run npm install');
  const phaseWait=(phase,tick)=>{
    let resolve;const promise=new Promise(r=>resolve=r);
    const key=`${phase}:${tick}`,p={responses:new Map(),resolve};pending.set(key,p);
-   return {promise:Promise.race([promise.then(()=>true),sleep(12000).then(()=>false)]),p,key};
+   return {promise:Promise.race([promise.then(()=>true),sleep(AMS.get('tick.phaseTimeoutMs.massdrift')).then(()=>false)]),p,key};
  };
  let global=[],deferred=[],seen=new Set(),duplicates=0,crossHits=0,probeEnergyBefore=null,probeEnergyAfter=null;
  const samples=[];

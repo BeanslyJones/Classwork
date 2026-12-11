@@ -8,7 +8,7 @@ const C = require('../../shared/constants.js');
 const SUBJECT = (role, n) => `circular.v1.service.${role}.${n}`;
 const ALL = 'circular.v1.service.>';
 const ROLE_ORDER = ['conductor', 'worker', 'cargo', 'journal', 'recorder', 'gateway', 'weather'];
-const STALE_MS = 3000;
+const STALE_MS = require('../../shared/setting-defaults.js').get('heartbeat.staleMs.table');
 const num = (v, d = 1) => Number.isFinite(Number(v)) && v !== null && v !== undefined ? +Number(v).toFixed(d) : null;
 
 // state(): optional {lastTick, msPerTick, lastError}. Returns stop().

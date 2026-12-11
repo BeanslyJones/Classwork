@@ -1,0 +1,78 @@
+'use strict';
+// Build 68 part 2: differing numbers are named settings (shared/setting-defaults.js).
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const S = require('../shared/setting-defaults.js');
+const root = path.join(__dirname, '..');
+const src = f => fs.readFileSync(path.join(root, f), 'utf8');
+
+const EXPECT = {
+  'tick.ms.min.conductor': 50, 'tick.ms.max.conductor': 400, 'tick.ms.min.recorder': 10, 'tick.ms.max.recorder': 1000,
+  'heartbeat.staleMs.table': 3000, 'heartbeat.staleMs.health': 3500,
+  'worker.readyWait.recovery.ms': 5000, 'worker.readyWait.firstStart.ms': 7000, 'worker.readyWait.massdrift.ms': 12000,
+  'worker.readyWait.live.ms': 12000, 'worker.readyWait.pollMs': 100,
+  'tick.phaseTimeoutMs.tickConfig': 2000, 'tick.phaseTimeoutMs.tickConfigFirst': 30000, 'tick.phaseTimeoutMs.playShard': 5000,
+  'tick.phaseTimeoutMs.massdrift': 12000, 'tick.phaseTimeoutMs.live': 12000,
+  'ship.costFallback.fleetDraft': 600, 'ship.costFallback.salvage': 400, 'weather.leadSteps': 2, 'lock.ringOffset': 8.5,
+  'gate.dormantEnabled': 0, 'planet.seed': 42, 'sim.seed': 4242,
+};
+
+test('get() returns each default, every name exists, each has a note', () => {
+  for (const [name, v] of Object.entries(EXPECT)) {
+    assert.equal(S.get(name), v, name);
+    assert.equal(S.defaults[name].value, v);
+    assert.equal(typeof S.defaults[name].note, 'string'); assert.ok(S.defaults[name].note.length > 10, name);
+  }
+  assert.deepEqual(Object.keys(S.defaults).sort(), Object.keys(EXPECT).sort(), 'no unlisted settings');
+  assert.ok(Object.isFrozen(S) && Object.isFrozen(S.defaults));
+});
+test('get() throws on an unknown name', () => {
+  assert.throws(() => S.get('tick.ms.mni.conductor'), /Unknown setting/);
+  assert.throws(() => S.get('toString'), /Unknown setting/);
+});
+test('the old bare numbers are gone from the sites that now read a setting', () => {
+  const has = (f, re) => re.test(src(f));
+  assert.ok(!has('02-combat/play-shard-conductor.js', /Math\.max\(50,Math\.min\(400/));
+  assert.ok(!has('02-combat/play-shard-conductor.js', /sleep\(5000\)/));
+  assert.ok(!has('02-combat/play-shard-conductor.js', /i<50&&ready|j<70&&ready/));
+  assert.ok(!has('02-combat/circular/recorder-config.js', /'PLAY_TICK_MS', 75, 10, 1000/));
+  assert.ok(!has('02-combat/circular/service-beat.js', /STALE_MS = 3000/));
+  assert.ok(!has('02-combat/circular/runtime-host.js', /<3500/));
+  assert.ok(!has('02-combat/circular/tick-config.js', /: 2000\)|: 30000\)/));
+  assert.ok(!has('02-combat/massdrift-conductor.js', /<12000|sleep\(12000\)/));
+  assert.ok(!has('02-combat/live-shard-conductor.js', /\+12000|pause\(12000\)/));
+  assert.ok(!has('02-combat/sim.js', /\|\| 600\b|\|\| 400\b|\+ 8\.5\b/));
+  assert.ok(!has('shared/wx/planet-weather.js', /LEAD = 1\b/));
+  assert.ok(!has('shared/wx/bands-worker.js', /LEAD = 2\b/));
+  assert.match(src('shared/wx/bands-worker.js'), /importScripts\([^)]*'\.\.\/setting-defaults\.js'\)/);
+  assert.match(src('02-combat/server.js'), /'\/shared\/setting-defaults\.js'/);
+  assert.ok(src('02-combat/combat.html').indexOf('setting-defaults.js') < src('02-combat/combat.html').indexOf('<script src="sim.js">'));
+});
+test('weather lead: planet weather and the band worker read the same setting', () => {
+  assert.match(src('shared/wx/planet-weather.js'), /get\('weather\.leadSteps'\)/);
+  assert.match(src('shared/wx/bands-worker.js'), /get\('weather\.leadSteps'\)/);
+});
+test('Dormant tier is off by default; forcing gate.dormantEnabled=1 brings it back (both gating paths)', () => {
+  const run = force => {
+    const k = require.resolve('../shared/setting-defaults.js'), simK = require.resolve('./sim.js');
+    const saved = require.cache[k].exports, savedSim = require.cache[simK];
+    delete require.cache[simK];
+    if (force) require.cache[k].exports = Object.freeze({ defaults: S.defaults, get: n => n === 'gate.dormantEnabled' ? 1 : S.get(n) });
+    try {
+      const { Sim } = require('./sim.js'); const out = [];
+      for (const gf of [0, 1]) {
+        const sim = new Sim(4242, { hazardCount: 0 }, null, { mode: 'stress', count: 120 });
+        sim.T.gateField = gf; sim.T.gateReducedDist = 150; sim.T.gateDormantDist = 300;
+        let t1 = 0, t2 = 0;
+        for (let i = 0; i < 40; i++) { sim.step(); for (const u of sim.units) { if (u.tier === 1) t1++; if (u.tier === 2) t2++; } }
+        out.push({ t1, t2 });
+      }
+      return out;
+    } finally { require.cache[k].exports = saved; delete require.cache[simK]; if (savedSim) require.cache[simK] = savedSim; }
+  };
+  const off = run(false), on = run(true);
+  for (let i = 0; i < 2; i++) {
+    assert.equal(off[i].t2, 0, 'no Dormant ships by default');
+    assert.ok(on[i].t2 > 0, 'Dormant ships exist when switched on');
+    assert.equal(off[i].t1, on[i].t1 + on[i].t2, 'far ships are Reduced instead of Dormant');
+  }
+});

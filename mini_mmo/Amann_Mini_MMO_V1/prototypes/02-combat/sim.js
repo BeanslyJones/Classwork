@@ -34,6 +34,8 @@
 
   // build 68: one value, one source (shared/constants.js; browser global AmannConst is loaded before this file)
   const AMC = typeof module === 'object' && module.exports ? require('../shared/constants.js') : AmannConst;
+  // build 68 part 2: numbers that differ between places are named settings (shared/setting-defaults.js; browser global AmannSettings, loaded before this file)
+  const AMS = typeof module === 'object' && module.exports ? require('../shared/setting-defaults.js') : AmannSettings;
   const TUNABLES = {
     tickRate:        { value: 30,    min: 10,  max: 120,  tooltip: 'Fixed sim ticks per second.' },
     arenaRadius:     { value: 560,   min: 200, max: 2000, tooltip: 'Soft arena radius. No boundary death.' },
@@ -103,7 +105,7 @@
     friendlyFire:    { value: 0,     min: 0,   max: 1,    tooltip: 'Separate toggle, off by default. AoE never hurts allies unless this is 1.' },
     gateReducedDist: { value: 700,   min: 100, max: 4000, tooltip: 'Farther than this from any foe -> Reduced tier (combat every 2nd tick).' },
     gateField:       { value: 1,     min: 0,   max: 1,    tooltip: 'TESTING, needs revisit. 1 = each ship reads its update level (Active / Reduced / Dormant) from a distance-to-enemy map spread across grid squares (cheap at any fleet size, accurate to about one square). 0 = the old exact search around every ship.' },
-    gateDormantDist: { value: 1400,  min: 200, max: 8000, tooltip: 'Farther than this -> Dormant tier (every 4th tick, no target acquisition).' },
+    gateDormantDist: { value: 1400,  min: 200, max: 8000, tooltip: 'Farther than this -> Dormant tier (no target acquisition, never fires). Only used when setting gate.dormantEnabled is 1; it is 0 by default (owner decision CMB-103), so far ships stay Reduced instead.' },
   };
 
   // Shared class table — the SAME rows drive player ships and opposition.
@@ -188,8 +190,9 @@
     const k = clsName === 'bomber' || clsName === 'heavy' || clsName === 'torpedo' ? 1.3 : clsName === 'interceptor' ? 0.8 : 1;
     return T.unitRadius * CLASSES[clsName].size * k;
   }
-  // The health ring sits 7 units outside the icon: anywhere inside it is a 100% lock.
-  function lockZoneRadius(T, clsName) { return iconRadius(T, clsName) + 8.5; }
+  // The health ring sits lock.ringOffset (8.5) units outside the icon: anywhere inside it is a 100% lock. (The old comment said 7; the code was always 8.5.)
+  // Later (CMB-104) the ring should come from each ship's hull radius instead of one number.
+  function lockZoneRadius(T, clsName) { return iconRadius(T, clsName) + AMS.get('lock.ringOffset'); }
   const GRADE_SPEED = [1.7, 1.7, 1.0, 0.55]; // icon speed by lock grade: none, red, yellow, green
   const GRADE_LOCK = [0, 0.5, 0.8, 1];      // how much a caught lock is worth by grade
   const CLASS_LIST = Object.keys(CLASSES); // stable order: network class codes
@@ -332,7 +335,7 @@
 
   // ---- Fleet Battle: draft a fleet with a budget, start with one ship, bring in the next on a shared timer. ----
   const FLEET_SHIPS = ['fighter', 'interceptor', 'heavy', 'bomber', 'aaa', 'torpedo', 'missileBoat', 'capital'];
-  const fleetCost = c => CLASSES[c].cost || 600;
+  const fleetCost = c => CLASSES[c].cost || AMS.get('ship.costFallback.fleetDraft');
   const FLEET_COLORS = ['#4f8cff', '#ff5a4f', '#3fd0a0', '#ffb43c', '#c77dff', '#5ad8ff', '#ff7ab8', '#9be15d', '#f2f2f2', '#ff8f3c', '#7a8cff', '#e0c068'];
   const FLEET_PATTERNS = ['solid', 'stripes', 'chevron', 'dots', 'split', 'band'];
   const NAME_A = ['Crimson', 'Silent', 'Iron', 'Ashen', 'Gilded', 'Hollow', 'Radiant', 'Shattered', 'Black', 'Ember', 'Frost', 'Wandering', 'Vigilant', 'Pale', 'Storm', 'Last'];
@@ -1470,13 +1473,15 @@
     this.maxHullR = maxHull;
 
     // --- Update gating: tier by distance to the nearest living foe. ---
+    const dormantOn = AMS.get('gate.dormantEnabled') === 1; // read once per gating pass
     if (T.gateField >= 0.5) this._gateByField(); else for (const u of this.units) {
       if (u.state !== ALIVE) continue;
+      // LEGACY: Dormant tier switched off by owner decision CMB-103 (2026-12-11); kept as an option, ignored for now
       let near = Infinity;
       const scan = id => { const v = F[id]; if (v.alive && v.team !== u.team) near = Math.min(near, Math.hypot(v.x - u.x, v.y - u.y)); };
       this.grid.query(u.x, u.y, T.gateReducedDist, scan);
       if (near > T.gateReducedDist) this.grid.query(u.x, u.y, T.gateDormantDist, scan);
-      u.tier = near > T.gateDormantDist ? 2 : (near > T.gateReducedDist ? 1 : 0);
+      u.tier = near > T.gateDormantDist && dormantOn ? 2 : (near > T.gateReducedDist ? 1 : 0);
       if (u.held) u.tier = 0; // the possessed ship is always full-rate
     }
 
@@ -1510,7 +1515,7 @@
       // Destroy the Carrier: the wreck is worth salvaging.
       const c = CLASSES[u.cls];
       if (this.mode === 'carrier' && !c.noGuns) {
-        const value = Math.round((c.cost || 400) * T.salvageFrac);
+        const value = Math.round((c.cost || AMS.get('ship.costFallback.salvage')) * T.salvageFrac);
         if (value > 0) this.wrecks.push({ x: u.x, y: u.y, value: value, ttl: T.wreckSec });
       }
     }
@@ -1604,10 +1609,12 @@
       }
       fields.push(f);
     }
+    const dormantOn = AMS.get('gate.dormantEnabled') === 1;
     for (const u of this.units) {
       if (u.state !== ALIVE) continue;
       const d = fields[1 - u.team][idx(u)];
-      u.tier = d > T.gateDormantDist ? 2 : (d > T.gateReducedDist ? 1 : 0);
+      // LEGACY: Dormant tier switched off by owner decision CMB-103 (2026-12-11); kept as an option, ignored for now
+      u.tier = d > T.gateDormantDist && dormantOn ? 2 : (d > T.gateReducedDist ? 1 : 0);
       if (u.held) u.tier = 0; // the possessed ship is always full-rate
     }
   };

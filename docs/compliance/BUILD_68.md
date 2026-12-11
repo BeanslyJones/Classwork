@@ -49,3 +49,22 @@ Nothing committed, pushed or edited except this file.
 - BASELINE.md restored from HEAD. A benchmark run during testing had overwritten it; no build 68 change touches it. Rule 4 now PASS.
 - Index rows added for the owner cases doc and this file. Index check run after `git add`.
 - `constants.js` only holds same-value copies of existing numbers, so it is not a new design (no gap-fill label needed); owner may overrule.
+
+## Part 2 review
+
+Date: 2026-12-11. Scope: `git diff` in `mini_mmo/Amann_Mini_MMO_V1/prototypes` plus untracked `shared/setting-defaults.js` and `02-combat/setting-defaults.test.js`. Register rows: OPS-102, WX-102, ECO-102, CMB-103, CMB-104. Tests not run and `bench.js` not run.
+
+**Overall: PASS**, with two notes for the owner (see 2 and 6).
+
+| # | Rule | Result | Detail |
+|---|------|--------|--------|
+| 1 | Conductors and workers get no new work (CR-3, CR-10); sim.js changes need an owner decision | PASS | The three conductors (`play-shard-conductor.js`, `massdrift-conductor.js`, `live-shard-conductor.js`) and `circular/runtime-host.js`, `tick-config.js`, `service-beat.js`, `recorder-config.js` only read a setting in place of a literal at start-up or at the use site. `massdrift-worker.js` changes only a comment. `02-combat/sim.js` changes are each covered by a row: Dormant gate and tooltip (CMB-103), `lockZoneRadius` offset (CMB-104), `fleetCost` and salvage fallbacks (ECO-102). Note for the owner: `lockZoneRadius` calls `AMS.get()` on every target check (sim.js lines 939, 944). Reading it once would be cleaner for the CR-12 load rule. |
+| 2 | Each default equals the old literal, except the two approved changes | PASS | Compared old and new literals: tick min/max 75/10/1000 and 50/400; heartbeat 3000 and 3500; readyWait 5000 (50 x 100 ms), 7000 (70 x 100 ms), 12000, 12000, poll 100; phase timeouts 2000, 30000, 5000, 12000, 12000; fallbacks 600 and 400; `lock.ringOffset` 8.5; band worker LEAD 2. Only two values change: `planet-weather.js` LEAD 1 to 2 (WX-102) and `gate.dormantEnabled` 0 (CMB-103). |
+| 3 | No new hard-coded numbers | PASS | The only new numbers are in `setting-defaults.js`, which is the defaults table. The new `=== 1` check is a flag, not a quantity. Literals that were already there and are still there: seeds 4242 and 42 (documented only), `\|\| 75` fallback, `2147483648` reserve. |
+| 4 | Nothing deleted; Dormant code kept | PASS | 31 removed lines, each replaced by an added line. The tier 2 assignments remain (sim.js 1484, 1617), with `dormantOn` added. The tier 2 skip (line 1351) and the tier 2 check (line 1271) remain. |
+| 5 | Setting names follow dot.case | PASS | Dot-separated, with camelCase words such as `readyWait` and `phaseTimeoutMs`. This matches the register's own names (`weather.leadSteps`, `gate.dormantEnabled`, `lock.ringOffset`). A strictly lowercase reading would fail all names. |
+| 6 | Each change matches its register row | PASS (note) | OPS-102 says tick/phase timeouts are "four places". The code has five timeout settings (`tickConfig`, `tickConfigFirst`, `playShard`, `massdrift`, `live`). Ask the owner whether the row should say five. Other rows match: WX-102 (`weather.leadSteps` 2, one setting), ECO-102 (two fallbacks), CMB-103 (default 0, code kept and marked LEGACY), CMB-104 (8.5, comment fixed). |
+
+Notes for the owner:
+- The planet and sim seeds (42, 4242) are still literals at their use sites. Rule 3 is satisfied because they are not new, but CR-14 would list them. Build 68 part 2 chose "documented only"; no register row covers that choice.
+- `shared/setting-defaults.js` is served at `/shared/setting-defaults.js` (server.js), so the band worker's `importScripts('../setting-defaults.js')` resolves. `combat.html` loads it before `sim.js`. No other page loads `02-combat/sim.js`.

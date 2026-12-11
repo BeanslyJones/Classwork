@@ -361,6 +361,13 @@ Owner: yes to wiring component-driven stats (charge slots and rate) and to the H
 - `catalogue.loadout(id)` and a `loadouts` list in packs; `sortie.capabilities(layout, catalogue)`.
 - Tests: 5 new in `sortie-service.test.js` (starter, own layouts, no ceiling, rarity and neighbours, checkpoint, pack edit, real coordinator with `settings.loadouts`), 1 in `components.test.js`.
 
+## 2026-12-11 — Build 68 part 2: differing numbers become named settings; weather lead 2; Dormant tier off; lock ring comment fixed
+**THIS BUILD NEEDS A FRESH DATA FOLDER.** `sim.js` changed, and it is part of the save fingerprint. Run SET_DATA_FOLDER.bat and pick a new folder.
+- **New `prototypes/shared/setting-defaults.js`** (Node, browser global `AmannSettings`, and Web Worker via `importScripts`; served at `/shared/setting-defaults.js`, loaded by `combat.html` before `sim.js`). `get(name)` returns the default and throws on an unknown name. Build 69 will put a live registry behind `get()`.
+- **Every differing number is its own setting, default = the old value (no behaviour change):** `tick.ms.min/max.conductor` 50/400, `tick.ms.min/max.recorder` 10/1000, `heartbeat.staleMs.table` 3000, `heartbeat.staleMs.health` 3500, `worker.readyWait.recovery.ms` 5000, `.firstStart.ms` 7000, `.massdrift.ms` 12000, `.live.ms` 12000, `.pollMs` 100, `tick.phaseTimeoutMs.tickConfig` 2000, `.tickConfigFirst` 30000, `.playShard` 5000, `.massdrift` 12000, `.live` 12000, `ship.costFallback.fleetDraft` 600, `.salvage` 400, `lock.ringOffset` 8.5. `planet.seed` 42 and `sim.seed` 4242 are documented only (different jobs).
+- **Owner-approved changes:** `weather.leadSteps` is 2 for planet weather too (WX-102; it was 1). `gate.dormantEnabled` is 0: far ships are Reduced instead of Dormant (CMB-103; code kept, marked LEGACY). Lock ring stays 8.5; the stale "7" comment is fixed and a note says the ring should later come from each ship's hull radius (CMB-104). The `gateDormantDist` tooltip no longer says "every 4th tick".
+- New test `02-combat/setting-defaults.test.js`. Case list updated in `docs/BUILD_68_OWNER_CASES_2026-12-11.md`.
+
 ## 2026-12-11 — Build 68: one value, one source
 **THIS BUILD NEEDS A FRESH DATA FOLDER.** `sim.js` changed (it reads `shared/constants.js`), and it is part of the save fingerprint. Run SET_DATA_FOLDER.bat and pick a new folder.
 - **No behaviour change.** Every value is the same as before; only where it lives changed.
