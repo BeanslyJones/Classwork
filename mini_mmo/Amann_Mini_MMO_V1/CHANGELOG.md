@@ -362,6 +362,7 @@ Owner: yes to wiring component-driven stats (charge slots and rate) and to the H
 - Tests: 5 new in `sortie-service.test.js` (starter, own layouts, no ceiling, rarity and neighbours, checkpoint, pack edit, real coordinator with `settings.loadouts`), 1 in `components.test.js`.
 
 ## 2026-12-11 — Build 67: fix first (build order step 1)
+**THIS BUILD NEEDS A FRESH DATA FOLDER.** `sim.js` changed, and it is part of the save fingerprint, so a world saved by build 66 or older will not load (`INCOMPATIBLE_CHECKPOINT`). Run SET_DATA_FOLDER.bat and pick a new folder.
 - **Server controls are admin-only.** Restart, tune, speed, pause and AI on/off are accepted only from an admin. Setting `AMANN_ADMIN`: `local` (default: only a browser on the game host itself), `token` (`AMANN_ADMIN_TOKEN`, sent as `?admin=` on `/events` or the `X-Amann-Admin` header) or `open` (anyone, the old behaviour). The load page's `/perf-cmd` needs admin too. Unknown commands are no longer forwarded to the control channel. The battle screen is told whether it is admin and does not send those commands otherwise.
 - **The value queue never drops value.** When it is full (`AMANN_VALUE_QUEUE_MAX`, default 600 ticks) the tick waits for room instead of dropping the oldest item. Waits are counted (`valueWaits`, `valueWaitMs`).
 - **AI fixes in `sim.js`:** a ship choosing a target no longer stops thinking when it meets a teammate or a dead ship, and crystal avoidance no longer stops at the first crystal behind it (`return` changed to `continue` in two loops).
