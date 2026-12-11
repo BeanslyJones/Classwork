@@ -245,7 +245,6 @@
   - Line 257: owner rule: an out-of-energy ship drifts, then crashes and crystallises (rule not yet checked)
   - Line 334: skills rule: crew skills come from commands, not time (crewStep still gives time-based XP, so PLANNED)
   - Line 339: owner wants small shards; shard size as a setting (72 default superseded)
-  - Line 240: delegation proposal (Sonnet builds R1 to R4, main session reviews) marked NEEDS INFO
   - Line 365: owner: dated docs are history; mark superseded, do not rewrite
   - Line 366: owner: copy MassDrift; any difference must be stated and justified
   - Line 367: owner: no component may become the next bottleneck
@@ -269,6 +268,7 @@
   - Line 340: shard by player vs gravity placement
   - Line 344: crystals from scripted storms vs emergent gas-to-crystal (owner has not chosen)
   - Line 295: Huge and Titan size tiers
+  - Line 240: delegation proposal (Sonnet builds R1 to R4, main session reviews) marked NEEDS INFO
 
 ### docs/sweep2/part_G.md
 - Date: none (compares against GAME_DESIGN_RUNDOWN.md dated 2026-12-10 and WO sections 13e to 13h dated 2026-12-10; cited owner sources dated 2026-11-23 to 2026-12-10)
@@ -772,3 +772,39 @@
   - Descent energy bank (whether good flying banks energy beyond stats and scatter) (NOT decided)
   - Scatter radius numbers, module taxonomy and stats, and the number of the 13 types that survive (NOT decided)
 
+## Coverage
+
+Group 6 has 32 paths. All 32 were read in full. Long files were read in chunks with offset and limit until the end.
+
+- docs/EGM_SCENARIO_WALKTHROUGH_2026-12-11.md: read in full (495 lines, in 2 chunks)
+- docs/EGM_STAGE8_MASSDRIFT_CONFORMANCE_2026-12-09.md: read in full
+- docs/NEXT_PHASE_REVIEW_REPORT_2026-11-29.md: read in full
+- docs/PENDING_WORK_2026-12-07.md: read in full (602 lines)
+- docs/SHIP_COMPONENTS_AND_GARAGE_REQUIREMENTS_2026-11-29.md: read in full
+- docs/SHIP_COMPONENT_BIBLE_V0_2026-11-29.md: read in full
+- docs/WORKER_OFFLOAD_PLAN_2026-12-10.md: read in full
+- docs/review_pending_work_2026-12-07/consolidated_review_report.md: read in full
+- docs/review_pending_work_2026-12-07/critic_report.md: read in full
+- docs/sweep/part_C.md: read in full (372 lines)
+- docs/sweep2/part_G.md: read in full (495 lines, in 3 chunks)
+- mini_mmo/Amann_Mini_MMO_V1/READ_ME_MINI_MMO_FIRST.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/CIRCULAR_EXTRACTION_CONTRACT.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/DISTRIBUTED_NATS.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/GPU_WORLD_R10.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/HANDOFF.md: read in full (184 lines)
+- mini_mmo/Amann_Mini_MMO_V1/docs/NATS_INTEGRATION.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/README.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/readiness-v1.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/readiness-v2.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/implementation_readiness_report.md: read in full (203 lines, including appended codebase and style reviews)
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/synthesizer.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/skills/egm-review/SKILL.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/stage5-zoom.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/stage9-codebase.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/extraction-integration/tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Game-bible.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Integration-plan.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/prototypes/01-juggle/README.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/prototypes/03-architecture/BASELINE.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/prototypes/06-descent/README.md: read in full
+- mini_mmo/README_IN_REPO.md: read in full

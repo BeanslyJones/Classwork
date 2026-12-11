@@ -577,3 +577,55 @@ Decision index entries for group 4 (read-only pass).
   - Lines 47-55: rank 0-6 integration sequence and acceptance tests (proposed, not run).
 
 ### prototypes/02-combat/circular/README.md
+- Date: none (test counts reflect the latest checkpoint at time of writing)
+- Kind: readme
+- Summary: How to run the Circular Drop bus, cargo and journal test suites and the opt-in fixtures (conductor, deployment, Rook mining, extraction), with verification levels and limits.
+- Authority for: none
+- Status hint: current (describes the latest opt-in fixtures; says Windows launchers and GPU acceptance are not verified)
+- Decisions:
+  - none stated by the owner. Engineering rules: do not point the fixtures at real inventory; do not connect these handlers to public player traffic before gateway, NATS authorisation and recovery are verified; keep the broker private.
+- Open proposals: none
+
+### mini_mmo/research/massdrift_transcripts/Pasted text (2).txt
+- Date: none (video transcript, dated only by its title; a preface line says it was produced as a "full transcript")
+- Kind: transcript/source
+- Summary: Transcript of a third-party video on using NATS for MMO battles (pods, conductor, shards, validators, JetStream, recovery stream, shard migration, stress numbers).
+- Authority for: none (source material; the reference record of its content is MASSDRIFT_REFERENCE_ARCHITECTURE.md)
+- Status hint: source material
+- Decisions:
+  - none (owner decisions do not appear in this transcript)
+- Open proposals: none
+
+## Coverage
+- docs/CODE_REUSE_MAP_2026-12-11.md: read in full
+- docs/CREW_WALKING_AND_STATIONS_2026-12-07.md: read in full
+- docs/HANDOFF_2026-12-09.md: read in full
+- docs/HANDOFF_DESIGN_BRIEF.md: read in full (lines 1-481, two chunks)
+- docs/LIVE_NATS_RUN_2026-11-29.md: read in full
+- docs/MASSDRIFT_REFERENCE_ARCHITECTURE.md: read in full (lines 1-374, two chunks)
+- docs/SMALL_CRAFT_PARTS_MANEUVERS_AND_HEAT_2026-11-30.md: read in full
+- docs/notes/CLAUDE_MEMORY_NOTES_2026-12-09.md: read in full
+- docs/review_pending_work_2026-12-07/zoom_out_report.md: read in full
+- docs/sweep/part_B.md: read in full (lines 1-297, two chunks)
+- mini_mmo/Amann_Mini_MMO_V1/assets/components/DECISIONS.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/CIRCULAR_DROP_BUS_SPEC.md: read in full (lines 1-348). Display note: lines 121-128 and 129-348 were shown with some long lines cut at 900 characters (notably lines 286, 330, 332, 340-348); the decision-relevant content of those lines was read, and the cut tails were not displayed.
+- mini_mmo/Amann_Mini_MMO_V1/docs/CIRCULAR_DROP_OWNER_RESOLUTIONS.md: read in full (82 lines)
+- mini_mmo/Amann_Mini_MMO_V1/docs/GPU_SHIPS.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/HANDOFF_2026-11-22_ARCHIVED.md: read in full (341 lines)
+- mini_mmo/Amann_Mini_MMO_V1/docs/MASSDRIFT_TICK_LADDER.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/MASTER_GAME_BIBLE_R13.md: read in full (851 lines, in chunks). Display note: lines 657-740 and 741-851 were shown with each line cut at 600-700 characters, and the tails of a few long lines were not displayed (notably the 2026-11-23 contract text at lines 818-834). Line 851 was read separately in full.
+- mini_mmo/Amann_Mini_MMO_V1/docs/ORBITAL_DROP_REDESIGN_AND_MODULAR_SERVICES.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/PERFORMANCE_OVERLAY_SHARD_HOTFIX.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/R15_INTEGRATED_SORTIE.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/codebase_details.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/design_critic.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/style.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/resources/document_standards/implementation-readiness-standard.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/stage5-catalyst.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/extraction-integration/server-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/extraction-integration/sim-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/Review-scope.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/current/Integration-plan.md: read in full (77 lines; several long lines displayed at 1500 characters)
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/zoom_out_second_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/prototypes/02-combat/circular/README.md: read in full
+- mini_mmo/research/massdrift_transcripts/Pasted text (2).txt: read in full (64 lines)
