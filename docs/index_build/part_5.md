@@ -810,7 +810,6 @@
   - L558 (CD-CARGO-BUS-01, owner approved): authoritative cargo changes stay tracked through the bus and durably recorded by cargo authority; batching preserves validation, identity, ordering and auditability; dedicated cargo ownership independently scalable; no per-frame contract RPC dependency.
   - L565 (CD-OVERFLOW-01, owner approved): successful extraction allowed with full orbital storage; excess cargo stays aboard the extracted ship until an authorised sale or transfer after storage is freed or expanded; no material discarded, duplicated or stored beyond capacity; contract entitlement and confirmed-settlement rules apply; all mutations use the bus-tracked durable transaction path.
   - L569 (CD-HARNESS-01): owner authorised verification of the four remaining protocol contracts and building the isolated harness (no gameplay policy change or live deployment approval implied).
-  - L598-599 (not owner-labelled): circular extraction at zero surface population: both pilots may unload and sell after the last ship extracts. (Recorded in the log without attribution.)
   - L604 (2026-11-28, command menu): approved tab order Home, Hangar, Market, Manifest, Contracts, Fleet, Descent; dull rust planet across command screens; Manifest is cargo and storage with provenance internal; fleet-owned ships require minimum rank; fleet storage and tax controls are design requirements.
   - L606 (2026-11-28): use the existing Circular Drop lobby and post-extraction commands; keep legacy UI; no fabricated state for future services; crystal maturation, bidding, licensing and real-money mechanics remain exploratory.
   - L610 (2026-11-29, owner directs): new menus launch straight into gameplay; extracted players return to the same battle; legacy garage and game modes move into the launcher; selected dropship status at the bottom of the play area; server-authorised open-bay contact docking; Circular Drop is the first MMO deployment method, not the final game; preserve NATS, modular services, authoritative cargo and two-worker barriers; initial roster fixed and admitted; no old save migration.
@@ -824,7 +823,6 @@
   - L632 (2026-12-07): timers stay outside the save fingerprint so existing saved worlds still load.
   - L31 (2026-11-23, owner scope correction): defer the packet recorder, interactive topology viewer and full game replay; no trace payload recording or replay endpoints shipped.
   - L20 (2026-11-23, owner report): remove the separate Canvas low-momentum amber pulse ring after the owner reported gold and amber circles still flashing; MINE and automatic opening pulses remain disabled.
-  - L23 (2026-11-23, R8): include the official Windows NATS Server 2.11.8 binary in the source ZIP and installer; Operations starts only owned processes; a healthy external broker stays external (entry dated; decision-maker is not named, listed as the R8 installation decision).
 - Open proposals (concept or planned, awaiting owner refinement or testing; not decisions):
   - L220 (section 20, beat mode, "planned, after the architecture"): beat mode design; L234 (section 21, turn-based mode, planned).
   - L284-317 (section 24): scaling to thousands of players, options A, B and C, "logged, not decided".
@@ -834,4 +832,6 @@
   - L457-484 (section 31, network traffic plan): proposed plan items 1-7 and rules.
   - L430-431 (section 29, REP): one item recovered from earlier design talks, original chat not available.
   - L611-616: the 2026-11-29 regression containment entry (no owner label): lossless compressed proposal storage and per-worker archival as a gated experiment.
+  - L18 (R8, 2026-11-23, not owner-labelled): bundle the Windows NATS Server 2.11.8 binary; Operations starts only owned processes. Not counted as an owner decision.
+  - L598-599 (no owner label): circular extraction at zero surface population (both pilots may unload and sell after the last ship extracts). Not counted as an owner decision unless the owner confirms.
   - L486-501 (2026-11-23 geographic weather preview and follow-through), L503-517 (R4 and R5), L523-528 (R12), L546, L573-596 (CD-CONDUCTOR, CD-DEPLOYMENT, CD-MINING, CD-EXTRACTION) and L601-603 (numbered components): engineering or fixture records without owner attribution; the file's own text calls R12 choices "provisional implementation choices, not new decisions attributed to the game owner". These are not counted as owner decisions.

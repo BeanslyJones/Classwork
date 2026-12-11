@@ -581,7 +581,7 @@ Decision index entries for group 4 (read-only pass).
   - Line 73-75 and 71: disposition of independent review findings; all awaiting owner review and implementation evidence (line 77).
   - Lines 47-55: rank 0-6 integration sequence and acceptance tests (proposed, not run).
 
-### prototypes/02-combat/circular/README.md
+### mini_mmo/Amann_Mini_MMO_V1/prototypes/02-combat/circular/README.md
 - Date: none (test counts reflect the latest checkpoint at time of writing)
 - Kind: readme
 - Summary: How to run the Circular Drop bus, cargo and journal test suites and the opt-in fixtures (conductor, deployment, Rook mining, extraction), with verification levels and limits.
