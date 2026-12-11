@@ -17,6 +17,7 @@ if not exist "nats-server.exe" (
  pause
  exit /b 1
 )
+rem JetStream is on (-js): settings registry, hot log and recovery streams live in %CIRCULAR_DATA_DIR%\jetstream.
 rem Persistent test world. Never point this build at an older checkpoint directory.
 rem Keep the data folder for diagnostics; do not delete it to bypass recovery.
 set "CIRCULAR_DATA_DIR=%~dp0.local\mini-mmo-v1"
@@ -43,7 +44,7 @@ set "AMANN_IDLE_MAINTENANCE=1"
 set "AMANN_BUFFERED_INTAKE=1"
 set "AMANN_INTAKE_LIMITS=1"
 set "GAME_PORT=8083"
-start "Mini MMO broker - close after the test" "%~dp0nats-server.exe" -a 127.0.0.1 -p 4423 -m 8222
+start "Mini MMO broker - close after the test" "%~dp0nats-server.exe" -a 127.0.0.1 -p 4423 -m 8222 -js -sd "%CIRCULAR_DATA_DIR%\jetstream"
 timeout /t 2 >nul
 start "Mini MMO conductor and workers" cmd /k node prototypes\02-combat\play-shard-conductor.js
 start "Mini MMO gateway" cmd /k node prototypes\02-combat\gateway.js
