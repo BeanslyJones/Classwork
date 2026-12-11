@@ -56,6 +56,11 @@ A **queue group** (a durable shared consumer, for the JetStream streams) means a
 | `value.<kind>` (hot log) | money, cargo and item services; the journal | One shared durable consumer per service type, split by account so one account's events stay in order |
 | `interior.events` | interior, crew and damage services | One shared durable consumer per service type |
 | `player.<playerId>.>` | the one gateway that holds that player's connection | No group; subscribed when the player connects, dropped on disconnect |
+**Which rows are MassDrift and which are ours (checked against the transcript, `Pasted text (2).txt`):**
+- **MassDrift [MD]:** `raw_inputs` is read by a durable pull consumer shared by the validators (10:31). All pods subscribe to the tick start and the conductor subscribes to every ack with one wildcard (5:30-6:18). Slices have many subscribers: collision, visibility, gateways (6:30). A worker subscribes only to its own shard so other pods are not sent what they do not need (6:54). The recovery stream keeps 8 slices (13:34).
+- **Ours [OURS - gap-fill], tested in step 4:** the per-slot subjects (`inputs.*`, `change.*`), the value and interior consumers, and the per-player subjects. They follow the same pattern as the MassDrift rows.
+- **Rule (owner, 2026-12-11):** where MassDrift says how, do what MassDrift does. Where it is silent, the ours rows stand as the default and the harness tests them.
+
 Every service type also follows the shared skeleton (BO step 3.8): its own durable queue, so a copy that dies leaves its work for the other copies (hand-over after 2 missed ticks).
 
 ## 4. Time budget per tick [OURS - gap-fill]
@@ -67,5 +72,5 @@ Stages: tick start and acks, apply, calculate, swap and recovery write, visibili
 ## What the owner approves
 - Section 1, items 1 to 5 (the decision itself is already recorded).
 - Section 2: key by slot.
-- Section 3: the common message envelope and subject table (approved 2026-12-11); the listener and group table 3b still needs your review.
+- Section 3: the common message envelope and subject table (approved 2026-12-11); the listener and group table 3b is approved on the rule "do what MassDrift does" (ARC-081).
 - Section 4: stages as settings, defaults from step 4.
