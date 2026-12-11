@@ -1,0 +1,209 @@
+# Index part 3 (owner decisions)
+
+### DECISIONS.md
+- Date: none
+- Kind: decision log
+- Summary: Running log of owner answers to the open design forks for Radiant Warfront (later Amann Assault), covering descent, field/shield mechanics, dodge and equipment grid, IFF, camera, economy, capitals, aiming, pacing, naming, architecture, beat/turn-based modes, weather, fleets, scaling options, and network traffic.
+- Authority for: owner decisions for Radiant Warfront / Amann Assault design forks 1-31 (as recorded in this file); the file says prototypes are not yet changed to match unless noted.
+- Status hint: partly superseded — entry 4 says it supersedes prototype 06's placeholder taxonomy; entries 24 and 25 are marked as options logged / testing (not final); entry 11 says 02's capital class is a placeholder; entries 26-30 are marked as direction with open details.
+- Decisions:
+  - §1 Descent energy bank: NO; descent pays only in scatter, arrival fuel and arrival hull (line 6-8).
+  - §2 Battery and field (shield) upgrades are two separate tracks (line 10-12).
+  - §3 Crowding over a field's cap breaks free ride; per-shield-type trait, all four variants valid (shared load, latecomers pay, field drains, recharge stops) (lines 14-21).
+  - §3 Collapsing battery is a per-field trait, not universal (lines 22-23).
+  - §3 Cargo drains the hauling ship's own energy even at home and loads the field battery (lines 24-25).
+  - §4 Dodge specials are chosen modules, each a loadout part with grid footprint (lines 27-30).
+  - §4 Every equipment type gets a unique grid shape and adjacency effects; supersedes 06's placeholder 13-module taxonomy once the real table is written (lines 32-36).
+  - §5 Outfit IFF is an optional loadout part; IFF stops outfit-mates locking but does not stop friendly-fire damage (lines 38-41, 47).
+  - §5 Owner chooses shield recharge target: own units / whole team / outfit (lines 42-43).
+  - §5 Shelter is universal; a shield shelters everyone inside including enemies (lines 44-45).
+  - §5 IFF can be switched off in the field to go dark (lines 46-47).
+  - §6 Artillery landing circle is a per-weapon trait, chosen in loadout (lines 49-52).
+  - §7 Camera has three selectable modes: fit-all (with settable max zoom-out), snap-to-unit, bubble; every attribute gets a slider (lines 54-63).
+  - §8 Resources gathered only on the ground; missions pay out on completion (lines 66-67).
+  - §8 Game is meant to be multiplayer; opposition cap for testing starts at 1 enemy and grows (lines 68-69).
+  - §8 Wrecks are loot, hauled home to be processed (line 70).
+  - §8 Field salvage (labelled "idea") and both salvage routes exist (lines 71-72, 76-77).
+  - §8 Scanner parts as loadout parts (lines 73-75).
+  - §8 How a ship died sets wreck damage; out-of-fuel wreck less damaged than shot-down (lines 78-79).
+  - §8 Anything touching the surface crystallizes; crystallized wreck equipment is less useful (lines 80-81).
+  - §9 Descent happens on the live shared map, not a separate scatter-circle minigame; flying off course can land in another battle or wrong radiation field (lines 84-88).
+  - §10 Part attributes rolled with weighted randomness per grid cell; each cell rolls main stat, bonus trait, neighbour bonus/penalty (lines 91-100).
+  - §10 06's current grid builder usable as-is; no rebuild yet (line 91).
+  - §11 A capital ship is the player's own dropship; no free-floating generic capitals (lines 103-104).
+  - §11 Hired pilots orbit their leader's capital; the hirer controls that capital (lines 105-107).
+  - §11 Capitals are the only ships with turrets (line 108).
+  - §11 Capitals have weak points; many capital types exist (lines 109-112).
+  - §12 Aiming uses arc-entry lock: first enemy into arc is target, entry quality frozen and caps lock (lines 117-119).
+  - §12 Torpedo bomber class: slow shots, built to kill capitals (lines 121).
+  - §13 No auto-turning; fixed guns get wide auto-fire arcs (lines 124-126).
+  - §13 Time to kill about 3 s small ships, about 10 s capital; torpedo bombers kill capital in about 5 s (lines 127-128).
+  - §14 Ships have turning radius; no snap turning (lines 131-133).
+  - §15 AI matches player APM (lines 136-137).
+  - §15 More bullets, less damage each, slower bullets (line 138).
+  - §16 Game called Amann Assault; ship names GRAYZER and THE JACK; other names are placeholders (lines 141-143).
+  - §16 Title screen, garage with ship specs, and game sounds added (line 144).
+  - §17 Cones show green/yellow/red entry zones; all friendly cones visible, enemy cones within X px (slider) (lines 147-148).
+  - §17 Retarget hotkey T (also F) with visual and audio cue (line 149).
+  - §17 Grayzer: lower fire rate, battery recharging friendly energy, two 90-degree turrets, one per team (lines 151-152).
+  - §17 Carrier manufactures ships; Destroy the Carrier mode (line 153).
+  - §17 Money per second plus salvaging wrecks (line 154).
+  - §18 Ships never stall or die from being ignored; ignored ships slow and drift (lines 157-158).
+  - §19 Architecture target: massively-multiplayer ready, Massdrift-style (two-phase tick, sharding by player, separate collision/visibility workers, NATS bus); built first before modes (lines 161-168).
+  - §20 Beat mode planned after architecture; music is shared clock; lanes, time slices, interpolation, planning screen, instruments, built-in songs first then MIDI import (lines 170-182).
+  - §21 Turn-based mode planned: plan orders while paused, one turn runs (lines 184-186).
+  - §22 Rad storms on world map are 04's radiation fields (same types, wheel, drain, protection, crystallizing rules) (lines 189-192).
+  - §22 Weather effects OFF for now; zones first, then power drain and crystallizing, other effects later (lines 193-195).
+  - §22 Top-down layers GLOBAL -> REGIONAL -> LOCAL; not bottom-up (lines 196-201).
+  - §22 Deterministic weather: only global agent owns stateful RNG; stateless hash for regional/local; every message versioned (lines 202-205).
+  - §22 Clients must never get far-future keyframes; forecasts later, blurred by gear (lines 208-210).
+  - §22 Weather is logged; log is the record (lines 211-212).
+  - §22 Weather affects only the lowest game layer for now (lines 213-216).
+  - §23 Missiles use lock mini-game; lock 100% inside health ring, 1% at catch distance 55 beyond it; torpedoes run dumb and silent until armed; ordnance can hit allies (lines 222-226).
+  - §23 Fleet Battle: budgeted draft, start with one ship, shared timer (default 20 s, adjustable in lobby), player chooses next hangar ship (lines 227-230).
+  - §23 More players: up to 8 seats on LAN; in Fleet Battle each player flies own fleet; otherwise side shares ships (lines 231-232).
+  - §24 Scaling is logged as OPTIONS, not decided (lines 234-237 and header).
+  - §24 Option C (owner's idea): fleet tracker per fleet; engagements merge trackers, larger tracker survives, split when apart (lines 247-261).
+  - §24 Target ~8,000 players with less delay than Massdrift's 400 ms tick (line 235).
+  - §25 Update-level distance map is TESTING, NEEDS REVISIT; owner's idea; tunable gateField default 1 (lines 269-279).
+  - §26 Fractal fleets: design direction, details open; shape 4-16-64 wings (lines 281-285).
+  - §26 Size matchups: large beats large; medium built for any; small beats small and medium (lines 286-288).
+  - §26 View: bigger ship sees more of map (lines 289-290).
+  - §26 Every ship has a battery; parent supplies energy and shielding to wing (lines 291-293).
+  - §26 Leash areas: wings play in moving circle centred on cap ship or rally point; radius = player's max zoom (lines 294-300).
+  - §26 Centre interpolates toward cap ship at capped speed, no snapping; continues as free rally point if cap dies (lines 301-303).
+  - §26 Most cap ships have shields instead of dodge (lines 304-306).
+  - §26 Hangar: docked ships can launch at any time; emergency evac; ships lost with destroyed cap if no evac (lines 309-315).
+  - §26 Orders go to the wing; a player whose ship is destroyed keeps commanding wing (lines 319-320).
+  - §26 Agency: players may ignore orders or leave; consequences go to REP (lines 321).
+  - §26 Defecting possible but rare and costly (owner dislikes it); specific penalties listed (lines 322-326).
+  - §26 Retreat: pay another player to fly dropship to evacuate (lines 327-328).
+  - §26 Leader powers: reshuffle fleet and reassign players between wings (lines 329).
+  - §27 Contracts: flexible bundles; most common deposit up front plus completion pay; escrow (lines 334-336).
+  - §27 Negotiation offer / counter / accept term by term; game enforces contracts, not trust (lines 341-343).
+  - §28 Hiring all three ways: job board, direct offers, quick-hire (lines 349-351).
+  - §28 Yellow/red alerts with hidden maximum bid; blind reverse auction; over-budget rescuers shown marked (lines 352-361).
+  - §28 Answering an alert never grants REP by itself (lines 362-363).
+  - §29 REP has several hidden tracks, not one number; players never see raw numbers (lines 367-369).
+  - §29 Command ability is separate and visible; commanding gated by hidden REP (lines 370-372).
+  - §29 Material and Level visible only in rough bands (lines 374-379).
+  - §29 Other players can factor REP into joining; mission results include REP change (lines 380-383). Note: stated as recovered from earlier talks, original chat not available.
+  - §29 Votes: only on players seen or who killed you; habitual voters count less; mass down-votes trigger investigation (lines 386-391).
+  - §29 Others see badges and plain history, not numbers (lines 392-397).
+  - §30 Cap ships must carry their wing; each tier many times larger (lines 400-401).
+  - §30 Roles at every size: support, offence, utility; every ship customised with loadout parts (lines 402-405).
+  - §31 Network traffic plan: interest filtering, binary, plan changes not positions, full refresh every 1-2 s, shots sent once, slower far updates, hidden stays hidden (lines 412-425, 427-434). Recorded as plan.
+  - §24/§31 Open proposal awaiting measurement: 10-50x less data estimate "to measure on the load page" (line 433) - not a decision.
+  - §14 (none further).
+  - §26 Defecting: owner dislikes it (line 323) - stated preference.
+  - §23 Missiles and Fleet Battle entries are stated as settled rules (lines 221-232).
+  - Note on §27-§28 headings "(concept — to refine)": listed as decisions only where stated as owner-stated design; treat with status caution.
+- Open proposals: §24 options A/B (lines 238-246) remain logged, not decided; §25 testing; §26 details open (lines 307-308 hangar capacity; 330-331 wages open); §29 track list and level unlocks open (lines 368, 377).
+
+
+### docs/EGM_PROJECT_REVIEW_2026-12-09.md
+- Date: 2026-12-09
+- Kind: review/report
+- Summary: Whole-project zoom-out review of Amann Assault docs, covering server, ships, crew, weather, fleet doctrine and polish, with contradictions, a roadmap, top risks and owner notes.
+- Authority for: none (review of the docs; roadmap in section 4 is a proposal, not an owner ruling)
+- Status hint: current as a dated review; it says older docs are history and that the 11-22 handoff and NEXT_PHASE are superseded in places (section 3 item 10), and that a later HANDOFF_2026-12-09.md was written to fix its findings.
+- Decisions:
+  - Owner note: dated docs are expected; older docs are history, not errors; mark superseded ones rather than rewrite them (line 62).
+  - Owner note: the game is fun and worth continuing to build (line 63).
+  - Owner note: MassDrift design is the reference; any difference must be stated and justified; the owner asked from the start to copy MassDrift (line 64).
+  - Owner rule: no component may become the next bottleneck (conductor, coordinator, ledger, etc.); design for thousands of players (line 65).
+  - Owner rule: every service reports load (time per tick, queue depth, messages per second) to the Services table, watched continuously (line 66).
+  - Owner rule: for each service write down what grows with player count and design around the limit before it hits (line 67).
+  - Owner rule: no service holds a job that grows with players unless it can run as many copies as needed (line 68).
+- Open proposals: section 4 roadmap (owner runs build 66; hand-off design on paper; conductor diet with coordinator split; M2/M4/M5/M6/M7 milestones; weather Band model as one bus service) is the reviewer's proposed order, not approved; section 3 items 4-5 flag conflicts (shard sizing, ledger vs shards order) for owner resolution.
+
+### docs/EGM_SCALABILITY_REVIEW_2026-12-11.md
+- Date: 2026-12-11
+- Kind: review/report
+- Summary: Read-only scalability and "nothing hard-coded" critique of CORE_RULES, BUILD_ORDER, HANDOFF_DESIGN_BRIEF, WORK_ORDER_TARGET_ARCHITECTURE and the MassDrift reference, ranking 25 findings and listing hard-coded numbers, single-copy services and doc contradictions.
+- Authority for: none (critique; it cites owner rules CR 12-14 and the owner's 12,000+ target as the yardstick, but does not itself decide anything)
+- Status hint: current as a dated critique; several contradictions it lists are marked as stale in WO (e.g. WO 3 warm-spare text is stale per WO 13).
+- Decisions:
+  - Yardstick it applies (quoting owner hard rules CR 12-14 and memory notes): every count, size, limit, timeout, rate and threshold is a named setting with a default; no single-copy service holds growing work; parts run as copies or move by configuration; target thousands of players with a 12,000+ scale proof (lines 5). Quoted from owner rules, not new here.
+  - Records that the owner's 12,000+ player target is the scale goal (Part G line 252; Part B.3 line 127 proposes `scale.targetPlayers` = 12,000). Proposal only.
+  - Records memory note from owner 2026-12-07: "2 battle workers for now" (Part D line 186), cited as owner statement from memory.
+  - Records memory note from owner 2026-12-09: warm standby copies default off (Part G line 236), cited from memory.
+- Open proposals (awaiting owner): finding 15 / line 29 - whether a passive conductor standby with a lease is allowed ("Owner decision needed"); Part C line 146 - owner decision on a passive standby; Part E line 198 - whether CR 7 (NATS fixed) overrides CR 13 (every part swappable) for the bus; Part E line 200 - per-shard recovery subject inside per-worker stream ("owner call"); Part G line 235 - owner must reconcile CR 14 "small shards" with 72 shards; Part G line 249 - owner to state which wins for the bus; Part G line 244 - BO deletes before sign-off; Part H line 258 - owner runs the 12,000 stub harness (over 5 minutes, needs owner approval).
+
+### docs/FLEET_DOCTRINE_V0_2026-11-30.md
+- Date: 2026-11-30
+- Kind: design
+- Summary: Draft v0 fleet doctrine covering five size tiers and naval names, ship jobs, archetypes, boarding/capture, radiation moves, crystal cores, interior scanner, atmosphere ratings and GPU effects, with a suggested build order; all numbers are placeholders.
+- Authority for: draft fleet doctrine (tiers, roles, boarding draft rules, radiation move list, crystal core model) as design reference; not approved for play.
+- Status hint: current draft ("design draft for review"); section 13 lists items still to settle; boarding and core rules are marked "Proposed" / "Open".
+- Decisions:
+  - Owner rule (stated as the owner's rule): a ship's core, made from crystals, decides its radiation effectiveness (line 116).
+  - Owner request: different engine flame by engine type and components (line 167, "the owner's ... request", served by component data).
+  - Stated design lever: part size and hull size are independent; a part's size rank scales its footprint and stats; a part larger than its hull tier does not fit (lines 21-24). Unattributed design statement in doc.
+  - Stated design rule: fleet jobs are rock-paper-scissors with a cost curve, not a ladder (line 28).
+  - Stated rule: the fractal-fleet rule (a leader's large ships carry medium wings, each carrying small ships) is kept (line 19).
+  - Stated rule: capture is an ownership transfer in the cargo store, journaled and fsynced, one owner at a time, idempotent receipt, like a market sale; must not be a buffered movement command (line 85). Listed as the doc's own durability rule, proposed.
+  - Stated rule: ships differ by rating (atmo / space / both); a ship cannot enter the surface phase if a critical part lacks atmo or both rating (line 156), marked as "can be data".
+  - Stated rule: GPU effects use one path, stateless shader particles; canvas fallback stays (lines 161-165). Recommendation, to be checked by measurement.
+  - Interior scanner is a new requirement, computed on the server and sent only to the scanning seat (privacy rule) (lines 140-145). Labelled "new requirement".
+- Open proposals: boarding rules 1-6 are "Proposed rules (nothing coded yet)" (lines 79-85); open questions on crew death, crew pay, recapture window (lines 87, 124, 148, 157); section 13 step 1 asks the owner to settle tier names, HIVE placement and boarding rules (line 178).
+
+### docs/MINI_MMO_BASELINE_2026-11-29.md
+- Date: 2026-11-29
+- Kind: decision log
+- Summary: Records the owner pinning Mini MMO master build 3 as the workable baseline, with measured tick results, what changed from the original, and what is not verified.
+- Authority for: which build is the pinned Mini MMO v1 baseline (master build 3, zip sha256 given in line 3) and its measured tick numbers as of 2026-11-29.
+- Status hint: historical baseline; later builds 64-66 and later docs supersede it for the current server work (see SESSION_SUMMARY_2026-12-09 and EGM reviews).
+- Decisions:
+  - Owner pinned Master build 3 as "workable for now" (line 3). Pinning is an owner decision.
+  - Fresh worlds only for this baseline (line 4).
+  - Owner's measured result: master build 3 median tick 40.6 ms, p95 69 ms, 1% over 75 ms (lines 6-13). Measurement, recorded.
+  - Recommendation (not an owner ruling): keep world data on an SSD via SET_DATA_FOLDER.bat (line 21).
+  - Not verified items listed (lines 24-27); "Short run: not yet a certification" (line 13).
+- Open proposals: none marked as awaiting owner.
+
+### docs/PLAN_DOCS_UPDATE_2026-12-11.md
+- Date: 2026-12-11
+- Kind: changelog
+- Summary: Records the 2026-12-11 edits that brought the plan docs (handoff brief, build order, work order, TODO, rundown, core rules) into line with work orders 13m-13q, the scalability review and the scenario walkthrough.
+- Authority for: none directly; it is a change log of plan doc edits; the source of the revised plan terms is WO 13m-13q and the scenario walkthrough it cites.
+- Status hint: current as of 2026-12-11; says old WO 3 spare text, shards-as-hand-off-unit and gating rules are superseded by the rewritten brief.
+- Decisions:
+  - Owner accepted the scenario walkthrough (D1.1-D7.6) in WO 13q (line 3).
+  - Slot is the hand-off unit, default 4,096 slots as a new-world-only setting (line 6). Plan content, cites the accepted WO 13q.
+  - Only workers, collision and visibility gate the tick (line 10; cites 13o).
+  - The conductor never picks a worker; if every target is dead the shard is marked orphaned and the coordinator places it (line 11; cites SR #16).
+  - Early warning belongs to the health watcher; `health.*` replaces `warn.*` (line 13).
+  - One warm spare everywhere, `spares.count` default 1 (line 13).
+  - All timings in ticks; budgets as percentages of tick.ms (line 14).
+  - Test ladder 5 to 12,000 pilots (line 16).
+  - Recovery, inputs and shard map replicas 1 in dev and 3 in prod (line 17).
+  - Build order: nothing deleted at step 2; check fails on new hard-coded numbers; step 12 sign-off removes old paths (lines 21, 29).
+  - CORE_RULES: no rule changed; dated clarifying notes added, including the 12,000 target (line 57).
+- Open proposals (awaiting owner, listed in the doc as not resolved): SR #15 conductor standby and process supervisor (line 60, owner decision); owner confirmation of orphaned-shard flag reading (line 61); recovery subjects per shard (line 61); D7.6 meaning of WO 13i.2 "gateways control population" (line 65); swappable bus vs CR 7 (line 66); weather tiers, WO 13i not reopened (line 67).
+
+### docs/SESSION_SUMMARY_2026-12-09.md
+- Date: 2026-12-08 to 2026-12-09
+- Kind: handoff
+- Summary: Session handoff recording the owner's decisions on recovery, sharding, input storage, tick rate, services and modularity, the builds 64-66 results, the reset plan, and items waiting on the owner.
+- Authority for: the owner decisions table in this file (recovery, shard count, inputs, tick, collision/visibility services, mining saves, journal, conductor job, workers growth, screens) as of 2026-12-09.
+- Status hint: partly superseded — its shard size (72 default) is contested by EGM_PROJECT_REVIEW items 3-4 and the later plan (slots); build 66 "not yet tested" and "Waiting on you" items were open at the time; the 2026-12-11 docs supersede the hand-off design.
+- Decisions:
+  - Recovery data: MassDrift's way, save every tick, keep last 8 per worker (line 6).
+  - Worker dies: move only its shards to a live worker (line 7).
+  - Shard count is a setting, default 72, split evenly across workers (line 8).
+  - Ship inputs kept in memory, latest input per ship, overwritten (JetStream KV); one-off commands go to the stored queue and are never overwritten (line 9).
+  - JetStream on (line 10).
+  - Tick stays at 75 ms (line 11).
+  - Collision services: No (line 12).
+  - Visibility services: Yes, as step M7 (line 13).
+  - Mining saves once a second, not every tick (option b) (line 14).
+  - Journal moves out of the conductor into its own process (line 15).
+  - Conductor does one job only: start the tick and collect "done" reports (line 16).
+  - Workers must grow and shrink with load; everything modular and scalable (line 17).
+  - Every new performance screen links to the existing ones (line 18).
+  - Reset plan order: conductor diet, validators (M2), ledger (M5), shards and growing coordinator (M3), takeover and warm spares (M4), visibility (M7) (lines 34-40). Presented as the plan the owner was waiting on; "Say 'go' for reset step 1" is pending (line 53).
+  - Owner's proximity gravity idea kept, with a limit; plug-in `balance` or `gravity` compared with virtual players (line 47).
+  - Owner answer on geographic workers: shard by location and likelihood of interacting, per design doc section 15 (line 54, answered).
+  - Early warning: yellow watch, orange move ships to warm spare, red emergency takeover; if every worker slows, add a worker (line 48). Design discussed.
+- Open proposals: "Say 'go' for reset step 1" (line 53); run START_VIRTUAL_PLAYERS on build 66 and send the json files (line 52); build 66 untested (line 31).

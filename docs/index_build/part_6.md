@@ -1,0 +1,136 @@
+# Index part 6 (group 6 of the master index)
+
+### docs/EGM_SCENARIO_WALKTHROUGH_2026-12-11.md
+- Date: 2026-12-11
+- Kind: review/report
+- Summary: Design review that traces seven gameplay scenarios backwards through every service to find missing owners, messages, ordering problems and rule conflicts, ending with a top-15 findings table and suggested answers (D1.1 to D7.6) for the owner.
+- Authority for: none (it proposes gap-fills; it does not set the design)
+- Status hint: current, with proposals open. It is a read-only review dated 2026-12-11. It says the WX step 1 (workers step the sky) plan is stale and SIB 10 is not yet marked superseded by WO 9 / 13. Its own D-items are unanswered suggestions.
+- Decisions:
+  - none. The file quotes owner-stated requirements from WO 13m.5 and cites CR/GDR rules, but it does not record any new owner ruling.
+- Open proposals (awaiting the owner; each is a "suggested answer" in section "Owner decisions needed", not approved):
+  - D1.1 new combat history service, partitioned by slot group, with retention `history.maxAgeMs` (line 82)
+  - D1.2 per-player subjects `player.<id>.>` for non-frame state (line 83)
+  - D1.3 "hold for" starts when T's first ship enters the COP, with `contract.arriveWithinMs` fallback (line 84)
+  - D1.4 one escrow account per contract, with each step a hot-log event (line 85)
+  - D1.5 COP ring visible only to poster and takers (line 86)
+  - D1.6 contracts partitioned by contract id, first compare-and-set wins (line 87)
+  - D1.7 three new services: accounts and roster, sortie, orbital window (line 88)
+  - D2.1 relations service for side tags and clans (line 144)
+  - D2.2 `applyAtTick` on every change input; `damage.delayTicks` default 2 (line 145)
+  - D2.3 damage service walks the whole penetration path (line 146)
+  - D2.4 worker owns hull, shield and energy; damage service owns parts (line 147)
+  - D2.5 `damage.recovery.*` and `interior.recovery.*` streams (line 148)
+  - D2.6 missile lock stays a per-tick reader partitioned by shooter slot (line 149)
+  - D2.7 part condition is not value during play (line 150)
+  - D3.1 committed-tick watermark added to the tick-start message (line 197)
+  - D3.2 value ids derived from entity lifecycle, not tick (line 198)
+  - D3.3 only workers and visibility gate the tick; reword WO 13m.3 (line 199)
+  - D3.4 new owner applies claims with tick >= `lastGoodTick` (line 200)
+  - D3.5 map keeps shards as unit plus slot-to-shard record (line 201)
+  - D3.6 hangar service holds the dock link (line 202)
+  - D4.1 world-object service (line 257)
+  - D4.2 radiation service extended into an environment service (line 258)
+  - D4.3 rain crystals created by world objects on the hot log (line 259)
+  - D4.4 energy-crash wreck crystallises whole ship (line 260)
+  - D4.5 drop the planet-wide pause, or add a gated planet clock (line 261)
+  - D4.6 contract timers pause with the world (line 262)
+  - D5.1 co-locate docked slots on host worker (line 316)
+  - D5.2 ownership in roster registry; captured ship moves at next dock/land/extract (line 317)
+  - D5.3 boarding commits start and end only at or below the watermark (line 318)
+  - D5.4 explosion into docked ships as hit claims (line 319)
+  - D5.5 docked ships crystallise with the wreck (line 320)
+  - D5.6 boarding owns station holders for attached seats (line 321)
+  - D5.7 separate `interior.events` stream (line 322)
+  - D5.8 lock the host slot only (line 323)
+  - D6.1 uplink groups owned by relations service (line 370)
+  - D6.2 radar contacts targetable only if weapon is indirect or guided (line 371)
+  - D6.3 visibility partitioned by sensor group, maps in a KV store (line 372)
+  - D6.4 other planes sent at lower rate, gated by player toggle (line 373)
+  - D6.5 autopilot/tether service sends steering inputs (line 374)
+  - D6.6 add a missions service (line 375)
+  - D7.1 `area.maxPlayers` cap (line 418)
+  - D7.2 `player.maxDeployedShips` cap (line 419)
+  - D7.3 coordinator stops at `workers.max` and degrades (line 420)
+  - D7.4 crowd frame thinning inside visual range (line 421)
+  - D7.5 scale-test profile fields (line 422)
+  - D7.6 state what WO 13i.2 "gateways control population" means (line 423)
+
+### docs/EGM_STAGE8_MASSDRIFT_CONFORMANCE_2026-12-09.md
+- Date: 2026-12-09
+- Kind: review/report
+- Summary: Stage 8 conformance check of the plan against the MassDrift reference architecture, classing each item as MassDrift, gap-fill or drift to remove, and suggesting simplest options for the open gap-fills.
+- Authority for: the classification of which parts of the design are MassDrift (conductor, workers, recovery stream, NATS, etc.) versus our gap-fill versus drift to remove, as written by this review
+- Status hint: current. It flags an unresolved source conflict for the owner (conductor job set, lines 5). The gap-fill options are not approved.
+- Decisions:
+  - Line 37: approved owner decision that differs from MassDrift: small shards by default, with size as a setting (MassDrift's 72 was only a "let's say" example). Date: 2026-12-09 (file date).
+- Open proposals:
+  - Line 5: owner to confirm the source conflict (section 0 says conductor "only ticks and collects acks"; sections 2.1 and 5 give it ack timeout and reassignment). The reviewer's reading, that detection and reassignment are MassDrift conductor jobs and a separate health service is drift, is adopted here but awaits confirmation.
+  - Lines 39-48: "drift to remove" list (health service, shard-keyed recovery, gravity placement, partitioned ledger before measurement, etc.) is a recommendation.
+  - Lines 51-59: simplest options table for gap-fills (ledger, persistence beyond 8 slices, live move, coordinator, inputs, spares) is a recommendation, and says each gap-fill needs owner approval (line 22).
+
+### docs/NEXT_PHASE_REVIEW_REPORT_2026-11-29.md
+- Date: 2026-11-29
+- Kind: review/report
+- Summary: Resolution table for the next-phase feature spec review (revision 2), classing each finding as PROPOSE FIX, CONTEST, ESCALATE or DECLINE with where it was resolved.
+- Authority for: none
+- Status hint: historical. It resolves findings against revision 2 of NEXT_PHASE_REVIEW_TARGET_2026-11-29 and says Stage 8 had not yet run.
+- Decisions:
+  - none. Line 33 records a DECLINE by the review (keeping line numbers in the spec), not an owner ruling.
+- Open proposals (marked ESCALATE, awaiting the owner, default recorded in spec Section 12):
+  - Line 13: stranded miner at ascent (Q8)
+  - Line 15: gas vs radiation, default existing gas effects (Q6)
+  - Line 31: "costs cheap" defined as in-game price (Q1)
+  - Line 34: mid-world admission mechanism for the lobby (Q4)
+
+### docs/PENDING_WORK_2026-12-07.md
+- Date: 2026-12-07 (running log up to build 66, dated 2026-12-08)
+- Kind: handoff
+- Summary: Running pending-work list for the Amann Mini MMO after build 47, with the owner's 2026-12-07 crew and station answers, open tasks A to L, known bugs, and continuation notes and build-by-build results through build 66 (the R1 to R3 recorder work and the M1 MassDrift clock work).
+- Authority for: the owner's crew, station, battle-weather and automation rules of 2026-12-07 (section 2); the open task list for the Mini MMO; the persistence and recorder decisions (2026-12-07); the MassDrift alignment answers (2026-12-08)
+- Status hint: partly superseded. Line 25 says the build 39-47 rule "a station makes a part better, never makes it work" has been replaced. Line 500 says the separate R4 plan is superseded by M5. Section L (line 149) is shelved. Lines 213-216 are a shelved note. Builds 56 and 67 onward are "not started" or are described in their own sections; the build 41-era rule text is historical.
+- Decisions:
+  - Line 25: the owner replaced the build 39-47 rule "a station makes a part better, never makes it work" (2026-12-07 context)
+  - Line 31-36 (decision 1): stations by ship size. Small ships have no stations; medium ships get better-not-required stations; large ships and above need the advanced module's station operated (2026-12-07)
+  - Line 35: on large ships, with a station, an advanced module works when a crew player operates it, or when the ship carries an automation module (decision 13) (2026-12-07)
+  - Line 36: other crew roles are scanners, internal security, large weapons, engineering and hangars (2026-12-07)
+  - Line 37-39 (decision 2): crew is optional and makes a ship better; one player can run every station alone through menus if the ship carries an automation module (2026-12-07)
+  - Line 40 (decision 3): the pilot steers by clicking, by clicking and holding, or with a controller, and usually has one weapon (2026-12-07)
+  - Line 41 (decision 4): small ships are steered by remote control; their AI only shoots; the planet disrupts advanced AI (2026-12-07)
+  - Line 42 (decision 5): ship size step is area, not length; a medium ship has 4 times the area of a small one, and so on up each size (confirmed 2026-12-07)
+  - Line 43 (decision 6): walking during battle must work (2026-12-07)
+  - Line 44 (decision 7): crew goes in now; it does not wait for the polish list (2026-12-07)
+  - Line 45 (decision 8): the first crew test fits inside today's 8 player seats (2026-12-07)
+  - Line 46 (decision 9): crew count is visible to outsiders only through scanners, depending on scanner type and range (2026-12-07)
+  - Line 47 (decision 10): a player who crews another ship does not bring their own fleet on the mission; crew die when the ship dies (2026-12-07)
+  - Line 48 (decision 11): front danger applies all proposed effects: damage, fuel drain and scrambled instruments (2026-12-07)
+  - Line 49 (decision 12): the whole battle arena takes the same weather as its landing site (confirmed 2026-12-07)
+  - Line 50 (decision 13): automation. A solo owner can run stations without crew; a sub-AI module plugs into each station and is wired to a master AI core; AI parts are large, less efficient than crew, and sensitive to heat (2026-12-07)
+  - Line 57: build 55 owner rules (2026-12-07): a player is one person, so one station at a time across the battle; a damaged station keeps its crew and can be repaired with them in it; crew leave any time, and leave only when they die or the station is destroyed. Skills stay per battle for testing
+  - Line 60-64: defaults from build 39 that still stand: ships nobody holds follow standing orders; interior state lives outside the per-tick checkpoint; crew interiors apply to new worlds only; the owner grants stations and can take them back
+  - Line 66: on large ships a station run by a wired sub-AI module counts as operated (decision 13)
+  - Line 68: answered 2026-12-07: Security and Hangar get their own new station parts; Sensors use the command station, Weapons the gunner station, Engineering the engineering station
+  - Line 97: station bonuses for medium ships stay ("The 'make better' bonuses stay for medium ships") (answered 2026-12-07)
+  - Line 94: change the size step from 5 to 4 times the area; apply to new worlds only (decision 5 task A4)
+  - Line 134: G1 arena weather reading confirmed by the owner on 2026-12-07
+  - Line 150: owner testing checkpoint: "make this a clear demarcation point for testing, do not do it now" (section L, network bandwidth, 2026-12-07)
+  - Line 213-214: owner: "stop here, save note to continue"; the bigger changes coming, so the listed work is paused (2026-12-07)
+  - Line 263: at the owner's request, build 57 timers were not tested beyond a syntax check (2026-12-07)
+  - Line 284: build 58 test suites not run (owner's choice) (2026-12-07)
+  - Line 307: build 59 no test suites (owner's choice) (2026-12-07)
+  - Line 321-322: owner direction: the persistence redesign (conductor, recorder, ledger) is chosen over merging the journal's 5 per-tick transactions (2026-12-07)
+  - Line 336: owner decides where crash tests run; "lets not run those tests but put it on the notes to do later" (2026-12-07)
+  - Line 354: build 60 test suites not run (owner's choice) (2026-12-07)
+  - Line 380-384: owner answers to recorder design questions (2026-12-07): Q1 one restore point per second, keep 5; Q2 replay means every tick's inputs plus a starting picture; Q3 losing commands after the restore point is acceptable; Q4 the ledger also covers inventory, crystals, crystallized parts and items on the planet
+  - Line 483: owner direction: "do it exactly how mass drift does it" (2026-12-07)
+  - Line 501-509 owner answers (2026-12-08): recovery is every tick, last 8 per worker; when a worker dies, move only its shards; shards as a setting; JetStream on; 75 ms tick kept; no collision pods, visibility pods become step M7; new rule: all new performance screens link up with the existing ones
+  - Line 508: decision 4 (where inputs wait) still open (not a decision)
+  - Line 555: owner chose option b, mining settles once a second (2026-12-08)
+- Open proposals (awaiting the owner):
+  - Line 149-157: section L bandwidth plan (not started; on hold)
+  - Line 492-499: MassDrift alignment questions 1 to 7; answers given at lines 501-509 (decision 4 open)
+  - Line 457-459: proposed service table with restarts and heartbeats (owner asked; proposed yes at line 578)
+  - Line 578-581: proposed service table in sim.perf and panel (owner asked 2026-12-08; proposed yes)
+  - Line 571-572: clock mode zero cargo saves and 16-pilot failure, owner asked for console text (not a decision)
+  - Line 259-264 in Build 57: "Next, owner: 2-minute Windows run" (instruction for owner, not a decision)
+
