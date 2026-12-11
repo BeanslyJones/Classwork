@@ -288,3 +288,13 @@ A contract = a **goal type** + **zone** + **time** + **payment terms** + any num
 - **Building ships:** only in orbit (no on-planet fleet-building mode).
 - **Roster:** open roster (no closed Circular Drop lobby).
 - **Weather:** one planetary simulation (not three tiers).
+
+### 13j. First contract loop, settled (owner: "use your suggestions", 2026-12-11)
+- **Pay:** the contracts service judges completion; the poster has a set time to approve; otherwise it pays automatically. Contract money lands in the taker's balance at once. Extraction settles cargo only, not contract pay. A taker who dies after completing is still paid.
+- **Enemies:** anyone the poster marks hostile in the COP, plus the simple test bots.
+- **Defend target:** a named ship or crystal claim inside the COP; a point with no health is defended by keeping enemies out of the ring.
+- **Two times:** "accept by" (latest time to take the contract) and "hold for" (how long the job runs once started). The board warns when the job runs past the drop window.
+- **First-loop defaults (decided, settings):** Defend; accept within 10 min; hold for 5 min; poster approval within 2 min; full refund on failure or if nobody accepts; one taker.
+- **Rejection:** none in the first loop (auto-payout); later, a dispute goes to the tribunal.
+- **Flow:** accept on the Contracts menu → globe focuses → pick a landing point inside or near the COP → Drop (greyed out while the window is closed).
+- **Smaller fixes:** Corvette has a pilot like the Fighter; the starting kit includes a dropship; "incoming storms" means storms already visible, not a forecast; a shield has its own capacity and recharges from the energy pool; contract roles are "poster" and "taker"; the 1-second hold delays when new money can be spent; recharge tiers reworded; undefined terms added to the glossary.
