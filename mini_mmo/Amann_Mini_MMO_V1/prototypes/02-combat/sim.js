@@ -32,6 +32,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  // build 68: one value, one source (shared/constants.js; browser global AmannConst is loaded before this file)
+  const AMC = typeof module === 'object' && module.exports ? require('../shared/constants.js') : AmannConst;
   const TUNABLES = {
     tickRate:        { value: 30,    min: 10,  max: 120,  tooltip: 'Fixed sim ticks per second.' },
     arenaRadius:     { value: 560,   min: 200, max: 2000, tooltip: 'Soft arena radius. No boundary death.' },
@@ -97,7 +99,7 @@
     lockIconSpeed:   { value: 150,   min: 20,  max: 500,  tooltip: 'Lock icon speed (units/s) on a yellow lock. Green is slower, red and white faster.' },
     lockCatch:       { value: 55,    min: 10,  max: 200,  tooltip: 'Lock is 100% with the icon inside the target\'s health ring, falling to 1% this far beyond it (0 past that).' },
     fleetBudget:     { value: 2000,  min: 300, max: 10000, tooltip: 'Fleet Battle: money each player drafts their fleet with. Reset to apply.' },
-    fleetDeploySec:  { value: 20,    min: 3,   max: 120,  tooltip: 'Fleet Battle: every this many seconds, every player brings their next ship in.' },
+    fleetDeploySec:  { value: AMC.FLEET_DEPLOY_SEC,    min: 3,   max: 120,  tooltip: 'Fleet Battle: every this many seconds, every player brings their next ship in.' },
     friendlyFire:    { value: 0,     min: 0,   max: 1,    tooltip: 'Separate toggle, off by default. AoE never hurts allies unless this is 1.' },
     gateReducedDist: { value: 700,   min: 100, max: 4000, tooltip: 'Farther than this from any foe -> Reduced tier (combat every 2nd tick).' },
     gateField:       { value: 1,     min: 0,   max: 1,    tooltip: 'TESTING, needs revisit. 1 = each ship reads its update level (Active / Reduced / Dormant) from a distance-to-enemy map spread across grid squares (cheap at any fleet size, accurate to about one square). 0 = the old exact search around every ship.' },
@@ -393,7 +395,7 @@
     // Controllers: a seat per player (0 to seatLimit-1, default 8 seats; build 60 made it a setting);
     // team = seat & 1 (even blue, odd red).
     // Single player is controller 0. Each controller holds one ship at a time.
-    const seatLimit = opts && Number.isInteger(opts.seatLimit) && opts.seatLimit >= 2 && opts.seatLimit <= 256 ? opts.seatLimit : 8;
+    const seatLimit = opts && Number.isInteger(opts.seatLimit) && opts.seatLimit >= 2 && opts.seatLimit <= 256 ? opts.seatLimit : AMC.SEAT_LIMIT_DEFAULT;
     this.held = new Array(seatLimit).fill(-1);
     // Which controllers play each side; new ships are dealt to them in turn (setControllers).
     this.ctlOf = [[PLAYER], [ENEMY]]; this._deal = [0, 0];

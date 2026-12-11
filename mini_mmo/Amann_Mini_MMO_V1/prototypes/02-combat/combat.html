@@ -294,13 +294,13 @@
         <div class="patterns" id="fleetPatterns"></div>
       </div>
     </div>
-    <div class="hint" style="color:#8fa3c8;font-size:12px">You start with your first ship. Every <b id="fleetSecLbl">20</b>s every player brings their next ship in; during the
+    <div class="hint" style="color:#8fa3c8;font-size:12px">You start with your first ship. Every <b id="fleetSecLbl"></b>s every player brings their next ship in; during the
       battle, tap a ship in your hangar bar to choose what comes next. Tap a ship below to remove it, or ★ to make it your starting ship.</div>
     <div><b id="fleetMoney"></b></div>
     <div id="fleetList"></div>
     <div class="shop" id="fleetShop"></div>
     <div class="fleetGo">
-      <label style="color:#8fa3c8;font-size:12px">Next ship every <input type="range" id="fleetSec" min="3" max="120" step="1" value="20"> <span id="fleetSecVal">20</span>s</label>
+      <label style="color:#8fa3c8;font-size:12px">Next ship every <input type="range" id="fleetSec" min="3" max="120" step="1"> <span id="fleetSecVal"></span>s</label>
       <span id="fleetReady" style="color:#8fa3c8;font-size:12px"></span>
       <button id="fleetSubmit">READY</button>
       <button id="fleetStart" class="primary">START BATTLE</button>
@@ -441,6 +441,7 @@
     <div id="settingsStatus" class="hint" aria-live="polite"></div>
   </div>
 </div>
+<script src="../shared/constants.js"></script>
 <script src="sim.js"></script>
 <script src="sfx.js"></script>
 <script src="../shared/bus.js"></script>
@@ -579,7 +580,7 @@ window.addEventListener('keydown', e => {
   }
 });
 let wxAgent = null, wxLog = null, wxOn = wxGPU ? true : null; // Gas visible in normal play when efficient WebGL2 is available
-const WX_PER_TICK = 3; // battle ticks per weather tick
+const WX_PER_TICK = AmannConst.WX_PER_TICK; // battle ticks per weather tick
 function wxVisible() { return wxOn === null ? sim.mode === 'stress' : wxOn; }
 function wxStartLocal() {
   if (wxLog) wxLog.stop();
@@ -2594,6 +2595,8 @@ fleetPage.addEventListener('click', e => {
 });
 document.getElementById('fleetName').addEventListener('input', e => { fleetDraft.name = e.target.value; saveDraft(); });
 document.getElementById('fleetReroll').addEventListener('click', () => { Object.assign(fleetDraft, randomFleetLook(Math.random)); SFX.ui(); saveDraft(); renderFleetPage(); });
+{ const d = AmannConst.FLEET_DEPLOY_SEC; // build 68: default comes from shared/constants.js
+  document.getElementById('fleetSec').value = d; document.getElementById('fleetSecVal').textContent = d; document.getElementById('fleetSecLbl').textContent = d; }
 document.getElementById('fleetSec').addEventListener('input', e => {
   const v = +e.target.value; document.getElementById('fleetSecVal').textContent = v; document.getElementById('fleetSecLbl').textContent = v;
   if (NET) act({ type: 'tune', key: 'fleetDeploySec', value: v }); else { overrides.fleetDeploySec = v; sim.T.fleetDeploySec = v; }

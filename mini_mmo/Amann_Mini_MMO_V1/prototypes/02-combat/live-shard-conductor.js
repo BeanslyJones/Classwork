@@ -3,13 +3,14 @@
 // live game's gateway. A single authoritative writer per ship, global snapshots,
 // and one-tick deferred cross-shard claims. Publishes a full merged snapshot.
 const {spawn}=require('child_process');
+const AMC=require('../shared/constants.js');
 const {connectBus}=require('../shared/bus-nats.js');
 const fs=require('fs'),path=require('path'),os=require('os');
 const shards=Number(process.env.SHARDS||2),total=Number(process.env.SHARD_SHIPS||1000),ticks=Number(process.env.SHARD_TICKS||180);
 const run=String(Date.now());const base=`live_shard.${run}`,children=[];
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const percentile=(x,p)=>[...x].sort((a,b)=>a-b)[Math.floor((x.length-1)*p)];
-const busAddress=process.env.BUS||'nats://localhost:4222';
+const busAddress=process.env.BUS||AMC.BUS_URL;
 async function main(){
  if(shards!==2 || total%2 || total<20 || total>2000 || !Number.isInteger(ticks)||ticks<2||ticks>3600)throw Error('SHARDS=2, even SHARD_SHIPS 20..2000, SHARD_TICKS 2..3600');
  const bus=await connectBus(busAddress); const ready=new Set(),pending=new Map(),faults=[];

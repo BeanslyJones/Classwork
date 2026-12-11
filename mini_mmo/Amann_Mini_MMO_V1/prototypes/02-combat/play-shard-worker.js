@@ -2,6 +2,7 @@
 // Experimental in-game shard. Every process has ghost copies but may update
 // only its owned ship IDs. Conductor is authoritative for command tick order.
 const {connectBus}=require('../shared/bus-nats.js');
+const AMC=require('../shared/constants.js');
 const {Sim}=require('./sim.js');
 const {combatWeather}=require('./geographic-weather.js');
 const {createFleetLabOwner}=require('./fleet-lab-owner.js');
@@ -10,7 +11,7 @@ const shard=+process.env.SHARD_ID, count=WORKER_COUNT;
 const base=process.env.PLAY_SHARD_BASE||'play.shard';
 if (!(Number.isInteger(shard) && shard >= 0 && shard < count)) throw Error('Invalid SHARD_ID');
 (async()=>{
- const bus=await connectBus(process.env.BUS||'nats://localhost:4222');
+ const bus=await connectBus(process.env.BUS||AMC.BUS_URL);
  if(process.env.CIRCULAR_DURABLE==='1'){
    await require('./circular/worker-host').runWorkerHost(bus,{base,shard});
    return;

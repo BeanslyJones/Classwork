@@ -1,4 +1,5 @@
 'use strict';
+const C = require('../../shared/constants.js');
 // Build 66 (section 9.3): the service table. Every process publishes a heartbeat about once a second on circular.v1.service.<role>.<n>
 //   {role, n, pid, uptimeS, cpuPct, rssMB, lastTick, msPerTick, lastError, at}
 // roles: conductor, worker, cargo, journal, recorder, gateway, weather. n is the instance number (worker: the shard).
@@ -11,7 +12,7 @@ const STALE_MS = 3000;
 const num = (v, d = 1) => Number.isFinite(Number(v)) && v !== null && v !== undefined ? +Number(v).toFixed(d) : null;
 
 // state(): optional {lastTick, msPerTick, lastError}. Returns stop().
-function startHeartbeat({bus, role, n = 0, state = () => ({}), everyMs = 1000}) {
+function startHeartbeat({bus, role, n = 0, state = () => ({}), everyMs = C.HEARTBEAT_MS}) {
   const born = Date.now();
   let cpu = process.cpuUsage(), at = process.hrtime.bigint();
   const beat = () => {

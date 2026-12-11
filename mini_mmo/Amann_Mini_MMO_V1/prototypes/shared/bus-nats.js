@@ -14,6 +14,7 @@
 // needs neither.
 'use strict';
 const {performance}=require('node:perf_hooks');
+const C=require('./constants.js');
 
 async function connectBus(url, opts) {
   // Namespace every *game* subject so the same NATS server can host other games.
@@ -64,7 +65,7 @@ async function connectBus(url, opts) {
       return () => sub.unsubscribe();
     },
     request(subject, msg, timeoutMs) {
-      return nc.request(qualify(subject), encode(msg), { timeout: timeoutMs || 2000 }).then(m => decode(m),error=>{totals.requestErrors++;throw error;});
+      return nc.request(qualify(subject), encode(msg), { timeout: timeoutMs || C.RPC_TIMEOUT_MS }).then(m => decode(m),error=>{totals.requestErrors++;throw error;});
     },
     get subscriptions() { return -1; }, // not tracked on NATS
     close() { return nc.drain(); },

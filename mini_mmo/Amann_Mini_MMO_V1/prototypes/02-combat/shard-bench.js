@@ -1,6 +1,7 @@
 // Performance-only NATS two-worker shard experiment; never modifies live game state.
 'use strict';
 const { spawn } = require('child_process');
+const AMC=require('../shared/constants.js');
 const fs = require('fs');
 const path = require('path');
 const { connectBus } = require('../shared/bus-nats.js');
@@ -9,7 +10,7 @@ const ticks = Number(process.env.BENCH_TICKS || 180);
 const timeoutMs = Number(process.env.BENCH_TIMEOUT || 15000);
 if (!Number.isInteger(count) || count < 40 || count > 2000 || count % 4 || !Number.isInteger(ticks) || ticks < 5 || ticks > 3600)
   throw Error('BENCH_SHIPS must be multiple of 4 (40..2000), BENCH_TICKS 5..3600');
-const host = process.env.BUS || 'nats://localhost:4222';
+const host = process.env.BUS || AMC.BUS_URL;
 const directory = path.join(__dirname, '../../bench-reports');
 fs.mkdirSync(directory, { recursive: true });
 const pct = (arr, p) => arr.length ? [...arr].sort((a, b) => a-b)[Math.min(arr.length-1, Math.floor((arr.length - 1) * p))] : null;

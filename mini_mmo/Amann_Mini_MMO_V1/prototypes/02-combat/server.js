@@ -50,14 +50,14 @@ const STATIC = {
   '/aa-garage-editor.js': ['aa-garage-editor.js', JS],
   '/aa-combat.css': ['aa-combat.css', 'text/css; charset=utf-8'],
   '/combat.html': ['combat.html', 'text/html; charset=utf-8'], '/fleet-lab.html': ['fleet-lab.html', 'text/html; charset=utf-8'], '/fleet-lab.js': ['fleet-lab.js', JS], '/modules/fleet-blocks.js': ['modules/fleet-blocks.js', JS], '/modules/fleet-equipment.js': ['modules/fleet-equipment.js', JS], '/modules/fleet-salvage.js': ['modules/fleet-salvage.js', JS], '/modules/fleet-vector.js': ['modules/fleet-vector.js', JS], '/orbital-mission.html': ['orbital-mission.html', 'text/html; charset=utf-8'], '/settings-ui.js': ['settings-ui.js', JS], '/weather-time.js': ['weather-time.js', JS], '/orbital-mission.js': ['orbital-mission.js', JS], '/orbital-ui.js': ['orbital-ui.js', JS], '/06-descent/sim.js': ['../06-descent/sim.js', JS], '/perf.html': ['perf.html', 'text/html; charset=utf-8'], '/perf-history.html': ['perf-history.html', 'text/html; charset=utf-8'], '/world-gpu.js': ['world-gpu.js', JS], '/ship-gpu.js': ['ship-gpu.js', JS], '/projectile-gpu.js': ['projectile-gpu.js', JS], '/sim.js': ['sim.js', JS], '/sfx.js': ['sfx.js', JS],
-  '/shared/bus.js': ['../shared/bus.js', JS], '/shared/wx/rng.js': ['../shared/wx/rng.js', JS],
+  '/shared/bus.js': ['../shared/bus.js', JS], '/shared/constants.js': ['../shared/constants.js', JS], '/shared/wx/rng.js': ['../shared/wx/rng.js', JS],
   '/shared/wx/field.js': ['../shared/wx/field.js', JS], '/shared/wx/global.js': ['../shared/wx/global.js', JS],
   '/shared/wx/geo/model.js': ['../shared/wx/geo/model.js', JS],
   '/shared/wx/geo/view.js': ['../shared/wx/geo/view.js', JS],
   '/shared/wx/agents.js': ['../shared/wx/agents.js', JS], '/shared/wx/render.js': ['../shared/wx/render.js', JS], '/shared/wx/gpu.js': ['../shared/wx/gpu.js', JS],
 };
 const WX_LEAD = 2;     // keyframes the weather runs ahead; screens never get further ahead than this
-const WX_PER_TICK = 3; // battle ticks per weather tick (30 Hz battle, 10 Hz weather)
+const WX_PER_TICK = require('../shared/constants.js').WX_PER_TICK; // battle ticks per weather tick (30 Hz battle, 10 Hz weather)
 // Events screens need for effects and sound (everything else stays server-side).
 const FORWARD = new Set(['detonation', 'weakDown', 'fired', 'crystallizing', 'dodge', 'locked', 'built', 'salvage', 'victory', 'refocus', 'note', 'lane', 'launch', 'deployed']);
 const MODES = ['skirmish', 'carrier', 'beat', 'stress', 'fleet'];
@@ -77,7 +77,7 @@ function startSimService(bus, opts) {
   let sim = null;
   let aiEnabled = false;
   let speed = 0.5, paused = false, stationaryTest = false;
-  const seated = new Array(8).fill(false); // which player seats are taken
+  const seated = new Array(require('../shared/constants.js').SEAT_LIMIT_DEFAULT).fill(false); // which player seats are taken
   const humans = [false, false];
   const fleets = {}; // Fleet Battle drafts, by seat
   let pendingEvents = [];
@@ -570,7 +570,7 @@ function startGateway(bus, opts) {
       if(!Number.isSafeInteger(serial)||serial<1||!Number.isSafeInteger(after)||after< -1){res.writeHead(400);return res.end();}
       try{
         const auth=JSON.parse(fs.readFileSync(path.join(process.env.CIRCULAR_DATA_DIR,'gateway-read.json'),'utf8'));
-        require('./circular/protocol').send(bus,'circular.v1.cargo.provenance.cargo-1',{senderId:'G',authorityEpoch:0,token:auth.token},{actorId:'pilot:'+pilot.seat,serial,after},2000)
+        require('./circular/protocol').send(bus,'circular.v1.cargo.provenance.'+require('../shared/constants.js').CARGO_PARTITION,{senderId:'G',authorityEpoch:0,token:auth.token},{actorId:'pilot:'+pilot.seat,serial,after},require('../shared/constants.js').RPC_TIMEOUT_MS)
         .then(r=>{res.writeHead(r.ok?200:403,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(r.result));})
         .catch(()=>{res.writeHead(503);res.end();});
       }catch{res.writeHead(503);res.end();}

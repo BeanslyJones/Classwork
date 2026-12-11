@@ -2,6 +2,7 @@
 // to own movement, energy, hit resolution and rewards.
 'use strict';
 
+const AMC = require('../shared/constants.js');
 const Wx = require('../shared/wx/agents.js');
 const Equipment = require('./modules/fleet-equipment.js');
 const { ROOT, ZONES, clamp, readInt } = require('../shared/wx/geo/model.js');
@@ -44,7 +45,7 @@ function combatWeather(bus, world, sim) {
       const localReady = geo?.status().ready === true;
       if (localReady) enabled = true;
       geoSamples = fallbackSamples = 0;
-      legacyReady = legacyAvailable && Date.now() - legacyAt < 1800 && legacy.setTime(sim.tick / 3);
+      legacyReady = legacyAvailable && Date.now() - legacyAt < 1800 && legacy.setTime(sim.tick / AMC.WX_PER_TICK);
       const hasWeather = combatActive && (localReady || legacyReady);
       if (!hasWeather && !hadWeather) return;
       hadWeather = hasWeather;

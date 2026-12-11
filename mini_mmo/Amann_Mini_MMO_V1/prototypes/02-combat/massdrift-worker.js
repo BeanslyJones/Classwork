@@ -2,12 +2,13 @@
 // MassDrift-inspired two-phase worker: exclusive ownership, APPLY barrier,
 // CALCULATE based on immutable last-committed ghosts, next-tick hit events.
 const {connectBus}=require('../shared/bus-nats.js');
+const AMC=require('../shared/constants.js');
 const {Sim}=require('./sim.js');
 const shard=Number(process.env.SHARD_ID), count=Number(process.env.SHARD_COUNT||2);
 const total=Number(process.env.SHARD_SHIPS||1000), run=process.env.SHARD_RUN;
 if(!run || !Number.isInteger(shard)||shard<0||shard>=count||total%count)throw Error('Invalid shard configuration');
 (async()=>{
- const bus=await connectBus(process.env.BUS||'nats://localhost:4222');
+ const bus=await connectBus(process.env.BUS||AMC.BUS_URL);
  const sim=new Sim(4242,{hazardCount:0},null,{mode:'stress',count:total/count});
  sim.human=[true,true];sim.benchmarkNoAutonomy=true;sim.enableShard(shard,count);sim.profile=true;sim.prof={};
  const base=`md_shard.${run}`;

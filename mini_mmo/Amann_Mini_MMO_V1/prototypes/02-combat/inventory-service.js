@@ -1,5 +1,6 @@
 'use strict';
 const {resolve}=require('node:path');
+const AMC=require('../shared/constants.js');
 const {InventoryStore}=require('../shared/inventory/store.js');
 const {attachInventoryService}=require('../shared/inventory/service.js');
 const {PersistentMissions}=require('../shared/inventory/mission.js');
@@ -10,7 +11,7 @@ async function main(){
   const path=resolve(process.env.INVENTORY_DB||resolve(__dirname,'../../data/inventory.sqlite'));
   const store=new InventoryStore(path);
   let bus;
-  try {bus=await connectBus(process.env.BUS||'nats://localhost:4222');}
+  try {bus=await connectBus(process.env.BUS||AMC.BUS_URL);}
   catch(e){store.close();throw e;}
   const missions=new PersistentMissions(store);
   const detach=attachInventoryService(bus,store,secret,missions);

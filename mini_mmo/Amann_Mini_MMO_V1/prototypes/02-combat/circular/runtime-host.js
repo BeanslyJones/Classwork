@@ -4,6 +4,7 @@ const path=require('node:path');
 const {spawn}=require('node:child_process');
 const {randomBytes}=require('node:crypto');
 const P=require('./protocol');
+const CP=require('../../shared/constants').CARGO_PARTITION;
 const {openJournal}=require('./journal');
 const {createCoordinator}=require('./coordinator');
 const REC=require('./recorder-config');
@@ -60,8 +61,8 @@ async function openDurableHost({bus,base,children}) {
   fs.writeFileSync(workerTrustPath,JSON.stringify({C:trust.C}),{mode:0o600});
   const auth=senderId=>({senderId,token:trust[senderId].token,authorityEpoch:epoch});
   const request=(subject,payload,sender='C',timeout=5000)=>P.send(bus,subject,auth(sender),payload,timeout);
-  const admin=(action,requestBody)=>request('circular.v1.admin.cargo-1',{action,request:requestBody},'S',500);
-  const offHeartbeat=bus.subscribe('circular.v1.health.cargo.cargo-1',()=>{heartbeatAt=Date.now();});
+  const admin=(action,requestBody)=>request('circular.v1.admin.'+CP,{action,request:requestBody},'S',500);
+  const offHeartbeat=bus.subscribe('circular.v1.health.cargo.'+CP,()=>{heartbeatAt=Date.now();});
   // Build 66 (section 9.1): with AMANN_JOURNAL=process the journal is its own process (journal-worker.js), started and restarted like the cargo store.
   const offJournalBeat=JOURNAL.PROCESS?bus.subscribe('circular.v1.health.journal.journal-1',()=>{journalBeatAt=Date.now();}):()=>{};
   function spawnJournal(){
@@ -114,7 +115,7 @@ async function openDurableHost({bus,base,children}) {
   }
   async function changeEpoch(next){
     spawnCargo();const h=await health();P.assert(h.authority.epoch<=next,'AUTHORITY_AHEAD');
-    for(let e=h.authority.epoch+1;e<=next;e++)value(await admin('activate',{v:1,partitionId:'cargo-1',senderId:'C',previousEpoch:e-1,newEpoch:e}));
+    for(let e=h.authority.epoch+1;e<=next;e++)value(await admin('activate',{v:1,partitionId:CP,senderId:'C',previousEpoch:e-1,newEpoch:e}));
     epoch=next;
     if(JOURNAL.PROCESS){spawnJournal();await journalHealth();} // the journal answers only the epoch it is told, so it starts after the epoch is set
   }
@@ -126,7 +127,7 @@ async function openDurableHost({bus,base,children}) {
     if(TICK.MODE==='clock')clock=require('./clock-conductor').createClockConductor({bus,auth:()=>auth('C')});
     coordinator=createCoordinator({directory,journal,epoch,onEpochChange:changeEpoch,onCommitted:REC.ENABLED?recordTick:null,clock,
       requestWorker:(shard,method,payload)=>request(`${base}.durable.${shard}.${method}`,payload),
-      cargo:{bootstrap:f=>admin('bootstrap',f),snapshot:q=>request('circular.v1.cargo.snapshot.cargo-1',q),prepare:txn=>request('circular.v1.cargo.prepare.cargo-1',txn),decide:d=>request('circular.v1.cargo.decide.cargo-1',d)}});
+      cargo:{bootstrap:f=>admin('bootstrap',f),snapshot:q=>request('circular.v1.cargo.snapshot.'+CP,q),prepare:txn=>request('circular.v1.cargo.prepare.'+CP,txn),decide:d=>request('circular.v1.cargo.decide.'+CP,d)}});
     return {coordinator,trustPath:workerTrustPath,epoch:()=>epoch,
       recorder:()=>REC.ENABLED?{mode:REC.MODE,send:{...recorderSend},status:recorderStatus,statusAgeMs:recorderStatus?Date.now()-recorderStatus.at:null}:null,
       recoverServices:()=>changeEpoch(epoch+1),

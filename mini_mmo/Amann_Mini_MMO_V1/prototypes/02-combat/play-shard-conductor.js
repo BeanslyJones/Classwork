@@ -2,6 +2,7 @@
 // Experimental live gateway adapter: two *actual* authoritative combat processes.
 // Configurable live tick pacing. Weather runs outside the two tick barriers.
 const {spawn}=require('child_process');
+const AMC=require('../shared/constants.js');
 const path=require('path');
 const {randomUUID}=require('node:crypto');
 const {performance}=require('node:perf_hooks');
@@ -38,7 +39,7 @@ SETTLE.validate();
 const {startHeartbeat}=require('./circular/service-beat'); // build 66 (section 9.3): the service table
 if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
 (async()=>{
- const bus=await connectBus(process.env.BUS||'nats://localhost:4222');
+ const bus=await connectBus(process.env.BUS||AMC.BUS_URL);
  const children=[];
  process.on('exit',()=>{for(const c of children)if(c.exitCode===null)c.kill()});
  const durableHost=durableEnabled?await require('./circular/runtime-host').openDurableHost({bus,base,children}):null;
@@ -204,7 +205,7 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
        const frame=await durableHost.coordinator.step({seats:seated.map((s,i)=>s?i:-1).filter(i=>i>=0),aiEnabled:false});
        tick=durableHost.coordinator.currentTick();
        // Same guarded weather clock as the legacy loop below (this branch ends in `continue`, so it never reached it).
-       if(legacyActive&&Date.now()-legacyClockAt<1800)bus.publish('wx.clock',{t:(tick-weatherCycleStart)/3});
+       if(legacyActive&&Date.now()-legacyClockAt<1800)bus.publish('wx.clock',{t:(tick-weatherCycleStart)/AMC.WX_PER_TICK});
        if(!TICK.CLOCK)bus.publish('state.full',frame); // clock mode: the gateways merge the workers' slices; the conductor builds no frame
        const wall=Number(process.hrtime.bigint()-start)/1e6;
        steps++;totalWall+=wall;maxWall=Math.max(maxWall,wall);if(wall>interval)overBudget++;
@@ -227,7 +228,7 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
      continue;
    }
    if(needsReset)resetWeather();
-   if(legacyActive&&Date.now()-legacyClockAt<1800)bus.publish('wx.clock',{t:(tick-weatherCycleStart)/3});
+   if(legacyActive&&Date.now()-legacyClockAt<1800)bus.publish('wx.clock',{t:(tick-weatherCycleStart)/AMC.WX_PER_TICK});
    const hits=SHARDS.map(()=>[]);for(const h of deferred)hits[h.target%shards].push(h);deferred=[];
    const commands=queue.splice(0);
    const applyStart=performance.now();

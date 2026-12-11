@@ -1,4 +1,5 @@
 'use strict';
+const C = require('../../shared/constants.js');
 // Isolated v1 harness. No game launch path imports this module.
 const {createHash, timingSafeEqual} = require('node:crypto');
 
@@ -139,7 +140,7 @@ function validateTrust(trust) {
   for (const [sender, entry] of Object.entries(trust)) {
     id(sender); exact(entry,['role','token']);
     assert(['gateway','conductor','supervisor','cargo','consumer'].includes(entry.role));
-    assert(typeof entry.token === 'string' && Buffer.byteLength(entry.token) >= 32 && !tokens.has(entry.token));
+    assert(typeof entry.token === 'string' && Buffer.byteLength(entry.token) >= C.TOKEN_MIN_BYTES && !tokens.has(entry.token));
     tokens.add(entry.token);
   }
   return trust;
@@ -166,7 +167,7 @@ function serve(bus, subject, trust, handler, roles) {
     } else bus.publish(reply,result);
   });
 }
-function send(bus, subject, auth, payload, timeoutMs = 2000) {
+function send(bus, subject, auth, payload, timeoutMs = C.RPC_TIMEOUT_MS) {
   return bus.request(subject, {auth,payload}, timeoutMs);
 }
 function fragmentTxn(txn, chunkBytes = 32768) {

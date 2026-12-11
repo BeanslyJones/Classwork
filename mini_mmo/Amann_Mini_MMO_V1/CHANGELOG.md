@@ -361,6 +361,14 @@ Owner: yes to wiring component-driven stats (charge slots and rate) and to the H
 - `catalogue.loadout(id)` and a `loadouts` list in packs; `sortie.capabilities(layout, catalogue)`.
 - Tests: 5 new in `sortie-service.test.js` (starter, own layouts, no ceiling, rarity and neighbours, checkpoint, pack edit, real coordinator with `settings.loadouts`), 1 in `components.test.js`.
 
+## 2026-12-11 — Build 68: one value, one source
+**THIS BUILD NEEDS A FRESH DATA FOLDER.** `sim.js` changed (it reads `shared/constants.js`), and it is part of the save fingerprint. Run SET_DATA_FOLDER.bat and pick a new folder.
+- **No behaviour change.** Every value is the same as before; only where it lives changed.
+- **New `prototypes/shared/constants.js`** (works in Node and as the browser global `AmannConst`; served at `/shared/constants.js`, loaded by `combat.html` before `sim.js`). It holds: `WX_PER_TICK` 3, `HEARTBEAT_MS` 1000, `BUS_URL` `nats://localhost:4222`, `CARGO_PARTITION` `cargo-1`, `TOKEN_MIN_BYTES` 32, `RPC_TIMEOUT_MS` 2000, `FLEET_DEPLOY_SEC` 20, `SEAT_LIMIT_DEFAULT` 8.
+- Every copy of those values in `server.js`, `sim.js`, `combat.html`, the conductors, workers and services, `circular/*`, `bus-nats.js` and the inventory service now reads the shared file. `AMANN_MAX_SEATS` and `BUS` still override.
+- **Test fix:** the admin test in `server.test.js` used 0.5, which is already the game speed default, so it proved nothing. It now uses 1.5. `weather-smooth.test.js` matches the new wording of the weather clock line.
+- **Cases with different values were left alone** and are listed for the owner in `docs/BUILD_68_OWNER_CASES_2026-12-11.md`.
+
 ## 2026-12-11 — Build 67: fix first (build order step 1)
 **THIS BUILD NEEDS A FRESH DATA FOLDER.** `sim.js` changed, and it is part of the save fingerprint, so a world saved by build 66 or older will not load (`INCOMPATIBLE_CHECKPOINT`). Run SET_DATA_FOLDER.bat and pick a new folder.
 - **Server controls are admin-only.** Restart, tune, speed, pause and AI on/off are accepted only from an admin. Setting `AMANN_ADMIN`: `local` (default: only a browser on the game host itself), `token` (`AMANN_ADMIN_TOKEN`, sent as `?admin=` on `/events` or the `X-Amann-Admin` header) or `open` (anyone, the old behaviour). The load page's `/perf-cmd` needs admin too. Unknown commands are no longer forwarded to the control channel. The battle screen is told whether it is admin and does not send those commands otherwise.

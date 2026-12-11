@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('node:path');
+const AMC=require('../shared/constants.js');
 const { createServer } = require('node:net');
 const { createHash } = require('node:crypto');
 const { connectBus } = require('../shared/bus-nats.js');
@@ -29,7 +30,7 @@ async function main() {
   const slot = Number(process.argv[3]);
   if (!['planet', 'region', 'local'].includes(role)) throw Error('Expected planet, region, or local <0|1>');
   if (role === 'local' && ![0, 1].includes(slot)) throw Error('Expected local slot 0 or 1');
-  const url = process.env.BUS || 'nats://localhost:4222';
+  const url = process.env.BUS || AMC.BUS_URL;
   const prefix = process.env.NATS_PREFIX ?? 'amann.assault';
   const id = role === 'local' ? 'wx-local-' + (slot + 1) : 'wx-' + role;
   const lock = await claimLocalRole(url, prefix, id);

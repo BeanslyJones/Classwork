@@ -4,6 +4,7 @@
 // Still full-frame JSON ghosts: this is a timing/architecture prototype, not
 // an implementation of MassDrift's production transport/recovery system.
 const {spawn}=require('child_process');
+const AMC=require('../shared/constants.js');
 const {connectBus}=require('../shared/bus-nats.js');
 const fs=require('fs'),path=require('path'),os=require('os');
 const shards=2,total=Number(process.env.SHARD_SHIPS||1000),ticks=Number(process.env.SHARD_TICKS||120);
@@ -14,7 +15,7 @@ const pct=(a,p)=>a.slice().sort((x,y)=>x-y)[Math.floor((a.length-1)*p)];
 const msSince=t=>Number(process.hrtime.bigint()-t)/1e6;
 async function main(){
  if(total<20||total>2000||total%2||!Number.isInteger(ticks)||ticks<12||ticks>3600||!(targetMs>=16&&targetMs<=2000))throw Error('Bad SHARD_SHIPS/SHARD_TICKS/TICK_MS');
- const bus=await connectBus(process.env.BUS||'nats://localhost:4222');
+ const bus=await connectBus(process.env.BUS||AMC.BUS_URL);
  const ready=new Set(),pending=new Map(),faults=[];
  bus.subscribe(`${base}.ready`,m=>ready.add(m.shard));
  bus.subscribe(`${base}.fault`,m=>{faults.push(m);console.error('Worker fault:',m)});

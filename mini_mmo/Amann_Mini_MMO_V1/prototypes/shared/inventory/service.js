@@ -1,4 +1,5 @@
 'use strict';
+const C=require('../constants.js');
 const {timingSafeEqual}=require('node:crypto');
 function authorized(value,secret) {
   if(typeof value!=='string') return false;
@@ -7,7 +8,7 @@ function authorized(value,secret) {
 }
 // Internal trusted-gateway protocol only. Token must never be shipped to browsers.
 function attachInventoryService(bus,store,secret,missions) {
-  if(typeof secret!=='string'||secret.length<32) throw Error('INVENTORY_SERVICE_TOKEN must contain at least 32 characters');
+  if(typeof secret!=='string'||secret.length<C.TOKEN_MIN_BYTES) throw Error('INVENTORY_SERVICE_TOKEN must contain at least 32 characters');
   const actions={
     health:()=>store.health(),
     read:m=>store.inventory(m.actorId,m.containerId),
