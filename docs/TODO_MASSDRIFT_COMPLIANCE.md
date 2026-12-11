@@ -219,3 +219,26 @@ All unticked. Order and detail: `BUILD_ORDER_2026-12-11.md` (BO) and `HANDOFF_DE
 - [ ] Load profile settings: ships per player, shots per second, share in one area (D7.5)
 - [ ] Per-stream leader load measured at each step; partitions raised only where measured
 
+
+## 15. Dropped handoff items put back (from `HANDOFF_NEXT_STEPS_AUDIT_2026-12-11.md`)
+- [ ] Ship size step 4x area (owner 2026-12-07); `core-scales.pack.json` still says 5. Make it a setting (register X-11).
+- [ ] Cargo-hold reservation when two crystal owners feed one hold.
+- [ ] Wreck encase chance is always 100% in code; make it the data-driven rule.
+- [ ] Process isolation and authenticated service responses.
+- [ ] Expandable orbital storage.
+- [ ] GPU visual validation; launch exhaust effects.
+- [ ] Zero-player world and idle throttle (an idle world slows itself).
+- [ ] Bay authorization check on the legacy `dockOwn` path.
+- [ ] Storage-growth measurement.
+- [ ] Owner live runs never done: Rook part install, restart mid-repair, long idle in station, the two live weather tests.
+- [ ] Atomic part or tile move.
+- [ ] Hacking enemy stations (design).
+- [ ] New performance screens link up with the existing ones (owner rule).
+- [ ] Fold the second sweep's missing rows (`SWEEP2_MERGED_2026-12-10.md`) into this list.
+- [ ] Mark "bible only, unverified" claims in `MASSDRIFT_REFERENCE_ARCHITECTURE.md`.
+- [ ] Answer "0 cargo saves in clock mode" (build 65 report).
+- [ ] Ascent flight design.
+- [ ] Plan-change rules at helper boundaries (decision 31).
+- [ ] Server decides what enemies each player sees (the browser decides today; code reuse map fix-first item 2). Belongs with the visibility service (build order step 9).
+- [ ] Renumber the shelved interior-view and buy-ships builds (old "build 67/68"); 67 is now the fix-first build.
+- [ ] TODO s10 "WebGL weather path" is built (`shared/wx/gpu.js`); confirm and tick.
