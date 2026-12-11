@@ -199,6 +199,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | ARC-073 | 2026-11-29 | Reuse, do not rewrite: R15 combat core, GPU renderer, NATS bus, two sim workers, APPLY/CALCULATE barriers, journal, coordinator and cargo store stay. | NPT L28-31 (C1); MV1 L4; MI answers 9-13 (preserve R15) | SUPERSEDED by X-13 (rebuild the server; reuse what fits) |
 | ARC-074 | 2026-12-09 | Placement: the owner's proximity "gravity" idea is kept with a limit, as a plug-in beside MassDrift's `balance`, compared with virtual players. Geographic workers: hybrid only (shard by location and likelihood of interacting). | SS L47, L54; H1209 L78; SWA L85, L142, L149 | SUPERSEDED in part by X-04 (gravity placement is later, only if it cuts traffic inside one worker, tested on its own branch) |
 | ARC-075 | 2026-11-25 | The owner delegates service boundaries, the conductor role, worker ownership and cross-worker arbitration, using MassDrift as the reference. | MI answers 9-13 (L12); SWH L166 | SUPERSEDED by ARC-001 and CR-1..CR-11 (owner froze the layout himself) |
+| ARC-076 | 2026-12-11 | **Worker crash behaviour (owner chose option A):** the world slows while the conductor waits for acks; the dead worker's slots resume on another worker from the last good tick and the missed tick is not re-run; nobody else rewinds. A whole-world rewind may be added later as a setting to test in the harness. | owner answer in session; HB 5.2; MassDrift NATS 2:41, 14:21-15:21 | CURRENT |
 
 ### 3.2 Persistence & value (VAL)
 
