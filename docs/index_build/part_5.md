@@ -88,3 +88,535 @@
   - Line 23: reject the three-level station model (C1) unless offered as an answer to owner question E1 (recommendation).
   - Lines 52-58 (E1): owner questions: can a solo owner pilot and operate N stations at once; are starter hulls exempt from module switch-off or do they ship with stations placed; does "4 times" mean area or length (A4); and the arena weather reading (G2/F1). Net four owner questions (awaiting owner).
   - Line 24: shrink lease expiry to one rule (release on disconnect or death) until a playtest shows need (recommendation).
+
+### docs/sweep/part_D.md
+- Date: sources dated 2026-11-30 to 2026-12-10 (plan dates 2026-12-03, 2026-12-04; multiplane 2026-12-10; bible comparison 2026-12-09)
+- Kind: review/report
+- Summary: Status sweep table of weather, planetary descent, fleet doctrine, multiplane combat and MassDrift-bible items, each marked DONE, PLANNED, MISSING, SUPERSEDED, SHELVED, DROPPED or NEEDS INFO against the TODO and work orders.
+- Authority for: the status of each listed weather/planet/fleet/multiplane/bible item as of the sweep (a status index, not a design source).
+- Status hint: partly superseded (sweep of sources dated up to 2026-12-10; its SUPERSEDED rows name the replacing sections)
+- Decisions:
+  - Line 13: planet diameter 1,000 miles, one unit one metre; owner confirmed 2026-12-05 (planetary plan section 18).
+  - Line 131: planet size 1,000 miles across; decision 2026-12-05.
+  - Line 49: landing ring fixed size for an empty ship; section 18 decision, built fixed (fuel does not change ring size, line 52).
+  - Line 164: natural and wreck crystals stay untyped; owner decision, nothing to build.
+  - Line 169: both gases drop; all six seams storm (drops decision, built in storms.js); this replaces the Victor's-crystal rule (line 161).
+  - Line 176: absorbed pockets drop crystals; shelved by owner, 2026-12-03 (line 177 pocket consumption rule shelved with it).
+  - Line 328: small shards of 5 to 10 pilots superseded; owner answer: dozens of shards (work order 13).
+  - Line 364: low tick of 2 to 10 Hz superseded; owner answer: tick stays at 75 ms (work order 13).
+- Open proposals (marked NEEDS INFO or owner-decision-needed in the table):
+  - Line 15: tune a spot to hold radiation about 10 minutes (owner decision 2 open).
+  - Line 36: red taken to be cinder (owner to confirm, planetary plan section 10 decision 3).
+  - Line 141: does the battle arena take landing-site radiation and danger (owner question, section 20).
+  - Lines 167-168, 182: crystal charge threshold options; rarity rule; ten named pair-events (spec never received).
+  - Line 192: hive between Medium and Large (keep or make Large).
+  - Line 217-219: crew pay for boarding; captured ship lockout; recapture window.
+  - Line 254: whether huge hulls may land.
+  - Lines 290-294: transition duration, energy limit, interception, projectile plane policy; plane-aware collision needs owner approval (rule 10).
+  - Line 305: keep 75 ms tick (owner confirms tick).
+  - Line 306: interior as independent ship-local worlds (owner answers).
+  - Lines 358-359: hot-log ledger design and Postgres candidate pending owner sign-off.
+
+### docs/sweep2/part_I.md
+- Date: undated compilation; sources dated 2026-11-22 to 2026-12-10
+- Kind: review/report
+- Summary: Comparison of the game-design rundown (2026-12-10) against older handoff, archive, owner-resolution, command-menu and build documents, giving each design item IN RUNDOWN, CONFLICT, MISSING or SUPERSEDED with source line references.
+- Authority for: none (it compares sources; the rundown and work order 13e-13h are the references it names)
+- Status hint: partly superseded (its own header says the owner's latest wins: rundown 2026-12-10 and work order 13e-13h; CONFLICT rows are resolved in the rundown's favour)
+- Decisions (owner rulings quoted in the source files and listed in this table):
+  - Note: HANDOFF.md items below are the handoff's recorded decisions; the number before each parenthesis is this file's line, the parenthesis gives the source. Line 17 (HANDOFF 2026-11-27 "Current owner decisions"): Circular Drop is a closed team test slice; no next drop until everyone has finished and readied up; the persistent shared planet is the long-term game.
+  - Line 18 (HANDOFF l.98): required loop orbit/lobby, insertion, unloading, combat and mining, extraction, settlement, next lobby; orbit is menu-based and reuses the original orbital GUI.
+  - Line 19 (HANDOFF l.99): unloading unrestricted sequential or one ship per 60 seconds; ships aboard are lost if the dropship is destroyed; carrier loss destroys passengers.
+  - Line 20 (HANDOFF l.100): Rooks provide mining; earlier "every ship can salvage" claim corrected to Rooks.
+  - Line 21 (HANDOFF l.101): one ship controlled at a time; switching instant; unattended ships keep last heading.
+  - Line 22 (HANDOFF l.101): multi-ship command and AI control or shooting of ships deferred.
+  - Line 25 (HANDOFF l.102): personal extraction or abandonment ends return eligibility; abandonment self-destructs remaining ships; self-destruct stays available.
+  - Line 26 (HANDOFF l.121): only ascent-capable ships extract themselves; no normal descent abort; ascent can be aborted to return to surface.
+  - Line 27 (HANDOFF l.103): unpowered ships crash and crystallise; wrecks crystallise after the crash.
+  - Line 29 (HANDOFF l.108): mining beam strongest at centre; depleted crystals despawn; full hold stops mining; Rook beams start enabled and can be switched off.
+  - Line 30 (HANDOFF l.109): wreck conversion, 50% of destroyed material value forms a mineral pool, applied once; owner-approved per handoff.
+  - Line 32 (HANDOFF l.110): cargo vulnerable in carrying ship; only successful extraction into orbit creates holdings; storage finite and expandable; overflow stays aboard.
+  - Line 33 (HANDOFF l.111): contracts checked first; unencumbered cargo defaults to the extractor; custody, beneficiary and settlement recipient kept separate.
+  - Line 34 (HANDOFF l.112): docking another player's ship needs request and acceptance; docking, transfer and jettison are separate paths.
+  - Line 35 (HANDOFF l.112): ship-control permission separate from commercial contracts and clan membership.
+  - Line 37 (HANDOFF l.116): core type can change in orbit; one ship-wide type at first.
+  - Line 38 (HANDOFF l.118): harmful halving of 34% gives 17%, which the owner accepted and which must be visible; full field-composition table not approved.
+  - Line 39 (HANDOFF l.117): only the earliest artificial field covering a location applies; no additive stacking; field effects hit enemies; recharge for allies only.
+  - Line 40 (HANDOFF l.118): terrain blocks radiation projection; no vertical projection.
+  - Line 41 (HANDOFF l.119): seams dangerous; storm severity changes interactions and events, not base efficiency.
+  - Line 43 (HANDOFF l.119): live weather visible before and during descent; no player forecast at first.
+  - Line 45 (HANDOFF l.120): outer shell impassable except the gateway opening; gateway cannot be attacked.
+  - Line 47 (HANDOFF l.122): initial drop window 20 minutes open, 20 closed; later population-based windows configurable.
+  - Line 48 (HANDOFF l.122): pause planet and window clock only for approved authoritative or weather failure.
+  - Line 49 (HANDOFF l.122): normal descent needs its own visual and design approval.
+  - Line 50 (HANDOFF l.126): contracts server-side and live, versioned terms, visible milestones, colour coding also needs text or icons.
+  - Line 51 (HANDOFF l.127): procurement terms (real stock reserved, pickup rights on those lots only).
+  - Line 53 (HANDOFF l.128): delivery method, quantity, area, deadlines are contract terms; valid airdrop completes at release.
+  - Line 54 (HANDOFF l.129): single-load delivery fee all-or-nothing for a genuine tracked attempt.
+  - Line 55 (HANDOFF l.130): ship-loss insurance coverage examples 25% and 75%; configurable, not automatic cash at milestones.
+  - Line 56 (HANDOFF l.131): guaranteed energy may override reserve controls but cannot create energy.
+  - Line 57 (HANDOFF l.131): cumulative supply tiers using squad, faction, clan and allies.
+  - Line 58 (HANDOFF l.131): "fleet" means clan in social policy.
+  - Line 59 (HANDOFF l.104): separate on-planet mining and building carrier mode, not in orbit, not Circular Drop, test assets cannot enter live economy.
+  - Line 60 (HANDOFF l.104): Directional Front is a separate game (later owner clarification); earlier claim that the names are identical is superseded.
+  - Line 61 (HANDOFF l.137): two combat workers are a regression fixture, not a maximum; combat, cargo and service workers scale independently.
+  - Line 62 (HANDOFF l.139): service boundaries (gateway, conductor, cargo workers, weather clock, contracts workers, inventory and settlement, client, diagnostics).
+  - Line 79 (ARCHIVED sec 7 decisions 20-21): beat mode and turn mode.
+  - Line 81 (ARCHIVED decision 23): eight players in one battle; ships dealt out between a side's players; fly only ships you own.
+  - Line 82 (ARCHIVED decision 12): auto-firing guns with arc-entry locks.
+  - Line 85 (ARCHIVED sec 4.3, decision 22): weather effects on ships OFF (owner's call); zones are look and feel only. Superseded in part by rundown (CONFLICT row, rundown newer).
+  - Line 93 (ARCHIVED decision 18): ships never stall.
+  - Line 94 (ARCHIVED decision 19): MMO-ready architecture for thousands of players.
+  - Line 102 (ARCHIVED sec 8): open design questions (REP gates, Level unlocks, class sizes, map visibility); still open.
+  - Line 100 (ARCHIVED decision 30): ship sizes, roles and part customisation; owner later fixed the naval class list (13g).
+  - Line 98 (ARCHIVED decision 29): REP hidden tracks, slow movement, weighted votes, badges and history, REP-gated commanding, Level from XP.
+  - Line 113 (CD-DISCONNECT-01): disconnected player's ships stay in the world and follow unattended-flight rules.
+  - Line 114 (CD-DISCONNECT-01): reconnect regains control under personal-exit rule; no duplicate ships, actors or cargo on reconnect.
+  - Line 115 (CD-DISCONNECT-01): disconnecting never automatically abandons or destroys ships.
+  - Line 116 (CD-DISCONNECT-01): disconnected participant with all ships extracted or destroyed stops blocking readiness; not auto-enrolled or readied.
+  - Line 117 (CD-DISCONNECT-01): cargo settlement, receipts and pending obligations continue independently of disconnection.
+  - Line 118 (CD-DISCONNECT-01): separate fields for connection, sortie participation, ship state, settlement and readiness.
+  - Line 119 (CD-RADIATION-01): all participants start in the same native radiation type.
+  - Line 120 (CD-RADIATION-01): native efficiency 100% matching, 67% adjacent, 34% opposite (in rundown).
+  - Line 121 (CD-RADIATION-01): extraction window 20 minutes open then 20 closed.
+  - Line 122 (CD-RADIATION-01): artificial protection and recharge emitters deferred from the initial slice; still in long-term architecture.
+  - Line 123 (CD-RADIATION-01): approved orbital-arrival validation and coordinated pause still apply; starting ascent is not successful extraction.
+  - Line 124 (CD-CARGO-BUS-01): cargo changes tracked through the bus and durably recorded; clients request and cannot assert quantities, custody or extraction.
+  - Line 125 (CD-CARGO-BUS-01, CD-OVERFLOW-01): value safety, money and items count once saved, unique id, duplicates rejected, pending cannot be used (in rundown).
+  - Line 127 (CD-CARGO-BUS-01): high-frequency ship motion stays with combat owners; contract evaluation is event-driven.
+  - Line 128 (CD-CARGO-BUS-01): retries with the same identifier return one result; never an extra grant.
+  - Line 129 (CD-OVERFLOW-01, owner-approved overflow ruling): extraction succeeds when orbital storage is full; excess stays in the extracted ship's hold; not duplicated or discarded; no hidden overflow container.
+  - Line 130 (CD-OVERFLOW-01): player may sell eligible retained cargo, free station space or expand storage before unloading.
+  - Line 131 (CD-OVERFLOW-01): unconfirmed extraction cannot be spent.
+  - Line 132 (CD-OVERFLOW-01): pending extraction, disconnect or recovery keeps custody; retry returns original result.
+  - Line 133 (CD-OVERFLOW-01 acceptance case 1): station at 990 of 1,000 with 60 extracted; at most 10 enter storage, at least 50 stay aboard.
+  - Line 140 (COMMAND_MENU 2026-11-28, "Approved screen ownership"): global navigation order Home, Hangar, Market, Manifest, Contracts, Fleet, Descent.
+  - Line 141 (COMMAND_MENU l.7): one shared planet behind command pages, honour reduced motion.
+  - Line 142 (COMMAND_MENU l.11): Home contents (news, updates, recruiting ads, player or fleet of the week, achievements).
+  - Line 146 (COMMAND_MENU l.14, l.21): manifest personal storage, finite and upgradable; overflow stays aboard.
+  - Line 147 (COMMAND_MENU l.14, l.25): internal serial provenance not promoted to players.
+  - Line 152 (COMMAND_MENU l.16): visible REP bands when hiring; CONFLICT, rundown (2026-12-10, newer) shows badges and plain history only.
+  - Line 154 (COMMAND_MENU l.16, l.21): fleet-owned ships require minimum configured rank, not ownership; fleet storage distinct from personal.
+  - Line 157 (COMMAND_MENU l.22): physical possession is not an authorisation grant; no restrictions that break existing salvage without explicit design approval.
+  - Line 160 (COMMAND_MENU l.23): crystal core types influence radiation type (in rundown).
+  - Line 161 (COMMAND_MENU l.23): real-money acceleration not approved for implementation; equal acquisition preserved.
+  - Line 163 (COMMAND_MENU l.24): do not expose hidden exact REP; keep reliability, command outcomes, faction standing and honour as separate tracks.
+  - Line 172 (R15 l.11): CONFLICT, launch by clicking the planetary map; test build only, rundown (newer) says drop through the gateway.
+  - Line 190 (R14 l.8): CONFLICT, click-to-drop bypasses orbit; rundown (newer) governs.
+  - Line 206 (WEATHER_AND_MARKET_R12 l.26): CONFLICT, forecast-controlled extraction windows; rundown (newer) says no forecast and rotation-defined window.
+  - Line 264 (ARCHIVED sec 4.3 decision 22, "owner's call"): weather effects on ships OFF; repeated as CONFLICT above.
+- Open proposals (rows marked NEEDS INFO or open in the sources):
+  - Line 31: intact-part survival odds and natural-crystal tuning not settled.
+  - Line 46: transition ships share the high-altitude plane (CONFLICT; rundown wins).
+  - Line 75 / 258: Radiant Warfront, Directional Front and Amann Assault as one game (CONFLICT; later clarification says separate).
+  - Line 76 / 259: fixed 30 Hz tick (CONFLICT; rundown 75 ms wins).
+  - Line 78 / 260: battle modes (skirmish, carrier, stress, fleet, tutorial) not in rundown.
+  - Line 87 / 265: weather v12 spec (never received).
+
+### docs/sweep2/part_H.md
+- Date: sources dated 2025-11-22 to 2026-12-10 (Game-bible owner rulings 2026-11-25; Target owner answers 25-26 Nov; work order 13e/13g 2026-12-10); the sweep itself is undated
+- Kind: review/report
+- Summary: Second-sweep table of game concepts from the Game-bible, Future-feature-registry and Target.md that are checked against the 2026-12-10 rundown and work order 13e-13h, each marked IN RUNDOWN, CONFLICT, MISSING or SUPERSEDED, with its owner rulings and answers listed in the notes.
+- Authority for: none (it is an index of owner rulings and answers from the named sources; the rundown and WO 13e-13h win where they differ)
+- Status hint: partly superseded (sources of 2026-11-25/26 are older than rundown and WO 13e-13h dated 2026-12-10, which win; rows marked SUPERSEDED name their replacement)
+- Decisions:
+  - Section 1, Game-bible (prior/Game-bible.md, owner rulings dated 2026-11-25 unless stated; line numbers below are part_H lines):
+    - L16: Circular Drop is a team-configurable, closed-lobby first mission (vertical slice); the real game is one continuous shared planet with live drop-ins (GB opening paragraph).
+    - L17: persistence by location: a drop at a new location finds new crystals; returning restores what was left there, including wreck crystals (owner, 25 Nov).
+    - L18: standalone or test modes keep their assets isolated; only successful upper-atmosphere extraction moves ships and materials to orbit.
+    - L19: extraction moves ships and materials to orbit (in rundown).
+    - L20: if Contracts or Inventory is offline, surface combat carries on and affected extraction payouts wait for recovery.
+    - L21: the same extraction ID retried pays out exactly once; the extraction manifest is recorded durably before acknowledgement (in rundown).
+    - L22: a lookup failure never triggers the default contract; a pending lookup is not evidence of an entitlement.
+    - L23: a live ship cannot be deployed twice; a standalone asset cannot enter orbital inventory.
+    - L24: ruling 1: after the dropship leaves, the player may abandon remaining ships and return to orbit; another player may pick them up before abandonment.
+    - L25: ruling 1: abandoning self-destructs the remaining ships and ends pickup eligibility; a player may self-destruct their own ships at any time.
+    - L26: ruling 1: once a player leaves the surface, they cannot return to that sortie.
+    - L27: ruling 1: market access (buy and sell) opens at dropship departure.
+    - L28: ruling 2: an unpowered surface ship crashes into the planet and crystallises (in rundown).
+    - L29: ruling 2: an unattended, powered ship slows to cruise and drifts (reconciled 25 Nov).
+    - L30: ruling 7: on disconnect the ship flies to the edge of its sphere and turns around; any AI help runs server-side; autonomous shooting is parked (AI takeover, circling module and one-per-fleet AI limit are proposals).
+    - L31: ruling 3: initial mining yields minerals, not crystals; a mining cone drains crystal health most at its centre (CONFLICT; rundown newer, rundown wins).
+    - L32: ruling 3: a depleted crystal despawns.
+    - L33: ruling 3: recoverable components return 50% of their material value; the denominator is the component's own material value (wreck-material rule).
+    - L34: ruling 3: wrecks crystallise on impact (in rundown).
+    - L35: ruling 4: the earlier universal salvage rule is superseded; Circular Drop features Rooks (every ship or every other ship); wreck claims immediate and independent of faction for capable ships, including under fire.
+    - L36: ruling 4 detail: a salvage-capable ship may salvage any wreck at once, including under fire; one ship can fight and salvage in the same mission.
+    - L37: ruling 5: Radiant Warfront is an earlier name for Amann Assault; Directional Front is a separate game.
+    - L38: ruling 5: current control is one ship at a time; multi-ship selection kept as a later server-side option.
+    - L40: ruling 6: ships and parts vary in size; larger ships carry larger parts; each hull has its own outline; ships must physically fit their hangars (small craft in small hangars in larger hulls; medium craft in medium bays in large hulls).
+    - L42: on-planet fleet-building mode (owner, 25 Nov): each player starts with one miner, mines minerals on the surface and spends them there to build ships during the match, using a shipbuilding carrier (CONFLICT; rundown does not have it, rundown newer).
+    - L43: the miner must dock inside the carrier to unload; only delivered minerals can build; each player has their own carrier, including in team play.
+    - L44: win conditions: destroying the enemy carrier wins a 1v1 at once; in 2v2 both enemy carriers must be destroyed; after the first loss the owner may keep piloting, the second loss ends it.
+    - L45: after the player's dropship departs, they can buy, sell and build in orbit while others keep playing on the surface (Circular Drop owner decision; in rundown).
+    - L46: the next Circular Drop launches all participants together, only when everyone is ready; departure alone does not mean ready (Circular Drop owner decision).
+    - L47: only cargo actually extracted on the departing dropship settles through Contracts; ships left on the surface stay in the match and run down their energy (dropship departure and trading).
+    - L48: server-side contract terms decide who may receive extracted material (in rundown).
+    - L49: salvage on the extraction manifest goes to Contracts first; with no applicable salvage contract, a default contract gives all recovered material to the extracting player; the original salvager may differ from the extractor.
+    - L50: Circular Drop insertion: fleets arrive at once; touchdown makes dropships vulnerable; ships unload into the same battle; a dropship destroyed during unloading loses ships still aboard; released ships stay in the fight.
+    - L51: deployment settings: "unrestricted sequential" and "timed" (first ship at once, then one every 60 s); the default is not chosen.
+    - L52: simultaneous insertion describes fleet arrival only; it does not give every carried ship an immediate launch.
+    - L53: players can extract individually; a dropship may leave surface ships behind (in rundown for individual extraction).
+    - L56: persistent sortie: prepare ships, pick or create a mission, scan the rotating planet from orbit, commit to a destination, then continuous descent to that same live region (in rundown).
+    - L57: on the surface the pilot picks combat, collection, salvage or extraction while damage, energy and radiation build up; the station settles materials and supports repair and refit (in rundown).
+    - L58: a player may leave a valuable wreck to save a damaged ship.
+    - L59: the owner rejected the simplified normal-descent presentation; a separate visual review is needed with owner art.
+    - L61: friendly fire defaults off and can be enabled separately (Nov 25 default; SUPERSEDED by WO 13e, 10 Dec: friendly fire is a toggle for now, "the real game will have it on", may be set per weapon).
+    - L62: IFF targeting and damage eligibility are separate rules.
+    - L63: optional AI defaults off, including for empty crew stations.
+    - L64: human crew need physical support, stations and life support, bought with build resources.
+    - L65: carrier passengers may be vulnerable during transport.
+    - L66: formation command is voluntary within a mission; pilots can accept contracts for results without handing over control.
+    - L67: mission command, ship ownership, assigned stations and simulation authority are four separate things.
+    - L68: independent mercenaries may take concurrent work under disclosure and conflict-approval terms (decision of 24 Nov).
+    - L69: a reconnecting player may reclaim their existing ghost.
+    - L70: joining a launched crew remotely as a new member is excluded; new arrivals use actual travel (CONFLICT; rundown 10 Dec says players join and leave at any time).
+    - L71: durable command rank, reputation, payouts and journalism are later work (in rundown).
+    - L72: radiation wheel: Cinder, Bloom, Brine, Halo (in rundown).
+    - L73: layers: upper air, planetary battlefield and a radiation-submerged layer, with airborne support, anti-air and future cross-layer weapons (CONFLICT; rundown has three planes).
+    - L74: anti-air and airborne support as a combat role.
+    - L75: keep combat altitude separate from weather sampling and camera zoom.
+    - L76: surface multiplayer and GPU rendering stay central; keep the established GPU combat presentation and existing controls (reconciled 25 Nov).
+  - Section 2 (Future-feature-registry): no owner decision stated in its table rows beyond the Game-bible text it repeats (lines 1-21 of that file are counted under Game-bible).
+  - Section 3, Target.md (owner answers dated 25-26 Nov, numbered as in Target.md):
+    - L160: one shared planet at first; the real game has a continuous surface (answers 1-3).
+    - L161: radiation is the primary limit on travel (answers 1-3).
+    - L162: Circular Drop is the controlled vertical slice: set teams in the lobby, land participating players together, exclude outside entrants; drop-in rules apply outside (answers 4-5).
+    - L163: consequences keep running while a location is empty: energy depletion, crashes, crystallisation (answers 6-8).
+    - L164: certain weather interactions create crystals or game events (answers 6-8).
+    - L165: orbit is a menu-based abstraction for now; locate and inspect the earlier orbital GUI before designing another (answers 6-8; CONFLICT with rundown, which is newer).
+    - L166: the owner delegates service boundaries, the conductor role and worker ownership, using MassDrift as a reference (answers 9-13).
+    - L168: keep a warm replacement worker ready; workers report impending instability (answers 14-16).
+    - L169: on broker or service failure the owner prefers a pause with an error until recovery; pause dependent play and show connection status locally (answers 14-16).
+    - L170: standalone carrier fleet mode supplies test assets; label them and isolate their inventory (answers 17-19).
+    - L171: real-game ships arrive by descent; a ship gets a UID; ownership recorded at its surface location (answers 17-19).
+    - L173: moving a ship or material to orbit requires physical extraction (answers 17-19 and 22-24).
+    - L174: destruction puts hull, parts and cargo at risk; each component has a salvage chance; remaining material crystallises (answers 20-21; odds open).
+    - L175: SUPERSEDED: players sell minerals for credits or keep them in orbital storage (answers 20-21); WO 13g (10 Dec): the money unit is the Amann, replacing "credits".
+    - L176: finite, expandable orbital storage for minerals or cargo (answers 20-21).
+    - L177: direct player-to-player trades are future work (answers 22-24).
+    - L178: some parts may bind on installation, to preserve custom builds (answers 22-24).
+    - L179: once a player leaves the sortie personally there is no return; there is no second active mode (answers 22-24).
+    - L180: a dropship can extract a full load while its pilot stays planetside; the pilot fills another ship and requests a contracted pickup (answers 22-24).
+    - L181: abandonment self-destructs the remaining ships; a player may instead stay until death or extraction (answers 22-24).
+    - L182: a successful climb from the upper atmosphere into orbit is the only live-world export boundary for ships and materials; modes without evacuation export nothing (answers 22-24).
+    - L183: menu access at dropship departure is separate from making a particular cargo spendable (answers 22-24).
+    - L184: natural and wreck crystals use the same beam; wreck accounting counts construction value, surviving parts and cargo; an intact recovered item must not also count as crystal (answers 25-29).
+    - L186: miners earn their own contributions per second; requests granted first come first served against remaining stock; a full hold stops mining (answers 25-29).
+    - L187: field transfers: docking, a transfer module, and physical jettison and pickup (answers 30-32).
+    - L188: a contracted pickup by B for A binds the covered cargo; otherwise B acquires cargo on handoff (answers 30-32).
+    - L189: hull is the identity; the blueprint governs visuals, spatial fit, hits, power and salvage (answers 33-37).
+    - L190: component condition affects performance by a percentage (in rundown).
+    - L191: hangars account for loaded mass; nested carriers may carry ships inside them (in rundown for nesting).
+    - L193: ship switching is instant; the previous ship continues on its last heading (answers 38-40; standing orders in rundown).
+    - L194: base commands: set heading, retarget, dock, self-destruct, select weapon; more commands invited (answers 38-40).
+    - L195: landing sites must be physically reachable (answers 41-44).
+    - L196: descending ships are present in the live world; surface detection needs range, altitude and suitably oriented sensors or shared contacts (answers 41-44).
+    - L197: preserve physical state across transitions; sensor contacts last only within valid coverage (answers 41-44).
+    - L198: steer to avoid enemies or follow guidance rings; thrust to brake; rotate weapons toward threats (answers 45-48).
+    - L199: multicrew can manage power, shields and guns (answers 45-48).
+    - L200: no descent abort for now (answers 45-48).
+    - L201: during ascent, reduce throttle and land gently to abort (answers 45-48).
+    - L202: low-altitude dropship hops burn a lot of energy in high gravity; replacement energy must be delivered (answers 45-48).
+    - L203: rescue requires a dock request, acceptance and open doors (answers 45-48).
+    - L204: number keys switch between a boosting dropship and other ships during flight (answers 45-48).
+    - L205: four radiation types create geographic separation; they change energy drain and weapon effectiveness; all ships in the same field get equipment-specific effects (answers 49-52).
+    - L206: player-made permanent environmental changes are deferred (answers 49-52).
+    - L207: weather service loss freezes its last state (answers 49-52; superseded by answer 28).
+    - L208: direct visual detection works; submerged units deferred; IFF included; relays extend allied sensor sharing (answers 53-56).
+    - L209: separate altitude layers with lower cross-layer data rates; the final interface design is delegated (answers 53-56).
+    - L210: server authority; pending requests kept durably on the bus for recovery and catch-up (answers 57-61).
+    - L211: pending payouts allow other play and use of settled funds, subject to one active session and confirmed departure (answers 57-61).
+    - L212: after an authoritative server failure, pause affected play, restore the fallback, process outstanding accepted commands oldest first before resuming (answers 57-61).
+    - L213: independent combat continues during a settlement-only outage (answers 57-61).
+    - L214: the operator is the person running the server; viewer priorities (answers 62-64).
+    - L215: rollback preserves all committed player transactions (answers 62-64).
+    - L216: two reference sessions at original defaults; protect frame rate, motion, input latency and ship rendering; preserve existing designs and silhouettes (answers 65-68).
+    - L217: Circular Drop must show landing, mining, fighting, mining again and launching ships (answers 65-68).
+    - L218: failure-test order delegated; a candidate is adopted only when it shows modularity, performance or capability; the owner leads player experience and rules and wants direct bus visibility (answers 69-72).
+    - L219: first implementation milestone is Circular Drop; architecture tests belong inside that milestone (answers 69-72).
+    - L220: bus diagnostic view with Circular Drop, approved in answer 29 (message rate, queue age, failures, redeliveries, ship trace).
+    - L228: radiation: same colour gives 100% base weapon effectiveness and 100% energy efficiency; adjacent 67% and 67%; opposite 34% and 34% (owner rulings, 25 Nov follow-up; in rundown).
+    - L229: historical radiation cycle and multipliers 0.25 / 0.6 / 1.0 / 1.6 (superseded inside Target by the symmetric table).
+    - L230: players can change their core's radiation type in orbit, for free; the ship-wide setting is kept; permanent identity and physical form open (owner rulings, answer 17).
+    - L231: players may land during storms and see live weather during descent (owner rulings).
+    - L232: storm reactions occur along the front that touches a different radiation type; whether an area is isolated depends on the radiation involved (owner rulings).
+    - L233: dropship modules can protect or recharge their units; artificial radiation emitters create protective fields (owner rulings; answers 1-17).
+    - L234: projection coverage can be 360 degrees, or trade arc width for longer directional support (owner rulings).
+    - L235: weapon definitions can weaken or strengthen in-flight in local radiation and give bonuses for changing type; some mining beams interact with radiation (owner rulings).
+    - L237: with a flight battery, a matched colour gives 100 s of flight; adjacent 67 s; opposite 34 s (owner clarification on flight endurance).
+    - L238: artificial dropship protection keeps the underlying type and halves the mismatch penalty; under one protective field: 100% base, 83.5% energy efficiency adjacent, 67% opposite; recharge excluded (owner clarification).
+    - L239: some mining beams deal more damage across types, others less; the modifier applies to crystal health; mineral yield per health point not changed (owner clarification).
+    - L240: overlapping fields: native radiation always applies; only the first artificial field covering a location affects a unit there; later overlaps add no protection; in opposite radiation two protective cones give the same 67% as one (owner ruling on overlapping fields and emitter aiming).
+    - L241: field handoff: when the active artificial field stops covering a location, the next-oldest covering field takes effect at once; with none left only native radiation applies (owner ruling on field handoff).
+    - L242: native radiation changes when a boundary passes the ship's centre (answer 7).
+    - L243: different radiation types along a boundary make a mildly damaging discharge zone; lingering or repeated crossing is dangerous (answer 7).
+    - L244: artificial field effects apply to everyone in the field regardless of allegiance; the first artificial field applies and handoff is immediate (answers 1, 2, 21).
+    - L245: emitter colour can contradict the ship and give a negative or positive effect; the "always beneficial" table is conditional (answer 3).
+    - L246: rotation depends on the module; hull-mounted and gimballed emitters possible; fixed emitters follow the hull (answers 4, 20, 31).
+    - L247: projection is horizontal only, with no upward or downward aiming (answer 5; answer 19 says terrain blocks projection).
+    - L248: recharge allocation: equal sharing, nearest-first or farthest-first; manual prioritising may suit larger multicrew vessels (answer 6).
+    - L249: core mismatch percentages are fixed; storm severity changes interference and the number of effects (answer 8).
+    - L250: extraction depends on an orbital window; missing it leaves players planetside until it returns; repeated purchased supply deliveries can sustain survival; radiation discourages long travel (answer 9).
+    - L251: the surface radiation sits in its own altitude layer; ships can climb above it at high energy cost (answer 10).
+    - L252: weather reactions can create small crystals (answer 11).
+    - L253: the orbital map lets you zoom into live weather before committing; in-game forecasts deferred; third-party forecasts a possible future (answer 12).
+    - L254: one selected core radiation type applies across the whole ship; mixed typed equipment is future scope (answer 13).
+    - L255: detailed mining-beam path behaviour is deferred (answer 14).
+    - L256: special weapons grow or weaken with time in a radiation type; crossing bonuses are rare (answer 15).
+    - L257: the starter beam has a flat, predictable response; answer 22 sets it to universal 100 / 67 / 34 effectiveness (answers 16, 22).
+    - L258: module data defines mounting, aiming, coverage, output and distribution; the oldest covering artificial emitter takes priority (architecture implications).
+    - L260: answer 18: an extra half-strength penalty for contradictory artificial radiation as provisional playtest tuning.
+    - L261: answer 19: terrain blocks artificial projection; horizontal projection still applies.
+    - L262: answer 21: recharge serves allies only; artificial radiation effects still apply to everyone in the active field.
+    - L263: answer 23: the planet rotates under the orbital window; landing on the far side gives more time; delaying extraction is a push-your-luck tradeoff.
+    - L264: answer 24: the ship must reach orbit before the window closes; starting ascent before closure is not enough (in rundown).
+    - L265: answer 25: supply ships can descend outside the window, take heavy damage, and stay until the next window (damage source, ownership and control open).
+    - L266: answer 26 (and answer 32): window timing 20 minutes available then 20 unavailable, repeating every 40 minutes; more windows by population.
+    - L267: answer 27: Circular Drop includes an orbital window.
+    - L268: answer 28: pause on weather service failure, superseding the proposal to keep moving, mining and exposure running against frozen weather (scope of pause to be clarified).
+    - L269: answer 29: approves the bus diagnostic view.
+    - L270: answer 30 (half rule): harmful case halved, 34% becomes 17%, replacing the earlier additive 1% (owner said "16%"; calculated 17%, unresolved).
+    - L271: answer 31: gimballed aiming is slower than hull rotation; fast hull rotation; fixed emitters follow the hull; per module.
+    - L273: answer 33: a ship that misses its window must return to the surface; control on that return is open.
+    - L274: answer 34: supply ships flown by other players; outer atmospheric layer is a merged radiation field, impassable; a crystal gateway in orbit orbits the planet and provides passage (CONFLICT; rundown says the gateway is fixed).
+    - L275: outer atmospheric shell is impassable outside the gateway passage (answers 34, 38-43).
+    - L276: answer 35: pause the whole planet during a Weather outage (movement, combat, mining, energy drain, extraction countdown); one planet simulation clock for rotation and windows.
+    - L277: answer 36: additional windows open to everyone; accept advance announcements; honour announced closing times when population falls.
+    - L278: answer 37: Circular Drop teams start in the same native radiation type.
+    - L279: terminology: the orbital gateway is a physical game part; server connection routing is a "client connection service" (in rundown glossary).
+    - L280: orbital window service outputs: gateway passage region, schedule revision, simulation time; only successful extraction settles inventory.
+    - L282: answer 39: ascent guidance shows a reachable corridor and an estimated arrival time.
+    - L283: answer 40: ships without dropship-capable ascent must be carried; ships designed for operating regions; energy and thrust alone do not give orbital capability.
+    - L284: answer 41: manual control is kept when the window is missed; the pilot returns to the surface.
+    - L285: answer 42: combat allowed during ascent and descent; the gateway cannot be touched; all ships in the high-altitude transition share one plane.
+    - L286: answer 44: mixed deliveries of replacement ships, ammunition, repair parts and energy, within cargo limits.
+    - L287: answer 45: field-selectable recharge access; example thresholds under 25 (squad), 50 (faction), 75 (fleet), 99 (allies).
+    - L289: answer 46: generation cannot keep up with planetary shield drain; generation continues and stored energy is depleted.
+    - L290: answer 47: a short synchronised countdown before resuming the planet after recovery.
+    - L291: answer 54: the station ring makes a wide opening, miles across, for broad passage.
+    - L298: answer 69 (guaranteed energy outranks ordinary access tiers and reserve preferences; reserve capacity on acceptance; reject overlapping guarantees).
+    - L299: answer 70 (fleet and mission permissions govern ship control; a commercial contract does not grant them).
+    - Chunk 2 and later answers:
+    - L305: answer 48: recharge access thresholds use the supplying ship's remaining energy and are adjustable (group accumulation unresolved).
+    - L306: answer 49: the 99% figure is for supply access, not a recipient charge ceiling.
+    - L307: answers 50-51: supply designs vary; expensive ships do atmospheric supply and orbital transit; cheap atmospheric craft released from carriers; both supported.
+    - L308: answer 52: physical supply cargo is dropped in a predesignated area; it may be intercepted or collected; existing contracts govern covered cargo.
+    - L309: answer 53: players may stay on the shared high-altitude plane to escort or ambush supply traffic while sustaining energy.
+    - L310: answer 55: delivery completion and method are contract-specific; airdrops have quantity and item-type limits; heavy items need landing and physical unloading; no universal completion event.
+    - L311: answer 56: partial delivery and payment are contract terms (proportional default not confirmed).
+    - L313: answer 58: the requester may propose a new drop area; the delivery pilot must accept the change.
+    - L314: answer 59: cheapest parachute container can be caught by a ship; a ground hit crystallises it.
+    - L316: answer 60: recharge tiers are cumulative.
+    - L317: answer 61: support contracts may temporarily authorise recipients outside normal groups; whether that overrides reserve cutoffs is open.
+    - L318: answer 62: "fleet" means a clan in the social and access system; "personal ship roster" for one player's collection; clan membership alone does not give permission to control another's ships.
+    - L320: answer 63: server-held purchase funding, restricted to agreed supplies.
+    - L321: answer 64: partial delivery acceptable only if it fits in one load; reimbursement applies when a supplier is shot down.
+    - L322: answer 65: loss and reimbursement rules depend on the contract; an initial contract design pass was requested.
+    - L323: answer 66: delivery-fee reservation and release delegated for recommendation.
+    - L324: answer 67: a correctly dropped airdrop fulfils its obligation inside the designated area; absence, death or a missed catch does not invalidate it; later crystallisation does not reverse it.
+    - L325: answer 68: orders may list primary, secondary and tertiary acceptable items; a lower-grade item may replace the energy quantity for power cells; if nothing acceptable can be bought, the order is void; unlisted substitutions need an amendment.
+    - L326: answer 69: contractually guaranteed energy outranks ordinary supply controls within the accepted obligation; allocation between conflicting contracts open.
+    - L327: answer 70: control of another player's ships is a unique fleet-operation or mission permission, outside contracts; clan membership does not grant it automatically.
+    - L335 (open, not a decision): answer 71 partial-delivery rule to be recommended first.
+    - L336: answer 72: loss reimbursement mainly concerns the pilot's ship; the requester sets a maximum reimbursement accepted by the pilot, funded separately from cargo and fees.
+    - L337: answer 73: live orders show available supply; the requester buys and reserves at once, assigns a pilot, authorises pickup of identified items only; supersedes deposit-funded supplier workflow (answer 57); pickup gives no general account access.
+    - L338: answer 74: self-destruct and deliberate destruction by the covered pilot excluded from ship-loss cover; qualifying combat loss evidenced by the server; authorised airdrops valid.
+    - L339: answer 75: airdrop completion judged by where cargo is released against accepted method, cargo, quantity, area and deadline; drift, missed catch and ground crystallisation do not reverse it.
+    - L340: answer 76: proportional payment for guaranteed energy actually delivered and refund of unearned reserve after unrecoverable interruption (recorded as "proposed default, subject to contract terms").
+    - L347: owner correction to question 71 (26 Nov): a single-load contract's fee is all or nothing; a genuine tracked attempt earns the full fee even if delivery fails; not prorated by cargo delivered; supersedes the example and partial default; recorded delivery activity verifies unsuccessful attempts.
+    - L348: ship-loss reimbursement is a separate obligation with the requester-set maximum accepted by the pilot; earning a fee gives no ship reimbursement and no refund of purchased cargo.
+    - L337 and L347 are owner answers; see also L342 (SUPERSEDED: WO 13g, 10 Dec: money unit is the Amann, not credits).
+    - L366: two combat simulation workers at the start of the reference runs (Detailed Implementation Plan rank 0; a plan, not a stated decision).
+- Open proposals:
+  - L222 (mining math), L281 (pending design questions), L288 (recharge recommendation for owner review), L335 (answer 71 partial rule to be recommended), L341 (decision brief for question 71), L343 (live order behaviour proposed for review), L346 and L334-type contract recommendations, L350-L366 (Detailed Implementation Plan and "Disposition after independent review" GAME-01 to GAME-07: dispositions whose owner approval is not stated in the table), L39 (command module proposal), L41 (part tiers and 10x7 bay unconfirmed), L60 (roster names need catalogue check).
+  - L61 is superseded and L42 CONFLICT; they are not open.
+  - L342 was superseded; see the decision above.
+
+### mini_mmo/Amann_Mini_MMO_V1/README.md
+- Date: none (build order table; R12 reference)
+- Kind: readme
+- Summary: Pipeline readme for the Radiant Warfront prototype folders, with a build-order status table and a list of open owner forks that DECISIONS.md now answers.
+- Authority for: the prototype build-order status table (steps 1-9 and their gates) as of its writing.
+- Status hint: partly superseded (it says the nine forks are answered in DECISIONS.md; the answers live there)
+- Decisions:
+  - Lines 26-28: all nine open forks have owner answers in DECISIONS.md (camera partly deferred to playtest); the prototypes are not yet updated to match. The forks are listed at lines 30-33 (descent energy-bank, battery-vs-field upgrade path, third no-drain condition in friendly field, per-class dodge specials, outfit shared IFF, artillery circle grow-vs-tighten, camera quadrant-split vs light overlay, opposition cap scaling, scatter radius numbers).
+- Open proposals:
+  - Lines 35-37: decisions the author made that deserve owner review: momentum-scaled crystal avoidance (01), order-TTL hired-pilot model (09), 13-module placeholder taxonomy (06), merged same-colour shelter semantics (04).
+  - Line 22: feel gates still need hands on the sticks (playtest).
+
+### mini_mmo/Amann_Mini_MMO_V1/READ_FIRST_MASTER.txt
+- Date: 2026-12-08
+- Kind: readme
+- Summary: Start-up instructions for Amann Mini MMO master build 66, with data-folder rules, what is new in builds 56-66, and the load-test launchers.
+- Authority for: the start-up steps and data-folder compatibility rules for build 66 (builds 63-65 data load, build 62 or older does not).
+- Status hint: current (dated 2026-12-08; points to CHANGELOG.md for build history)
+- Decisions: none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/COMMAND_MENU_DESIGN_2026-11-28.md
+- Date: 2026-11-28
+- Kind: design
+- Summary: Approved screen layout and design direction for the command menu (Home, Hangar, Market, Manifest, Contracts, Fleet, Descent), with the menu-shell implementation boundaries and integration gates.
+- Authority for: the approved global navigation order and screen ownership, the menu's implementation authority limits (no simulation, NATS, DB or worker changes), and the staged integration roadmap, as of 2026-11-28.
+- Status hint: partly superseded (the rundown 2026-12-10 and work order 13e-13h are newer; the sweep part_I and part_H record the REP-band conflict and other differences)
+- Decisions (header: "Owner decisions through November 28, 2026"; line numbers are of this file):
+  - Line 3: this addendum supersedes older navigation layouts, not the gameplay architecture; visual concepts are guides, not evidence.
+  - Line 7: global nav, exact order Home / Hangar / Market / Manifest / Contracts / Fleet / Descent (approved screen ownership).
+  - Line 7: one shared subdued rust-coloured planet behind command pages, with four-type radiation cells following the authoritative planetary weather service; honour reduced motion; keep combat presentation separate.
+  - Line 12 (Hangar direction): owned ships, repair, sale, layouts, customisation, internal and external editor; generic hardpoints per hull type; signed colour-coded neighbour boons and nerfs; loadout stats, weight and capacity checks.
+  - Line 14 (Manifest direction): personal cargo and storage with finite upgradeable capacity; raw crystals, encased components and materials, not ordinary equipment or ships; overflow stays aboard; internal serial provenance not promoted to users.
+  - Line 15 (Contracts direction): contracts vs missions, individual vs fleet; filters including time windows Now / within 4 hours / next day / next week; mission creation from Contracts and Fleet.
+  - Line 16 (Fleet direction): recruit and hire players and fleets by fee; visible REP bands; shared storage and treasury; leadership-set tax rate; fleet-owned ships require configurable minimum rank.
+  - Line 17 (Descent direction): far-right final verification, equipment, destination, orbital window, radiation compatibility, readiness; existing Circular Drop all-ready team deployment.
+  - Line 21: personal storage finite and upgradeable through progression; fleet storage distinct from personal storage; fleet-owned ship operation requires minimum configured rank, not ownership, validated server-side; member-owned ships remain distinct; ship views show permission-relevant capability only.
+  - Line 22: physical possession is not an authorisation grant; never introduce restrictions that break existing salvage without explicit design approval; public stations remain protected.
+  - Line 23: real-money acceleration not approved for implementation; preserve equal gameplay acquisition.
+  - Line 24: do not expose hidden exact REP; keep reliability, visible command outcomes, faction standing and honour metrics separate; faction rules, bidding scoring, rankings and monetisation not part of this release.
+  - Line 25: no player-facing provenance headline in the new Manifest; the legacy diagnostic view remains via the original combat interface.
+  - Line 29 (implementation authority): no simulation, NATS subject, DB schema, cargo write, GPU renderer or worker change in this patch; existing server authorisation and bus durability unchanged.
+  - Line 33-37 (integration gates): sequence of gates (two-pilot playtest, live weather wiring, authoritative hangar and storage services, contracts and fleet services, then normal descent and MMO expansion), with "keep features safe or off by default".
+- Open proposals:
+  - Line 21: temporary rank exceptions, exact rank hierarchy and tax policy remain proposals.
+  - Line 22: faction tech transfer restrictions, capture loopholes, authentication and selective self-destruct remain exploratory.
+  - Line 23-24: ancient crystal events, crystal infusion, BattleTech-style pledges are exploratory.
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/WEATHER_TROUBLESHOOTING.md
+- Date: none
+- Kind: readme
+- Summary: Troubleshooting steps for running the game with an external weather process over NATS, and what healthy weather output looks like.
+- Authority for: the NATS weather-mode run steps.
+- Status hint: current (operational how-to; no date)
+- Decisions: none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/codebase-v1.md
+- Date: none (Stage 9 review of CIRCULAR_DROP_BUS_SPEC.md)
+- Kind: review/report
+- Summary: Stage 9 codebase-details review of the Circular Drop bus spec, verdict that Phase B is not yet implementation-ready, with four Major findings and one Blocker about current worker duplicate-message behaviour.
+- Authority for: none
+- Status hint: historical (review of an earlier spec draft; its recommended next step is a Phase B adapter contract)
+- Decisions: none
+- Open proposals:
+  - CB9-1 to CB9-4 and CB9-5 (Blocker): authentication transport, InventoryStore.operation adaptation, recovery epochs versus retry identity, identifier length; the review asks for these to be resolved before another readiness pass (awaiting author fix; not owner decisions).
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/style-v2.md
+- Date: none
+- Kind: review/report
+- Summary: Stage 9 style re-audit of the bus spec, passing with Nits on readability and claim calibration.
+- Authority for: none
+- Status hint: historical (style re-audit of an earlier draft)
+- Decisions: none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/conductor-integration/server-tests.txt
+- Date: none
+- Kind: transcript/source
+- Summary: Recorded output of the server test run (LAN server and message bus tests), all passing.
+- Authority for: none
+- Status hint: historical (one test run; no date)
+- Decisions: none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/HANDOFF-reviewed-snapshot.md
+- Date: 2026-11-26 (owner timezone)
+- Kind: handoff
+- Summary: Current implementation handoff for Amann Assault (Circular Drop), recording the owner's game-scope, round, mining, radiation, window, contract and architecture decisions, what runs today, and the next acceptance sequence.
+- Authority for: the recorded owner decisions on Circular Drop scope and round lifecycle, mining and wreck conversion, radiation and window rules, contract and insurance principles, and the module responsibility boundaries, as of 2026-11-26 (later owner rulings in the rundown 2026-12-10 and WO 13e-13h take precedence where they differ).
+- Status hint: partly superseded (dated 2026-11-26; its own source-precedence rule says the latest explicit owner decision wins; the rundown of 2026-12-10 and WO 13e-13h are newer; it says the 2026-11-22 handoff is archived)
+- Decisions (line numbers of this file):
+  - L9: bus, modularity and scalability are the highest architectural priorities; preserve original combat, ship silhouettes, GPU presentation, Canvas fallback and existing fleet rendering; do not replace R15 with Task012 or a standalone persistent game.
+  - L11: the owner authorised publishing the feature branch; approval to merge or force-push other branches is not implied.
+  - L43: one persistent shared planet is the long-term game; players can drop into battles; Circular Drop is a closed team-configurable test slice; players insert together, extract independently, and cannot start the next drop until everyone has finished and readied up.
+  - L44: orbit is menu-based; reuse the original orbital GUI; required loop: orbit/lobby, dropship insertion, physical unloading, surface combat and mining, extraction, orbital settlement and next lobby.
+  - L45: unloading is unrestricted sequential or timed one ship per 60 s with the first immediately eligible; physical exits tested; ships aboard are lost if their dropship is destroyed; touchdown is immediately vulnerable.
+  - L46: Rooks provide mining; the earlier "every ship can salvage" statement corrected to Rooks for all or at least alternate ships in the test roster; no universal mining.
+  - L47: one ship controlled at a time; switching instant; unattended ships continue their last heading; multi-ship command and AI control or shooting deferred; keep existing designs and silhouettes.
+  - L48: dropship departure opens buying, selling and building access while others continue; menu access does not settle unextracted cargo; personal extraction or abandonment ends return eligibility; abandonment self-destructs remaining ships; self-destruct remains available.
+  - L49: unpowered ships crash and crystallise; wrecks crystallise after crashing; locations retain depleted and remaining crystals; world consequences persist when unattended.
+  - L50: the on-planet mining and building carrier mode is parked, has no orbit, is not Circular Drop, and its test assets cannot enter the live economy; Directional Front is a separate game (later owner clarification).
+  - L54: initial mining produces minerals; a weapon-cone-style beam removes crystal health, strongest at centre; depleted crystals despawn; a full hold stops mining.
+  - L55: owner-approved wreck conversion: 50% of destroyed material value forms the mineral pool, applied once (a 100-value part gives 50 units); do not halve again without a separately approved beam rule; do not count intact recovered items again.
+  - L56: cargo stays vulnerable in the carrying ship; only successful extraction into orbit creates orbital holdings; finite orbital storage can be expanded; modes with no evacuation export no live assets.
+  - L57: contracts checked first for allocation; confirmed unencumbered cargo defaults to the extractor; a failed lookup is not proof of no contract; physical custody, beneficiary and settlement recipient are separate.
+  - L58: docking another player's ship requires request and acceptance; docking, transfer equipment and jettison or pickup are distinct; ship-control permission is separate from commercial contracts and clan membership.
+  - L62: four radiation types; matching core 100%, adjacent 67%, opposite 34%; core type can change in orbit; one ship-wide type initially.
+  - L63: native radiation plus only the earliest artificial field covering the location applies; next-oldest takes over immediately; no additive stacking; protection and recharge separate; field effects can affect enemies; recharge allies-only under supply access rules.
+  - L64: harmful halving of 34% is 17%, owner accepted and must be visible; terrain blocks projection; no vertical projection; hull rotation faster than emitter gimbals; rates configurable.
+  - L65: seams dangerous; storm severity changes interactions and events, not base efficiency; weather can create crystals; live weather visible before and during descent; no player forecast initially; contacts governed by sensors, range, orientation and allied links; relays and multicrew modular.
+  - L66: outer shell impassable except the gateway opening formed by stations in a circle; gateway cannot be attacked; transition ships share the high-altitude plane; atmospheric supply ships may fly sideways then descend and drop supplies, not cross the shell elsewhere.
+  - L67: only ascent-capable ships extract themselves; other ships must be carried; no normal descent abort; ascent can be aborted under player control; expensive low-altitude hops and delivered energy are part of the design.
+  - L68: initial window 20 minutes available and 20 unavailable with the planet rotating beneath; later population-based windows configurable; Circular Drop also needs a window; pause the planet and window clock for the approved authoritative or weather failure case, with diagnostics and recovery continuing; normal descent needs separate visual and design approval.
+  - L72: server-side live contracts with versioned terms, visible milestones and simple explanations, advanced terms available; colour coding needs text or icons.
+  - L73: latest procurement supersedes deposit-funded supplier shopping: requester buys and reserves stock now, assigns a pilot, grants pickup rights to those lots only; never general account access; substitutions, budget and capacity are explicit terms.
+  - L74: delivery method, quantity, area, deadlines and heavy-cargo restrictions belong to the contract; a valid airdrop completes at release within its area; recipient absence and later crystallisation do not reverse it; heavy cargo may need landing; pilot must accept destination amendments.
+  - L75: single-load delivery fee is all-or-nothing for a genuine tracked attempt even if unsuccessful; do not reintroduce cargo-percentage proration.
+  - L76: later thread clarification: ship-loss insurance compensation increases with progress toward the delivery target; 25%/75% are examples of a configurable coverage type, not automatic cash at milestones; fee, ship reimbursement, cargo risk and completion kept separate; requester-set cap accepted by the pilot.
+  - L77: contractually guaranteed energy may override ordinary access and reserve controls for the accepted obligation but cannot create energy; adjustable cumulative supply tiers use squad, faction, clan and allies; "Fleet" means clan in social policy.
+  - L83: two combat workers is a regression fixture, not a permanent maximum; production must scale combat, cargo and other service workers independently; player count is independent of worker count.
+  - L107: the 50% mineral basis is resolved by a later owner decision (EGM finding group R3).
+  - L108-109: procurement and the full-fee principle resolved (R4) with unsuccessful-attempt timing still open.
+  - L110: the radiation harmful-case question (16 versus 17) is closed at 17 (R7).
+  - L112: clan and personal roster terminology corrected (R9); interface mapping still required.
+- Open proposals:
+  - L98: each bus contract to document producer, consumer, schema version, ordering key, acknowledgement, durable record, IDs, expiry, retry and dead-letter behaviour (requirement for later work).
+  - L114-115 and L120-126: next implementation and acceptance sequence (plan, not decisions).
+  - L108 and L110 residual open items (outages, unsuccessful-attempt predicate).
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/STATUS.md
+- Date: none (refers to a consolidated review)
+- Kind: review/report
+- Summary: Pointer note stating that the five-stage EGM review finished with implementation readiness not passed and no code or target changes made.
+- Authority for: none
+- Status hint: historical (pointer to a consolidated review; no date)
+- Decisions: none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/comprehension.md
+- Date: none
+- Kind: other
+- Summary: Agent persona file for the naive-reader comprehension reviewer, defining its read-only review and brainstorm modes and output format.
+- Authority for: none
+- Status hint: source material (agent instructions, not a project document)
+- Decisions: none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/stage7-design.md
+- Date: none (reviews HANDOFF.md lines 1-117)
+- Kind: review/report
+- Summary: Stage 7 design-critic review of the handoff, verdict to revise with two Major findings: missing alternatives evaluation for the durability and cargo seam, and no defined outcome for a disconnected participant in the readiness barrier.
+- Authority for: none
+- Status hint: historical (review of an earlier handoff version)
+- Decisions: none
+- Open proposals:
+  - D7-1: add a short alternatives section (durable stream with checkpointed consumers versus authoritative database/outbox; co-location versus separate cargo authority) (recommendation).
+  - D7-2: add a disconnect and reconnect lifecycle contract for the all-player readiness barrier (recommendation; owner policy not yet stated).
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/extraction-integration/ui-parse.txt
+- Date: none
+- Kind: transcript/source
+- Summary: One-line output of an inline script parse check ("3 inline scripts parsed").
+- Authority for: none
+- Status hint: historical (one-line check output)
+- Decisions: none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/mining-integration/REPORT.md
+- Date: 2026-11-27
+- Kind: review/report
+- Summary: Checkpoint report for Rook mining integration through the separate cargo authority: what is implemented, what the tests cover (80 passing), the one independent finding fixed, and what remains (extraction, docking, orbital settlement, spending).
+- Authority for: the implemented-state record for physical mining and the cargo-grant path as of 2026-11-27.
+- Status hint: historical (checkpoint of 2026-11-27; extraction and settlement stated as not yet built)
+- Decisions: none (it implements earlier owner rulings on the 50% wreck conversion and full holds without recording a new owner ruling)
+- Open proposals:
+  - Line 32: general contract and insurance system deferred; uniform radiation remains a fixture; terrain occlusion, service scaling, warm spares and retention open.
+  - Line 36: next step is physical docking, extraction and durable orbital-arrival settlement.
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/mining-integration/tests.txt
+- Date: none (test run; mining and cargo integration)
+- Kind: transcript/source
+- Summary: Recorded test output (80 passing, 0 failing) covering bus, cargo, mining, extraction, recovery and conductor-epoch checks.
+- Authority for: none
+- Status hint: historical (single test run; no date)
+- Decisions: none
+- Open proposals: none
