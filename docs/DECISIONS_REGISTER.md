@@ -169,7 +169,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | ARC-043 | 2026-12-10/11 | Coordinator: starts and stops service copies; places slots and shards; adds workers under load and removes them when quiet; moves slots back after a set time; checks load every `coordinator.loadCheckTicks` (default 40). Early warning is read from the health watcher, not computed here. | WO s3; CR note 2 | CURRENT |
 | ARC-044 | 2026-12-11 | Coordinator copies: one active placer per scope, held by a lease; other copies stand by or do service spawning. | SR finding 5, Part H item 5 (13q) | CURRENT |
 | ARC-045 | 2026-12-11 (early warning first asked 2026-12-09) | Worker health watcher is its own service (not the conductor or coordinator): reads every worker's tick timings and heartbeats, keeps a rolling baseline per worker, flags workers that lag or get worse (time to "done" median and tail, trend, late or missed acks, memory growth, GC pauses, CPU, backlog, errors). Levels green / yellow / orange / red in the Services table. It tells the coordinator, which decides drains to the warm spare. If all workers slow together, that is load: add a worker, do not drain. All thresholds are settings (`health.*` replaces `warn.*`). | WO 13l.8; PDU L13; HB L253-260; MDA L477; SS L48 | CURRENT |
-| ARC-046 | 2026-12-10 | One warm spare worker (`spares.count` default 1); test warming it up, shutting it down and moving shards to it. With early warning, the spare starts copying a warning worker's shards ahead of time. (MI answers 14-16 of 2026-11-25 already asked for a warm replacement worker and instability reports.) | WO 13 L174, 13c; TODO L12, L59; HB L392; PDU L13; SWA L34-35; MI L13 | CURRENT (X-14 (ruled as a suggestion; owner to confirm, handoff section 9 item 3)). Supersedes ARC-047 |
+| ARC-046 | 2026-12-10 | One warm spare worker (`spares.count` default 1); test warming it up, shutting it down and moving shards to it. With early warning, the spare starts copying a warning worker's shards ahead of time. (MI answers 14-16 of 2026-11-25 already asked for a warm replacement worker and instability reports.) | WO 13 L174, 13c; TODO L12, L59; HB L392; PDU L13; SWA L34-35; MI L13 | CURRENT (settled by X-14). Supersedes ARC-047 |
 | ARC-047 | 2026-12-09 | Standby copies not decided; default off as a setting; first check whether swapped slices already give a free standby. | WK L49; SWA L177; H1209 L127-133 | SUPERSEDED by ARC-046 |
 | ARC-048 | 2026-12-11 | Every service type sits behind a queue (JetStream durable consumer) and reports health like the workers. Miss 1 tick: work stays queued (`service.missTicksHold` 1). Miss a 2nd: queued work goes to other copies (`missTicksHandOut` 2). Still silent: flagged; the coordinator restarts or replaces it. Near a load limit: request another copy. Cascade limits: max new copies per minute, max share restarting at once, cool-down, global copy cap, back-off when everything slows. All thresholds are settings. Every new feature uses this shared service skeleton (BO step 3.8). | WO 13n.2; HB L208, L399, L401; BO L7 | CURRENT |
 | ARC-049 | 2026-12-09, extended 2026-12-11 | For each service, write down what grows with player count, where it would hit a limit and how it splits; no single-copy service may hold a job that grows with players. Every service (visibility, line profile, admission with an id scheme, recorder, collision, damage, mining, crew, contracts, weather and the rest) gets copy counts, a split key and rate settings. | EPR L65-68; SR Part C and Part H item 9 (13q) | CURRENT |
@@ -207,7 +207,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | VAL-001 | 2026-12-10 (frozen) | Money and items count only once saved to the JetStream hot log, each with a unique event id; duplicates rejected; pending items cannot be used (CR-15). | CR-15; WO s5; HB L171 | CURRENT |
 | VAL-002 | 2026-12-08/09 | Value split: the hot log is the value list (money, items, cargo, wallet, contract steps) written once per event before anything counts; the journal is the log of everything (history, replay, audit). MassDrift never writes ship state to disk; the recovery stream is the only per-tick save. | MDA L163-165; SS L14-15; MEM L21; WO s5; SWA L24, L73 | CURRENT |
 | VAL-003 | 2026-12-10 | Value holds for 1 second: a new value event must reach the hot log within 1 s, otherwise it is held and retried; the player sees "pending" for up to that hold. (`value.holdMs` 1000.) | WO 13 L172, 13j; SR Part B (13q); HB L172 | CURRENT |
-| VAL-004 | 2026-12-10 | The hot log design needs a step back before it is built further (owner asked for a fresh look). Build step 5 (value) waits for the owner's approval of the hot-log design. | WO 13 L171, s8; TODO L8 | CURRENT (conflict X-07 (ruled as a suggestion; owner to confirm, handoff section 9 item 3)) |
+| VAL-004 | 2026-12-10 | The hot log design needs a step back before it is built further (owner asked for a fresh look). Build step 5 (value) waits for the owner's approval of the hot-log design. | WO 13 L171, s8; TODO L8 | SUPERSEDED by X-07 (hot-log design signed off) |
 | VAL-005 | 2026-12-11 | Value ids come from the item's life, not the tick: each value event's id is built from the thing it belongs to (item, cargo lot, contract step, wallet change) plus its own sequence, so a replay or a retried write gets the same id and the hot log rejects the duplicate. Each item keeps a life id from creation to destruction. | WO 13o; SW D3.2 (13q) | CURRENT. Supersedes VAL-006 |
 | VAL-006 | 2026-12-08/10 | Value event ids are (tick, source, sequence). | MDA L163; WO s5 (before 13o) | SUPERSEDED by VAL-005 |
 | VAL-007 | 2026-12-11 | The journal keeps combat history (hits, kills, part damage, contract steps) for replay and contract checks; no separate combat-history service (SW D1.1 rejected). | WO 13o, 13q | CURRENT |
@@ -251,7 +251,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | CMB-014 | 2026-11-23 | Friendly fire off by default, as a toggle. | BIB L38 | SUPERSEDED by CMB-013 |
 | CMB-015 | undated (source DEC) | Friendly fire always on. | DEC §5 | SUPERSEDED by CMB-013 |
 | CMB-016 | 2026-12-10 | Collision: on hold; first test is fighters hitting a dropship. Collision by size: same-size ships do not collide except large ones (proposal table, approved for testing). | WO 13 L175, s10 | CURRENT (pods: ARC-053) |
-| CMB-017 | 2026-12-10 | Dropship size in the collision table: Frigate hull, Cruiser-size for collision. | WO 13g; GDR L445 | CURRENT (X-05 (ruled as a suggestion; owner to confirm, handoff section 9 item 3)). Supersedes 13e "Large" only if 13g is taken as later |
+| CMB-017 | 2026-12-10 | Dropship size in the collision table: Frigate hull, Cruiser-size for collision. | WO 13g; GDR L445 | CURRENT (settled by X-05). Supersedes 13e "Large" only if 13g is taken as later |
 | CMB-018 | 2026-12-10 | Planes: Air, Transition and Ground. Switching planes with modifier + scroll; other planes are dimmed; targeting follows plane rules. Approved. | WO 12, 13k; MPC | CURRENT |
 | CMB-019 | 2026-12-10 | Ground ships fly in the Ground plane. | WO 13h | CURRENT. Supersedes CMB-020 |
 | CMB-020 | 2026-12-10 | Big ground ships sit in the Transition plane; huge ground ships extend into Transition. | WO 13 L178; MPC | SUPERSEDED by CMB-019 |
@@ -274,7 +274,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | CMB-037 | 2026-12-10 | The server sends each player only what they may see. | WO 12 | CURRENT |
 | CMB-038 | 2026-11-29 | Ship component bible v0: ships built from parts by zone; each part has hit points and a role. | SCB; SCG | CURRENT (who sees inside: BRD-006) |
 | CMB-039 | 2026-11-30 | Small craft have parts, maneuvers and heat. | SCPH | CURRENT (heat as service: CMB-027) |
-| CMB-040 | 2026-12-07 | Ship size steps are 4x in area. | PW decision 5 | CURRENT (X-11 (ruled as a suggestion; owner to confirm, handoff section 9 item 3)) |
+| CMB-040 | 2026-12-07 | Ship size steps are 4x in area. | PW decision 5 | CURRENT (settled by X-11) |
 | CMB-041 | undated (source DEC §18; 2026-11-25 ruling 2) | Ships left unattended keep their last powered order and drift on it. | DEC §18; OR25 ruling 2 | CURRENT (disconnect: X-06) |
 | CMB-042 | 2026-12-10 | Steering and standing orders are kept for ships. | WO 13h | CURRENT |
 
@@ -335,7 +335,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | SRT-013 | 2026-11-25 | The crystal gateway orbits the planet. | MI answer 34 | SUPERSEDED by X-15 (gates are geosynchronous; no orbiting gateway) |
 | SRT-014 | 2026-11-25 | Stations form a fixed ring. | MI answer 54; GDR | CURRENT (settled by X-15) |
 | SRT-015 | 2026-11-24 | Integrated sortie (R15): launch, fight, extract, land as one flow. | R15 | CURRENT |
-| SRT-016 | 2026-11-25 | Disconnect: the ship flies to the edge of its sphere and turns around (ruling 7; CD-DISCONNECT-01). | OR25 ruling 7; CDOR | CURRENT (conflict X-06 (ruled as a suggestion; owner to confirm, handoff section 9 item 3)) |
+| SRT-016 | 2026-11-25 | Disconnect: the ship flies to the edge of its sphere and turns around (ruling 7; CD-DISCONNECT-01). | OR25 ruling 7; CDOR | SUPERSEDED by X-06 |
 | SRT-017 | 2026-12-10 | Riding on big ships: kept as an idea. | WO 11 | CURRENT (idea, not scheduled) |
 
 ### 3.7 Contracts, missions, fleets, clans, reputation, careers (CON)
@@ -385,7 +385,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | ECO-001 | 2026-12-10 | Money can be spent anywhere; trade only at stations. | WO 13e | CURRENT |
 | ECO-002 | 2026-12-10 | Market, contracts and reputation are value services writing to the hot log. | WO s5 | CURRENT |
 | ECO-003 | undated (sources 2026-11-23 to 2026-11-29) | The server sets prices and payouts. | SWF; BIB | CURRENT |
-| ECO-004 | 2026-12-10 | Mining yields crystals (newest rundown). | GDR; WO 13e | CURRENT (X-16 (ruled as a suggestion; owner to confirm, handoff section 9 item 3)) |
+| ECO-004 | 2026-12-10 | Mining yields crystals (newest rundown). | GDR; WO 13e | CURRENT (settled by X-16) |
 | ECO-005 | 2026-12-11 | Rain crystals have anti-farming caps. | SW D4.3 (13q) | CURRENT |
 | ECO-006 | 2026-12-10 | A destroyed ship drops its cargo into the world as salvage. | WO 13, 13c | CURRENT |
 
@@ -410,26 +410,26 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 
 ## 4. Conflicts (all settled in section 7, 2026-12-11)
 
-Each conflict was between two current decisions. Every one has a ruling in section 7. Rows tagged `SETTLED` have a firm owner ruling. Rows tagged `RULED (suggestion)` hold a suggestion that is not yet confirmed as the owner's decision (X-01, X-02, X-05, X-06, X-07, X-11, X-14, X-16); the handoff asks the owner to confirm them. The suggested answers below are kept for history.
+Each conflict was between two current decisions. Every one has an owner ruling in section 7 and is marked `SETTLED`. The suggested answers below are kept for history.
 
 | ID | Topic | Side A | Side B | Suggested answer |
 | :--- | :--- | :--- | :--- | :--- |
-| X-01 (RULED (suggestion), section 7) | One conductor vs standby | CR-1 "One conductor" (CR) | ARC-004 standby conductor + supervisor (WO 13r.1) | Add a clarifying note to CR-1: one active conductor; the standby is passive until promoted. |
-| X-02 (RULED (suggestion), section 7) | CR-14 "small shards are the default" | CR-14 wording (CR) | ARC-017 slots grouped into shards (WO 13m.1) | Clarifying note: "small slots are the default; shard grouping follows". |
+| X-01 (SETTLED, section 7) | One conductor vs standby | CR-1 "One conductor" (CR) | ARC-004 standby conductor + supervisor (WO 13r.1) | Add a clarifying note to CR-1: one active conductor; the standby is passive until promoted. |
+| X-02 (SETTLED, section 7) | CR-14 "small shards are the default" | CR-14 wording (CR) | ARC-017 slots grouped into shards (WO 13m.1) | Clarifying note: "small slots are the default; shard grouping follows". |
 | X-03 (SETTLED, section 7) | Where visibility output goes | ARC-052: per-player maps in KV, read by gateways and validators (WO s1; SW D6.3) | WO 13p: MassDrift-style bitmaps sent to workers and merged as partials | Keep both: bitmaps to workers for the tick, KV maps for gateways/validators; confirm one owner of the source. |
 | X-04 (SETTLED, section 7) | Placement policy | ARC-074 gravity placement plug-in kept (SS L47) | ARC-015/ARC-017 shard by player, balance by measured slot time (WO 13m.1, 13r.6) | Keep gravity as an optional policy behind a setting, default off, tested against virtual players. |
-| X-05 (RULED (suggestion), section 7) | Dropship collision size | WO 13e: Large | WO 13g / GDR L445: Cruiser-size (Frigate hull) | Cruiser-size (the later 13g text). |
-| X-06 (RULED (suggestion), section 7) | Disconnect behaviour | SRT-016: fly to sphere edge and turn around (OR25 ruling 7; CDOR) | GDR L608: keep last order and tether; CMB-041 powered drift | Keep last order within the tether; leash (SRT-009) turns the ship back at the edge. |
-| X-07 (RULED (suggestion), section 7) | Hot-log design approval | VAL-004: design needs a step back; build step 5 waits (WO 13, s8; TODO L8) | VAL-001/VAL-005/VAL-016: hot log in use for ids and contracts (13o, 13q) | Owner signs off the hot-log design as now written in WO s5 + 13o. |
+| X-05 (SETTLED, section 7) | Dropship collision size | WO 13e: Large | WO 13g / GDR L445: Cruiser-size (Frigate hull) | Cruiser-size (the later 13g text). |
+| X-06 (SETTLED, section 7) | Disconnect behaviour | SRT-016: fly to sphere edge and turn around (OR25 ruling 7; CDOR) | GDR L608: keep last order and tether; CMB-041 powered drift | Keep last order within the tether; leash (SRT-009) turns the ship back at the edge. |
+| X-07 (SETTLED, section 7) | Hot-log design approval | VAL-004: design needs a step back; build step 5 waits (WO 13, s8; TODO L8) | VAL-001/VAL-005/VAL-016: hot log in use for ids and contracts (13o, 13q) | Owner signs off the hot-log design as now written in WO s5 + 13o. |
 | X-08 (SETTLED, section 7) | Environment service under CR-10 | WX-014: environment service applies a stat change in workers (SW D4.2, 13q) | CR-10: any change inside workers' simulation needs the owner first; BO L60 "owner confirms" still open | Owner confirms the one-stat change as an approved CR-10 addition, like the attach rule. |
 | X-09 (SETTLED, section 7) | Joining a launched crew | SRT-006 open roster, join any time (WO 13i) | Earlier ruling: joining a launched crew remotely excluded (SWH L70) | Allow joining via admission at the next dock or drop gate, not mid-flight teleport. |
 | X-10 (SETTLED, section 7) | When crew skills grow | CMB-033 per mission, by commands (memory 2026-12-07) | PW L57: skills per battle (build 55 testing) | Per mission by commands; per battle only as a test setting. |
-| X-11 (RULED (suggestion), section 7) | Ship size step | CMB-040 4x area (PW decision 5) | BIB: about 5x; owner said 4-6 | Make the step a setting, default 4x. |
+| X-11 (SETTLED, section 7) | Ship size step | CMB-040 4x area (PW decision 5) | BIB: about 5x; owner said 4-6 | Make the step a setting, default 4x. |
 | X-12 (SETTLED, section 7) | Drop windows | SRT-012 window 20/20 (OR25) | SRT-001/SRT-003 drop gates control population; area.maxPlayers (SW D7.1) | Replace the fixed window by gate population caps; keep 20/20 as a default setting for the Circular Drop mode. |
 | X-13 (SETTLED, section 7) | Reuse vs rebuild | ARC-073 reuse R15 core, two workers (NPT C1) | ARC-001 rebuild to copy MassDrift (MDA, WO s10) | Reuse renderer and data; server follows MassDrift (ARC-001 is newer on the server). |
-| X-14 (RULED (suggestion), section 7) | Spare count | ARC-046 `spares.count` 1 (WO 13, 13c) | SR Part H: spares per warning worker (`spares.perWorkers`, `spares.max`) accepted via 13q | Keep default 1 plus the per-warning settings, capped by `spares.max`. |
+| X-14 (SETTLED, section 7) | Spare count | ARC-046 `spares.count` 1 (WO 13, 13c) | SR Part H: spares per warning worker (`spares.perWorkers`, `spares.max`) accepted via 13q | Keep default 1 plus the per-warning settings, capped by `spares.max`. |
 | X-15 (SETTLED, section 7) | Where gateways/stations sit | SRT-013 crystal gateway orbits (MI 34) | SRT-014 fixed station ring (MI 54; GDR) and SRT-003 drop gates (13r.2) | Drop gates fixed on the globe; stations in a fixed ring; drop the orbiting gateway. |
-| X-16 (RULED (suggestion), section 7) | What mining yields | ECO-004 crystals (GDR, newer) | Earlier designs: minerals | Crystals, with minerals as a later item type if wanted. |
+| X-16 (SETTLED, section 7) | What mining yields | ECO-004 crystals (GDR, newer) | Earlier designs: minerals | Crystals, with minerals as a later item type if wanted. |
 
 ---
 
@@ -505,6 +505,8 @@ Each conflict was between two current decisions. Every one has a ruling in secti
 | — | Still open: balance pass (explained). Closed since: conflicts X-01..X-16 (section 7), turn mode and the part C obsolete list (section 8). |
 
 ## 7. Owner rulings on conflicts X-01..X-16 (2026-12-11)
+**Owner confirmed (2026-12-11, in session): use all the suggestions.** Rows marked "(suggestion)" are approved as written.
+
 | Conflict | Ruling |
 | :--- | :--- |
 | X-01 | One active conductor; the standby is passive until promoted (suggestion). |

@@ -34,5 +34,7 @@ Source of truth for MassDrift: `MASSDRIFT_REFERENCE_ARCHITECTURE.md`.
 - **Rule 3:** MassDrift's combat job includes movement, firing, cooldowns, ammo, projectiles, hit claims, and hull, shields, energy and armour layers (WO 13p). Two owner-approved additions under rule 10: the attach rule for docked or boarding ships, and breach detection (WO 13o). Part damage after a breach is the damage service's job.
 - **Rule 5:** players are hashed into small slots grouped into shards; a crash moves whole shards, a planned move can move one slot, by the same recovery-stream path (WO 13m.1). A live single ship never moves on its own.
 - **Rule 7:** one stream per purpose with per-slot or per-shard subjects, as MassDrift; the partition count is a setting, default 1 (WO 13n.1).
+- **Rule 1 (X-01, owner 2026-12-11):** one active conductor; the standby is passive until promoted.
+- **Rule 14 (X-02, owner 2026-12-11):** "small shards are the default" reads as "small slots are the default, grouped into shards".
 - **Rule 3, third owner-approved addition (X-08, owner 2026-12-11):** the radiation stat change on a ship runs on the worker, **only when that ship's radiation type changes**, never every tick.
 - **Rule 12:** the scale target is `scale.targetPlayers` (default setting 12,000), proven by the test ladder in WO 13n.3.
