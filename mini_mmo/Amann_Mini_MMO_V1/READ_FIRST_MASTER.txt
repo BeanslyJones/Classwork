@@ -1,4 +1,6 @@
-AMANN MINI MMO V1 - MASTER BUILD 66 (2026-12-08)
+AMANN MINI MMO V1 - MASTER BUILD 67 (2026-12-11)
+BUILD 67 NEEDS A FRESH DATA FOLDER: run SET_DATA_FOLDER.bat and pick a NEW folder, or the world will not load (INCOMPATIBLE_CHECKPOINT). Server controls (restart, tune, speed, pause, ai) are admin-only (AMANN_ADMIN = local, token or open). When the money queue is full the tick waits for room instead of dropping items: a known stopgap, see docs/HANDOFF_2026-12-11.md.
+(The text below was written for build 66.)
 Only Node.js 22 or newer is needed. No npm install.
 
 DATA FOLDER
