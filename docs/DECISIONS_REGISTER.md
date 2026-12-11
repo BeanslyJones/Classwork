@@ -494,3 +494,25 @@ Each conflict is between two current decisions with no newer ruling that settles
 | PLT-101 | **Mac:** test the browser client on Mac; the server is not a Mac target. |
 | OPS-101 | **Message tracing: do it as MassDrift does.** The transcripts show no per-message tracing tool, only the conductor's acks and service monitoring. So the old NATS Monitor V3.1 work is dropped; we use the health reports, the Services table and NATS's own built-in monitoring. |
 | — | Still open: turn mode (explained to owner), balance pass (explained), part A conflicts X-01..X-16, part C obsolete list. |
+
+## 7. Owner rulings on conflicts X-01..X-16 (2026-12-11)
+| Conflict | Ruling |
+| :--- | :--- |
+| X-01 | One active conductor; the standby is passive until promoted (suggestion). |
+| X-02 | CR-14 reads "small slots are the default, grouped into shards" (suggestion). |
+| X-03 | **MassDrift way:** visibility services produce bitmaps sent to the workers and merged as partials. Any copy that gateways read comes from the same output; no second design. |
+| X-04 | Balance by measured slot time is the default. **Gravity placement later, only if it cuts traffic inside one worker, tested on its own branch.** |
+| X-05 | Dropship counts as Cruiser-size for collisions (suggestion). |
+| X-06 | Disconnect: keep last order; the tether turns the ship back at the edge (suggestion). |
+| X-07 | Owner signs off the hot-log design as written in WO s5 + 13o (suggestion). |
+| X-08 | **Approved on the worker:** the radiation stat change is key gameplay like ammo. It runs **only when a ship's radiation type changes**, never every tick. |
+| X-09 | **Joining a launched crew is possible through a working crew printer on that ship** (powered and supplied). Otherwise join at a dock or drop gate. No free teleport. |
+| X-10 | **Crew skills grow per mission, contract or fleet action, from what the crew member actually did.** |
+| X-11 | Size step is a setting, default 4x area (suggestion). |
+| X-12 | **Keep orbital drop gates; drop the 20-second drop timer.** Drop duration is unknown and is a setting to tune. |
+| X-13 | **Rebuild the server; reuse whatever code fits.** |
+| X-14 | Spares: default 1, plus per-warning spares up to `spares.max` (suggestion). |
+| X-15 | **Crystal drop gates sit in geosynchronous orbit, like the space stations of all NPC factions.** No orbiting (moving) gateway. |
+| X-16 | Mining yields crystals; minerals possible later (suggestion). |
+
+Part C obsolete items: still to confirm with the owner.
