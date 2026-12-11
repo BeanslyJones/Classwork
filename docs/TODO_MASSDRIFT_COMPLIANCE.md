@@ -132,3 +132,10 @@ Every genuinely missing item is grouped in `BACKLOG_SWEEP_MERGED_2026-12-10.md` 
 - [ ] First full game loop test: post a contract in game with payment, another player accepts, drops in, completes it, rest of the money transfers (WO 13d)
 - [ ] Simple test bots: turn to nearest target, shoot, keep scanning (WO 13c)
 - [ ] Out of energy: ship crashes and turns into surface crystal (WO 13c)
+
+## 13. Weather smoothing and adjustable rates (owner, 2026-12-11)
+Finding: build 56's "Interpolate weather" only covers the older `wxClient` path. Battle uses the geographic weather view whenever it is active (`combat.html:1543`), and `shared/wx/geo/view.js` replaces the frame on arrival with no blending, so local (350 ms) and middle (750 ms) weather visibly jump. The globe (`map-drop-view.js`) shows procedural preview art, not live planetary weather.
+- [ ] Interpolate every weather layer on the client (previous + current frame, blended by server timestamps, same moment for every player); covers local, middle and, once built, the globe.
+- [ ] Every weather rate is a setting, adjustable at runtime: planet tick (`PLANET_MS` 5000, hard-coded), middle (`WX_REGION_MS`, already a setting), local (`WX_LOCAL_MS`, already a setting), `COOLDOWN_MS` 2800, view frame expiry (4-6 s), blend window. Into the master settings list.
+- [ ] Optional adaptive rates: faster where storms move fast or players are near, slower in quiet areas, within owner-set limits.
+- [ ] Live planetary weather on the globe, interpolated (new work).
