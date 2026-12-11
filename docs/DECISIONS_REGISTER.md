@@ -163,7 +163,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | ARC-037 | 2026-12-10 | Inputs: player -> gateway -> raw-inputs stream (stored) -> stateless validator -> inputs store -> owning worker. One-off commands (launch, dock, buy, take a station) go from the validator to the owning service, never straight into a worker, and reach the worker as a change packet; only fast ship one-offs (dodge, release, refocus) use the one-off store. Rejected inputs go to the anti-cheat stream. | WO s2, 13p | CURRENT (settles SR Part G item 11) |
 | ARC-038 | 2026-12-11 | The validator's first-pass fire checks (off cooldown, has ammo) are a configurable list that reads the latest slice (maybe a tick old); the owning worker re-checks and has the final say. | WO 13p | CURRENT |
 | ARC-039 | 2026-12-11 | Workers keep only MassDrift's combat job: movement, firing, weapon cooldowns, ammo, projectiles and missiles in flight, hit claims, applying hits to hull, shields, energy and armour layers (breach detection), the two-step tick and slice swap. Owner-approved additions under CR-10: the attach rule and breach detection. Part damage is not a worker job. (Keeps the conductor-coordinated APPLY/CALCULATE barrier of BIB L9, 2026-11-23.) | WO s1, 13p, 13o; CR note 3; BO L6 | CURRENT |
-| ARC-040 | 2026-12-10 | Everything else leaves the workers: mining, crew, deployment, the fingerprint and the garage fit move off them; heat, power, abilities and bursts are ship attributes switched by what is inside the ship, handled by a service. Changes reach a worker only as inputs, only when something changes. | WO 13 L168-169; WOP L2; GDR L400 | CURRENT |
+| ARC-040 | 2026-12-10 | Everything else leaves the workers: mining, crew, deployment, the fingerprint and the garage fit move off them; heat, power, abilities and bursts are ship attributes switched by what is inside the ship, handled by a service. Changes reach a worker only as inputs, only when something changes. | WO 13 L168-169; WOP L2; GDR L400 | SUPERSEDED in part by CMB-102 (weapon heat level stays on the worker) |
 | ARC-041 | 2026-12-11 | Change packets: slower helper services (crew, damage-after-breach, heat/power, radiation, garage stats, hangar, missile lock) publish small packets on the slot's change subject, each with `applyAtTick` and a unique id. At the next apply step each worker reads only its slots' packets and applies them once, in MassDrift order (hit claims, damage, kills, service changes). No central collector. Delay one or two ticks; damage uses hit tick + `damage.delayTicks` (default 2); a late packet applies on arrival and counts a lateness metric. A worker reads only the inputs store, the recovery stream, other workers' slices and its own slots' change packets. | WO s4, s7, 13p; SW D2.2 (13q); HB L147-157 | CURRENT |
 | ARC-042 | 2026-12-11 | Attach rule: docked and boarding ships stay on their own workers. A docked ship stores "attached to host X at offset and orientation"; every worker and client derives its position from the host's pose each tick. It keeps its own hull, energy and crew. Owner-approved (CR-10). Co-locating docked slots on the host's worker (SW D5.1) is rejected. | WO 13o, 13q; BO L49; HB L285; TODO L172 | CURRENT |
 | ARC-043 | 2026-12-10/11 | Coordinator: starts and stops service copies; places slots and shards; adds workers under load and removes them when quiet; moves slots back after a set time; checks load every `coordinator.loadCheckTicks` (default 40). Early warning is read from the health watcher, not computed here. | WO s3; CR note 2 | CURRENT |
@@ -261,7 +261,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | CMB-024 | 2026-12-07 | Small craft have no stations. | SIB | SUPERSEDED by CMB-023 |
 | CMB-025 | 2026-12-10 | Artillery: yes. Salvage: yes. Maneuver modules: yes. | WO 13c | CURRENT |
 | CMB-026 | 2026-12-10 | Unmanned gunners are run by an AI service through the validators. | WO 13c | CURRENT |
-| CMB-027 | 2026-12-10 | Heat, power, abilities and bursts are ship attributes switched by what is inside the ship; one service handles them. | WO 13 L169 | CURRENT |
+| CMB-027 | 2026-12-10 | Heat, power, abilities and bursts are ship attributes switched by what is inside the ship; one service handles them. | WO 13 L169 | SUPERSEDED in part by CMB-102 (weapon heat level stays on the worker) |
 | CMB-028 | 2026-12-10 | Garage fit is frozen at launch and leaves the tick; ship stats come from the garage service as change packets. | WO s4, 13k | CURRENT |
 | CMB-029 | 2026-12-10 | An empty station part does not work (it needs crew or an AI module). | WO 13e | CURRENT. Supersedes CMB-030, CMB-031 |
 | CMB-030 | 2026-12-07 | A station makes a part better; it never makes it work ("make better, never make work"). | CWS; SIB | SUPERSEDED by CMB-029 |
@@ -306,7 +306,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | WX-005 | 2026-12-04 | Three weather tiers (planet, region, local layers). | PWL | SUPERSEDED by WX-004 |
 | WX-006 | 2026-12-11 | Weather settings: `weather.stepMs` independent of `tick.ms`; publish only deltas, with a max rate; delete the old weather code only at sign-off. The rad map is sent once per weather step. | SR Part H item 10 (13q) | CURRENT. Supersedes WX-007 |
 | WX-007 | 2026-12-04 | Send the weather map at a quarter of the weather step. | PWL | SUPERSEDED by WX-006 |
-| WX-008 | 2026-12-10 | Radiation wheel: own type 100%, neighbour -33% (67%), opposite -66% (34%); opposite is not neutral; all values are settings. | WO 13f, 13g | CURRENT. Supersedes WX-009, WX-010 |
+| WX-008 | 2026-12-10 | Radiation wheel: own type 100%, neighbour -33% (67%), opposite -66% (34%); opposite is not neutral; all values are settings. | WO 13f, 13g | SUPERSEDED by WX-101 (owner confirmed 100 / 66 / 33, 2026-12-11). Supersedes WX-009, WX-010 |
 | WX-009 | 2026-11-30 | Opposite radiation type is neutral. | FD; `prototypes/04-fields` | SUPERSEDED by WX-008 |
 | WX-010 | undated | Harmful radiation field reduces by 16%. | `prototypes/04-fields` | SUPERSEDED by WX-008 (rounded steps 17%) |
 | WX-011 | 2026-12-10 | Transition plane: worst case -33% radiation; air ships take the biggest penalty; the Air plane has no radiation. | WO 13h, s10 | CURRENT |
@@ -481,6 +481,7 @@ Each conflict was between two current decisions. Every one has an owner ruling i
 | `docs/GAME_DESIGN_RUNDOWN.md` | REP, command rank, level, Experience Rank, factions (L90-95, L567-581) | PLY-101..104 |
 | `docs/GAME_DESIGN_RUNDOWN.md`, `docs/BUILD_ORDER_2026-12-11.md`, `docs/TODO_MASSDRIFT_COMPLIANCE.md` | crew skills "from commands given" | X-10 |
 | `docs/GAME_DESIGN_RUNDOWN.md` | "players join and leave at any time" (s14) | X-09 |
+| `docs/WORK_ORDER_TARGET_ARCHITECTURE.md`, `docs/GAME_DESIGN_RUNDOWN.md` | WO 13 L169 and GDR L400 "heat is a service, not a worker job" (weapon heat level only) | CMB-102 |
 | `docs/MASSDRIFT_SERVICE_MAP_2026-12-10.md` | L9 shards as the unit, L18 spares off by default, L30 hot-log id by tick, L38 hot log "proposal" | ARC-017, ARC-046, X-14, VAL-005, X-07 |
 
 
@@ -503,6 +504,13 @@ Each conflict was between two current decisions. Every one has an owner ruling i
 | PLT-101 | **Mac:** test the browser client on Mac; the server is not a Mac target. |
 | OPS-101 | **Message tracing: do it as MassDrift does.** The transcripts show no per-message tracing tool, only the conductor's acks and service monitoring. So the old NATS Monitor V3.1 work is dropped; we use the health reports, the Services table and NATS's own built-in monitoring. |
 | — | Still open: balance pass (explained). Closed since: conflicts X-01..X-16 (section 7), turn mode and the part C obsolete list (section 8). |
+
+## 6b. Owner answers to the first test round (2026-12-11)
+| ID | Decision |
+| :--- | :--- |
+| CMB-102 | **Weapon heat level stays on the worker, like ammo.** This is an owner-approved addition to the worker job under CR-10. It covers the per-weapon heat level only. Power, abilities and bursts stay with the heat/power service (ARC-040, CMB-027 stand for those). Supersedes ARC-040 and CMB-027 in part. |
+| SRT-101 | **X-12 drops the 20-second drop timer.** Drop gates stay. The owner did not say whether the 20-minute orbital window also goes; that is still open. |
+| WX-101 (confirmed) | **Radiation table is 100 / 66 / 33.** WX-008's 100 / 67 / 34 is superseded. |
 
 ## 7. Owner rulings on conflicts X-01..X-16 (2026-12-11)
 **Owner confirmed (2026-12-11, in session): use all the suggestions.** Rows marked "(suggestion)" are approved as written.

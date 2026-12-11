@@ -36,5 +36,6 @@ Source of truth for MassDrift: `MASSDRIFT_REFERENCE_ARCHITECTURE.md`.
 - **Rule 7:** one stream per purpose with per-slot or per-shard subjects, as MassDrift; the partition count is a setting, default 1 (WO 13n.1).
 - **Rule 1 (X-01, owner 2026-12-11):** one active conductor; the standby is passive until promoted.
 - **Rule 14 (X-02, owner 2026-12-11):** "small shards are the default" reads as "small slots are the default, grouped into shards".
+- **Rule 3, fourth owner-approved addition (CMB-102, owner 2026-12-11):** the per-weapon heat level stays on the worker, like ammo. Power, abilities and bursts stay with the heat/power service.
 - **Rule 3, third owner-approved addition (X-08, owner 2026-12-11):** the radiation stat change on a ship runs on the worker, **only when that ship's radiation type changes**, never every tick.
 - **Rule 12:** the scale target is `scale.targetPlayers` (default setting 12,000), proven by the test ladder in WO 13n.3.
