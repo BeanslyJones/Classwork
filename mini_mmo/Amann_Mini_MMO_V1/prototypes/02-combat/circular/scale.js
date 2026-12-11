@@ -11,7 +11,7 @@ function envInt(name, fallback, min, max) {
   if (!Number.isInteger(n) || n < min || n > max) throw Error(`${name} must be a whole number from ${min} to ${max}`);
   return n;
 }
-const SEAT_LIMIT = envInt('AMANN_MAX_SEATS', require('../../shared/constants.js').SEAT_LIMIT_DEFAULT, 2, 256);
+const SEAT_LIMIT = envInt('AMANN_MAX_SEATS', require('../../shared/setting-defaults.js').get('seats.max'), 2, 256); // build 69: default is the seats.max setting, read once at start-up
 const WORKER_COUNT = envInt('AMANN_WORKERS', 2, 1, 16);
 const SHARDS = Object.freeze(Array.from({length: WORKER_COUNT}, (_, i) => i));
 module.exports = {SEAT_LIMIT, WORKER_COUNT, SHARDS, envInt};

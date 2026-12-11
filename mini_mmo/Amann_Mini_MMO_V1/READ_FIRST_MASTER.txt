@@ -32,6 +32,9 @@ See CHANGELOG.md (newest builds are at the end of the file, the newest build fir
 - Build 57: detail timing of the server tick in the performance export.
 - Build 56: smooth battle weather (Graphics: "Interpolate weather").
 
+SETTINGS (BUILD 69)
+Tunable numbers are named settings with a default, a scope (live = applies at once, restart, newWorld) and a version. Read them with GET /settings on the game server (name, value, default, scope, version). Change them as an admin screen with the command {type:'settings', op:'set', name:'drop.timerSeconds', value:30} (op get, set, reset, list); anyone who is not an admin is ignored. The reply says whether it applies live or needs a restart or a new world. With BUS set the settings are kept in JetStream (bucket amann_settings, last 5 versions of each), in %CIRCULAR_DATA_DIR%\jetstream; without BUS they live in memory and reset when the game restarts. BUILD 69 NEEDS A FRESH DATA FOLDER (sim.js and sortie.js changed). tools\check-new-numbers.js is the check that stops new bare numbers; see its header.
+
 OLD LAUNCHERS
 The old test launchers and their readmes are in the legacy folder. See legacy\README.txt. You do not need them to play.
 

@@ -398,7 +398,7 @@
     // Controllers: a seat per player (0 to seatLimit-1, default 8 seats; build 60 made it a setting);
     // team = seat & 1 (even blue, odd red).
     // Single player is controller 0. Each controller holds one ship at a time.
-    const seatLimit = opts && Number.isInteger(opts.seatLimit) && opts.seatLimit >= 2 && opts.seatLimit <= 256 ? opts.seatLimit : AMC.SEAT_LIMIT_DEFAULT;
+    const seatLimit = opts && Number.isInteger(opts.seatLimit) && opts.seatLimit >= 2 && opts.seatLimit <= 256 ? opts.seatLimit : AMS.get('seats.max');
     this.held = new Array(seatLimit).fill(-1);
     // Which controllers play each side; new ships are dealt to them in turn (setControllers).
     this.ctlOf = [[PLAYER], [ENEMY]]; this._deal = [0, 0];

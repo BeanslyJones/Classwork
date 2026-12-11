@@ -3,7 +3,9 @@
 // committed by the separate cargo worker. All durations use simulation time.
 const P=require('./protocol');
 const {CLASSES}=require('../sim');
-const RULES=Object.freeze({version:1,ascentSeconds:12,windowSeconds:1200,closedSeconds:1200,dockRadius:85,
+// build 69: the sortie window lengths are the settings orbital.window.openMinutes / closedMinutes (live; x 60 here, read at use time)
+const AMS=require('../../shared/setting-defaults.js');
+const RULES=Object.freeze({version:1,ascentSeconds:12,get windowSeconds(){return AMS.get('orbital.window.openMinutes')*60;},get closedSeconds(){return AMS.get('orbital.window.closedMinutes')*60;},dockRadius:85,
  // Orbital garage prices in credits (flat for now; a price rule comes later). One service per ship at a time.
  garage:{recharge:5,repair:5,repairSeconds:12},
  // Docked-ship recharge. Energy is MOVED from the dropship battery (the carrier's own pool; it does not

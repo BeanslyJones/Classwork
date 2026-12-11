@@ -25,6 +25,8 @@ const COMPRESS = process.env.COMPRESS !== '0';
 const DELTA = process.env.DELTA !== '0'; // dead reckoning: send only what changed (DELTA=0 = whole battle every update, to compare) // gzip each screen's live stream (COMPRESS=0 to compare without)
 const { Sim, TUNABLES, SONGS } = require('./sim.js');
 const { createBus } = require('../shared/bus.js');
+const AmannSettings = require('../shared/setting-defaults.js');
+const { createRegistry } = require('../shared/settings-registry.js'); // build 69 [OURS - gap-fill]
 const Wx = require('../shared/wx/agents.js');
 const { ROOT: GEO_ROOT, validWeatherTiming } = require('../shared/wx/geo/model.js');
 
@@ -77,7 +79,7 @@ function startSimService(bus, opts) {
   let sim = null;
   let aiEnabled = false;
   let speed = 0.5, paused = false, stationaryTest = false;
-  const seated = new Array(require('../shared/constants.js').SEAT_LIMIT_DEFAULT).fill(false); // which player seats are taken
+  const seated = new Array(require('../shared/setting-defaults.js').get('seats.max')).fill(false); // which player seats are taken
   const humans = [false, false];
   const fleets = {}; // Fleet Battle drafts, by seat
   let pendingEvents = [];
@@ -493,6 +495,20 @@ function startGateway(bus, opts) {
   // 'local' (default: only the game host's own browser), 'token' (AMANN_ADMIN_TOKEN, sent as
   // ?admin= on /events or the X-Amann-Admin header), or 'open' (anyone; old behaviour).
   const ADMIN_CMDS = new Set(['restart', 'tune', 'speed', 'pause', 'ai']);
+  // Build 69: the 'settings' admin command is answered by the gateway itself (it never reaches the sim or the conductor).
+  //   { type:'settings', op:'get'|'set'|'reset'|'list', name, value, ref } -> one 'settings' event back to the sender.
+  const registry = opts.registry || createRegistry({});
+  function settingsCmd(c, cmd) {
+    const reply = body => send(c, 'settings', Object.assign({ op: cmd.op, name: cmd.name, ref: cmd.ref }, body));
+    const fail = e => reply({ ok: false, error: e.message, code: e.code || 'ERROR' });
+    try {
+      if (cmd.op === 'list') return reply({ ok: true, settings: registry.list() });
+      if (cmd.op === 'get') return reply({ ok: true, value: registry.get(cmd.name), version: registry.version(cmd.name), scope: registry.scope(cmd.name) });
+      if (cmd.op === 'set') return void registry.set(cmd.name, cmd.value, { admin: true, by: 'admin' }).then(r => reply(Object.assign({ ok: true }, r)), fail);
+      if (cmd.op === 'reset') return void registry.reset(cmd.name, { admin: true, by: 'admin' }).then(r => reply(Object.assign({ ok: true }, r)), fail);
+      reply({ ok: false, error: 'Unknown settings op', code: 'BAD_OP' });
+    } catch (e) { fail(e); }
+  }
   const ADMIN_MODE = ['local', 'token', 'open'].includes(process.env.AMANN_ADMIN) ? process.env.AMANN_ADMIN : 'local';
   const ADMIN_TOKEN = process.env.AMANN_ADMIN_TOKEN || '';
   function isAdmin(req, url) {
@@ -507,6 +523,7 @@ function startGateway(bus, opts) {
   function route(c, cmd) {
     if (!cmd || typeof cmd.type !== 'string') return;
     if (intakeLimits && c.seat >= 0 && !intakeLimits.allow(c.seat, cmd.type).ok) return;
+    if (cmd.type === 'settings') { if (c.admin) settingsCmd(c, cmd); return; } // build 69 [OURS - gap-fill]: same admin lock as 'tune'
     if(drop&&settings.mining&&['listPart','unlistPart','buyPart','installPart','uninstallPart'].includes(cmd.type)){
       if(c.seat>=0&&Number.isInteger(cmd.unit)&&Number.isSafeInteger(cmd.serial)&&cmd.serial>0)
         bus.publish('cmd.'+c.seat,{type:cmd.type,unit:cmd.unit,serial:cmd.serial,...(cmd.type==='listPart'&&Number.isSafeInteger(cmd.price)?{price:cmd.price}:{}),...(cmd.type==='installPart'&&Number.isInteger(cmd.x)&&Number.isInteger(cmd.y)?{x:cmd.x,y:cmd.y,rotation:Number.isInteger(cmd.rotation)?cmd.rotation:0}:{})});
@@ -622,6 +639,13 @@ function startGateway(bus, opts) {
         } catch (e) { /* ignore malformed */ }
         res.writeHead(204); res.end();
       });
+      return;
+    }
+    // Build 69: read-only list of every setting (no secrets exist here). Changing one needs the admin 'settings' command.
+    // build 69 [OURS - gap-fill]: read-only settings list
+    if (req.method === 'GET' && url.pathname === '/settings') {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ backend: registry.backend, settings: registry.list().map(s => ({ name: s.name, value: s.value, default: s.default, scope: s.scope, version: s.version })) }));
       return;
     }
     // A screen that missed a weather keyframe fetches it from the log (never past the cap).
@@ -762,11 +786,15 @@ function startGateway(bus, opts) {
 function createServer(opts) {
   opts = Object.assign({ interestRadius: +(process.env.INTEREST_RADIUS || 0) }, opts || {});
   const bus = opts.bus || createBus();
+  // Build 69: settings registry; in memory unless the caller (BUS set) hands in a loaded JetStream-backed one.
+  const registry = opts.registry || createRegistry({});
+  opts = Object.assign({}, opts, { registry: registry });
+  const prevBound = AmannSettings.bind(registry); // AmannSettings.get() now asks the registry first
   const wxSvc = opts.weatherExternal ? null : startWeatherService(bus); // before the sim, so it hears the first reset
   const simSvc = startSimService(bus, opts);
   const gw = startGateway(bus, opts);
-  gw.server.on('close', () => { simSvc.stop(); if (wxSvc) wxSvc.stop(); });
-  return { server: gw.server, get sim() { return simSvc.sim; }, seats: gw.seats, clients: gw.clients, bus: bus };
+  gw.server.on('close', () => { simSvc.stop(); if (wxSvc) wxSvc.stop(); AmannSettings.bind(prevBound); });
+  return { server: gw.server, get sim() { return simSvc.sim; }, seats: gw.seats, clients: gw.clients, bus: bus, registry: registry };
 }
 
 if (require.main === module) (async () => {
@@ -775,7 +803,9 @@ if (require.main === module) (async () => {
   const bus = process.env.BUS ? await require('../shared/bus-nats.js').connectBus(process.env.BUS) : undefined;
   const weatherExternal = process.env.WEATHER === 'external';
   if (weatherExternal && !bus) console.warn('WEATHER=external needs BUS=nats://...; running weather in this process instead.');
-  const { server } = createServer({ bus: bus, weatherExternal: weatherExternal && !!bus });
+  let registry; // build 69: BUS set = settings live in JetStream key-value (bucket amann_settings); otherwise in memory
+  if (bus) { registry = createRegistry({ bus: bus }); await registry.load(); }
+  const { server } = createServer({ bus: bus, registry: registry, weatherExternal: weatherExternal && !!bus });
   server.listen(PORT, '0.0.0.0', () => {
     console.log('Bus: ' + (bus ? 'NATS at ' + process.env.BUS + ' (namespace ' + (bus.prefix || '(none)') + ')' : 'in-process') + ' · weather: ' + (weatherExternal && bus ? 'separate program (weather-service.js)' : 'in this process'));
     console.log('Snapshot delivery: ' + SNAP_HZ + ' Hz; simulation: 30 Hz (unchanged).');

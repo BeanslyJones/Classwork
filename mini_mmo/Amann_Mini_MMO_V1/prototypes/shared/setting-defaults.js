@@ -2,14 +2,18 @@
 // Each default equals the value the code had before (no behaviour change), except three owner-approved changes:
 //   weather.leadSteps 2 (WX-102), gate.dormantEnabled 0 (CMB-103), lock.ringOffset comment fixed (CMB-104).
 // Rule: code calls AmannSettings.get('name') at start-up or at use time. It never copies the number.
-// get() throws on an unknown name so a typo fails loudly. Build 69 wraps get() with a live registry.
+// get() throws on an unknown name so a typo fails loudly.
+// Build 69 [OURS - gap-fill]: every entry has a scope ('live' = a change applies at once, 'restart' = needs a restart,
+//   'newWorld' = needs a new world) and may carry min/max (numbers). shared/settings-registry.js (Node only) holds the
+//   live values; AmannSettings.bind(registry) makes get() ask the registry first. The browser never binds, so it keeps defaults.
 // Loads in Node (require), in the browser (window.AmannSettings) and in a Web Worker (importScripts; `self` is the worker).
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.AmannSettings = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const d = (value, note) => Object.freeze({ value, note });
+  // scope: 'live' | 'restart' | 'newWorld' (default 'restart' when unsure). min/max apply to numbers only.
+  const d = (value, note, scope, lim) => Object.freeze(Object.assign({ value, note, scope: scope || 'restart' }, lim || {}));
   const defaults = Object.freeze({
     'tick.ms.min.conductor': d(50, 'Shortest battle tick the play conductor accepts (PLAY_TICK_MS is clamped to this range).'),
     'tick.ms.max.conductor': d(400, 'Longest battle tick the play conductor accepts.'),
@@ -27,17 +31,30 @@
     'tick.phaseTimeoutMs.playShard': d(5000, 'Phase ack wait in the play-shard conductor.'),
     'tick.phaseTimeoutMs.massdrift': d(12000, 'Phase ack wait in the MassDrift conductor.'),
     'tick.phaseTimeoutMs.live': d(12000, 'Tick ack wait in the live-shard conductor.'),
-    'ship.costFallback.fleetDraft': d(600, 'Fleet Battle draft price for a class that has no cost (ECO-102).'),
-    'ship.costFallback.salvage': d(400, 'Salvage base value for a class that has no cost. Real salvage will later be a share of the ship value (ECO-102, design open).'),
+    'ship.costFallback.fleetDraft': d(600, 'Fleet Battle draft price for a class that has no cost (ECO-102).', 'live'),
+    'ship.costFallback.salvage': d(400, 'Salvage base value for a class that has no cost. Real salvage will later be a share of the ship value (ECO-102, design open).', 'live'),
     'weather.leadSteps': d(2, 'Weather maps sent this many steps ahead; planet weather and Band Lab both use it (WX-102). Planet weather was 1 before build 68 part 2.'),
-    'lock.ringOffset': d(8.5, 'Units the health ring sits outside the icon: inside it a lock is 100%. Later this comes from each ship hull radius (CMB-104).'),
-    'gate.dormantEnabled': d(0, 'LEGACY: 1 lets far ships go Dormant (tier 2, never fires). 0 (default) keeps them Reduced (tier 1). Owner decision CMB-103.'),
-    'planet.seed': d(42, 'Seed of the planet weather shape (server.js, AMANN_PLANET_SEED overrides). Different job from sim.seed: planet shape vs battle random numbers. Documentation only; not read through get().'),
-    'sim.seed': d(4242, 'Seed of the battle random numbers (play-shard-conductor.js, massdrift-worker.js). Different job from planet.seed: planet shape vs battle random numbers. Documentation only; not read through get().'),
+    'lock.ringOffset': d(8.5, 'Units the health ring sits outside the icon: inside it a lock is 100%. Later this comes from each ship hull radius (CMB-104).', 'live'),
+    'gate.dormantEnabled': d(0, 'LEGACY: 1 lets far ships go Dormant (tier 2, never fires). 0 (default) keeps them Reduced (tier 1). Owner decision CMB-103.', 'live'),
+    'planet.seed': d(42, 'Seed of the planet weather shape (server.js, AMANN_PLANET_SEED overrides). Different job from sim.seed: planet shape vs battle random numbers. Documentation only; not read through get().', 'newWorld'),
+    'sim.seed': d(4242, 'Seed of the battle random numbers (play-shard-conductor.js, massdrift-worker.js). Different job from planet.seed: planet shape vs battle random numbers. Documentation only; not read through get().', 'newWorld'),
+    // build 69: names that were still baked in (owner SRT-101/SRT-102 for drop.timerSeconds)
+    'orbital.window.openMinutes': d(20, 'Minutes the orbital sortie window stays open (circular/sortie.js RULES.windowSeconds = this x 60).', 'live', { min: 1, max: 1440 }),
+    'orbital.window.closedMinutes': d(20, 'Minutes the orbital sortie window stays closed (circular/sortie.js RULES.closedSeconds = this x 60).', 'live', { min: 1, max: 1440 }),
+    'drop.timerSeconds': d(0, 'Drop countdown in seconds; 0 = off. Defined only: nothing reads it yet (owner SRT-101, SRT-102).', 'live', { min: 0, max: 86400 }),
+    'tick.ms': d(75, 'Battle tick length in ms (PLAY_TICK_MS default). Defined; the loops still read their own env var, clamped by the tick.ms.min/max settings.', 'restart', { min: 10, max: 1000 }),
+    'seats.max': d(8, 'Pilot seats a world has unless AMANN_MAX_SEATS says otherwise (was SEAT_LIMIT_DEFAULT in shared/constants.js).', 'restart', { min: 2, max: 256 }),
+    'weather.model': d('bandlab', 'Which weather model runs: bandlab (default), blob, stormlab or geo. Defined; selection is wired in a later build. Nothing is deleted (BO 2.6).', 'restart'),
   });
+  let bound = null; // build 69: a settings registry (Node only); null in the browser
   function get(name) {
+    if (bound) return bound.get(name);
     if (!Object.prototype.hasOwnProperty.call(defaults, name)) throw Error('Unknown setting: ' + name);
     return defaults[name].value;
   }
-  return Object.freeze({ defaults, get });
+  function bind(registry) { // registry.get(name) must return the live value or the default, and throw on an unknown name; bind(null) unbinds
+    if (registry !== null && (!registry || typeof registry.get !== 'function')) throw Error('bind() needs a registry with get(name)');
+    const prev = bound; bound = registry; return prev;
+  }
+  return Object.freeze({ defaults, get, bind });
 });

@@ -14,6 +14,8 @@ const EXPECT = {
   'tick.phaseTimeoutMs.massdrift': 12000, 'tick.phaseTimeoutMs.live': 12000,
   'ship.costFallback.fleetDraft': 600, 'ship.costFallback.salvage': 400, 'weather.leadSteps': 2, 'lock.ringOffset': 8.5,
   'gate.dormantEnabled': 0, 'planet.seed': 42, 'sim.seed': 4242,
+  // build 69
+  'orbital.window.openMinutes': 20, 'orbital.window.closedMinutes': 20, 'drop.timerSeconds': 0, 'tick.ms': 75, 'seats.max': 8, 'weather.model': 'bandlab',
 };
 
 test('get() returns each default, every name exists, each has a note', () => {
