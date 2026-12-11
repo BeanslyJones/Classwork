@@ -835,3 +835,41 @@
   - L18 (R8, 2026-11-23, not owner-labelled): bundle the Windows NATS Server 2.11.8 binary; Operations starts only owned processes. Not counted as an owner decision.
   - L598-599 (no owner label): circular extraction at zero surface population (both pilots may unload and sell after the last ship extracts). Not counted as an owner decision unless the owner confirms.
   - L486-501 (2026-11-23 geographic weather preview and follow-through), L503-517 (R4 and R5), L523-528 (R12), L546, L573-596 (CD-CONDUCTOR, CD-DEPLOYMENT, CD-MINING, CD-EXTRACTION) and L601-603 (numbered components): engineering or fixture records without owner attribution; the file's own text calls R12 choices "provisional implementation choices, not new decisions attributed to the game owner". These are not counted as owner decisions.
+
+## Coverage
+
+- docs/CORE_RULES.md: read in full
+- docs/EGM_RUNDOWN_COMPREHENSION_3_2026-12-11.md: read in full
+- docs/POLISH_AUDIT_AND_PLAN_2026-11-30.md: read in full
+- docs/code_review/part_L.md: read in full
+- docs/egm_review_stations_2026-12-07/comprehension_report.md: read in full
+- docs/review_pending_work_2026-12-07/intermediate_zoom_out_report.md: read in full
+- docs/sweep/part_D.md: read in full
+- docs/sweep2/part_H.md: read in full (lines 1-629, in two chunks)
+- docs/sweep2/part_I.md: read in full (lines 1-329, in two chunks after the first read was truncated at line 263)
+- mini_mmo/Amann_Mini_MMO_V1/DECISIONS.md: read in full (lines 1-632, in two chunks)
+- mini_mmo/Amann_Mini_MMO_V1/README.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/READ_FIRST_MASTER.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/COMMAND_MENU_DESIGN_2026-11-28.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/WEATHER_TROUBLESHOOTING.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/codebase-v1.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/style-v2.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/conductor-integration/server-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/HANDOFF-reviewed-snapshot.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/STATUS.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/comprehension.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/stage7-design.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/extraction-integration/ui-parse.txt: read in full (one line)
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/mining-integration/REPORT.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/mining-integration/tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/Milestone-proposal.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Baseline.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Compatibility.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Goldfish-state.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Master-interview.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/readiness_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/prototypes/09-command/README.md: read in full
+- prototypes/08-weather/README.md: read in full
+- prototypes/02-combat/README.md: read in full
+
+Files on the list: 33. Files read in full: 33. Files not read: none.
