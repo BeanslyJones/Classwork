@@ -377,3 +377,12 @@ All remaining suggested answers in `EGM_SCENARIO_WALKTHROUGH_2026-12-11.md` (D1.
 - D4.5 planet-wide pause -> no pause (13o).
 - Stream partitions -> MassDrift's single streams with per-slot subjects, partition setting default 1 (13n).
 - Shards -> many small slots including fired projectiles (13m).
+
+## 13r. Owner answers on the plan-docs update (2026-12-11)
+1. **Standby conductor:** yes. A standby conductor waits; a small supervisor restarts the conductor or promotes the standby, and play resumes from the last good tick.
+2. **"Gateways control population" means the in-game drop gates**, not the network gateways: the planetary orbital crystal gateway players drop through. When drop traffic needs it, an extra gate (n+1) opens to spread players out; gate count and the open/close thresholds are settings, run by the sortie/orbital-window service. To avoid confusion, docs call the network kind "connection gateways" and the in-game kind "drop gates".
+3. **"Everything swappable"** means parts inside ships (data-driven, swappable) and ships within slots/shards/workers (movable). NATS stays the bus. The whole architecture stays scalable and modular, with as little hard-coding as possible.
+4. **Lease-based collision and visibility work:** yes. As in MassDrift, broken things are restarted and every service is scalable.
+5. **Orphaned shard:** the coordinator flags it and starts a new worker; no new conductor job.
+6. **Slots are not pre-allocated.** A slot is only a label on a player; nothing is reserved. Its data grows and shrinks as its ships fire, launch and die. When a worker nears its headroom limit (tick time, memory, queue depth; all settings), it reports through the health watcher, the coordinator starts another worker and moves some slots to it (13n item 2 scale-up, with cascade limits).
+   **Recovery data:** keep MassDrift's one recovery stream with the last 8 slices per worker, but label each slot's part of the slice with its own subject, so a worker taking over a shard or slot reads only that part. Same stream, finer labels; not a new store.
