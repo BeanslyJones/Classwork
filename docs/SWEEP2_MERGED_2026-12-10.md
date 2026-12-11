@@ -12,21 +12,21 @@ The first sweeps never read `mini_mmo/Amann_Mini_MMO_V1/docs/` (the game folder'
 
 ## 1. Conflicts for the owner (deduplicated)
 Older docs are Nov 22-29; the rundown and WO 13e-13h are Dec 10. Where the owner has not spoken since, ask.
-1. **How you drop:** orbital gateway and drop window (rundown) vs click a point on the planet map (R14/R15 builds) vs orbital globe click (orbital drop redesign).
-2. **The gateway:** a fixed launch point (rundown) vs a miles-wide ring of crystal stations that orbits the planet (interview answers 34, 54). Outer atmosphere is an impassable merged radiation shell except at the gateway (interview).
-3. **Orbit:** a real place of stations (rundown) vs menus only for now (interview, target).
+1. ~~RESOLVED (WO 13i)~~ **How you drop:** orbital gateway and drop window (rundown) vs click a point on the planet map (R14/R15 builds) vs orbital globe click (orbital drop redesign).
+2. ~~RESOLVED (WO 13i)~~ **The gateway:** a fixed launch point (rundown) vs a miles-wide ring of crystal stations that orbits the planet (interview answers 34, 54). Outer atmosphere is an impassable merged radiation shell except at the gateway (interview).
+3. ~~RESOLVED (WO 13i)~~ **Orbit:** a real place of stations (rundown) vs menus only for now (interview, target).
 4. **Air plane radiation:** none (WO 13e) vs the outer shell above it is radiation (interview). Possibly both true (shell above Air).
 5. **Changing your core type:** open in the rundown vs free in orbit (interview Q17).
 6. **Forecasts:** rundown says nobody can forecast vs live weather and forecasts at descent (interview).
 7. **Wreck salvage:** anyone can mine a crystallised wreck (rundown) vs only a capable ship can salvage (review).
-8. **Building ships:** orbital garage (rundown) vs an on-planet fleet-building mode: miners feed a carrier that builds ships; destroy the enemy carrier to win (older builds, 1v1 and 2v2).
-9. **Roster:** open roster (WO 13) vs Circular Drop closed lobby: teams land together, outsiders excluded, fixed roster after all-ready.
+8. ~~RESOLVED (WO 13i)~~ **Building ships:** orbital garage (rundown) vs an on-planet fleet-building mode: miners feed a carrier that builds ships; destroy the enemy carrier to win (older builds, 1v1 and 2v2).
+9. ~~RESOLVED (WO 13i)~~ **Roster:** open roster (WO 13) vs Circular Drop closed lobby: teams land together, outsiders excluded, fixed roster after all-ready.
 10. **AI default:** off by default (several docs) vs on (one review); AI gunnery parked vs AI modules man stations (WO 13c).
 11. **Fleet word:** "fleet" = clan (interview) vs your personal ships; command gate by fleet rank vs REP.
 12. **Contract payment:** full up front for Defend (WO 13h) vs reserve only the delivery fee for supply contracts (interview). Probably per contract type.
 13. **Deadlines during a planet-wide pause:** real time (WO 13h) vs paused (target).
 14. **Artificial fields:** only the first field counts (interview) vs crowded fields share load (DEC 3).
-15. **Weather tiers:** one planetary simulation (rundown) vs three tiers: planetary 5 s, regional 750 ms, local 350 ms (bible, geographic weather).
+15. ~~RESOLVED (WO 13i)~~ **Weather tiers:** one planetary simulation (rundown) vs three tiers: planetary 5 s, regional 750 ms, local 350 ms (bible, geographic weather).
 16. **Ship builder:** tile grid (rundown) vs sockets vs 18 blocks vs 10x7 bay (older builds).
 17. **Altitude layers:** Air/Transition/Ground (rundown) vs SURFACE/LOW_AIR/HIGH_AIR/ORBIT, plus a radiation-submerged layer for rad-divers (bible).
 18. **Fires:** none (rundown) vs overheating fire risk (bible). Rundown wins unless the owner says otherwise.

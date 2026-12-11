@@ -280,3 +280,11 @@ A contract = a **goal type** + **zone** + **time** + **payment terms** + any num
 - **Air ships** take the biggest penalty in Transition, so they cannot camp ground ships from above.
 - **Weather does not run out:** the Band Lab replenishes itself (very low pressure spawns new gas and a storm; measured steady near 74% gas over an hour). The rundown's "gas runs out" reading was wrong.
 - **Contract defaults (owner asked Claude to choose):** first loop uses **Defend**; payment held in full up front; one taker; real-time deadline; automatic payout if the poster does not approve within a set time; all settings.
+
+### 13i. Owner answers to the second sweep's conflicts (2026-12-11)
+- **How you drop:** find a contract; the globe spins to focus on its area; it shows the orbital window and the ETA (the time before you would be stuck for 20 minutes); you click where you want to land; when you click Drop, the camera finds you descending through the crystal gateway, trying to stay inside the target rings.
+- **Gateways control population:** more players, more gateways (gateway count is a setting).
+- **Orbit:** menus only, for now.
+- **Building ships:** only in orbit (no on-planet fleet-building mode).
+- **Roster:** open roster (no closed Circular Drop lobby).
+- **Weather:** one planetary simulation (not three tiers).
