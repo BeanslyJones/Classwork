@@ -516,3 +516,6 @@ Each conflict is between two current decisions with no newer ruling that settles
 | X-16 | Mining yields crystals; minerals possible later (suggestion). |
 
 Part C obsolete items: still to confirm with the owner.
+
+## 8. Part C closed by the owner (2026-12-11)
+Closed as obsolete, no work planned: per-system `docs/design/` notes (audit 1.17); first `hello` lacks seed/mode (1.21, 8.35); one-time 81 ms fit spike (8.37); restore-point age warning (8.82); command REJECTED mis-mark (8.83); distance-map update levels (1.11); **turn mode dropped** (decision 21, audit 1.8, 1.24).

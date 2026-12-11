@@ -72,7 +72,7 @@ Detail: `HANDOFF_2026-12-09.md` (order), `MASSDRIFT_SERVICE_MAP_2026-12-10.md` (
 Gathered from the project review (section 2), the pending-work doc and the memory notes. These come after the server is proven unless the owner moves one up. Full detail: `PENDING_WORK_2026-12-07.md`, `EGM_PROJECT_REVIEW_2026-12-09.md`.
 
 **MMO identity**
-- [ ] Fractal fleets (leader, captains, pilots), contracts, hiring market, reputation (REP), turn mode (decisions 21, 26-30)
+- [ ] Fractal fleets (leader, captains, pilots), contracts, hiring market, reputation (REP), ~~turn mode~~ (dropped 2026-12-11, register s8)
 - [ ] Escort contracts, insurance, after-action reports and ratings, "call in supplies"
 
 **Ships and economy**
