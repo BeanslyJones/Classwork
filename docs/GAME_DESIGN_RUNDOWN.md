@@ -178,7 +178,8 @@ A ship's sortie can also end without extraction: it is destroyed, it runs out of
 Some players may spend their whole career in one layer, for example as upper-air escorts.
 
 ### Windows and timing
-- The drop gates are fixed in station orbit and do not move (X-15). The planet turns under them. A surface area has its orbital window for **20 minutes**, then waits **20 minutes** for the next (settings; the owner is fine with 20/20 for now).
+- The drop gate sits in one spot in station orbit (not geostationary: it does not hover over one patch of ground). The planet rotates under it, so from the station you see the planet spinning beneath the gate; that view is the focus of the screen. The aim is one gate as the focus (X-15, SRT-104). Under heavy load extra gates may open (WO 13r.2, unchanged). A surface area has its orbital window for **20 minutes**, then waits **20 minutes** for the next (settings; the owner is fine with 20/20 for now).
+- **The window size is for a standard dropship (SRT-104).** An atmospheric ship has a much bigger radius and more time; an atmospheric carryall transport, which costs a lot, has a much bigger radius and time again. Radius and time per ship are data.
 - **The landing point changes the ETA (SRT-103).** Landing on the far side of the window gives more time, because rotation carries the landing area toward the departure side. Waiting longer is a push-your-luck choice: more time to work, less time to call for help. The exact geometry, and how the ETA is worked out for a given landing point, is still open (section 16).
 - Enter on one side of the window and leave near the other, before rotation carries the area out.
 - A ship must **reach orbit** before its window closes. Starting the climb in time is not enough.
@@ -369,6 +370,7 @@ Ships come in naval size classes, smallest to largest. The classes are data, so 
 - **The hull is a budget; the loadout is the role:** interceptor, brawler, sniper, artillery, bomber, point defence, anti-air, carrier, miner, salvager, supply, radiation boat, assault ship. Rock-paper-scissors with a cost curve, not a ladder.
 - **The hull is the ship's identity:** its blueprint sets look, outline, fit, power and salvage, with its own silhouette and interior shape. Replacing the core keeps the identity. Existing designs and roster names are kept.
 - Ships are designed for particular regions. Ships without ascent technology must be carried to orbit.
+- **Atmospheric ships are fast, fragile, expensive glass cannons, and the bigger they are the more so (SHP-104).**
 - **Starting loadout:** one fighter, one miner, one dropship and one energy pack. The dropship is decided; the rest is a proposal.
 
 ### Parts and hulls are data
