@@ -1,0 +1,274 @@
+TAP version 13
+# (node:2701) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: empty effects commit without cargo and preserve original merged frame
+ok 1 - empty effects commit without cargo and preserve original merged frame
+  ---
+  duration_ms: 76.228971
+  type: 'test'
+  ...
+# Subtest: proposal is durable before COMMIT and fixed dt is independent of pacing
+ok 2 - proposal is durable before COMMIT and fixed dt is independent of pacing
+  ---
+  duration_ms: 74.825359
+  type: 'test'
+  ...
+# Subtest: interrupted worker finalize never publishes and recovery restores committed proposal
+ok 3 - interrupted worker finalize never publishes and recovery restores committed proposal
+  ---
+  duration_ms: 131.261398
+  type: 'test'
+  ...
+# Subtest: failed calculation aborts and rejects bound commands instead of replaying
+ok 4 - failed calculation aborts and rejects bound commands instead of replaying
+  ---
+  duration_ms: 48.492511
+  type: 'test'
+  ...
+# Subtest: failed local outcome callback cannot publish a calculated frame
+ok 5 - failed local outcome callback cannot publish a calculated frame
+  ---
+  duration_ms: 38.260517
+  type: 'test'
+  ...
+# Subtest: corrupted committed proposal fails closed before restoring workers
+ok 6 - corrupted committed proposal fails closed before restoring workers
+  ---
+  duration_ms: 41.138628
+  type: 'test'
+  ...
+# Subtest: pending cargo decision is delivered before restored state becomes publishable
+ok 7 - pending cargo decision is delivered before restored state becomes publishable
+  ---
+  duration_ms: 78.035838
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker key before COMMIT or cargo prepare
+ok 8 - rejects invalid worker key before COMMIT or cargo prepare
+  ---
+  duration_ms: 44.125203
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker hash before COMMIT or cargo prepare
+ok 9 - rejects invalid worker hash before COMMIT or cargo prepare
+  ---
+  duration_ms: 48.550159
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker shard before COMMIT or cargo prepare
+ok 10 - rejects invalid worker shard before COMMIT or cargo prepare
+  ---
+  duration_ms: 41.590959
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker owners before COMMIT or cargo prepare
+ok 11 - rejects invalid worker owners before COMMIT or cargo prepare
+  ---
+  duration_ms: 40.631092
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker units before COMMIT or cargo prepare
+ok 12 - rejects invalid worker units before COMMIT or cargo prepare
+  ---
+  duration_ms: 48.356856
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker checkpoint before COMMIT or cargo prepare
+ok 13 - rejects invalid worker checkpoint before COMMIT or cargo prepare
+  ---
+  duration_ms: 50.508032
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker checkpoint-cursor before COMMIT or cargo prepare
+ok 14 - rejects invalid worker checkpoint-cursor before COMMIT or cargo prepare
+  ---
+  duration_ms: 40.890253
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker checkpoint-roster before COMMIT or cargo prepare
+ok 15 - rejects invalid worker checkpoint-roster before COMMIT or cargo prepare
+  ---
+  duration_ms: 54.134822
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker frame-state before COMMIT or cargo prepare
+ok 16 - rejects invalid worker frame-state before COMMIT or cargo prepare
+  ---
+  duration_ms: 53.263173
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker projectiles before COMMIT or cargo prepare
+ok 17 - rejects invalid worker projectiles before COMMIT or cargo prepare
+  ---
+  duration_ms: 50.100117
+  type: 'test'
+  ...
+# Subtest: rejects invalid worker claims before COMMIT or cargo prepare
+ok 18 - rejects invalid worker claims before COMMIT or cargo prepare
+  ---
+  duration_ms: 52.488929
+  type: 'test'
+  ...
+# Subtest: wrong finalization receipt leaves committed tick pending worker acknowledgement
+ok 19 - wrong finalization receipt leaves committed tick pending worker acknowledgement
+  ---
+  duration_ms: 60.281364
+  type: 'test'
+  ...
+# (node:2702) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: accepted command dedup persists and actor lookup is isolated
+ok 20 - accepted command dedup persists and actor lookup is isolated
+  ---
+  duration_ms: 20.135729
+  type: 'test'
+  ...
+# Subtest: COMMIT is durable PENDING until matching cargo ACK, including reopen
+ok 21 - COMMIT is durable PENDING until matching cargo ACK, including reopen
+  ---
+  duration_ms: 27.188904
+  type: 'test'
+  ...
+# Subtest: allocation-only abort consumes economic sequence and requires rollback stub before retry
+ok 22 - allocation-only abort consumes economic sequence and requires rollback stub before retry
+  ---
+  duration_ms: 14.661942
+  type: 'test'
+  ...
+# Subtest: no-economy transaction requires explicit null and no cargo outbox
+ok 23 - no-economy transaction requires explicit null and no cargo outbox
+  ---
+  duration_ms: 12.006872
+  type: 'test'
+  ...
+# Subtest: prepared ABORT retains semantic hash and immutable decision
+ok 24 - prepared ABORT retains semantic hash and immutable decision
+  ---
+  duration_ms: 15.285664
+  type: 'test'
+  ...
+# Subtest: effect-free combat commits checkpoint without cargo sequence and survives all ACKs
+ok 25 - effect-free combat commits checkpoint without cargo sequence and survives all ACKs
+  ---
+  duration_ms: 17.087997
+  type: 'test'
+  ...
+# Subtest: calculated economics atomically allocate sequence and retain original allocation receipt
+ok 26 - calculated economics atomically allocate sequence and retain original allocation receipt
+  ---
+  duration_ms: 18.023118
+  type: 'test'
+  ...
+# Subtest: outcome attachment rejects legacy economic preparation and unauthorized mutation
+ok 27 - outcome attachment rejects legacy economic preparation and unauthorized mutation
+  ---
+  duration_ms: 8.743609
+  type: 'test'
+  ...
+# Subtest: simulation timestep accepts positive safe microseconds and rejects invalid values before preparation
+ok 28 - simulation timestep accepts positive safe microseconds and rejects invalid values before preparation
+  ---
+  duration_ms: 7.083485
+  type: 'test'
+  ...
+# (node:2708) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: own docking requires proximity and ownership; returned ship stays aboard and dies with carrier
+ok 29 - own docking requires proximity and ownership; returned ship stays aboard and dies with carrier
+  ---
+  duration_ms: 4.650565
+  type: 'test'
+  ...
+# Subtest: abort and closed window return to surface; arrival carries only aboard ships and survives checkpoint
+ok 30 - abort and closed window return to surface; arrival carries only aboard ships and survives checkpoint
+  ---
+  duration_ms: 7.042022
+  type: 'test'
+  ...
+# Subtest: real coordinator commits arrival once, retains overflow, sells once after lost receipt, and preserves surface ships
+ok 31 - real coordinator commits arrival once, retains overflow, sells once after lost receipt, and preserves surface ships
+  ---
+  duration_ms: 1454.492995
+  type: 'test'
+  ...
+# Subtest: fatal opposing-worker projectile on final ascent tick defeats arrival before any extraction effect
+ok 32 - fatal opposing-worker projectile on final ascent tick defeats arrival before any extraction effect
+  ---
+  duration_ms: 30.27557
+  type: 'test'
+  ...
+# Subtest: return docking is an atomic cargo custody change and replay does not duplicate cargo
+ok 33 - return docking is an atomic cargo custody change and replay does not duplicate cargo
+  ---
+  duration_ms: 1508.895645
+  type: 'test'
+  ...
+# Subtest: two pilots dock, extract, unload and sell on matching ticks
+ok 34 - two pilots dock, extract, unload and sell on matching ticks
+  ---
+  duration_ms: 10655.367593
+  type: 'test'
+  ...
+# Subtest: bay opens only for carrier owner and captures own inbound Rook, not outbound or closed-bay craft
+ok 35 - bay opens only for carrier owner and captures own inbound Rook, not outbound or closed-bay craft
+  ---
+  duration_ms: 0.964104
+  type: 'test'
+  ...
+# Subtest: same world supports second drop and extraction; cargo, wallet and ship IDs survive recovery
+ok 36 - same world supports second drop and extraction; cargo, wallet and ship IDs survive recovery
+  ---
+  duration_ms: 1613.540305
+  type: 'test'
+  ...
+# Subtest: approved navigation order
+ok 37 - approved navigation order
+  ---
+  duration_ms: 1.216275
+  type: 'test'
+  ...
+# Subtest: private menu projection excludes other holdings and keeps public listings
+ok 38 - private menu projection excludes other holdings and keeps public listings
+  ---
+  duration_ms: 0.380724
+  type: 'test'
+  ...
+# Subtest: requests follow existing command semantics, not client ownership grants
+ok 39 - requests follow existing command semantics, not client ownership grants
+  ---
+  duration_ms: 0.537691
+  type: 'test'
+  ...
+# Subtest: a pilot with a remaining surface ship can independently access orbital holds
+ok 40 - a pilot with a remaining surface ship can independently access orbital holds
+  ---
+  duration_ms: 0.346052
+  type: 'test'
+  ...
+# Subtest: orbital menu stays available after every player has extracted
+ok 41 - orbital menu stays available after every player has extracted
+  ---
+  duration_ms: 0.176957
+  type: 'test'
+  ...
+# Subtest: redeploy shows blockers and only enables a settled orbit carrier
+ok 42 - redeploy shows blockers and only enables a settled orbit carrier
+  ---
+  duration_ms: 1.416296
+  type: 'test'
+  ...
+# Subtest: HUD projects own selected live ship only; cargo and manifest use authoritative snapshot
+ok 43 - HUD projects own selected live ship only; cargo and manifest use authoritative snapshot
+  ---
+  duration_ms: 1.404729
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15363.924911

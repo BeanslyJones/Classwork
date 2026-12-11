@@ -1,0 +1,11 @@
+MINI MMO V1 HOTFIX — 2026-11-29
+1. Shut down the game, gateway, conductor and its workers; do not delete the world or databases.
+2. Extract this ZIP INTO the existing Amann_Mini_MMO_V1 game folder (same folder as START_MINI_MMO.bat).
+3. Double-click INSTALL_MINI_MMO_HOTFIX.bat. The installer verifies all expected source hashes before changing files and saves verified backups. No database files are modified by the installer. On first game start SQLite adds derived indexes to the existing journal.
+4. Start using the original START_MINI_MMO.bat. Use the original browser profile. Ctrl+F5 to reload UI.
+5. Extract, use Manifest/Market, cancel any outstanding component listings, then Descent -> DROP. Read any readiness/blocker/transport message. The UI closes after a confirmed alive carrier snapshot.
+6. Export a new Performance History JSON after a short test. It now includes durableStages timings and proposalBytes.
+
+Validated locally: 43 targeted Node tests on Linux Node 22.16.0. Isolated 2,000-history-record journal benchmark, 50 additional commits: old 40.674 ms/tick vs indexed 2.377 ms/tick. Not a full-game or Windows measurement. Browser-to-server live retest remains outstanding, including reported redeploy failure. Changes do not remove all possible bottlenecks.
+
+IMPORTANT: This hotfix does NOT compress or prune coordinator.sqlite. It preserves full recorded proposals. Stop play before free space reaches the existing 2 GiB storage guard. Do not delete coordinator.sqlite or WAL/SHM of the active world. Lossless proposal storage and idle-world scheduling require a separate verified change. Do not enable new effects or dynamic workers before performance verification.

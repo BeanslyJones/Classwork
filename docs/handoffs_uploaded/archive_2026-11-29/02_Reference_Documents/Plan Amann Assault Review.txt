@@ -1,0 +1,8 @@
+On Windows, run `npm` from Command Prompt inside the extracted **Classwork** folder.
+
+1. Open **Classwork** in File Explorer. You should see `package.json`.
+2. Click the address bar, type `cmd`, and press **Enter**.
+3. In the black window, type `npm install` and press **Enter**.
+4. When it finishes, double-click **START_CIRCULAR_EXTRACTION_TEST.bat** in that same folder.
+
+If Windows says `npm` is not recognized, install [Node.js](https://nodejs.org/), then close and reopen Command Prompt and try again.
