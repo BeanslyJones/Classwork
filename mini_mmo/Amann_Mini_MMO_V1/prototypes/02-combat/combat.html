@@ -524,9 +524,13 @@ const MYCTL = () => (myCtl < 0 ? 0 : myCtl);
 // Ships this screen may fly: your share of your side (your fleet in Fleet Battle).
 const flyable = u => u.team === MINE() && u.owner === MYCTL();
 const THEIRS = () => 1 - MINE();
+// Server controls the gateway only accepts from an admin (see server.js AMANN_ADMIN).
+const ADMIN_CMDS = new Set(['restart', 'tune', 'speed', 'pause', 'ai']);
+let netAdmin = false;
 function act(cmd) {
   if (!NET) { sim.command(cmd); return; }
   if (!netId) return;
+  if (ADMIN_CMDS.has(cmd.type) && !netAdmin) return; // the server would ignore it anyway
   fetch('/cmd?id=' + netId, { method: 'POST', body: JSON.stringify(cmd), keepalive: true }).catch(() => {});
 }
 
@@ -1148,7 +1152,7 @@ if (NET) {
   const es = new EventSource(dropSession ? '/events?dropToken=' + encodeURIComponent(sessionStorage.dropToken || localStorage.getItem('amannMiniMmoToken') || '') : '/events');
   es.addEventListener('hello', ev => {
     const h = JSON.parse(ev.data);
-    netId = h.id; myCtl = h.seat; myTeam = h.seat < 0 ? -1 : (h.seat & 1);
+    netId = h.id; netAdmin = h.admin === true; myCtl = h.seat; myTeam = h.seat < 0 ? -1 : (h.seat & 1);
     if (h.seed !== seed || !sim._net || (h.mode && h.mode !== sim.mode) || (h.mode === 'stress' && h.count !== sim.stressCount) || h.mode === 'fleet') {
       seed = h.seed; overrides = h.overrides || {};
       sim = new Sim(seed, overrides, null, { mode: h.mode || 'skirmish', song: h.song, count: h.count, dropSeats:h.dropSeats }); sim._net = true; sim.benchmarkNoAutonomy = !aiEnabled;

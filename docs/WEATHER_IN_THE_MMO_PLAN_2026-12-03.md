@@ -1,5 +1,8 @@
 # Weather in the MMO, and crystal rain: plan
 
+> **SUPERSEDED IN PART (2026-12-11, build order step 1):** step 1, "workers step the sky", is replaced. Weather never runs inside the battle workers; it is its own scalable service (one planetary simulation, Band Lab), and workers only receive change packets such as "radiation type changed" (`CORE_RULES.md` rule 3, `WORK_ORDER_TARGET_ARCHITECTURE.md` 13i, 13p; to-do section 13 for smoothing and adjustable weather rates).
+
+
 Status: plan, 2026-12-03. Polish item from `POLISH_AUDIT_AND_PLAN_2026-11-30.md` section 3.
 
 ## What exists (checked today)

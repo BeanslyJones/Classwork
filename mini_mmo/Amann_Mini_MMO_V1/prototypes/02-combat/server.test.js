@@ -13,10 +13,10 @@ function assert(cond, label) {
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // Minimal SSE client: collects events by type.
-function connect(port) {
+function connect(port, query) {
   return new Promise((resolve, reject) => {
     const c = { hello: null, lastSnap: null, lobby: null, req: null, wx: [], perf: null };
-    c.req = http.get({ host: '127.0.0.1', port: port, path: '/events' }, res => {
+    c.req = http.get({ host: '127.0.0.1', port: port, path: '/events' + (query || '') }, res => {
       let buf = '';
       res.setEncoding('utf8');
       res.on('data', chunk => {
@@ -186,6 +186,30 @@ function get(port, path) {
   assert(v.lastSnap.units.length < srv2.sim.units.length, 'it carries fewer ships than the whole battle (' + v.lastSnap.units.length + ' of ' + srv2.sim.units.length + ')');
   v.req.destroy();
   srv2.server.close();
+
+  // --- Admin-only server controls (AMANN_ADMIN=token). ---
+  console.log('\n[admin controls]');
+  process.env.AMANN_ADMIN = 'token'; process.env.AMANN_ADMIN_TOKEN = 'test-admin-token';
+  const srv3 = createServer();
+  delete process.env.AMANN_ADMIN; delete process.env.AMANN_ADMIN_TOKEN;
+  await new Promise(r => srv3.server.listen(0, '127.0.0.1', r));
+  const p3 = srv3.server.address().port;
+  const plain = await connect(p3);
+  const boss = await connect(p3, '?admin=test-admin-token');
+  assert(plain.hello.admin === false && boss.hello.admin === true, 'hello tells each screen whether it is an admin');
+  await post(p3, plain.hello.id, { type: 'speed', value: 0.5 });
+  await wait(150);
+  assert(!(boss.lobby && boss.lobby.speed === 0.5), 'a non-admin cannot change game speed');
+  await post(p3, boss.hello.id, { type: 'speed', value: 0.5 });
+  await wait(150);
+  assert(boss.lobby && boss.lobby.speed === 0.5, 'an admin can change game speed');
+  const perf = await new Promise(resolve => {
+    const req = http.request({ host: '127.0.0.1', port: p3, path: '/perf-cmd', method: 'POST' }, res => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+    req.end(JSON.stringify({ type: 'pause', value: true }));
+  });
+  assert(perf === 403, 'the load page needs admin to send controls');
+  plain.req.destroy(); boss.req.destroy();
+  srv3.server.close();
 
   console.log('\n' + (failures === 0 ? 'ALL SERVER TESTS PASSED' : failures + ' FAILURE(S)'));
   process.exit(failures === 0 ? 0 : 1);

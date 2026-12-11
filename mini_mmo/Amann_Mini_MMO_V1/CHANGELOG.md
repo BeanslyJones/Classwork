@@ -361,6 +361,13 @@ Owner: yes to wiring component-driven stats (charge slots and rate) and to the H
 - `catalogue.loadout(id)` and a `loadouts` list in packs; `sortie.capabilities(layout, catalogue)`.
 - Tests: 5 new in `sortie-service.test.js` (starter, own layouts, no ceiling, rarity and neighbours, checkpoint, pack edit, real coordinator with `settings.loadouts`), 1 in `components.test.js`.
 
+## 2026-12-11 — Build 67: fix first (build order step 1)
+- **Server controls are admin-only.** Restart, tune, speed, pause and AI on/off are accepted only from an admin. Setting `AMANN_ADMIN`: `local` (default: only a browser on the game host itself), `token` (`AMANN_ADMIN_TOKEN`, sent as `?admin=` on `/events` or the `X-Amann-Admin` header) or `open` (anyone, the old behaviour). The load page's `/perf-cmd` needs admin too. Unknown commands are no longer forwarded to the control channel. The battle screen is told whether it is admin and does not send those commands otherwise.
+- **The value queue never drops value.** When it is full (`AMANN_VALUE_QUEUE_MAX`, default 600 ticks) the tick waits for room instead of dropping the oldest item. Waits are counted (`valueWaits`, `valueWaitMs`).
+- **AI fixes in `sim.js`:** a ship choosing a target no longer stops thinking when it meets a teammate or a dead ship, and crystal avoidance no longer stops at the first crystal behind it (`return` changed to `continue` in two loops).
+- **Docs:** boarding Phase 1 in `STATIONS_IN_BATTLE_DESIGN_2026-12-07.md` and weather step 1 in `WEATHER_IN_THE_MMO_PLAN_2026-12-03.md` are marked superseded.
+- New test in `server.test.js` (admin controls). Tests were not run in the cloud session, per the owner's instruction.
+
 ## 2026-12-08 — Build 66: the journal gets its own process; saving leaves the tick; service table; clock start-up fix
 
 - **Journal process:** the journal now runs in its own process (`circular/journal-worker.js`), started and restarted by the conductor like the cargo store.

@@ -319,7 +319,7 @@ function startGateway(bus, opts) {
   const planetWx = process.env.AMANN_PLANET_WEATHER === '0' ? null : require('../shared/wx/planet-weather.js').startPlanetWeather({
     seed: (+process.env.AMANN_PLANET_SEED || 42) >>> 0, onMap: m => broadcast('wx-rad', m) });
   function hello(c, id) {
-    send(c, 'hello', Object.assign({ id: id, seat: c.seat }, lobby()));
+    send(c, 'hello', Object.assign({ id: id, seat: c.seat, admin: c.admin === true }, lobby()));
     if (planetWx) for (const m of planetWx.latest()) send(c, 'wx-rad', m);
     if (geoWeather && Date.now() - geoAt < Math.min(6000, geoWeather.validForMs || 4000)) send(c, 'wx-geo', geoWeather);
   }
@@ -489,6 +489,21 @@ function startGateway(bus, opts) {
 
   // First line of defence for the bus: the same per-seat limits as the conductor (AMANN_INTAKE_LIMITS=1), in drop mode only.
   const intakeLimits = drop && process.env.AMANN_INTAKE_LIMITS === '1' ? require('./circular/intake').createIntakeLimits() : null;
+  // Admin-only server controls (restart, tune, speed, pause, ai). Setting AMANN_ADMIN:
+  // 'local' (default: only the game host's own browser), 'token' (AMANN_ADMIN_TOKEN, sent as
+  // ?admin= on /events or the X-Amann-Admin header), or 'open' (anyone; old behaviour).
+  const ADMIN_CMDS = new Set(['restart', 'tune', 'speed', 'pause', 'ai']);
+  const ADMIN_MODE = ['local', 'token', 'open'].includes(process.env.AMANN_ADMIN) ? process.env.AMANN_ADMIN : 'local';
+  const ADMIN_TOKEN = process.env.AMANN_ADMIN_TOKEN || '';
+  function isAdmin(req, url) {
+    if (ADMIN_MODE === 'open') return true;
+    if (ADMIN_MODE === 'token') {
+      const given = req.headers['x-amann-admin'] || url.searchParams.get('admin') || '';
+      return ADMIN_TOKEN.length > 0 && given.length === ADMIN_TOKEN.length &&
+        crypto.timingSafeEqual(Buffer.from(given), Buffer.from(ADMIN_TOKEN));
+    }
+    return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+  }
   function route(c, cmd) {
     if (!cmd || typeof cmd.type !== 'string') return;
     if (intakeLimits && c.seat >= 0 && !intakeLimits.allow(c.seat, cmd.type).ok) return;
@@ -541,7 +556,7 @@ function startGateway(bus, opts) {
     } else if (cmd.type === 'fleet') {
       if (c.seat < 0) return;
       bus.publish('ctl', { type: 'fleet', seat: c.seat, fleet: cmd.fleet });
-    } else {
+    } else if (ADMIN_CMDS.has(cmd.type) && c.admin) {
       bus.publish('ctl', cmd);
     }
   }
@@ -596,6 +611,7 @@ function startGateway(bus, opts) {
       return;
     }
     if (req.method === 'POST' && url.pathname === '/perf-cmd') {
+      if (!isAdmin(req, url)) { res.writeHead(403); res.end(); return; }
       let body = '';
       req.on('data', d => { body += d; if (body.length > 512) req.destroy(); });
       req.on('end', () => {
@@ -626,7 +642,7 @@ function startGateway(bus, opts) {
       res.writeHead(200, Object.assign({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store, no-transform', Connection: 'keep-alive' },
                                        gzipOk ? { 'Content-Encoding': 'gzip' } : {}));
       const id = crypto.randomBytes(8).toString('hex');
-      const c = { res: res, seat: -1, bytes: 0, wire: 0, gz: null };
+      const c = { res: res, seat: -1, bytes: 0, wire: 0, gz: null, admin: isAdmin(req, url) };
       if (gzipOk) {
         c.gz = zlib.createGzip({ level: 4 });
         c.gz.on('data', d => { c.wire += d.length; });

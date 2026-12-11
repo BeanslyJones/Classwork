@@ -121,6 +121,8 @@ The owner answered the open questions:
   - the station is destroyed: its damage reaches its hp (applies once parts take hits in battle).
 
 ## 10. Boarding: intended direction (owner decisions 2026-12-07; revised after the EGM light review)
+
+> **SUPERSEDED IN PART (2026-12-11, build order step 1):** Phase 1 (boarding inside the ship's battle worker), the main world checking and committing boarding, and the SQLite journal here are replaced. Boarding runs as its own service, commits only on the last good tick, sends explosion damage into docked ships as ordinary hits, and writes interior events to its own stream, never the raw-inputs stream. See `CORE_RULES.md` rules 3-4 and `WORK_ORDER_TARGET_ARCHITECTURE.md` sections 9, 13o, 13q (walkthrough D5.3-D5.7).
 **Status:** direction only, not scheduled. The owner has decided:
 - the HARD RULE in 10.1;
 - the phase order in 10.2;

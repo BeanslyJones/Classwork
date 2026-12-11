@@ -1267,7 +1267,7 @@
         let tgt = null, tgtD = Infinity;
         const huntCapitals = !!cls.vsCapital;
         for (const v of this.units) {
-          if (v.team === u.team || v.state !== ALIVE) return;
+          if (v.team === u.team || v.state !== ALIVE) continue;
           // Anti-capital ships treat capitals and carriers as much closer than they are.
           const d = Math.hypot(v.x - u.x, v.y - u.y) * (huntCapitals && isCapitalHull(v.cls) ? 0.25 : 1);
           if (d < tgtD) { tgtD = d; tgt = v; }
@@ -1299,7 +1299,7 @@
       for (const h of this.hazards) {
         const dx = h.x - u.x, dy = h.y - u.y;
         const rel = wrapAngle(Math.atan2(dy, dx) - u.heading);
-        if (Math.abs(rel) > Math.PI / 2) return; // behind us
+        if (Math.abs(rel) > Math.PI / 2) continue; // behind us
         const gap = Math.hypot(dx, dy) - h.r - T.unitRadius * cls.size;
         if (gap < look && gap < nearestGap) { nearestGap = gap; nearest = h; nearestRel = rel; }
       }

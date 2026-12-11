@@ -67,7 +67,9 @@ function createCoordinator({directory,journal,requestWorker,cargo,epoch=1,effect
   // queue; one background loop takes the items in order, computes the effects against the economy as it is when the item's turn comes,
   // tallies the mining and runs the transactions. world.economy is updated (and marked dirty) when a transaction commits.
   const valueQueue=[]; let valueRunning=null,valueHalt=false,valueGen=0,valueSoon=false,valueFault=null,valueCurrent=null,closed=false;
-  const stat={tx:0,txMs:0,ticksWithValue:0,items:0,effectsSeen:0,miningDropped:0,valueDropped:0,valueFailures:0,tallyMax:0,ageMaxMs:0,clockFailures:0};
+  const stat={tx:0,txMs:0,ticksWithValue:0,items:0,effectsSeen:0,miningDropped:0,valueDropped:0,valueFailures:0,tallyMax:0,ageMaxMs:0,clockFailures:0,valueWaits:0,valueWaitMs:0};
+  // Build 67: a full value queue makes the tick wait (push back) instead of dropping value work. Waiters are released as items leave.
+  const valueRoom=[];const releaseValueRoom=()=>{while(valueRoom.length&&(valueQueue.length<SETTLE.VALUE_QUEUE_MAX||valueHalt||closed))valueRoom.shift()();};
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   // Command intake (AMANN_BUFFERED_INTAKE=1). Movement and combat commands are frequent and replaceable: they wait in a bounded
   // memory buffer and are written to disk with the tick's own bind transaction, so a thousand commands cost one disk commit
@@ -335,7 +337,7 @@ function createCoordinator({directory,journal,requestWorker,cargo,epoch=1,effect
   }
   async function drainValue(gen) {
     while(valueQueue.length&&!valueHalt&&gen===valueGen){
-      const item=valueQueue.shift();valueCurrent=item;
+      const item=valueQueue.shift();valueCurrent=item;releaseValueRoom();
       stat.ageMaxMs=Math.max(stat.ageMaxMs,performance.now()-item.at);
       try{await processValueItem(item,gen);}
       catch(e){
@@ -359,9 +361,16 @@ function createCoordinator({directory,journal,requestWorker,cargo,epoch=1,effect
     });
   }
   // frames: this tick's worker frames. Only what mining.effects reads is kept (not the units and projectiles), so a long queue stays small.
-  function enqueueValue(frames,key,inputHashes,timing) {
+  async function enqueueValue(frames,key,inputHashes,timing) {
     const slim=frames.map(f=>({shard:f.shard,deployment:f.deployment,head:{events:(f.head?.events||[]).filter(e=>e.type==='dropReleased')},mining:f.mining}));
-    if(valueQueue.length>=SETTLE.VALUE_QUEUE_MAX){const d=valueQueue.shift();stat.valueDropped++;console.error('VALUE QUEUE FULL ('+SETTLE.VALUE_QUEUE_MAX+'): dropped the value work of tick '+d.key.tick);}
+    if(valueQueue.length>=SETTLE.VALUE_QUEUE_MAX&&!valueHalt&&!closed){
+      // Full: never drop value. The tick waits here until the background loop takes an item (or a recovery/shutdown halts the queue).
+      const t0=performance.now();stat.valueWaits++;
+      console.error('VALUE QUEUE FULL ('+SETTLE.VALUE_QUEUE_MAX+'): tick '+key.tick+' waits for room');
+      scheduleValue();
+      await new Promise(r=>valueRoom.push(r));
+      stat.valueWaitMs+=performance.now()-t0;
+    }
     timing.valueTx=0;timing.valueTxMs=0;timing.mineTally=mineTally.size;timing.miningDropped=0;
     valueQueue.push({frames:slim,key,inputHashes,timing,at:performance.now()});
     scheduleValue();
@@ -369,7 +378,7 @@ function createCoordinator({directory,journal,requestWorker,cargo,epoch=1,effect
   // Recovery and shutdown: stop taking items, let the transaction in flight finish (or abandon it after AMANN_VALUE_ABANDON_MS, e.g. its
   // service is gone), then drop the rest of the queue and the mining tally. Dropped, never settled (see recover()).
   async function haltValue() {
-    valueHalt=true;
+    valueHalt=true;releaseValueRoom();
     if(valueQueue.length){stat.valueDropped+=valueQueue.length;valueQueue.length=0;}
     const run=valueRunning;
     if(run){let timer;await Promise.race([run.catch(()=>{}),new Promise(r=>{timer=setTimeout(r,SETTLE.VALUE_ABANDON_MS);})]);clearTimeout(timer);}
@@ -533,7 +542,7 @@ function createCoordinator({directory,journal,requestWorker,cargo,epoch=1,effect
       // Build 66: in point mode the tick does not wait for the value path; it puts its frames on the value queue.
       const queued_=world.settings.mining&&SETTLE.POINT;
       let econKey=null,econAfter=p.economy;
-      if(queued_)enqueueValue(frames,key,inputHashes,timing);
+      if(queued_)await enqueueValue(frames,key,inputHashes,timing);
       else ({econKey,economy:econAfter}=await valueTickEach({frames,key,inputHashes,p,mark,timing}));
       await Promise.all(SHARDS.map(async shard=>phase(await requestWorker(shard,'finalize',{key,inputHash:inputHashes[shard]}),'FINALIZED',key,inputHashes[shard],shard)));
       mark('workerFinalizeMs');
@@ -615,7 +624,7 @@ function createCoordinator({directory,journal,requestWorker,cargo,epoch=1,effect
       where='value';
       const valueStart=performance.now();
       let econKey=null,econAfter=p.economy,changed=false;
-      if(queued_)enqueueValue(frames,key,inputHashes,timing);
+      if(queued_)await enqueueValue(frames,key,inputHashes,timing);
       else ({econKey,economy:econAfter,changed}=await valueTickEach({frames,key,inputHashes,p,mark,timing}));
       if(econKey)await acknowledge({...econKey,decision:'COMMIT'});
       {const now=performance.now();timing.valueMs=+(now-valueStart).toFixed(3);previous=now;subAt=now;}
@@ -656,6 +665,6 @@ function createCoordinator({directory,journal,requestWorker,cargo,epoch=1,effect
       throw e;
     } finally {busy=false;}
   }
-  return {start,recover,step,enqueue,current:()=>world?view(world):initial(),hasWorld:()=>!!world||!!initial(),currentTick:()=>world?.tick??initial()?.tick??0,lastStepMetrics:()=>lastStepMetrics?{...lastStepMetrics}:null,intakeStats:()=>({...intakeStats,pending:pendingCommands.length}),maintenance,lastMaintenance:()=>lastMaintenance,ownerEpoch:()=>epoch,flushValue,valueStats,valueIdle,close:()=>{closed=true;valueHalt=true;valueQueue.length=0;db.close();}};
+  return {start,recover,step,enqueue,current:()=>world?view(world):initial(),hasWorld:()=>!!world||!!initial(),currentTick:()=>world?.tick??initial()?.tick??0,lastStepMetrics:()=>lastStepMetrics?{...lastStepMetrics}:null,intakeStats:()=>({...intakeStats,pending:pendingCommands.length}),maintenance,lastMaintenance:()=>lastMaintenance,ownerEpoch:()=>epoch,flushValue,valueStats,valueIdle,close:()=>{closed=true;valueHalt=true;valueQueue.length=0;releaseValueRoom();db.close();}};
 }
 module.exports={createCoordinator};

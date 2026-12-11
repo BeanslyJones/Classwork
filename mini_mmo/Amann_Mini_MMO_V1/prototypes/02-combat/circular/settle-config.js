@@ -8,7 +8,7 @@
 //              and a background loop computes the effects against the economy as it is when the item's turn comes, tallies the mining,
 //              and runs the transactions (journal and cargo) outside the tick.
 //       tick:  build 64 behaviour: every tick with a mining contact is a value transaction, inside the tick.
-//   AMANN_VALUE_QUEUE_MAX   most ticks waiting on the value queue before the oldest is dropped (and counted)        [600]
+//   AMANN_VALUE_QUEUE_MAX   most ticks waiting on the value queue; when full the tick waits for room (build 67: never drops)  [600]
 //   AMANN_VALUE_ABANDON_MS  how long a recovery waits for the transaction in flight before it abandons it          [3000]
 // Read once from the environment, like tick-config.js and recorder-config.js. It only changes the shared value path in coordinator.js
 // (the conductor tick and the clock tick); the old non-recorder tick (AMANN_RECORDER off/shadow/r2) always settles per tick.
