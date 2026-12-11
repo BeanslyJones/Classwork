@@ -18,7 +18,7 @@
 // prototypes/shared/setting-defaults.js). Do not raise the baseline to make a failure go away.
 //
 // Excluded (inventory rules, docs/SETTINGS_INVENTORY_2026-12-11.md): node_modules, third-party, docs, egm-notes, *.min.js,
-//   *.test.js, JSON data packs (only .js is scanned), numbers inside strings, comments and regex literals, trivial math
+//   *.test.js, JSON data packs (only .js is scanned), data libraries (.js files inside a folder named data/, build 72: numbers and no logic), numbers inside strings, comments and regex literals, trivial math
 //   (0, 1, -1, 2, 0.5), Math constants (Math.PI is a name, not a literal), 6-digit hex colours (0xRRGGBB), and pixel sizes in
 //   CSS or style strings (they sit inside strings). Also skipped: setting-defaults.js (the one place numbers belong) and test.js.
 // Method: a small tokenizer, not a parser. Imperfect on odd regex-versus-divide cases, but it counts the same way every run,
@@ -132,6 +132,7 @@ function allFiles(root) {
         if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(full); continue; }
         if (!e.isFile() || !e.name.endsWith('.js')) continue;
         if (e.name.endsWith('.min.js') || e.name.endsWith('.test.js') || SKIP_FILES.has(e.name)) continue;
+        if (path.basename(cur) === 'data') continue; // build 72: a .js file in a data/ folder is a data library (a data pack: numbers and no logic), like a JSON pack
         files.push(path.relative(root, full).split(path.sep).join('/'));
       }
     })(dir);

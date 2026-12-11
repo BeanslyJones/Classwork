@@ -579,5 +579,6 @@ Every document in the repository, with its status and what it is the authority f
 | `docs/compliance/BUILD_69.md` | 2026-12-11 | review | current | rules check for build 69 (settings registry, new-numbers check) | Required by COMPLIANCE_CHECK before the commit | Build 69 commit |
 | `docs/compliance/BUILD_70.md` | 2026-12-11 | review | current | rules check for build 70 (weather rates as settings) | Required by COMPLIANCE_CHECK before the commit | Build 70 commit |
 | `docs/compliance/BUILD_71.md` | 2026-12-11 | review | current | rules check for build 71 (client weather smoothing) | Required by COMPLIANCE_CHECK before the commit | Build 71 commit |
+| `docs/compliance/BUILD_72.md` | 2026-12-11 | review | current | rules check for build 72 (combat numbers into a data library) | Required by COMPLIANCE_CHECK before the commit | Build 72 commit |
 | `docs/STEP3_PROPOSALS_2026-12-11.md` | 2026-12-11 | plan | current | proposals for the four step 3 items: crash rule, inputs keyed by slot, message formats, tick time budget | Proposals awaiting owner approval; the crash behaviour decision is ARC-076. |
 | `docs/HANDOFF_2026-12-11.md` | 2026-12-11 | handoff | current | **start here**: project, owner rules, status, drift guard, plan reading order, next step | Handoff for the next AI session; replaces HANDOFF_2026-12-09. |

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const zlib = require('node:zlib');
 const {Sim, mulberry32} = require('../sim');
 const {assert, exact, hash, hashBytes} = require('./protocol');
-const BUILD = hashBytes(Buffer.concat([fs.readFileSync(require.resolve('../sim')), fs.readFileSync(__filename), fs.readFileSync(require.resolve('./worker-runtime')), fs.readFileSync(require.resolve('./deployment')), fs.readFileSync(require.resolve('./mining')), fs.readFileSync(require.resolve('./sortie'))]));
+const BUILD = hashBytes(Buffer.concat([fs.readFileSync(require.resolve('../sim')), fs.readFileSync(require.resolve('../data/combat-data')), fs.readFileSync(__filename), fs.readFileSync(require.resolve('./worker-runtime')), fs.readFileSync(require.resolve('./deployment')), fs.readFileSync(require.resolve('./mining')), fs.readFileSync(require.resolve('./sortie'))]));
 const NODE = `${process.versions.node}/${process.versions.v8}`;
 // v2: data is base64(gzip level 1 of the v8 bytes). Lossless: the restored state is built from the exact same bytes. Almost all of
 // a checkpoint is a pool of mostly empty projectile slots, so this shrinks it about 25x for under 0.3 ms. The decompressed size is

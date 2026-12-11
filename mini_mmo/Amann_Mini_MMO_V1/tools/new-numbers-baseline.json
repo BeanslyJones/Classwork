@@ -1,6 +1,6 @@
 {
  "about": "Per-file count of qualifying numeric literals; see tools/check-new-numbers.js. Lower it with --write-baseline as numbers move into settings; never raise it to hide a failure.",
- "total": 4443,
+ "total": 4151,
  "files": {
   "ops/catalog.js": 3,
   "ops/server.js": 11,
@@ -72,7 +72,7 @@
   "prototypes/02-combat/shard-bench.js": 19,
   "prototypes/02-combat/ship-gpu.js": 78,
   "prototypes/02-combat/sim-worker.js": 1,
-  "prototypes/02-combat/sim.js": 529,
+  "prototypes/02-combat/sim.js": 237,
   "prototypes/02-combat/system-metrics.js": 8,
   "prototypes/02-combat/visual-pass-smoke.js": 35,
   "prototypes/02-combat/world-gpu.js": 81,
