@@ -336,7 +336,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | SRT-009 | 2026-12-10 | Leash (tether) on by default; the leash turns a ship back; strictness is a dropdown. | WO 13, 13e, 13g | CURRENT |
 | SRT-010 | 2026-12-10 | Zooming out never changes your assigned area; a mission ring is visible only to those assigned; orbital view shows radiation and storms. | WO 11 | CURRENT |
 | SRT-011 | 2026-12-11 | Sortie service, orbital window service and accounts/roster service are their own services. | SW D1.7 (13q) | CURRENT |
-| SRT-012 | 2026-11-25 | Drop window 20/20 (bounded window), as ruled for the Circular Drop. | OR25; MI | SUPERSEDED in part by X-12 (the drop timer was dropped; whether the 20/20 window also goes is open, handoff section 9 item 2) |
+| SRT-012 | 2026-11-25 | Drop window 20/20 (bounded window), as ruled for the Circular Drop. | OR25; MI | CURRENT (the window stays, SRT-102; the 20-second drop timer is dropped, SRT-101). Not caused by rotation, per X-15 |
 | SRT-013 | 2026-11-25 | The crystal gateway orbits the planet. | MI answer 34 | SUPERSEDED by X-15 (gates are geosynchronous; no orbiting gateway) |
 | SRT-014 | 2026-11-25 | Stations form a fixed ring. | MI answer 54; GDR | CURRENT (settled by X-15) |
 | SRT-015 | 2026-11-24 | Integrated sortie (R15): launch, fight, extract, land as one flow. | R15 | CURRENT |
@@ -479,8 +479,8 @@ Each conflict was between two current decisions. Every one has an owner ruling i
 | `mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/current/Owner-review.md` (and restatements) | on-planet fleet-building mode | SRT-004 |
 | `docs/BACKLOG_SWEEP_MERGED_2026-12-10.md` | L21 radiation "owner to confirm" | WX-008 |
 | `docs/BUILD_ORDER_2026-12-11.md` | BO 2.4 deletes before sign-off; BO 3.6 "seats" | WX-006, ARC-055 |
-| `docs/GAME_DESIGN_RUNDOWN.md` | L23-24, L155, L181 orbital window (planet turns under orbiting gateways; 20/20 clock; ETA) | X-12, X-15 |
-| `docs/BUILD_ORDER_2026-12-11.md` | step 8 L78, L80 orbital-window service and click-landing drop flow | X-12, X-15 |
+| `docs/GAME_DESIGN_RUNDOWN.md` | L155 and L228 ETA and "far side" wording that depend on a rotating window (the 20/20 window itself stays, SRT-102) | X-15 |
+| `docs/BUILD_ORDER_2026-12-11.md` | step 8 L80 click-landing drop flow (the orbital-window service stays, SRT-102) | SRT-001, X-15 |
 | `docs/BUILD_ORDER_2026-12-11.md` | step 6 L60 "Owner confirms the one-stat worker change"; step 9 L84 per-player KV maps | X-08, X-03 |
 | `docs/HANDOFF_DESIGN_BRIEF.md` | s7.2 and s12 "still open" (standby conductor, recovery subject, gated partitions, orphaned shards) | ARC-004, ARC-029, X-01, WO 13r.1-13r.6 |
 | `docs/GAME_DESIGN_RUNDOWN.md` | REP, command rank, level, Experience Rank, factions (L90-95, L567-581) | PLY-101..104 |
@@ -514,7 +514,8 @@ Each conflict was between two current decisions. Every one has an owner ruling i
 | ID | Decision |
 | :--- | :--- |
 | CMB-102 | **Weapon heat level stays on the worker, like ammo.** This is an owner-approved addition to the worker job under CR-10. It covers the per-weapon heat level only. Power, abilities and bursts stay with the heat/power service (ARC-040, CMB-027 stand for those). Supersedes ARC-040 and CMB-027 in part. |
-| SRT-101 | **X-12 drops the 20-second drop timer.** Drop gates stay. The owner did not say whether the 20-minute orbital window also goes; that is still open. |
+| SRT-101 | **X-12 drops the 20-second drop timer.** Drop gates stay. If a drop timer is ever wanted it is the setting `drop.timerSeconds`, off by default. |
+| SRT-102 | **Keep the 20-minute orbital window** (open 20, closed 20): it gives a push-your-luck feeling. Both window lengths are settings (`orbital.window.openMinutes`, `orbital.window.closedMinutes`). The window is a timed cycle, since the gates are fixed (X-15); how it is timed per area is open. Supersedes the open question in SRT-101's first wording. |
 | WX-101 (confirmed) | **Radiation table is 100 / 66 / 33.** WX-008's 100 / 67 / 34 is superseded. |
 
 ## 7. Owner rulings on conflicts X-01..X-16 (2026-12-11)

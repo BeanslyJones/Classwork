@@ -20,7 +20,7 @@ Words kept apart: an **orbital station** is a service in orbit (market, hangar, 
 | :--- | :--- |
 | **Amann** | The game's money. Everything that pays is in Amann. |
 | **Orbital gateway (crystal gateway)** | A miles-wide ring built of crystal structures in orbit. It is the only way through the outer shell. Ships drop through it and climb back to it. It cannot be attacked or touched. More players means more gateways. |
-| **Orbital window** | The period when a surface area lies under a gateway. It is open for 20 minutes, then closed for 20 minutes (settings). |
+| **Orbital window** | The period when a surface area's drop gate is open. It is open for 20 minutes, then closed for 20 minutes (settings: `orbital.window.openMinutes`, `orbital.window.closedMinutes`). The owner keeps this for the push-your-luck feeling (SRT-102). There is no 20-second drop timer (SRT-101); if one is ever wanted it is the setting `drop.timerSeconds`, off by default. |
 | **ETA** | Shown before a drop: the time you have before the window closes and you would be stuck on the planet for the next 20 minutes. |
 | **Landing ring / target rings** | The descent guide only. The rings drawn around your chosen landing point; you steer to stay inside them as you descend. They also show how far you can land and still return on one full energy pool. |
 | **Sortie** | One player's trip from orbit to the planet and back (or not back). Each of the player's ships moves through named stages (section 2). |
@@ -178,9 +178,9 @@ A ship's sortie can also end without extraction: it is destroyed, it runs out of
 Some players may spend their whole career in one layer, for example as upper-air escorts.
 
 ### Windows and timing
-- The planet turns under the gateways. A surface area has its orbital window for **20 minutes**, then waits **20 minutes** for the next (settings).
-- Landing on the far side of the window gives more time, because rotation carries the landing area toward the departure side. Waiting longer is a push-your-luck choice: more time to work, less time to call for help. The exact geometry of a window, and how the ETA is worked out for a given landing point, is open (section 16).
-- Enter on one side of the window and leave near the other, before rotation carries the area out.
+- A surface area has its orbital window for **20 minutes**, then waits **20 minutes** for the next (settings). Drop gates are fixed in geosynchronous orbit and do not move (X-15), so the window is a timed open and closed cycle, not caused by the planet turning. How the cycle is timed per area is open (section 16).
+- **Open (section 16):** the older far-side landing tactic ("rotation carries the landing area") depended on a moving gateway. With fixed gates, whether the landing point changes the ETA, and how, is not decided.
+- Waiting longer is still a push-your-luck choice: more time to work, less time to call for help.
 - A ship must **reach orbit** before its window closes. Starting the climb in time is not enough.
 - Missing the window leaves you on the planet. You keep manual control and return to the surface, then wait for the next window. Repeated supply deliveries can keep you alive meanwhile.
 - **Ascent guidance** shows a reachable corridor and an estimated arrival time.
