@@ -298,3 +298,11 @@ A contract = a **goal type** + **zone** + **time** + **payment terms** + any num
 - **Rejection:** none in the first loop (auto-payout); later, a dispute goes to the tribunal.
 - **Flow:** accept on the Contracts menu → globe focuses → pick a landing point inside or near the COP → Drop (greyed out while the window is closed).
 - **Smaller fixes:** Corvette has a pilot like the Fighter; the starting kit includes a dropship; "incoming storms" means storms already visible, not a forecast; a shield has its own capacity and recharges from the energy pool; contract roles are "poster" and "taker"; the 1-second hold delays when new money can be spent; recharge tiers reworded; undefined terms added to the glossary.
+
+### 13k. Owner decisions on the code reuse map (2026-12-11)
+1. **Garage fit leaves the battle tick:** stats are frozen at launch. **Crew still earn XP**, but in the crew service, not on the workers.
+2. **Health model approved for the simulation:** hull + damage shield + crystal shield + energy pool, replacing the single energy pool.
+3. **Part damage:** applied to the parts inside ships, with each part's state (condition) tracked, by a **damage service**, not the workers. Workers report hits (impact point and direction); the damage service decides which parts are hit and their new state, then sends changed ship stats back as a change input.
+4. **Planes in the simulation:** approved (Air, Transition, Ground), and players can toggle their views between planes.
+5. **Missile lock mini-game:** moves out of the workers into its own service.
+6. **Unused files deleted:** `circular/round.js` and `circular/cargo-service.js` (no code imported them; only old hash manifests named them). Recoverable from git history.
