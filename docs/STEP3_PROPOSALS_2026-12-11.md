@@ -41,6 +41,23 @@ Subjects, from the existing docs (names marked "proposed" are new):
 | `player.<playerId>.>` | services to a player | board, balance, approvals, notices (ARC-056) |
 The full field list for each body is written when its service is built; each lands in the register before its build step.
 
+### 3b. Who listens, and how copies share the work [OURS - gap-fill, proposed]
+A **queue group** (a durable shared consumer, for the JetStream streams) means all copies of one service share a subject: each message goes to exactly one copy. A message that every listener must see has no group.
+| Subject | Who listens | Group or not |
+| :--- | :--- | :--- |
+| `raw_inputs` | validators | One shared durable consumer for all validator copies: each input goes to one validator (MassDrift: "combat validator") |
+| `inputs.<slotId>.<shipId>` (key-value) | the one worker that owns the slot | No group. A single owner watches its own slots only; on a takeover the new owner's watch starts and first delivers the latest input per ship |
+| `inputs.oneoff.<slotId>` | the worker that owns the shard | One consumer per shard, no sharing. Unacked commands are redelivered to the new owner |
+| `change.<slotId>` | the one worker that owns the slot | No group. Stream is durable, so a new owner gets what the old one missed |
+| `combat.sync.tick` | every tick-gated role: workers, collision, visibility (and the standby conductor, passive) | No group: everyone must hear it |
+| `combat.sync.ack.worker.<w>` | the active conductor only (wildcard) | No group |
+| `combat.slice.<w>` | other workers, collision, visibility, gateways, and slice-reading services (missile lock, environment, damage) | No group: each reader needs every slice it uses. Services split the reading by slot (for example missile lock by shooter slot), not by sharing messages |
+| `combat.recovery.<shard>` | read on demand by a takeover worker, and by the journal | Not a live listener: read by sequence from the stream |
+| `value.<kind>` (hot log) | money, cargo and item services; the journal | One shared durable consumer per service type, split by account so one account's events stay in order |
+| `interior.events` | interior, crew and damage services | One shared durable consumer per service type |
+| `player.<playerId>.>` | the one gateway that holds that player's connection | No group; subscribed when the player connects, dropped on disconnect |
+Every service type also follows the shared skeleton (BO step 3.8): its own durable queue, so a copy that dies leaves its work for the other copies (hand-over after 2 missed ticks).
+
 ## 4. Time budget per tick [OURS - gap-fill]
 The tick is `tick.ms` (75). MassDrift's is about 400 ms, so 5.3 times less time for the same steps. Proposal: split the tick into stages, each given a share of `tick.ms` as a setting (`tick.budget.<stage>`), and fail a ladder step if the stages add up to more than the tick or any stage's p99 goes over its share.
 Stages: tick start and acks, apply, calculate, swap and recovery write, visibility, collision, gateway fan-out.
@@ -50,5 +67,5 @@ Stages: tick start and acks, apply, calculate, swap and recovery write, visibili
 ## What the owner approves
 - Section 1, items 1 to 5 (the decision itself is already recorded).
 - Section 2: key by slot.
-- Section 3: the common message envelope and subject table.
+- Section 3: the common message envelope and subject table (approved 2026-12-11); the listener and group table 3b still needs your review.
 - Section 4: stages as settings, defaults from step 4.
