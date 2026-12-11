@@ -16,6 +16,9 @@ const EXPECT = {
   'gate.dormantEnabled': 0, 'planet.seed': 42, 'sim.seed': 4242,
   // build 69
   'orbital.window.openMinutes': 20, 'orbital.window.closedMinutes': 20, 'drop.timerSeconds': 0, 'tick.ms': 75, 'seats.max': 8, 'weather.model': 'bandlab',
+  // build 70
+  'weather.stepMs': 11500, 'weather.planetStepMs': 5000, 'weather.regionStepMs': 750, 'weather.localStepMs': 350, 'weather.cooldownMs': 2800,
+  'weather.blendWindowMs': 5000, 'weather.viewFrameExpiryMs': 4000, 'weather.viewFrameExpiryMaxMs': 6000, 'weather.publishMinMs': 1700, 'weather.publishMaxTiles': 64,
 };
 
 test('get() returns each default, every name exists, each has a note', () => {

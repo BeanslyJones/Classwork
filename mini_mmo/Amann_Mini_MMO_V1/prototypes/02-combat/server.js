@@ -318,12 +318,17 @@ function startGateway(bus, opts) {
   });
   // The planet's band weather runs here from server start (shared/wx/planet-weather.js): every screen gets the same
   // rad maps, so every player sees the same planet. AMANN_PLANET_WEATHER=0 turns it off; AMANN_PLANET_SEED picks the sky.
-  const planetWx = process.env.AMANN_PLANET_WEATHER === '0' ? null : require('../shared/wx/planet-weather.js').startPlanetWeather({
+  // Build 70: setting weather.model picks the path (restart scope). bandlab (default) starts these maps; blobSky, stormLab and geo keep their own
+  // existing paths (the blob sky service, the Storm Lab page, geographic weather) and nothing is deleted. weather.stepMs paces the planet step.
+  const weatherModel = AmannSettings.get('weather.model');
+  if (weatherModel !== 'bandlab') console.log('Weather model ' + weatherModel + ': Band Lab planet maps are not started.');
+  const planetWx = process.env.AMANN_PLANET_WEATHER === '0' || weatherModel !== 'bandlab' ? null : require('../shared/wx/planet-weather.js').startPlanetWeather({
+    msPerStep: AmannSettings.get('weather.stepMs'),
     seed: (+process.env.AMANN_PLANET_SEED || 42/* setting name: planet.seed (planet shape; not the battle sim.seed) */) >>> 0, onMap: m => broadcast('wx-rad', m) });
   function hello(c, id) {
     send(c, 'hello', Object.assign({ id: id, seat: c.seat, admin: c.admin === true }, lobby()));
     if (planetWx) for (const m of planetWx.latest()) send(c, 'wx-rad', m);
-    if (geoWeather && Date.now() - geoAt < Math.min(6000, geoWeather.validForMs || 4000)) send(c, 'wx-geo', geoWeather);
+    if (geoWeather && Date.now() - geoAt < Math.min(AmannSettings.get('weather.viewFrameExpiryMaxMs'), geoWeather.validForMs || AmannSettings.get('weather.viewFrameExpiryMs'))) send(c, 'wx-geo', geoWeather);
   }
   bus.subscribe(GEO_ROOT + '.visual', frame => {
     if (!frame?.grid || !Array.isArray(frame.nodes)) return;

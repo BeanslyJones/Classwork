@@ -86,6 +86,7 @@ function createRegistry(opts) {
     const d = defaults[name];
     const t = typeof d.value;
     if (typeof value !== t) throw fail('INVALID_VALUE', name + ' must be a ' + t);
+    if (t === 'string' && Array.isArray(d.choices) && !d.choices.includes(value)) throw fail('INVALID_VALUE', name + ' must be one of: ' + d.choices.join(', '));
     if (t === 'number') {
       if (!Number.isFinite(value)) throw fail('INVALID_VALUE', name + ' must be a finite number');
       if (typeof d.min === 'number' && value < d.min) throw fail('INVALID_VALUE', name + ' must be at least ' + d.min);

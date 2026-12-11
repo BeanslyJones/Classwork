@@ -6,6 +6,7 @@
 // Build 69 [OURS - gap-fill]: every entry has a scope ('live' = a change applies at once, 'restart' = needs a restart,
 //   'newWorld' = needs a new world) and may carry min/max (numbers). shared/settings-registry.js (Node only) holds the
 //   live values; AmannSettings.bind(registry) makes get() ask the registry first. The browser never binds, so it keeps defaults.
+// Build 70 [OURS - gap-fill]: an entry may carry choices (a list of allowed strings); the registry rejects any other value.
 // Loads in Node (require), in the browser (window.AmannSettings) and in a Web Worker (importScripts; `self` is the worker).
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -44,7 +45,18 @@
     'drop.timerSeconds': d(0, 'Drop countdown in seconds; 0 = off. Defined only: nothing reads it yet (owner SRT-101, SRT-102).', 'live', { min: 0, max: 86400 }),
     'tick.ms': d(75, 'Battle tick length in ms (PLAY_TICK_MS default). Defined; the loops still read their own env var, clamped by the tick.ms.min/max settings.', 'restart', { min: 10, max: 1000 }),
     'seats.max': d(8, 'Pilot seats a world has unless AMANN_MAX_SEATS says otherwise (was SEAT_LIMIT_DEFAULT in shared/constants.js).', 'restart', { min: 2, max: 256 }),
-    'weather.model': d('bandlab', 'Which weather model runs: bandlab (default), blob, stormlab or geo. Defined; selection is wired in a later build. Nothing is deleted (BO 2.6).', 'restart'),
+    // build 70: weather rates. Defaults equal the old hard-coded values. 'live' = the clock re-reads it every cycle.
+    'weather.model': d('bandlab', 'Which weather model the server runs: bandlab (default, Band Lab planet bands), blobSky (the older blob sky), stormLab or geo (geographic weather as the combat effect). Read by server.js (band maps start only for bandlab) and geographic-weather.js (geo). Nothing is deleted (BO 2.6); the other models stay wired as before.', 'restart', { choices: ['bandlab', 'blobSky', 'stormLab', 'geo'] }),
+    'weather.stepMs': d(11500, 'Wall time of one planet-band weather step in ms (one rad map per step); independent of tick.ms. Was derived as round(1000 x dt 0.5 x 23). Read when the planet-weather thread starts.', 'restart', { min: 50, max: 600000 }),
+    'weather.planetStepMs': d(5000, 'How often the geo planet state advances, ms (was PLANET_MS in shared/wx/geo/services.js). The clock re-reads it each cycle. Planet state stays fresh for 3 of these.', 'live', { min: 10, max: 600000 }),
+    'weather.regionStepMs': d(750, 'Geo regional (middle) weather tick, ms (was REGIONAL_TICK.default; env WX_REGION_MS overrides and then fixes it). Re-read each cycle unless fixed by env or a timing message.', 'live', { min: 350, max: 4000 }),
+    'weather.localStepMs': d(350, 'Geo local tile weather tick, ms (was LOCAL_TICK.default; env WX_LOCAL_MS overrides and then fixes it). Re-read each cycle unless fixed by env or a timing message.', 'live', { min: 16, max: 4000 }),
+    'weather.cooldownMs': d(2800, 'How long a geo tile or detonation effect lingers after its last user, ms (was COOLDOWN_MS). Read each time a tile is touched.', 'live', { min: 0, max: 600000 }),
+    'weather.blendWindowMs': d(5000, 'Span over which one planet state blends into the next (state.from to state.to), ms. Was tied to the planet step; now its own setting with the same default. Staleness still counts in planet steps.', 'live', { min: 10, max: 600000 }),
+    'weather.viewFrameExpiryMs': d(4000, 'A regional weather frame is shown for at least this long, ms, and for this long when the frame carries no validity of its own (was 4000 in shared/wx/geo/view.js, services.js and server.js). The browser reads the default.', 'live', { min: 100, max: 600000 }),
+    'weather.viewFrameExpiryMaxMs': d(6000, 'Longest a regional weather frame is shown, ms (was 6000 in shared/wx/geo/view.js and server.js). The browser reads the default.', 'live', { min: 100, max: 600000 }),
+    'weather.publishMinMs': d(1700, 'The regional visual is republished at least this often even when nothing changed, ms (was 1700 in services.js). This is the publish rate floor; there is no maxHz literal in the code.', 'live', { min: 0, max: 600000 }),
+    'weather.publishMaxTiles': d(64, 'Most tiles in one weather bus message or request batch (was BATCH 64 in shared/wx/geo/protocol.js). This is the publish size; there is no byte limit in the code.', 'live', { min: 1, max: 4096 }),
   });
   let bound = null; // build 69: a settings registry (Node only); null in the browser
   function get(name) {

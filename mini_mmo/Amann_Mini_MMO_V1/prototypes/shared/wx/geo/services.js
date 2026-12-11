@@ -7,19 +7,21 @@ const { performance } = require('node:perf_hooks');
 const {
   VERSION, ROOT, TILE_VALUES, EFFECT_LIFETIME, LOCAL_TICK, REGIONAL_TICK, validWeatherTiming, clamp, regionOf, effectAt, planetAt, interpolatePlanet, regionFrame, tileFields,
 } = require('./model.js');
-const { LEASE_MS, BATCH, token, tileId, fieldSignature, fingerprint, watchWorld } = require('./protocol.js');
+const { LEASE_MS, batch, token, tileId, fieldSignature, fingerprint, watchWorld } = require('./protocol.js');
 
-const PLANET_MS = 5000;
-const REGION_MS = REGIONAL_TICK.default;
-const COOLDOWN_MS = 2800;
+const AmannSettings = require('../../setting-defaults.js');
+// Build 70: the weather rates are named settings (weather.*); each clock reads its setting again every cycle, so a live
+// change (registry bound with AmannSettings.bind) takes effect on the next cycle with no restart.
+const planetMs = () => AmannSettings.get('weather.planetStepMs');
+const cooldownMs = () => AmannSettings.get('weather.cooldownMs');
 const LOCAL_SLOTS = 2;
 
-function startPlanet(bus, { clock = Date.now, period = PLANET_MS, timer = true } = {}) {
+function startPlanet(bus, { clock = Date.now, period, timer = true } = {}) { // period: fixed ms for tests; else weather.planetStepMs, read each cycle
   let world, influence = 0, state, revision = 0;
   function advance() {
     if (!world) return;
     const at = clock();
-    const from = at, to = from + period;
+    const from = at, to = from + (period !== undefined ? period : AmannSettings.get('weather.blendWindowMs'));
     const climate = state?.world === world.id ? interpolatePlanet(state, at)
       : planetAt(world.seed, from - world.started, influence);
     state = { v: VERSION, world: world.id, rev: ++revision, at, from, to, climate,
@@ -40,8 +42,13 @@ function startPlanet(bus, { clock = Date.now, period = PLANET_MS, timer = true }
       if (reply) bus.publish(reply, state || null);
     }),
   ];
-  const tick = timer && setInterval(advance, period);
-  return { advance, stop() { clearInterval(tick); offs.forEach(off => off()); } };
+  let tick, stopped = false;
+  function arm() { // setTimeout chain: the next delay is read when the timer re-arms
+    if (!timer || stopped) return;
+    tick = setTimeout(() => { advance(); arm(); }, period !== undefined ? period : planetMs());
+  }
+  arm();
+  return { advance, stop() { stopped = true; clearTimeout(tick); offs.forEach(off => off()); } };
 }
 
 function openLedger(directory, world) {
@@ -94,9 +101,13 @@ function assignRegions(g, tiles, slots, previous) {
 }
 
 function startRegion(bus, {
-  clock = Date.now, period = REGION_MS, localPeriod = LOCAL_TICK.default, lease = LEASE_MS, cooldown = COOLDOWN_MS,
+  clock = Date.now, period: fixedPeriod, localPeriod: fixedLocal, lease = LEASE_MS, cooldown: fixedCooldown,
   directory, timer = true, localTimeout = 400,
 } = {}) {
+  // period, localPeriod, cooldown: fixed ms from the caller (env or a timing message); left out they follow the settings, read each cycle.
+  const periodNow = () => fixedPeriod !== undefined ? fixedPeriod : AmannSettings.get('weather.regionStepMs');
+  const localNow = () => fixedLocal !== undefined ? fixedLocal : AmannSettings.get('weather.localStepMs');
+  const cooldownNow = () => fixedCooldown !== undefined ? fixedCooldown : cooldownMs();
   let world, planet, frame, ledger, error = '', generation = 0, running = false, stopped = false;
   const epoch = randomUUID();
   let localTick, regionalTick;
@@ -131,7 +142,7 @@ function startRegion(bus, {
   }
 
   function recordTouch(id, now) {
-    if (!tiles.has(id)) tiles.set(id, { workers: new Set(), retireAt: now + cooldown, rev: 0 });
+    if (!tiles.has(id)) tiles.set(id, { workers: new Set(), retireAt: now + cooldownNow(), rev: 0 });
     return tiles.get(id);
   }
 
@@ -140,7 +151,7 @@ function startRegion(bus, {
       if (next.has(id)) continue;
       const tile = tiles.get(id);
       tile.workers.delete(workerId);
-      if (!tile.workers.size) tile.retireAt = now + cooldown;
+      if (!tile.workers.size) tile.retireAt = now + cooldownNow();
     }
     for (const id of next) {
       if (!previous.has(id)) recordTouch(id, now).workers.add(workerId);
@@ -193,13 +204,13 @@ function startRegion(bus, {
   }
 
   function available(now) {
-    return !!(ledger && planet && now - planet.at < PLANET_MS * 3
+    return !!(ledger && planet && now - planet.at < planetMs() * 3
       && [...local.values()].some(w => w.expires > now));
   }
 
   function snapshots(m, reply) {
     if (!reply || !world || m?.v !== VERSION || m.world !== world.id || m.epoch !== epoch
-      || !Array.isArray(m.ids) || m.ids.length > BATCH) return;
+      || !Array.isArray(m.ids) || m.ids.length > batch()) return;
     const worker = workers.get(m.worker);
     if (!worker || worker.expires <= clock() || !available(clock())) return;
     const samples = [];
@@ -213,7 +224,7 @@ function startRegion(bus, {
 
   function effectBatch(m, reply) {
     if (!reply || !ledger || m?.v !== VERSION || m.world !== world?.id || !token(m.worker)
-      || !Number.isSafeInteger(m.seq) || m.seq <= 0 || !Array.isArray(m.effects) || m.effects.length > BATCH) return;
+      || !Number.isSafeInteger(m.seq) || m.seq <= 0 || !Array.isArray(m.effects) || m.effects.length > batch()) return;
     const last = ledger.receipts.get(m.worker) || 0;
     if (m.seq > last + 1) return;
     if (m.seq === last + 1) {
@@ -221,7 +232,7 @@ function startRegion(bus, {
       for (const [id, amount] of m.effects) {
         if (!tileId(world.grid, id) || !Number.isFinite(amount) || amount <= 0) return;
         effects.set(id, { amount: clamp(effectAt(effects.get(id), now) + amount, 0, 2),
-          at: now, settleAt: now + cooldown });
+          at: now, settleAt: now + cooldownNow() });
       }
       receipts.set(m.worker, m.seq);
       try {
@@ -245,9 +256,10 @@ function startRegion(bus, {
   }
 
   function publishChanges(changes) {
+    const size = batch();
     for (const [worker, updates] of changes) {
-      for (let i = 0; i < updates.length; i += BATCH) {
-        const message = { v: VERSION, epoch, world: world.id, updates: updates.slice(i, i + BATCH) };
+      for (let i = 0; i < updates.length; i += size) {
+        const message = { v: VERSION, epoch, world: world.id, updates: updates.slice(i, i + size) };
         rates.deltas += message.updates.length;
         rates.bytes += Buffer.byteLength(JSON.stringify(message));
         bus.publish(ROOT + '.tile.' + worker, message);
@@ -279,18 +291,18 @@ function startRegion(bus, {
 
   function advanceRegion() {
     const now = clock();
-    if (!world || !ledger || !planet || now - planet.at >= PLANET_MS * 3) return;
+    if (!world || !ledger || !planet || now - planet.at >= planetMs() * 3) return;
     if ([...ledger.effects.values()].some(effect => now - effect.at >= EFFECT_LIFETIME)) {
       ledger.save(new Map([...ledger.effects].filter(([, effect]) => effectAt(effect, now) > 0)), ledger.receipts);
     }
     frame = regionFrame(world.grid, interpolatePlanet(planet, now), now, ledger.effects);
     const nodes = frame.nodes.map(node => node.map(value => Math.round(value * 32) / 32));
     const key = JSON.stringify(nodes);
-    if (key !== visualKey || now - lastVisualAt >= 1700) {
+    if (key !== visualKey || now - lastVisualAt >= AmannSettings.get('weather.publishMinMs')) {
       visualKey = key;
       lastVisualAt = now;
       bus.publish(ROOT + '.visual', { world: world.id, grid: world.grid, width: frame.width,
-        height: frame.height, now, nodes, validForMs: Math.max(4000, period + 2000) });
+        height: frame.height, now, nodes, validForMs: Math.max(AmannSettings.get('weather.viewFrameExpiryMs'), periodNow() + 2000) });
     }
     const pressure = frame.regionalPressure.reduce((sum, value) => sum + value, 0);
     bus.publish(ROOT + '.planet.influence', { world: world.id, pressure: Math.min(0.15, pressure * 0.002) });
@@ -311,7 +323,7 @@ function startRegion(bus, {
       cache.delete(id);
       failed.delete(id);
     }
-    if (!frame || now - planet.at >= PLANET_MS * 3) return;
+    if (!frame || now - planet.at >= planetMs() * 3) return;
     const slots = [...local.entries()].filter(([, w]) => w.expires > now).sort(([a], [b]) => a - b);
     if (!slots.length || !tiles.size) {
       regionOwners.clear();
@@ -357,11 +369,11 @@ function startRegion(bus, {
     const now = clock(), elapsed = Math.max(0.001, (now - lastStatsAt) / 1000);
     const snapshots = [...tiles.values()];
     const activeSlots = [...local.values()].filter(w => w.expires > now).length;
-    return { v: VERSION, epoch, world: world?.id, state: error ? 'ERROR' : (frame && now - planet?.at < PLANET_MS * 3 ? 'ACTIVE' : 'IDLE'),
+    return { v: VERSION, epoch, world: world?.id, state: error ? 'ERROR' : (frame && now - planet?.at < planetMs() * 3 ? 'ACTIVE' : 'IDLE'),
       ready: available(now), regions: frame?.regionalPressure.length || 0,
       tiles: tiles.size, occupied: snapshots.filter(tile => tile.workers.size).length,
       subscriptions: snapshots.reduce((sum, tile) => sum + tile.workers.size, 0), workers: workers.size,
-      localTickMs: localPeriod, regionalTickMs: period, slots: activeSlots, cached: cache.size, effects: ledger?.effects.size || 0, failedTiles: failed.size,
+      localTickMs: localNow(), regionalTickMs: periodNow(), slots: activeSlots, cached: cache.size, effects: ledger?.effects.size || 0, failedTiles: failed.size,
       activeRegions: activeSlots ? regionOwners.size : 0,
       regionAssignments: activeSlots ? [...regionOwners].sort(([a], [b]) => a - b) : [],
       deltaRate: +(rates.deltas / elapsed).toFixed(1), bytesRate: +(rates.bytes / elapsed).toFixed(1),
@@ -377,9 +389,10 @@ function startRegion(bus, {
   function runLocal() {
     advanceLocal().catch(err => { error = err.message; });
   }
-  function scheduleLocal() {
-    clearInterval(localTick);
-    if (timer) localTick = setInterval(runLocal, localPeriod);
+  function scheduleLocal() { // setTimeout chain: the delay is read again at every re-arm
+    clearTimeout(localTick);
+    if (!timer || stopped) return;
+    localTick = setTimeout(() => { runLocal(); scheduleLocal(); }, localNow());
   }
   function timing(message, reply) {
     if (!reply) return;
@@ -387,17 +400,17 @@ function startRegion(bus, {
       bus.publish(reply, { ok: false });
       return;
     }
-    if (message.localTickMs !== undefined && message.localTickMs !== localPeriod) {
-      localPeriod = message.localTickMs;
+    if (message.localTickMs !== undefined && message.localTickMs !== localNow()) {
+      fixedLocal = message.localTickMs;
       scheduleLocal();
     }
-    if (message.regionalTickMs !== undefined && message.regionalTickMs !== period) {
-      period = message.regionalTickMs;
+    if (message.regionalTickMs !== undefined && message.regionalTickMs !== periodNow()) {
+      fixedPeriod = message.regionalTickMs;
       scheduleRegional();
       visualKey = '';
       runRegional();
     }
-    bus.publish(reply, { ok: true, localTickMs: localPeriod, regionalTickMs: period });
+    bus.publish(reply, { ok: true, localTickMs: localNow(), regionalTickMs: periodNow() });
   }
 
   const offs = [
@@ -413,8 +426,9 @@ function startRegion(bus, {
     try { advanceRegion(); } catch (err) { error = err.message; }
   }
   function scheduleRegional() {
-    clearInterval(regionalTick);
-    if (timer) regionalTick = setInterval(runRegional, period);
+    clearTimeout(regionalTick);
+    if (!timer || stopped) return;
+    regionalTick = setTimeout(() => { runRegional(); scheduleRegional(); }, periodNow());
   }
   scheduleRegional();
   scheduleLocal();
@@ -423,8 +437,8 @@ function startRegion(bus, {
     tile: id => cache.get(id), frame: () => frame,
     stop() {
       stopped = true;
-      clearInterval(regionalTick);
-      clearInterval(localTick);
+      clearTimeout(regionalTick);
+      clearTimeout(localTick);
       clearInterval(reporting);
       offs.forEach(off => off());
     } };
@@ -458,4 +472,6 @@ function startLocal(bus, slot, { timer = true } = {}) {
   return { hello, stop() { clearInterval(tick); off(); hello(true); } };
 }
 
-module.exports = { PLANET_MS, REGION_MS, LEASE_MS, COOLDOWN_MS, BATCH, startPlanet, startRegion, startLocal };
+// The old constants stay exported (as readers of the settings) so nothing that imported them breaks.
+module.exports = { get PLANET_MS() { return planetMs(); }, get REGION_MS() { return AmannSettings.get('weather.regionStepMs'); }, LEASE_MS,
+  get COOLDOWN_MS() { return cooldownMs(); }, get BATCH() { return batch(); }, startPlanet, startRegion, startLocal };

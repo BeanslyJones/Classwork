@@ -8,6 +8,8 @@ const { connectBus } = require('../shared/bus-nats.js');
 const { readInt, ROOT, LOCAL_TICK, REGIONAL_TICK } = require('../shared/wx/geo/model.js');
 const { startPlanet, startRegion, startLocal } = require('../shared/wx/geo/services.js');
 const { createSystemMetrics } = require('./system-metrics.js');
+const AmannSettings = require('../shared/setting-defaults.js');
+const { createRegistry } = require('../shared/settings-registry.js');
 
 function claimLocalRole(url, prefix, role) {
   // Kernel-owned endpoint releases when the process crashes or is stopped.
@@ -35,12 +37,18 @@ async function main() {
   const id = role === 'local' ? 'wx-local-' + (slot + 1) : 'wx-' + role;
   const lock = await claimLocalRole(url, prefix, id);
   const bus = await connectBus(url);
+  // Build 70: the weather clocks read their rates from the settings registry (JetStream KV), so an admin change applies live.
+  // If the registry cannot start, the defaults apply, same as before.
+  let registry = null;
+  try { registry = createRegistry({ bus }); await registry.load(); AmannSettings.bind(registry); }
+  catch (err) { console.warn('Weather settings registry unavailable, using defaults: ' + err.message); registry = null; }
   const directory = path.resolve(process.env.WX_STATE_DIR || path.join(__dirname, '..', '..', 'weather-state'),
     bus.prefix || 'unprefixed');
   const service = role === 'planet' ? startPlanet(bus)
     : role === 'region' ? startRegion(bus, {
-      directory, period: readInt(process.env.WX_REGION_MS, REGIONAL_TICK.default, REGIONAL_TICK.min, REGIONAL_TICK.max),
-      localPeriod: readInt(process.env.WX_LOCAL_MS, LOCAL_TICK.default, LOCAL_TICK.min, LOCAL_TICK.max),
+      // an env var fixes the period; left unset, the clock follows weather.regionStepMs / weather.localStepMs live
+      directory, period: readInt(process.env.WX_REGION_MS, undefined, REGIONAL_TICK.min, REGIONAL_TICK.max),
+      localPeriod: readInt(process.env.WX_LOCAL_MS, undefined, LOCAL_TICK.min, LOCAL_TICK.max),
     })
       : startLocal(bus, slot);
   const stopMetrics = createSystemMetrics(bus, id);
@@ -69,6 +77,7 @@ async function main() {
     status();
     clearInterval(idle);
     lock?.close();
+    if (registry) { AmannSettings.bind(null); await registry.close(); }
     await bus.close();
   }
   process.once('SIGINT', stop);

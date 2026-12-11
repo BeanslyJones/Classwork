@@ -1,9 +1,9 @@
 // Client-side input to the existing weather shaders. Ships use authoritative
 // local tiles, while the browser shades a coarse forecast and local texture.
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./model.js'));
-  else (root.Wx = root.Wx || {}).geoView = factory(root.Wx.geo);
-})(typeof self !== 'undefined' ? self : this, function (model) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./model.js'), require('../../setting-defaults.js'));
+  else (root.Wx = root.Wx || {}).geoView = factory(root.Wx.geo, root.AmannSettings); // build 70: combat.html loads setting-defaults.js first
+})(typeof self !== 'undefined' ? self : this, function (model, settings) {
   'use strict';
 
   function createView(clock = Date.now) {
@@ -39,7 +39,10 @@
         received = clock();
       },
       clear() { frame = undefined; },
-      setTime() { return !!frame && clock() - received < model.clamp(frame.validForMs || 4000, 4000, 6000); },
+      setTime() { // build 70: expiry from weather.viewFrameExpiryMs (floor and fallback) and weather.viewFrameExpiryMaxMs (cap)
+        const lo = settings.get('weather.viewFrameExpiryMs');
+        return !!frame && clock() - received < model.clamp(frame.validForMs || lo, lo, settings.get('weather.viewFrameExpiryMaxMs'));
+      },
       get fieldRevision() { return frame?.nodes; },
       get layout() { return frame && { size: frame.grid.height }; },
     };
