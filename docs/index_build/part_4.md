@@ -485,4 +485,45 @@ Decision index entries for group 4 (read-only pass).
   - Line 806 slice gates and Line 746 Fleet Mass vs Material.
   - Line 820/824: rank-based quotas (numerical caps undecided).
 
-### mini_mmo/Amann_Mini_MMO_V1/docs/ORBITAL_DROP_REDESIGN_AND_MODULAR_SERVICES.md
+- Date: none (refers to the 2026-11-24 R14 map drop by context; no date in file)
+- Kind: readme
+- Summary: Description of the local orbital-drop and crystal-heist mission flow, its explicit feature boundaries (not implemented), the ops and settings additions, launch steps and known test failures.
+- Authority for: none (describes a local prototype)
+- Status hint: partly superseded (the owner deferred orbital navigation in favour of the direct-click map on 2026-11-24, per MASTER_GAME_BIBLE_R13.md line 842; the old orbital window stays only for rollback)
+- Decisions:
+  - Line 4: Rule for agents: read DECISIONS.md and docs/HANDOFF.md before altering gameplay (project rule).
+  - Line 7: The new mission begins in orbit, not mid-drop (design statement; not attributed to the owner in this file).
+  - Line 70-71: AI remains OFF by default; no AI is introduced into the mission state machine.
+- Open proposals: none (the explicit "NOT yet implemented" list at lines 38-54 is scope, not a decision)
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/codebase_details.md
+- Date: none
+- Kind: other (agent persona prompt)
+- Summary: Persona and mode instructions for the EGM "codebase details" auditor (checks documentation against code, audit vectors, output format).
+- Authority for: none
+- Status hint: source material (process prompt for the EGM review cycle; no owner decision)
+- Decisions:
+  - none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/design_critic.md
+- Date: none
+- Kind: other (agent persona prompt)
+- Summary: Persona and mode instructions for the EGM "design critic" reviewer (cost, bottleneck, risk audit).
+- Authority for: none
+- Status hint: source material (process prompt for the EGM review cycle)
+- Decisions:
+  - none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/style.md
+- Date: none
+- Kind: other (agent persona prompt)
+- Summary: Persona and mode instructions for the EGM "style" copy editor (tone, claim calibration, DROP/CALIBRATE/RELOCATE/KEEP classification).
+- Authority for: none
+- Status hint: source material (process prompt for the EGM review cycle)
+- Decisions:
+  - none
+- Open proposals: none
+
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/extraction-integration/server-tests.txt

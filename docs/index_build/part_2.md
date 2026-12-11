@@ -607,3 +607,37 @@
 - Status hint: source material (secondary; contains its author's own recommendations in section 10, which are not owner decisions and are labelled as such).
 - Decisions: none (no owner decision is recorded; section 10 "Our build" is labelled as suggestions and not started, line 680).
 
+
+## Coverage
+- docs/BACKLOG_SWEEP_2026-12-10.md: read in full
+- docs/BUILD_ORDER_2026-12-11.md: read in full
+- docs/EGM_NOW_VS_TARGET_2026-12-10.md: read in full
+- docs/HANDOFF.md: read in full
+- docs/NEXT_PHASE_REVIEW_TARGET_2026-11-29.md: read in full
+- docs/SWEEP2_MERGED_2026-12-10.md: read in full
+- docs/egm_review_stations_2026-12-07/intermediate_zoom_out_report.md: read in full
+- docs/sweep/part_E.md: read in full
+- docs/sweep2/part_J.md: read in full (three chunked reads: lines 1-250, 251-500, 501-750 of 750)
+- mini_mmo/Amann_Mini_MMO_V1/docs/CIRCULAR_DROP_HARNESS_CONTRACT.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/GRAPHICS_PASS_GAS_AND_GPU_FX.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/PERSISTENCE_R11.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/R13_ORBITAL_RESTORATION.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/R15_ROADMAP_EXECUTION.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/Master-interview.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/bus-review/REPORT.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/agents/implementation_readiness.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/protocol/docs/codex.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/stage9-readiness.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/current-review/zoom_out_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/extraction-integration/REPORT.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/mining-integration/lobby-tests.txt: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/critic_report.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Coverage.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Goldfish-game.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/prior/Review-plan.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/prototypes/02-combat/README.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/prototypes/02-combat/READ_FIRST_ARCHITECTURE.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/prototypes/04-fields/README.md: read in full
+- mini_mmo/Amann_Mini_MMO_V1/prototypes/08-weather/README.md: read in full
+- mini_mmo/research/massdrift_transcripts/MASSDRIFT_BIBLE_GROK_2026-12-09.txt: read in full (three chunked reads: lines 1-280, 281-570, 571-831)
+- prototypes/09-command/README.md: read in full

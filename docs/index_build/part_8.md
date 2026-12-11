@@ -472,3 +472,30 @@
   - Answers 71-76 (Nov 26, lines 309-314): requester buys and reserves immediately, assigns the pilot, authorizes pickup of identified items under requester's account; supersedes deposit-funded supplier purchasing (line 311, answer 73); airdrop completion judged by release location (line 313, answer 75); tentatively accepts proportional payment for guaranteed energy and refund of unearned reserved remainder (line 314, answer 76, proposed default).
   - Correction to answer 71 (Nov 26, line 340): single-load delivery fee is all-or-nothing; a genuine tracked attempt earns the full fee even if delivery fails; supersedes the ten-cell example and partial-payment default (line 340); ship-loss reimbursement is separate, with a requester-set maximum accepted by the pilot (line 342); modularity and scalability are owner requirements (line 342).
 - Open proposals: the content of lines 165-175, 193-201, 220-228, 252-305, 320-336 and 344-346 is proposed architecture or contract design, marked pending review or unapproved (for example the 16%-versus-17% choice at line 184, the 99% recharge reading at line 222, the template at line 287, the attempt policy at line 344, and the bus trace contract at line 173).
+
+### mini_mmo/research/massdrift_transcripts/FANOUT_VIDEO_SUMMARY.md
+- Date: 2026-12-02 (video publish date given in the summary)
+- Kind: transcript/source
+- Summary: Chapter timestamps and detailed breakdown of a MassDrift video on network fan-out for 16,000 players (coordinate compression, bit-packing, bandwidth 225 Gbps to 82 Gbps, CPU-for-bandwidth trade-off).
+- Authority for: none for our project (it is a summary of an external video; the MassDrift bible comparison treats the transcripts as primary reference for MassDrift claims)
+- Status hint: source material (external video summary, not our decision record)
+- Decisions: none. The file records no owner ruling.
+- Open proposals: none
+
+### mini_mmo/research/massdrift_transcripts/MANIFEST.txt
+- Date: 2026-11-23 (file names carry the timestamp 20261123; the manifest itself is undated)
+- Kind: other
+- Summary: Manifest of the MassDrift transcript files with SHA-256 hashes and a note that a duplicate paste was omitted.
+- Authority for: the identity (hash) of the MassDrift transcript files listed
+- Status hint: current (manifest of source material)
+- Decisions: none
+- Open proposals: none
+
+### mini_mmo/research/massdrift_transcripts/Pasted text(20261123-000205).txt
+- Date: 2026-11-23 (per file name)
+- Kind: transcript/source
+- Summary: Verbatim transcript (with a short intro and three questions) of a MassDrift video on sharding players, the two-phase tick, microservices, and the planned eight-episode series.
+- Authority for: none for our project; it is the primary external source for MassDrift claims (sharding by player, 72 shards as an example, two-phase tick, 8,000 players at zero time dilation, 2FA-free server authority) as cited in the bible comparison doc.
+- Status hint: source material (external transcript; contains a 72-shard example described as "let's say")
+- Decisions: none. The file has no owner decisions.
+- Open proposals: none

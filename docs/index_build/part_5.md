@@ -721,3 +721,35 @@
 - Decisions: none
 - Open proposals:
   - Lines 11, 17, 21-23: remaining conditions (demonstrate command parity, checkpoint compatibility, stale-writer rejection and crash recovery before adopting any adapter; pin captures for solo-AI and four-human references; apply the S1 wording amendment; complete the final assembly).
+
+### mini_mmo/Amann_Mini_MMO_V1/prototypes/09-command/README.md
+- Date: none
+- Kind: readme
+- Summary: Readme for the command-layer prototype (hireable AI groups taking point-targeted, TTL-limited orders), with the run steps, the headless gate result and the list of out-of-scope forks.
+- Authority for: none (prototype readme; the TTL model is marked provisional)
+- Status hint: current (prototype readme; the model is provisional and awaits owner review)
+- Decisions: none
+- Open proposals:
+  - Lines 12-21: provisional order-TTL model (default 12 s) for hired groups; the author asks for review and names the knob to change if hired pilots should cost currency, degrade or persist (awaiting owner).
+  - Lines 30-34: camera quadrant-split vs light overlay is an open fork; co-op role split, order types beyond attack and rally, group hiring economics out of scope.
+
+### prototypes/08-weather/README.md
+- Date: none
+- Kind: readme
+- Summary: Readme for the radiation-weather prototype showing zones drifting and colliding over the message bus with no effects on ships, the file layout, and the v12 spec gap.
+- Authority for: the prototype's build status (zones only, effects off) and the file layout of the weather services under prototypes/shared/wx.
+- Status hint: partly superseded (later weather work in the MMO and the 2026-12-10 rundown; this readme states effects are off for this step)
+- Decisions: none (the "effects off" state is the step's scope, not recorded as an owner ruling)
+- Open proposals:
+  - Lines 48-52: the ten named pair-events, gas weight and pressure-driven wind need the v12 spec, which is not invented here (awaiting owner-supplied spec).
+
+### prototypes/02-combat/README.md
+- Date: none
+- Kind: readme
+- Summary: Readme for the combat prototype (step 2): run controls, camera and garage modes, the combat rules implemented and headless-verified, LAN and NATS run steps, and the gate result.
+- Authority for: the combat rules as implemented in the 02-combat prototype (headless-verified), including arc-entry locks, turn radii, and carrier mode, as of this readme.
+- Status hint: historical (prototype readme with no date; the MMO builds and the 2026-12-10 rundown have moved on, e.g. crystals are noted as off here)
+- Decisions: none (the readme records implementation choices; no owner ruling is cited)
+- Open proposals:
+  - Lines 205-208: per-class dodge specials are an open fork (dodge uniform on purpose); AI never dodges yet; harvester, capital, dropship and battery rows to land in step 5.
+  - Line 139-141: crystals off for now (hazard count 0, no crystal wrecks), with sliders to restore them; the readme lists this as current state, not a decision.
