@@ -57,6 +57,9 @@
     'weather.viewFrameExpiryMaxMs': d(6000, 'Longest a regional weather frame is shown, ms (was 6000 in shared/wx/geo/view.js and server.js). The browser reads the default.', 'live', { min: 100, max: 600000 }),
     'weather.publishMinMs': d(1700, 'The regional visual is republished at least this often even when nothing changed, ms (was 1700 in services.js). This is the publish rate floor; there is no maxHz literal in the code.', 'live', { min: 0, max: 600000 }),
     'weather.publishMaxTiles': d(64, 'Most tiles in one weather bus message or request batch (was BATCH 64 in shared/wx/geo/protocol.js). This is the publish size; there is no byte limit in the code.', 'live', { min: 1, max: 4096 }),
+    // build 71 [OURS - gap-fill]: client weather smoothing (shared/wx/smooth-frames.js). The browser reads the defaults.
+    'weather.smooth.enabled': d(1, 'Client weather smoothing: 1 = blend the previous and current server frame by server time, 0 = old behaviour (show each frame as it arrives). Read by shared/wx/geo/view.js.', 'live', { min: 0, max: 1 }),
+    'weather.smoothDelayMs': d(0, 'How far behind server time the weather is drawn, ms, so the screen can blend two real frames. 0 = one step of the layer (middle weather.regionStepMs, local weather.localStepMs).', 'live', { min: 0, max: 600000 }),
   });
   let bound = null; // build 69: a settings registry (Node only); null in the browser
   function get(name) {

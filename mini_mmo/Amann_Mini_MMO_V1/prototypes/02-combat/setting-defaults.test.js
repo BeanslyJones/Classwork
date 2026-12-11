@@ -19,6 +19,8 @@ const EXPECT = {
   // build 70
   'weather.stepMs': 11500, 'weather.planetStepMs': 5000, 'weather.regionStepMs': 750, 'weather.localStepMs': 350, 'weather.cooldownMs': 2800,
   'weather.blendWindowMs': 5000, 'weather.viewFrameExpiryMs': 4000, 'weather.viewFrameExpiryMaxMs': 6000, 'weather.publishMinMs': 1700, 'weather.publishMaxTiles': 64,
+  // build 71
+  'weather.smooth.enabled': 1, 'weather.smoothDelayMs': 0,
 };
 
 test('get() returns each default, every name exists, each has a note', () => {
