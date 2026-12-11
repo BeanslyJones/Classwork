@@ -306,3 +306,13 @@ A contract = a **goal type** + **zone** + **time** + **payment terms** + any num
 4. **Planes in the simulation:** approved (Air, Transition, Ground), and players can toggle their views between planes.
 5. **Missile lock mini-game:** moves out of the workers into its own service.
 6. **Unused files deleted:** `circular/round.js` and `circular/cargo-service.js` (no code imported them; only old hash manifests named them). Recoverable from git history.
+
+### 13l. Owner answers to the hand-off brief (2026-12-11)
+1. Crash wait about 225 ms (3 ticks), a setting; plus **worker health indicators** (see 8).
+2. After a crash: **snap** (MassDrift's one-tick flash).
+3. Move-back needs 150 ticks and 1 minute up; a spare that takes over keeps the shards: **yes**.
+4. Shard map stored in **JetStream** key-value.
+5. Map version in the tick-start message: explained to owner (pending a yes).
+6. Moving single ships between shards: risks explained to owner; for now only whole shards move.
+7. Planned moves always load from the recovery stream: **yes**.
+8. **Worker health watcher (owner idea):** its own service (not the conductor or coordinator). Reads every worker's tick timings and heartbeats, keeps a rolling baseline per worker, and flags workers that are constantly lagging or getting worse. Signals: time to send "done" (median and slow tail) vs its own baseline and vs other workers; trend over minutes; late or missed acks; memory growth; garbage-collection pauses; CPU; message backlog; error counts. Levels green / yellow / orange / red, shown in the Services table; it tells the coordinator, which decides drains to the warm spare. If all workers slow together, that is load: add a worker, do not drain. All thresholds are settings.
