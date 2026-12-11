@@ -4,7 +4,9 @@ How we get from build 66 to the target. Each step is one or more builds, each be
 
 Rules for every step: no work added to the conductor, coordinator or workers beyond their MassDrift jobs; every number a setting; content from data; the owner runs anything over 5 minutes; Claude does not run long tests.
 
-## Step 0. Owner run (blocking)
+## Step 0. Owner run (optional, not blocking; decided 2026-12-11)
+Optional. Step 3 rewrites the conductor and process wiring that a build 66 run would test, and build 65 already gave an 8-pilot baseline for both tick modes. Worth running only if the owner wants a 16-pilot "before" number to compare the new server core against.
+
 - Run build 66 (both virtual players launchers) and send the two JSON files. Tells us whether the clock tick holds at 16 pilots.
 
 ## Step 1. Fix first (small, safe; 1 build)
