@@ -362,6 +362,7 @@ Decision index entries for group 4 (read-only pass).
   - CD-OVERFLOW-01 (approved; owner replied "Yes"), lines 61-82: extraction succeeds even when orbital storage is full (line 65); unloaded quantities must fit available storage, and excess stays in the extracted ship's hold rather than being duplicated or discarded (line 66); the player may sell eligible retained cargo, free station space or expand storage before unloading, subject to existing contract entitlement (line 67); every unload, sale and custody change goes through the bus-tracked transaction path with durable receipts (line 68); a retry returns the original result and does not credit cargo again (line 69).
 - Open proposals: none in this file (the acceptance cases at lines 17-22 and 73-78 are to implement, not decisions)
 
+### mini_mmo/Amann_Mini_MMO_V1/docs/CIRCULAR_DROP_BUS_SPEC.md
 - Date: 2026-11-26 (line 3)
 - Kind: design
 - Summary: Proposed durable bus, cargo, journal and recovery specification for Circular Drop (two combat workers plus a separate cargo worker), with interface contracts, schemas, lifecycle rules, phases A-F and protocol test matrix; explicitly not implemented or certified.
@@ -377,6 +378,7 @@ Decision index entries for group 4 (read-only pass).
   - Line 219: follow-up designs needed (descent and ascent presentation, collision mapping, orbit UI extraction, distributed checkpoint compatibility, multi-host failover, arbitrary hangar geometry, same-planet cargo partition splitting).
   - Line 135: warm spare and fencing by physical termination (design, not approved).
 
+### mini_mmo/Amann_Mini_MMO_V1/docs/HANDOFF_2026-11-22_ARCHIVED.md
 - Date: 2026-11-22
 - Kind: handoff
 - Summary: Archived 2026-11-22 handoff for Amann Assault (what the game is, how to run it, code map, measured numbers, feature status, a summary of design decisions 1-31, open questions and working conventions).
@@ -403,6 +405,7 @@ Decision index entries for group 4 (read-only pass).
   - Lines 246-250: REP gates besides commanding; what Level unlocks; exact size-class list; how much more map bigger ships see; final ship names (NEEDLE, ANVIL, MANTA, BULWARK, HARPOON, HIVE, QUIVER are placeholders); weather v12 spec (never received); turn length for turn mode.
   - Line 252-262: suggested engineering order (play session, measure dead reckoning, distance-map revisit, WebGL weather, low-graphics toggle, server-side hiding, gateway onto NATS, fractal-fleet slice).
 
+### mini_mmo/Amann_Mini_MMO_V1/docs/MASTER_GAME_BIBLE_R13.md
 - Date: 2026-11-23 (consolidation); addenda dated 2026-11-23, 2026-11-24, 2026-11-28 and 2026-11-29 at the end
 - Kind: design (master game bible with owner-direction addenda and decision records)
 - Summary: Master game bible for Amann Assault: product fantasy, gameplay and architecture bible, status ledger, MassDrift deviations (8,000 players, 75 ms tick, AoE), air and ground layers, fractal command, four-affinity radiation system, player histories, bounties and cloning, plus dated owner decisions up to 2026-11-29.
@@ -485,6 +488,7 @@ Decision index entries for group 4 (read-only pass).
   - Line 806 slice gates and Line 746 Fleet Mass vs Material.
   - Line 820/824: rank-based quotas (numerical caps undecided).
 
+### mini_mmo/Amann_Mini_MMO_V1/docs/ORBITAL_DROP_REDESIGN_AND_MODULAR_SERVICES.md
 - Date: none (refers to the 2026-11-24 R14 map drop by context; no date in file)
 - Kind: readme
 - Summary: Description of the local orbital-drop and crystal-heist mission flow, its explicit feature boundaries (not implemented), the ops and settings additions, launch steps and known test failures.
@@ -546,6 +550,7 @@ Decision index entries for group 4 (read-only pass).
   - none
 - Open proposals: none
 
+### mini_mmo/Amann_Mini_MMO_V1/docs/egm-notes/review/current/Integration-plan.md
 - Date: 2026-11-25 (owner rulings within; some proposals undated)
 - Kind: decision log (with proposal and acceptance-test tables)
 - Summary: Circular Drop integration proposal for owner review, recording the owner's 25 November rulings on persistence, abandonment, mining, salvage, fleet-building, departure trading and contract settlement, followed by proposed ranked rows with acceptance tests and a disposition of independent review findings.

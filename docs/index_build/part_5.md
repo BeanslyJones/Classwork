@@ -753,3 +753,85 @@
 - Open proposals:
   - Lines 205-208: per-class dodge specials are an open fork (dodge uniform on purpose); AI never dodges yet; harvester, capital, dropship and battery rows to land in step 5.
   - Line 139-141: crystals off for now (hazard count 0, no crystal wrecks), with sliders to restore them; the readme lists this as current state, not a decision.
+
+### mini_mmo/Amann_Mini_MMO_V1/DECISIONS.md
+- Date: 2026-11-23 to 2026-12-07 (dated entries; numbered sections 1-31 undated, written for the Radiant Warfront prototypes)
+- Kind: decision log
+- Summary: Running log of owner decisions for Radiant Warfront / Amann Assault (numbered answers 1-31 to the prototype forks, then dated entries covering rendering, weather, circular drop, command menu, persistence and tick measurement), with some dated engineering entries that do not record an owner decision.
+- Authority for: the owner's recorded answers to the prototype forks (sections 1-31: descent, battery, shields and IFF, artillery, camera, economy, dropship capital, combat pacing, turning, beat and turn modes, weather zones, fleet battle, scaling options, fractal fleets, contracts, REP, ship sizes), the circular-drop owner rulings, and the 2026-11-28 command-menu tab order, as recorded here.
+- Status hint: partly superseded (the file says prototypes were not updated to match; later rulings in WO 13e-13h and the 2026-12-10 rundown supersede several items, e.g. the effects-off weather state and the scaling options; sections 24, 26-28 and 31 are options or concepts, not final rules)
+- Decisions (owner-labelled or in the owner-answer sections; line numbers of this file):
+  - L56: section 1 (descent energy-bank): NO; descent pays out only in scatter, arrival fuel and arrival hull; no extra energy bank.
+  - L60: section 2: battery capacity and field (shield) strength and reach upgrade as two separate tracks.
+  - L64: section 3: third no-drain condition in a friendly field is three mechanics: crowding (per-shield-type trait; shared load, latecomers pay, field drains, recharge stops, all valid), collapsing battery (a trait some fields have), and cargo drain (a hauling ship drains even at home and loads the field battery).
+  - L77: section 4: several dodge types are chosen modules; each equipment type gets its own grid shape and adjacency effects; supersedes the 06 placeholder 13-module taxonomy once the real table is written.
+  - L88: section 5: outfit shared IFF is an optional part; friendly fire always on (IFF stops locks only); shield recharge setting (own units, whole team, or outfit); shelter is universal; IFF can be switched off in the field.
+  - L99: section 6: each artillery part has its own landing-circle trait (tighten while aim is held, or grow with distance or flight time); chosen in loadout.
+  - L104: section 7: camera has three selectable modes (Fit-all with a max zoom-out, Snap-to-unit, Bubble magnifier); every attribute of every mode gets its own slider; replaces the quadrant-split vs overlay fork.
+  - L115: section 8 (opposition and economy): resources are gathered on the ground only; missions pay out on completion; the game is meant to be multiplayer.
+  - L119: section 8: opposition cap for testing starts at 1 enemy and grows from there.
+  - L120: section 8: wrecks are loot, hauled home to be processed.
+  - L126: section 8: both salvage routes exist (haul a whole wreck home for full value and heavy cargo, or strip parts in the field for light, usable-now parts with a random intact chance).
+  - L128: section 8: how a ship died sets the damage (out of fuel or energy leaves a less damaged wreck than one shot down).
+  - L130: section 8: anything touching the surface turns to crystal, so equipment from a crystallised wreck is less useful than from a fresh one.
+  - L133: section 9: the dropship descends over the live shared game map, not a separate minigame with a scatter circle; flying off course can land in another battle or the wrong radiation field.
+  - L140: section 10: part attributes rolled with weighted randomness per grid cell (multi-cell parts get more rolls); each cell rolls its stat, a weighted bonus trait, and its neighbour effect; 06's grid builder usable as-is for now.
+  - L152: section 11: a capital ship is the player's own dropship; no free-floating generic capitals; hired pilots orbit their leader's capital and the hirer controls that capital.
+  - L159: section 11: capitals have weak points; there are many capital types (hulls, weak-point layouts, turret setups); capitals are the only ships with turrets.
+  - L166: section 12: aiming is arc-entry lock (first enemy to enter the arc is the target; entry quality frozen; lock improves while held, improving spread, leading and fire rate); torpedo bomber class has slow shots built to kill capitals.
+  - L173: section 13: no auto-turning for ships the player is not flying; fixed guns get wide auto-fire arcs and bend shots toward the target; time to kill about 3 s for small ships, about 10 s for a capital; torpedo bombers kill a capital in about 5 s.
+  - L180: section 14: ships have turning radii (bigger, slower ships turn wider); no snap turning; a set direction is turned toward at the ship's own rate, including after release.
+  - L185: section 15: the AI matches the player's APM, one re-aim per action; more bullets, less damage each, slower bullets.
+  - L190: section 16: the game is called Amann Assault; ship names GRAYZER (capital dropship) and THE JACK (fighter); other garage names are placeholders.
+  - L196: section 17: cones show green, yellow and red entry zones (all friendly cones shown; enemy cones within X pixels of your ships); retarget hotkey T or F with cue; tutorial added; Grayzer has lower fire rate, a battery that recharges friendly energy, and two turrets (one per side, each in a 90-degree sector), one per team; a carrier manufactures ships; Destroy the Carrier mode; money per second plus wreck salvage.
+  - L206: section 18: no stalling; ships never stall or die from being ignored; an ignored ship slows to cruising speed and drifts (stalling dropped from the original brief).
+  - L210: section 19: architecture target is massively-multiplayer ready in the MassDrift style (two-phase tick, sharding by player, separate collision and visibility workers, everything over the message bus, NATS); built first, before the modes below.
+  - L238: section 22 (weather): radiation storms on the world map are the same four fields as 04; effects are OFF for now; zones first, power drain and crystallising next; layers GLOBAL, REGIONAL, LOCAL; only the global agent owns a stateful RNG; clients must never receive far-future keyframes (no perfect forecast); weather is logged; the weather affects only the lowest game layer for now.
+  - L271: section 23: missiles use a hold-and-release lock mini-game (lock 100% with the icon in the target's health ring, 1% at catch distance 55); rockets dumb; torpedoes silent until armed; ordnance can hit allies; enemy reticles shown.
+  - L277: section 23: Fleet Battle: draft a fleet with a budget (name, colour, pattern with reroll), start with one ship, one shared timer for bringing in the next ship (default 20 s, adjustable in lobby); each player flies only their own fleet in Fleet Battle.
+  - L281: section 23: up to 8 seats on LAN; seat and 1 gives side; in other modes players on a side share its ships.
+  - L319: section 25 (update levels from a distance map): owner's idea; the distance map replaces the per-ship nearest-enemy search; switch `gateField` default 1; marked "TESTING, NEEDS REVISIT" (not yet measured or play-tested).
+  - L378: section 26 (fractal fleets, "design direction, details still open"): defecting to the enemy should be rare and costly (owner dislikes it); a player may pay another player to fly a dropship to evacuate them (retreat).
+  - L401: section 28 (hiring): all three ways to hire (job board, direct offers, quick-hire) lead into the section-27 negotiation.
+  - L417: section 29 (REP, owner's design): several hidden tracks, players never see raw numbers; command ability is a separate visible score; commanding is gated by a hidden REP level; Material and Level are shown only in rough bands, never exact numbers; votes are weighted by habit and only on players the voter could see or who killed them; mass down-votes trigger an investigation, not an instant REP drop; others see badges and plain verifiable history instead of numbers.
+  - L450: section 30 (ship sizes): cap ships must carry their wing, so each tier is many times larger than the tier it carries; every ship is customised with parts on the Tetris-style loadout grid; shields are parts too.
+  - L531 (R13, owner planning decisions 2026-11-24): missions are the only organisational structure that grants factual player command, always voluntarily accepted; contracts buy independent results, not command authority.
+  - L532 (R13): a mercenary may hold multiple concurrent contracts only with relevant disclosure and approval of conflicts (unless explicitly opt-in lower-disclosure); negative reviews are distinct from objective failure and payment breaches.
+  - L533 (R13): Command Rank governs mission limits and can drop when verified leader conduct or reliability fails; players may review leaders; independent players need not accept any fleet control.
+  - L534 (R13): preserve all three world layers (upper-air, planetary battlefield, radiation-submerged), capital scaling, radiation warfare, interiors and boarding, without representing them as completed.
+  - L535 (R13): recover prior orbit controls now; redesign descent later into continuous ship flight (no minigame) with user art.
+  - L538 (R14, owner directs, 2026-11-24): skip the orbital drop navigation for now; choose a point on the planetary map to start descent immediately; zoom from 100x wide to close terrain; keep energy and turbulence flight math; bypass orbital window alignment; legacy orbit code kept as rollback; persistent R14 profile uses a distinct database; rebuilt shared-world flight, AA and bomber engagements are future scope.
+  - L541 (R15, owner-requested, 2026-11-24): integrate existing prototype gameplay pieces into one persistent playable local sortie; avoid rewriting stable combat, salvage and weather engines.
+  - L542 (R15): all optional integration modules have an explicit OFF state with no unintended work; operator can disable each and resume where safe; a mission's optional capabilities are pinned at launch.
+  - L543 (R15): core mission ownership, idempotency, settlement, audit log and inventory protection are not optional; the service supervisor runs independently of the mission feature registry.
+  - L544 (R15): the complete live 8,000-player distributed MMO is not complete; R15 is a tested integration vertical slice; R14 is kept as rollback.
+  - L549 (Circular Drop, disconnect and next-round readiness, owner approved): disconnected ships stay in-world; reconnection restores eligible control; no automatic abandonment or destruction; after all of a disconnected participant's ships extract or are destroyed they no longer block next-round readiness; pending cargo settlement survives independently.
+  - L556 (CD-RADIATION-01, owner approved): all participants start in the same native radiation type; native/core efficiencies 100/67/34 percent; 20-minute open then 20-minute closed extraction window; artificial protection and recharge emitters deferred from the initial slice.
+  - L558 (CD-CARGO-BUS-01, owner approved): authoritative cargo changes stay tracked through the bus and durably recorded by cargo authority; batching preserves validation, identity, ordering and auditability; dedicated cargo ownership independently scalable; no per-frame contract RPC dependency.
+  - L565 (CD-OVERFLOW-01, owner approved): successful extraction allowed with full orbital storage; excess cargo stays aboard the extracted ship until an authorised sale or transfer after storage is freed or expanded; no material discarded, duplicated or stored beyond capacity; contract entitlement and confirmed-settlement rules apply; all mutations use the bus-tracked durable transaction path.
+  - L569 (CD-HARNESS-01): owner authorised verification of the four remaining protocol contracts and building the isolated harness (no gameplay policy change or live deployment approval implied).
+  - L598-599 (not owner-labelled): circular extraction at zero surface population: both pilots may unload and sell after the last ship extracts. (Recorded in the log without attribution.)
+  - L604 (2026-11-28, command menu): approved tab order Home, Hangar, Market, Manifest, Contracts, Fleet, Descent; dull rust planet across command screens; Manifest is cargo and storage with provenance internal; fleet-owned ships require minimum rank; fleet storage and tax controls are design requirements.
+  - L606 (2026-11-28): use the existing Circular Drop lobby and post-extraction commands; keep legacy UI; no fabricated state for future services; crystal maturation, bidding, licensing and real-money mechanics remain exploratory.
+  - L610 (2026-11-29, owner directs): new menus launch straight into gameplay; extracted players return to the same battle; legacy garage and game modes move into the launcher; selected dropship status at the bottom of the play area; server-authorised open-bay contact docking; Circular Drop is the first MMO deployment method, not the final game; preserve NATS, modular services, authoritative cargo and two-worker barriers; initial roster fixed and admitted; no old save migration.
+  - L619 (2026-11-29, owner): recovery keeps only the last 5 proposals; per-tick history no longer accumulates in the coordinator database; existing database never deleted or modified; the deterministic input log is an experiment, not built.
+  - L620 (2026-11-29, owner): durability rule: keep full fsync for anything that could duplicate or lose value (cargo, credits, receipts, parts, custody, ownership) and for the deterministic log; no fsync relaxation or rewind-on-recover (shelved pending SSD measurement).
+  - L622 (2026-11-29, owner evidence): data should live on an SSD (CIRCULAR_DATA_DIR).
+  - L623 (2026-11-29, owner): monitoring repair low priority; dashboard links fixed as wrong ports, not monitoring redesigned.
+  - L626 (2026-12-07, owner chose): follow the engineering handoff in order: detailed timers first (P0), then remove repeated work (P1), then split services (P2).
+  - L630 (2026-12-07, hard rule): everything is modular and scalable; 2 battle workers for now, with no hardcoded count or placement.
+  - L631 (2026-12-07): no separate benchmark for now; the owner's Windows runs and the NATS monitor V3.1 are the measurement tools.
+  - L632 (2026-12-07): timers stay outside the save fingerprint so existing saved worlds still load.
+  - L31 (2026-11-23, owner scope correction): defer the packet recorder, interactive topology viewer and full game replay; no trace payload recording or replay endpoints shipped.
+  - L20 (2026-11-23, owner report): remove the separate Canvas low-momentum amber pulse ring after the owner reported gold and amber circles still flashing; MINE and automatic opening pulses remain disabled.
+  - L23 (2026-11-23, R8): include the official Windows NATS Server 2.11.8 binary in the source ZIP and installer; Operations starts only owned processes; a healthy external broker stays external (entry dated; decision-maker is not named, listed as the R8 installation decision).
+- Open proposals (concept or planned, awaiting owner refinement or testing; not decisions):
+  - L220 (section 20, beat mode, "planned, after the architecture"): beat mode design; L234 (section 21, turn-based mode, planned).
+  - L284-317 (section 24): scaling to thousands of players, options A, B and C, "logged, not decided".
+  - L331-381 (section 26, fractal fleets): shape, leash areas, hangars, tethers, agency; "details still open".
+  - L383-396 (section 27, contracts): "concept, to refine".
+  - L398-414 (section 28, rescue alerts): "concept, to refine".
+  - L457-484 (section 31, network traffic plan): proposed plan items 1-7 and rules.
+  - L430-431 (section 29, REP): one item recovered from earlier design talks, original chat not available.
+  - L611-616: the 2026-11-29 regression containment entry (no owner label): lossless compressed proposal storage and per-worker archival as a gated experiment.
+  - L486-501 (2026-11-23 geographic weather preview and follow-through), L503-517 (R4 and R5), L523-528 (R12), L546, L573-596 (CD-CONDUCTOR, CD-DEPLOYMENT, CD-MINING, CD-EXTRACTION) and L601-603 (numbered components): engineering or fixture records without owner attribution; the file's own text calls R12 choices "provisional implementation choices, not new decisions attributed to the game owner". These are not counted as owner decisions.
