@@ -94,6 +94,7 @@ Gathered from the project review (section 2), the pending-work doc and the memor
 
 - [ ] Expandable 2.5D combat planes (`docs/design/MULTIPLANE_COMBAT_2026-12-10.md`): design only; after the MassDrift compliance steps; plane-aware hits need owner approval (core rule 10)
 
+- [ ] **Shield types (owner idea, 2026-12-11), ship idea box:** directional shields as a natural job for a dedicated crew member. Many types: 360°, 90°, 4° (narrow) arcs; shields that can change their coverage at a cost in efficiency or strength; some stop missiles, some don't; some can harden into a small area to take a missile hit. Shield type, arc, efficiency, missile-stop and harden values are data in the parts library. Needs design; ties to the two-shield model (13e) and crew stations.
 - [ ] Ship zones (owner idea): hulls divided into zones such as Engineering, Propulsion, Weapons, Command, Hangar, Cargo and Crew/Life support. A part placed in a matching zone gets a bonus (for example heat or power). Zones and bonuses come from hull data; the garage service computes them at build time. A hit to a zone hits its systems. Proposal in chat 2026-12-10; needs design.
 
 **Server extras**

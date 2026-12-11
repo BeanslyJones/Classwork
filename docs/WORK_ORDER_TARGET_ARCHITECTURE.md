@@ -323,3 +323,16 @@ A contract = a **goal type** + **zone** + **time** + **payment terms** + any num
 3. **Tick acks: MassDrift's way.** Every service acks each tick and the conductor waits for all of them; a worker that misses its ack has its shards reassigned. Handling for other stalled services is not described by MassDrift and stays an open gap to measure first (no own rule added yet).
 4. **Scale proof, stepping up from small:** virtual-player runs at 100, 250, 500, 1,000, 4,000, then 12,000 (the steps are a setting). The owner runs the long ones.
 5. **Scenario walkthrough review requested:** trace real gameplay situations backwards through every service to check they work together (`docs/EGM_SCENARIO_WALKTHROUGH_2026-12-11.md`).
+
+## 13n. Owner answers (2026-12-11, continued)
+1. **Stream partitions follow MassDrift.** MassDrift uses one "raw inputs" stream and one "combat recovery" stream, with per-shard subjects so each worker receives only its own shard's inputs (MASSDRIFT_REFERENCE_ARCHITECTURE 2.10, 6.2, NATS 6:44-6:54). It never describes splitting a stream. So: one stream each, per-slot/shard subjects. The partition-count setting stays at 1 (= MassDrift) and is raised only if a measurement shows a stream leader is the limit. Supersedes 13m item 2's framing.
+2. **Every service type sits behind a queue and reports health, like the workers** (extends 13m item 3; matches MassDrift's validators, which read a durable pull consumer and "if one fails to acknowledge, the message goes to another one", NATS 11:06). For every service type:
+   - Requests wait in a queue in front of the type (JetStream durable consumer); copies of the type pull from it.
+   - Every copy sends health reports (time per tick, queue depth, errors) to the health watcher.
+   - Misses 1 tick: its work stays queued for it.
+   - Misses a 2nd tick: its queued work is handed out to other copies of the same type.
+   - Still silent after a set time: flagged; the coordinator restarts it or starts a replacement.
+   - Any type nearing its load limit (queue depth, time per tick, CPU) triggers a request for another copy.
+   - **Cascade limits:** max new copies per minute, max share of a type restarting at once, cool-down between actions, global copy cap, and a back-off when everything slows together (that is load: add copies, don't restart).
+   - All thresholds (miss counts, timeouts, load limits, cascade limits) are settings. Workers keep MassDrift's shard reassignment.
+3. **Scale test ladder starts small:** 5, 25, 50, 100, 250, 500, 1,000, 4,000, 12,000 (steps are a setting). Three behaviour modes per step: **static** (no commands), **scripted** (preloaded scripts the AI plays back), and **simple bots** (turn toward nearest target, fire, rescan).
