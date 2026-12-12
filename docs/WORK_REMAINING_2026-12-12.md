@@ -47,6 +47,8 @@ From step 5 on, add the step's own game tests (listed per build) and the old gam
 
 ## 2. Owner decisions that gate work (answer before the build that needs it)
 
+**Settled 2026-12-12 by PRC-017 (owner: where MassDrift has a method, use it): D1 (gated pods ack every tick, as MassDrift), D2 (defender authority for hits: the hit ship's worker claims and applies its own hits; no hit messages or hit ids), D4 (real worker follows the harness protocol, listening per shard).** The harness's cross-slot hit claims become MassDrift defender-authority hits in build 82, and check 8 becomes "every hit applied once by the hit ship's own worker, also after a crash". The rows below are kept for the record.
+
 | # | Decision | Blocks | Options (recommendation first) |
 | :--- | :--- | :--- | :--- |
 | D1 | Gated copies (visibility, collision) need their own tick ack and a roster (check 11 passes only by luck today) | build 83, step 9 | (a) per-partition acks in the gated service copy and a gated roster the conductor reads (recommended; changes step 3 code, not workers); (b) a rule `tick.ack.deadTicks - 1 <= service.missTicksHandOut` with a test; (c) reword HB 10.4 #11 to "at most the dead-worker time" |
