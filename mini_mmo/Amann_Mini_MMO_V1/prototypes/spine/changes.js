@@ -45,7 +45,7 @@ async function publishChange(bus, p) {
   if (!isWhole(p.applyAtTick)) throw fail('BAD_ARGUMENT', 'publishChange needs applyAtTick, a whole number');
   if (p.ship === undefined || p.ship === null) throw fail('BAD_ARGUMENT', 'publishChange needs the ship the change is for');
   if (p.change === undefined) throw fail('BAD_ARGUMENT', 'publishChange needs a change');
-  const env = bus.envelope({ id: p.id, source: p.source, tick: p.tick, applyAtTick: p.applyAtTick, slot: p.slot, ship: p.ship,
+  const env = bus.envelope({ id: p.id, ...(p.source !== undefined ? { source: p.source } : {}), tick: p.tick, applyAtTick: p.applyAtTick, slot: p.slot, ship: p.ship,
     body: { change: p.change, seq: p.seq === undefined ? 0 : p.seq } });
   return bus.publishDurable(subjectFor('changes', p.slot, { get: bus.setting }), env, { msgId: p.id });
 }

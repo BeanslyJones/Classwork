@@ -37,7 +37,7 @@ const EXPECT = {
   'validator.rateWindowMs': 1000, 'validator.rateMaxPlayers': 100000, 'validator.maxPayloadBytes': 2048, 'validator.controlMax': 1,
   'validator.fetchBatch': 64, 'validator.ackWaitMs': 5000, 'validator.maxDeliver': 5, 'validator.nakDelayMs': 200, 'validator.casAttempts': 5,
   'validator.kinds.continuous': 'controls', 'validator.kinds.oneoff': 'dodge, release, refocus, ability',
-  'validator.serviceRoutes': 'launch:hangar, dock:hangar, undock:hangar, buy:market, take-station:crew, contract:contracts',
+  'validator.serviceRoutes': 'launch:hangar, dock:hangar, undock:hangar, buy:market, take-station:crew, contract:contracts, join:admission',
   'svcActions.maxAgeTicks': 133, 'anticheat.maxAgeMs': 86400000, 'anticheat.maxMsgs': 1000000,
   'changes.appliedMemoryTicks': 64, 'changes.fetchBatch': 64, 'changes.ackWaitMs': 5000,
   // build 77 (new coordinator)
@@ -52,6 +52,12 @@ const EXPECT = {
   'placement.visibility.hosts': 'local', 'placement.visibility.cores': 1, 'placement.visibility.copies': 0, 'placement.collision.hosts': 'local',
   'placement.collision.cores': 1, 'placement.collision.copies': 0, 'placement.maxCopies': 16, 'placement.restartMaxPerMin': 5,
   'placement.restartWindowMs': 60000, 'placement.copyStaleMs': 3000, 'placement.upgradeTimeoutMs': 30000,
+  // build 78 (connection gateways and admission)
+  'gateway.maxPlayersPerCopy': 300, 'gateway.frameHz': 13, 'gateway.frameWindowMs': 1000, 'gateway.missingSliceHoldTicks': 3, 'gateway.loadReportMs': 1000,
+  'gateway.authTimeoutMs': 5000, 'admission.maxJoinsPerSec': 50, 'admission.burst': 10, 'admission.rateWindowMs': 1000, 'admission.idScheme': 'prefix',
+  'admission.shipPrefix': 's', 'admission.idBlock': 1, 'admission.casAttempts': 10, 'admission.casBackoffMs': 5, 'admission.seqBucket': 'admission_seq', 'admission.joinsBucket': 'admission_joins',
+  'admission.joinsTtlMs': 3600000, 'admission.durable': 'admission', 'admission.fetchBatch': 16, 'admission.ackWaitMs': 5000, 'admission.maxDeliver': -1,
+  'admission.nakDelayMs': 200, 'admission.applyLeadTicks': 2, 'admission.beatMs': 1000,
 };
 
 test('get() returns each default, every name exists, each has a note', () => {
