@@ -1,3 +1,13 @@
+## 2026-12-12 — Build 82 (step 4C) — Defender hits and the virtual-player ladder
+
+**No fresh data folder needed.** Harness only. The game and spine are unchanged. The combat test file changes only its expected defaults.
+
+- **Defender hits (PRC-017).** The shooter publishes its projectiles through the landing tick. Each defender reads the prior slices and applies its own damage. A new owner uses recovery sections, the fence and shot/ship keys to resume. Check 8 independently verifies worker, tick, application count and damage, including same-tick removal.
+- **Virtual players (PRC-015, PLY-105).** Real gateways with memory transports, admission and two independent validator threads by default. Static, seeded scripted and bot pilots send controls and one-offs. Each joins with three ships by default. [OURS - gap-fill] Each pilot steers its flagship. The stub supplies fleet fire. Bots track contacts from gateway frames.
+- **Timing and accounting [OURS - gap-fill].** Check 7 measures worker ticks, hand-offs, sampled input latency and missing decisions. The ladder reports stream writes, lag, per-copy ingest and per-player totals. The battle clock defaults to 75 ms for player runs. Existing scenarios keep their harness clock.
+- **Run from `prototypes/`** with a private JetStream server. `node harness/runner.js ladder --steps 5,25,50,100 > results.jsonl` runs twelve worlds and moves an occupied slot in each. The estimate and summary go to stderr. `node harness/runner.js verify results.jsonl` checks saved rows offline. The seven-step default exceeds the owner time limit.
+- **Files.** New `harness/players.js`, `metrics.js` and `players.test.js` (82.1–82.14). Updated harness worker, stub, auditor, world, runner, breaks, faults and scenario tests, shared defaults and the expected list. The builder report records thresholds, renamed hit settings, checks and limitations.
+
 ## 2026-11-23 — R10 GPU world overlays, first migration
 
 - Move Fit/Snap tactical overlays to one batched WebGL2 draw: health/battery rings, cones, targeting lines/reticles, selection/build indicators, crystal and wreck shapes, badges and floating text. Existing GPU hulls, projectiles and weather remain separate passes.

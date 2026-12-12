@@ -154,7 +154,7 @@ function runPlayers(count, mode, opts = {}) {
   return runScenario('ladder', { ...opts, players: { count, mode, hooks: opts.playerHooks } });
 }
 
-const checkIds = Object.keys(CHECK_NAMES).concat('7').filter((id, i, ids) => ids.indexOf(id) === i);
+const checkIds = Object.keys({ ...CHECK_NAMES, '7': 'Tick and input budgets' });
 const status = c => c.na ? 'n/a' : c.pass ? 'PASS' : 'FAIL';
 function ladderRow(players, mode, r) {
   const checks = {};
@@ -170,14 +170,20 @@ function ladderRow(players, mode, r) {
 
 // Recheck the saved observations as well as the verdict. Never start a world here.
 function verified(row) {
-  if (!row?.pass || row.error || !row.evidence?.oneoffs || !row.evidence.moves || !row.evidence.hitsAcross) return false;
+  if (row?.pass !== true || row.error || !(row.evidence?.oneoffs > 0) || !(row.evidence.moves > 0) ||
+      !(row.evidence.handoffs > 0) || row.evidence.hits !== row.evidence.hitsApplied ||
+      row.playerStats?.length !== row.players || !row.playerStats.every(p =>
+        !p.refused && p.ships.length && p.sent === p.accepted + p.rejected)) return false;
   if (!checkIds.every(id => {
     const c = row.checks?.[id];
-    return c && c.status === status(c) && (c.na ? ['5', '9', '11'].includes(id) && !!c.observed : c.pass && !c.evidenceProblem);
+    return c && c.status === status(c) && (c.na ? ['5', '9', '11'].includes(id) && !!c.observed : c.pass === true && !c.evidenceProblem);
   })) return false;
   const { workerMs, inputMs, inputs, limits } = row.metrics;
-  const within = (value, max) => Number.isFinite(value) && value <= max;
-  return inputs.sent === inputs.accepted + inputs.rejected && !inputs.unvalidated &&
+  const within = (value, max) => Number.isFinite(value) && value >= 0 && value <= max;
+  const sum = key => row.playerStats.reduce((n, p) => n + p[key], 0);
+  return ['sent', 'accepted', 'rejected'].every(k => inputs[k] === sum(k)) &&
+    inputs.sent === inputs.accepted + inputs.rejected && !inputs.missing && !inputs.unvalidated &&
+    Object.values(workerMs.byWorker).every(w => within(w.all.p99, limits.workerP99Ms)) &&
     within(workerMs.all.p99, limits.workerP99Ms) && within(workerMs.handoff.max, limits.handoffMaxMs) &&
     within(inputMs.endToEnd.p99, limits.inputPathP99Ms);
 }
@@ -204,9 +210,12 @@ async function ladder(args) {
   const ms = args.settings['tick.ms'] ?? args.settings['test.tickMs'] ?? S.get('tick.ms');
   const ticks = g('test.warmupTicks') + g('test.ticks') + g('test.settleTicks');
   const runs = steps.length * modes.length;
-  const minutes = runs * (ticks * ms + g('test.estimateOverheadMs')) / g('test.msPerMinute');
+  // Budget for joins at the configured admission rate even if the setup burst covers them.
+  const joins = steps.reduce((total, count) => total + count, 0) * modes.length * g('test.shipsPerPlayer');
+  const admissionMs = joins * g('admission.rateWindowMs') / (g('admission.maxJoinsPerSec') * g('test.admissionCopies'));
+  const minutes = (runs * (ticks * ms + g('test.estimateOverheadMs')) + admissionMs) / g('test.msPerMinute');
   console.error('PLANNED: ' + runs + ' runs, about ' + minutes.toFixed(2) + ' minutes');
-  if (minutes > g('test.ownerApprovalOverMin') && !args.approved) {
+  if (!Number.isFinite(minutes) || minutes <= 0 || (minutes > g('test.ownerApprovalOverMin') && !args.approved)) {
     console.error('NOT STARTED: over test.ownerApprovalOverMin, requires --owner-approved'); return 1;
   }
   const summary = ['Players  Mode      Result  One-offs  Failed checks'];

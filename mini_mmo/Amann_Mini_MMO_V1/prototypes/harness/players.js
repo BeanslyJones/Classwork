@@ -202,12 +202,19 @@ function createPlayers({ make, get, prefix, settings, count, mode, hooks = {}, m
     return { steer: rate ? Math.max(-1, Math.min(1, turn / rate)) : 0, throttle: 1, fire: true };
   }
 
+  // [OURS - gap-fill] Independent clients do not all transmit at the exact
+  // tick boundary. Give each a stable phase, still one control each per tick.
+  // Flush an overdue phase before the next one, preserving script order.
+  let timer, pending;
   function tick(n) {
+    if (pending) pending(true);
     const step = n - get('test.warmupTicks');
     if (step < 0 || step >= runTicks) return;
     const rate = get('test.oneoffsPerPlayerPerMin') * get('tick.ms') / get('test.msPerMinute');
-    for (const p of players) {
-      if (!p.client) continue;
+    const start = performance.now(), period = get('tick.ms');
+    let index = 0;
+    function transmit(p) {
+      if (!p.client) return;
       // One pilot per player, remaining ships autonomous (PLY-105). The stub runs the per-ship firing
       // cadence and target mix from test.shotsPerSecond and test.crossShardFireShare in every mode.
       const controls = mode === 'bots' ? bot(p, step) : mode === 'scripted' ? p.script[step] : { fire: true };
@@ -218,9 +225,20 @@ function createPlayers({ make, get, prefix, settings, count, mode, hooks = {}, m
         p.oneoffs++;
       }
     }
+    pending = (flush = false) => {
+      clearTimeout(timer);
+      while (index < players.length) {
+        const delay = start + index * period / players.length - performance.now();
+        if (!flush && delay >= 1) { timer = setTimeout(pending, delay); return; }
+        transmit(players[index++]);
+      }
+      pending = null;
+    };
+    pending();
   }
 
   async function stop() {
+    clearTimeout(timer);
     unsubscribe?.();
     await Promise.allSettled([...gateways, ...validators, ...admissions].map(s => s.stop()));
     if (!observer) return;
