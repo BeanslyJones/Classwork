@@ -97,3 +97,27 @@ Anything that presents itself as owner-approved without a register row: pinning,
 5. Build 83 carries D1 (gated pods ack every tick) and D4 (per-shard consumers in the real worker); the scale-down rule; the real service monitor driving growth.
 
 No fresh data folder needed.
+
+
+## Lead verification (2026-12-12, before merge)
+
+Run by the lead in a separate copy of `claude/build-82` (commit `e3c884d`), Node on Linux, private NATS with JetStream, one command at a time:
+
+| Command | Result |
+| :--- | :--- |
+| spine tests ×3 | 120/0, 120/0, 120/0 |
+| `harness.test.js` ×3 | 13/0 each |
+| `breaks.test.js` ×3 | 10/0 each |
+| `faults.test.js` ×3 | 19/0 each |
+| `scenarios.test.js` ×3 | 14/0 each |
+| `players.test.js` | 14/0 (200 s) |
+| setting-defaults, settings-registry, server test | 5/0, 8/0, exit 0 |
+| new-numbers check | 4151 |
+| `runner.js all` | OVERALL PASS, 18 scenarios, 69 s |
+| `runner.js ladder --steps 5,25,50,100` (NATS with GOMAXPROCS=3) | 12/12 PASS, 116 s |
+| same ladder on a plain NATS server (B1 condition) | 12/12 PASS, 115 s; `verify` 12 rows, 0 failed |
+| `runner.js ladder` (all steps) | refused, exit 1 (over 5 minutes) |
+
+B1's condition is met on this machine. Timing at 50 to 100 players is still one machine with everything sharing CPUs: the builder's own runs failed single rows, so these passes show it can pass, not a repeatable capacity.
+
+**Follow-ups decided by the lead (ARC-096):** S2 the real validator keeps `validator.fetchBatch` 64; S1 and S4 CPU pinning and pre-starting copies become test-only settings, off by default, with an unpinned fallback; S3 is answered by ARC-095 and ARC-096. S5 to S8 and the notes go to the build 82 fix-up list in `docs/WORK_REMAINING_2026-12-12.md`.

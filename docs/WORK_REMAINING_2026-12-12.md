@@ -90,6 +90,20 @@ From step 5 on, add the step's own game tests (listed per build) and the old gam
 | 82.6 | ladder 5 to 100, three modes (12 runs, under 5 minutes) | all PASS; results file re-checked by `verify` |
 | 82.7 | owner run: full ladder 5 to 1,000, three modes | the owner runs it; result recorded honestly in the register, failing rows kept; this build is complete when 82.1 to 82.6 pass and the owner's run is recorded, whatever it shows |
 
+### Build 82 fix-up (before or with build 83)
+
+From the build 82 review (`docs/compliance/BUILD_82.md`) and ARC-096:
+1. Settings `test.cpuPinning` (default off) and `test.preStartCopies` (default off); without `taskset`, run unpinned with a warning instead of throwing.
+2. The harness scaling follows ARC-096 (fill rate and time to full, 80% cap, 40% floor, scale down); report each grow and shrink with its reason.
+3. Test 82.1 also checks indirect reach (no store writer, change writer or worker reachable through `world.js` or `metrics.js` from player code).
+4. Check 7 takes worker tick time from the auditor's own clock (ack arrival) as well as the worker's report, and fails on either.
+5. Input p99 includes superseded inputs (time until replaced) and uses all inputs, not a 5% sample, below 1,000 players.
+6. Test 82.5 compares accepted inputs too, and runs without forced scaling.
+7. Rejected inputs above `test.maxRejectShare` (default 0) fail the run; `test.percentScale` becomes a constant in code.
+8. Check 8 counts a hit whose roster is missing as a violation, not a skip.
+
+**Pass:** the build 82 verification set still passes; the ladder 5 to 100 passes with pinning and pre-start off; the new tests for 1, 2, 4 and 8 fail when broken on purpose.
+
 ### Build 83 (4D): big battle, measurements and the step 4 report
 
 **Gate:** D1 answered (and built if option a).
