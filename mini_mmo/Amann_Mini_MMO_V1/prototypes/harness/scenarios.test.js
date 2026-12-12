@@ -4,7 +4,7 @@
 // The scenarios kill-before-apply, zombie, gated-copy-kill are run by faults.test.js. Needs NATS with JetStream; SKIPs when absent.
 const test = require('node:test'), assert = require('node:assert/strict');
 const { runScenario, formatReport, estimateMs, main } = require('./runner.js');
-const { SCENARIOS } = require('./scenarios.js');
+const { SCENARIOS, automatic } = require('./scenarios.js');
 const { usable } = require('./world.js');
 const S = require('../shared/setting-defaults.js');
 
@@ -18,18 +18,23 @@ const rowOf = (r, id) => { const c = r.report.checks[id]; assert.ok(c, 'row ' + 
 test('the scenario list: every build 80 scenario and every build 81 scenario is there, each with a description, and "all" stays under the owner-approval limit', () => {
   const want = ['steady', 'balance', 'drain', 'moveback', 'kill-before-apply', 'kill-mid-calculate', 'kill-after-publish', 'kill-after-ack', 'slow-worker', 'zombie', 'conductor-kill', 'coordinator-kill',
     'gated-copy-kill', 'delay-jitter-loss', 'orphan', 'move-old-owner-dies', 'move-new-owner-dies', 'moveback-crash'];
-  assert.deepEqual(Object.keys(SCENARIOS).sort(), want.slice().sort());
+  const extra = ['big-battle', 'one-target', 'nats-restart', 'stream-partitions', 'slots-per-move', 'ackAfterStore'];
+  assert.deepEqual(Object.keys(SCENARIOS).sort(), [...want, ...extra].sort());
+  assert.deepEqual([...automatic].sort(), want.slice().sort());
+  for (const name of extra) assert.ok(SCENARIOS[name].description.length > 20 && SCENARIOS[name].experiment);
   for (const n of want) assert.ok(SCENARIOS[n].description.length > 20, n);
   let total = 0; for (const n of want) { const ms = estimateMs(n); assert.ok(ms < S.get('test.ownerApprovalOverMin') * S.get('test.msPerMinute'), n + ' alone ' + ms); total += ms; }
   assert.ok(total < S.get('test.ownerApprovalOverMin') * S.get('test.msPerMinute'), 'all ' + total + ' ms is under test.ownerApprovalOverMin (' + S.get('test.ownerApprovalOverMin') + ' min)');
 });
 
-test('"all" is refused without --owner-approved when the owner limit is lowered, and a NATS restart scenario does not exist (it would be refused the same way)', async t => {
+test('"all" is refused without --owner-approved when the owner limit is lowered, and never includes owner-only NATS restart', async t => {
   if (await skip(t)) return;
   const lines = [], err = console.error, log = console.log; console.error = (...a) => lines.push(a.join(' ')); console.log = () => {};
   let code; try { code = await main(['all', '--set', 'test.ownerApprovalOverMin=1']); } finally { console.error = err; console.log = log; }
   assert.equal(code, 1); assert.match(lines.join('\n'), /NOT STARTED: expected [\d.]+ minutes, over test.ownerApprovalOverMin/); assert.match(lines.join('\n'), /--owner-approved/);
-  assert.ok(!Object.keys(SCENARIOS).some(n => /nats/i.test(n)));
+  assert.equal(SCENARIOS['nats-restart'].ownerOnly, true);
+  assert.ok(!automatic.includes('nats-restart'));
+  assert.doesNotMatch(lines.join('\n'), /nats-restart/);
 });
 
 for (const name of ['kill-mid-calculate', 'kill-after-publish', 'kill-after-ack']) {

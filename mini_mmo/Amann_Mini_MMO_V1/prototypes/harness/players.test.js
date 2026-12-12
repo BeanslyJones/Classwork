@@ -86,7 +86,8 @@ test('82.1b indirect access to the change writer fails the player graph check', 
   fs.writeFileSync(entry, "module.exports = require('./fixture.js');\n");
   fs.writeFileSync(helper, "module.exports = {};\n");
   checkPlayerGraph(entry);
-  fs.writeFileSync(helper, 'module.exports = require(' + JSON.stringify(require.resolve('../spine/changes.js')) + ');\n');
+  const modulePath = require.resolve('../spine/changes.js');
+  fs.writeFileSync(helper, 'module.exports = require(' + JSON.stringify(modulePath) + ');\n');
   assert.throws(() => checkPlayerGraph(entry), e => {
     t.diagnostic(e.message.split('\n')[0]);
     return /writer or worker in .*changes\.js/.test(e.message);
@@ -280,7 +281,7 @@ test('82.8b check 8 reports a projectile whose shooter is absent from the slice'
   // ships and application counters intact. Neither the shot nor its target is removed.
   let shot;
   const corrupt = (slot, section) => {
-    const q = section.projectiles.find(p => p.target);
+    const q = section.projectiles.find(p => p.target && p.landsAt > section.tick);
     if (shot || !q) return;
     shot = q.id;
     q.shooter = 'absent-shooter';

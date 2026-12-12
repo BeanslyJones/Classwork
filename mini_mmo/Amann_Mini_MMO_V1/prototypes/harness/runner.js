@@ -12,7 +12,7 @@
 // A run expected to take longer than test.ownerApprovalOverMin minutes is NOT started (owner rule, HB 10.2): the runner prints the command and the time instead.
 'use strict';
 const { createWorld, usable, URL } = require('./world.js');
-const { SCENARIOS, EXPERIMENTS } = require('./scenarios.js');
+const { automatic, SCENARIOS, EXPERIMENTS } = require('./scenarios.js');
 const { CHECK_NAMES } = require('./auditor.js');
 const { TICK_SUBJECT } = require('../spine/conductor.js');
 const S = require('../shared/setting-defaults.js');
@@ -22,7 +22,7 @@ const baseOf = overrides => n => (overrides && n in overrides) ? overrides[n] : 
 
 // Planned length of a run in ms: warm-up + traffic + settle ticks, plus the set-up allowance (what the owner rule is measured against).
 function estimateMs(name, overrides) {
-  const sc = EXPERIMENTS[name] || SCENARIOS[name]; if (!sc) throw new Error('Unknown scenario: ' + name);
+  const sc = SCENARIOS[name]; if (!sc) throw new Error('Unknown scenario: ' + name);
   const g = baseOf(Object.assign({}, sc.settings(baseOf(overrides)), overrides || {}));
   return (g('test.warmupTicks') + g('test.ticks') + g('test.settleTicks')) * g('test.tickMs') + g('test.estimateOverheadMs');
 }
@@ -38,6 +38,7 @@ const mergeHooks = (...lists) => { const out = {}; for (const l of lists) for (c
 // o: { settings, workers, hooks, expectMoves, expect, plan, egressHooks, lastingHooks }. Returns null when there is no NATS with JetStream.
 async function runScenario(name, o) {
   o = o || {};
+  if (EXPERIMENTS[name] && !o.players) throw Error('Use experimentPlan and experimentRow for ' + name);
   const sc = EXPERIMENTS[name] || (o.players ? { description: o.players.count + ' ' + o.players.mode + ' players', expectMoves: 1,
     settings: () => ({ 'test.tickMs': S.get('tick.ms') }), plan: () => [] } : SCENARIOS[name]);
   if (!sc) throw new Error('Unknown scenario: ' + name + ' (known: ' + Object.keys(SCENARIOS).join(', ') + ')');
@@ -188,6 +189,9 @@ function verified(row) {
   const sum = key => row.playerStats.reduce((n, p) => n + p[key], 0);
   return ['sent', 'accepted', 'rejected'].every(k => inputs[k] === sum(k)) &&
     inputs.sent === inputs.accepted + inputs.rejected && !inputs.missing && !inputs.unvalidated &&
+    inputs.rejected <= inputs.sent * limits.maxRejectShare &&
+    inputs.workerCommands === inputs.applied + inputs.superseded &&
+    (inputs.traceShare !== 1 || inputMs.endToEnd.count === inputs.workerCommands) &&
     !!auditorMs && Object.values(auditorMs.byWorker).every(w => within(w.all.p99, limits.workerP99Ms)) &&
     within(auditorMs.handoff.max, limits.handoffMaxMs) &&
     Object.values(workerMs.byWorker).every(w => within(w.all.p99, limits.workerP99Ms)) &&
@@ -399,14 +403,14 @@ async function main(argv) {
   if (args.errors.length) { console.error(args.errors.join('\n')); return 1; }
   if (args.command === 'verify') return args.scenarios.length === 1 ? verify(args.scenarios[0]) : 1;
   if (args.command === 'ladder') return ladder(args);
-  if (args.list) { for (const [n, sc] of Object.entries({ ...SCENARIOS, ...EXPERIMENTS })) console.log(n.padEnd(Math.max(...Object.keys(SCENARIOS).map(k => k.length))) + '  ' + sc.description); return 0; }
+  if (args.list) { for (const [n, sc] of Object.entries(SCENARIOS)) console.log(n.padEnd(Math.max(...Object.keys(SCENARIOS).map(k => k.length))) + '  ' + sc.description); return 0; }
   if (args.scenarios.some(n => Object.hasOwn(EXPERIMENTS, n))) {
     if (!args.scenarios.every(n => Object.hasOwn(EXPERIMENTS, n))) {
       console.error('Run player experiments separately from the automatic scenario suite'); return 1;
     }
     return experiments(args);
   }
-  const names = !args.scenarios.length || args.scenarios.includes('all') ? Object.keys(SCENARIOS) : args.scenarios;
+  const names = !args.scenarios.length || args.scenarios.includes('all') ? automatic : args.scenarios;
   for (const n of names) if (!SCENARIOS[n]) { console.error('Unknown scenario: ' + n + ' (known: ' + Object.keys(SCENARIOS).join(', ') + ', all)'); return 1; }
   const u = await usable();
   if (!u.ok) { console.error('ERROR: ' + u.why + '. Start NATS with JetStream (nats-server -js) and run again.'); return 2; }

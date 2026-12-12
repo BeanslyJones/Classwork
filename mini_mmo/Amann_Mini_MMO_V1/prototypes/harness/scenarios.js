@@ -280,4 +280,6 @@ const EXPERIMENTS = {
   'nats-restart': { ...battle('Owner experiment restarting a dedicated JetStream server mid-battle.'), ownerOnly: true }
 };
 
-module.exports = { EXPERIMENTS, SCENARIOS, VICTIM, OTHER };
+const automatic = Object.freeze(Object.keys(SCENARIOS));
+Object.assign(SCENARIOS, EXPERIMENTS);
+module.exports = { automatic, EXPERIMENTS, SCENARIOS, VICTIM, OTHER };

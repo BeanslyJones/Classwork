@@ -1,3 +1,13 @@
+## 2026-12-12 — Build 83 (step 4D) — Timing, gated services and battle measurements
+
+**No fresh data folder needed.** The conductor now discovers collision and visibility copies from service heartbeats. Worker simulation code is unchanged. The test stub can aim every ship at one common target.
+
+- **Core placement (ARC-096).** Ladder combat and validator threads request distinct Linux CPUs by default. A missing CPU or failed affinity call produces one warning and a per-thread reason. Use `--set test.cpuPinning=0` for scheduler placement. Gateways remain in the parent process.
+- **Load.** Gateways and validators start at configured counts. The harness asks the coordinator for one more copy on sustained demand or predicted saturation. Idle copies can retire. A retiring gateway transfers clients first. Predicted placement before play is opt-in.
+- **Evidence.** Check 7 compares worker-reported time with tick-to-ack time observed over NATS. Superseded controls count. The default traces every worker command below 1,000 players. Check 8 flags missing rosters. Check 11 records actual membership and lease transfers.
+- **Commands from prototypes.** With plain local JetStream, use `node harness/runner.js` followed by `big-battle one-target`, `ackAfterStore`, `slots-per-move` or `stream-partitions`. Save stdout as JSON lines. The legacy `all` command stays bounded. The separate `nats-restart` experiment requires explicit owner approval.
+- **Reports.** See `docs/STEP4_REPORT_2026-12-12.md` and `docs/BUILD_83_BUILDER_REPORT.md` at the repository root for observations, diagnostic settings and limits. These runs establish no production capacity.
+
 ## 2026-12-12 — Build 82 (step 4C) — Defender hits and the virtual-player ladder
 
 **No fresh data folder needed.** Harness only. The game and spine are unchanged. The combat test file changes only its expected defaults.

@@ -169,7 +169,10 @@ function createPlayers({ make, get, prefix, settings, checkPlacement, validatorC
     const totals = new Map([...gateways, ...validators].map(c => [c.id, c.inputs]));
     history.push({ now, sent, totals });
     while (history.length > 1 && history[1].now <= now - 2 * window) history.shift();
-    if (!step || step % get('test.scaleSampleTicks') || changing) return;
+    if (!step || changing) return;
+    // Track sustained demand on every tick. Only make placement decisions
+    // at sample boundaries. A brief dip between samples resets the timer.
+    const sample = step % get('test.scaleSampleTicks') === 0;
     const prior = history.findLast(s => s.now <= now - window) || history[0];
     const earlier = history.findLast(s => s.now <= prior.now - window) || history[0];
     const elapsed = now - prior.now;
@@ -195,7 +198,7 @@ function createPlayers({ make, get, prefix, settings, checkPlacement, validatorC
       const grow = state.busySince != null && tick - state.busySince + 1 >= get('service.loadSustainTicks');
       const canDrain = service !== 'gateway' || players.filter(p => p.client).length <= (copies.length - 1) * get('gateway.maxPlayersPerCopy');
       const shrink = copies.length > 1 && canDrain && state.idleSince != null && now - state.idleSince >= get('scale.downSeconds');
-      if (!grow && !shrink) continue;
+      if (!sample || (!grow && !shrink)) continue;
       const target = copies.length + (grow ? 1 : -1);
       requests.push(async () => {
         if (await resize(service, target, tick, grow ? need : 'down', load)) {
@@ -318,8 +321,11 @@ function createPlayers({ make, get, prefix, settings, checkPlacement, validatorC
       // cadence and target mix from test.shotsPerSecond and test.crossShardFireShare in every mode.
       const controls = mode === 'bots' ? bot(p, step) : mode === 'scripted' ? p.script[step] : { fire: true };
       send(p, n, 'controls', 0, controls);
-      // Open with a one-off, then space commands by elapsed simulation time without rounding the period.
-      while (p.oneoffs < Math.ceil((step + 1) * rate)) {
+      // [OURS - gap-fill] Distribute the first dodge over the available slack,
+      // preserving each pilot's total and the full period between commands.
+      const slack = runTicks * rate - Math.max(0, Math.ceil(runTicks * rate) - 1);
+      const phase = slack * p.index / players.length;
+      while (p.oneoffs < Math.ceil((step + 1) * rate - phase)) {
         send(p, n, 'dodge', p.oneoffs % p.ships.length, {});
         p.oneoffs++;
       }
