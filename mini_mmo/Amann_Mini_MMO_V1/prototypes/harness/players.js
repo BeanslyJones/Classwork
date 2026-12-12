@@ -7,10 +7,40 @@ const { createMemoryTransport } = require('../spine/memory-transport.js');
 const { createAdmission, JOINED_SUBJECT } = require('../spine/admission.js');
 const { createValidator, ensureIngressStreams, deleteIngressStreams } = require('../spine/inputs.js');
 
-function createPlayers({ make, get, count, mode, hooks = {}, metrics, auditor }) {
+const { Worker, parentPort, workerData } = require('node:worker_threads');
+
+// [OURS - gap-fill] Validators get independent event loops so a gateway frame
+// or a worker calculation cannot block the next validator's KV round trip.
+// Only lifecycle and test observations use the parent port. The roster comes
+// from admission announcements. Every input, verdict write and ack uses NATS.
+async function validateInThread({ prefix, settings, source }) {
+  const get = name => settings[name], registry = { get };
+  const injector = require('./fault-injector.js').createFaultInjector({ get });
+  const metrics = require('./metrics.js').createMetrics({ get });
+  const conns = [], owners = new Map();
+  const make = require('./world.js').busFactory({ prefix, registry, injector, metrics, conns });
+  const bus = await make(source);
+  bus.subscribe(JOINED_SUBJECT, ({ body }) => owners.set(body.ship, body.player));
+  const service = createValidator({ bus, owns: (player, ship) => owners.get(ship) === player,
+    hooks: { afterDownstream({ input, rejected }) {
+      const { id, player, ship, kind, slot, clientSeq } = input;
+      parentPort.postMessage({ source, messages: metrics.messages(source), at: metrics.dispatch(input),
+        env: { id }, input: { id, player, ship, kind, slot, clientSeq }, rejected });
+    } } });
+  await service.start();
+  parentPort.once('message', async () => {
+    await service.stop(); injector.stop();
+    for (const c of conns) { await c.bus.close(); await c.raw.close(); }
+    parentPort.close();
+  });
+  parentPort.postMessage('ready');
+}
+if (workerData?.build82Validator) validateInThread(workerData).catch(e => { throw e; });
+
+function createPlayers({ make, get, prefix, settings, count, mode, hooks = {}, metrics, auditor }) {
   if (!['static', 'scripted', 'bots'].includes(mode)) throw Error('Unknown player mode ' + mode);
   const players = [], gateways = [], transports = [], validators = [], admissions = [];
-  const byId = new Map(), accounts = new Map(), owners = new Map(), decided = new Set();
+  const byId = new Map(), accounts = new Map(), decided = new Set();
   const shipCount = get('test.shipsPerPlayer'), runTicks = get('test.ticks');
   const busyCount = Math.round(count * get('test.pctInOneArea') / get('test.percentScale'));
   let observer, unsubscribe;
@@ -93,18 +123,28 @@ function createPlayers({ make, get, count, mode, hooks = {}, metrics, auditor })
     await observer.nc.flush();
     for (let i = 1; i <= get('test.admissionCopies'); i++) {
       const bus = await make('admission#' + i);
-      const service = createAdmission({ bus, copyId: 'a' + i, roster: { register: (player, ship) => owners.set(ship, player) } });
+      const service = createAdmission({ bus, copyId: 'a' + i });
       admissions.push(service); await service.start();
     }
     for (let i = 1; i <= get('test.validatorCopies'); i++) {
-      const bus = await make('validator#' + i);
-      const service = createValidator({ bus, owns: (player, ship) => owners.get(ship) === player, hooks: { afterDownstream } });
-      validators.push(service); await service.start();
+      const source = 'validator#' + i;
+      metrics.validatorCopy(source);
+      const thread = new Worker(__filename, { workerData: { build82Validator: true, prefix, settings, source } });
+      const exited = new Promise(resolve => thread.once('exit', resolve));
+      let stopping = false;
+      validators.push({ stop() {
+        if (!stopping) { stopping = true; thread.postMessage('stop'); }
+        return exited;
+      } });
+      await new Promise((resolve, reject) => {
+        thread.on('error', err => { reject(err); console.error(source, err); });
+        thread.on('message', info => info === 'ready' ? resolve() : afterDownstream(info));
+      });
     }
     for (let i = 1; i <= get('test.gatewayCopies'); i++) {
       const bus = await make('gateway#' + i), transport = createMemoryTransport();
       const gateway = createGateway({ bus, id: 'g' + i, transport, accounts: { verify: token => accounts.get(token) },
-        nearby: mode === 'bots' ? () => true : undefined });
+        visibleTo: mode === 'bots' ? visibleTo : undefined });
       transports.push(transport); gateways.push(gateway); await gateway.start();
     }
     for (let i = 0; i < count; i++) await connect(newPlayer(i));
@@ -123,6 +163,24 @@ function createPlayers({ make, get, count, mode, hooks = {}, metrics, auditor })
     for (const p of active) p.ships = [...p.joins].sort(([a], [b]) => seq(a) - seq(b)).map(([, ship]) => ship);
     // Break test: halt actual consumption only AFTER admission. Raw messages continue arriving via the gateway.
     if (hooks.stallValidators) await Promise.all(validators.map(v => v.stop()));
+  }
+
+  // [OURS - gap-fill] Bound gateway fan-out. Deliver the player's fleet, the
+  // current target and the nearest contact per visible shard. The bot still
+  // decides from its received frame, including when the locked target moves.
+  function visibleTo(player, slice) {
+    const p = byId.get(player);
+    if (!p) return [];
+    const me = p.visible.find(s => s.id === p.ships[0]) || p.specs[0];
+    const seen = [];
+    let nearest, best = Infinity;
+    for (const ship of slice.ships) {
+      if (ship.player === player || ship.id === p.target) { seen.push(ship); continue; }
+      const dx = ship.x - me.x, dy = ship.y - me.y, d = dx * dx + dy * dy;
+      if (d < best) { nearest = ship; best = d; }
+    }
+    if (nearest) seen.push(nearest);
+    return seen;
   }
 
   function bot(p, step) {

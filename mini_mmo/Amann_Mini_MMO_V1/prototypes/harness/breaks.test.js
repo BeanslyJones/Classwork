@@ -46,11 +46,28 @@ test('check 2 broken: the old owner keeps simulating a slot it gave away, two wo
 
 test('check 3 broken: the new owner drops one admitted ship while loading a slot, the ship count is short, and the harness reports FAIL', async t => {
   if (await skip(t)) return;
-  const hook = (slot, sec) => { const ids = Object.keys(sec.ships); if (ids.length) delete sec.ships[ids[0]]; };
+  const dropped = new Set();
+  const hook = (slot, sec) => {
+    const [ship] = Object.keys(sec.ships);
+    if (ship) {
+      dropped.add(ship); delete sec.ships[ship];
+      // Drop its flight list too, as for removal in the stub. Leaving orphan
+      // shots with no shooter slot would independently corrupt the fence test.
+      sec.projectiles = sec.projectiles.filter(q => q.shooter !== ship);
+    }
+  };
   const r = await run('drain', { hooks: { w4: { dropShipAtLoad: hook } } });
   good(r); assert.equal(r.pass, false); assert.ok(failedIds(r).includes('3'), formatReport(r));
   assert.ok(r.report.checks['3'].violations > S.get('test.check3.maxViolations'));
-  assert.deepEqual(failedIds(r).filter(id => id !== '3' && id !== '4' && id !== '1'), [], 'only ship related checks fail');
+  // [OURS - gap-fill] A missing defender also cannot apply a landing shot.
+  // Allow only missing applications for the exact ships removed by this hook.
+  const hits = r.report.checks['8'];
+  if (!hits.pass) {
+    assert.equal(hits.evidenceProblem, null);
+    assert.ok(hits.list.length && hits.list.every(v =>
+      [...dropped].some(id => v.what.startsWith('ship ' + id + ' expected shot ') && v.what.includes('saw 0 applications'))), formatReport(r));
+  }
+  assert.deepEqual(failedIds(r).filter(id => !['1', '3', '4', '8'].includes(id)), [], 'only ship related checks fail');
 });
 
 test('check 4 broken (input lost): a worker never applies the latest input, and the harness reports FAIL', async t => {

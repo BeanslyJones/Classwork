@@ -81,7 +81,11 @@ function createAuditor(opts) {
     unsub.push(bus.subscribe(SLICE_SUBJECT + '.>', env => {
       const b = env.body; if (!b || !Number.isInteger(b.tick)) return;
       let m = slices.get(b.tick); if (!m) slices.set(b.tick, m = new Map());
-      m.set(b.worker, b); sliceAt.set(b.worker + '/' + b.tick, lastTickSeen); if (b.tick > lastSliceTick) lastSliceTick = b.tick;
+      // The per-shard gateway projection duplicates slot data. Keep only the
+      // audit fields and terminal shots, never an extra full fleet per tick.
+      const { shards, projectiles, ...record } = b;
+      record.projectiles = (projectiles || []).filter(q => q.landsAt === b.tick);
+      m.set(b.worker, record); sliceAt.set(b.worker + '/' + b.tick, lastTickSeen); if (b.tick > lastSliceTick) lastSliceTick = b.tick;
     }));
     unsub.push(bus.subscribe('combat.recovery.>', env => { // the recovery messages the bus carries: projectiles, and the size of each slot's section
       const b = env.body; if (!b || !Number.isInteger(b.tick) || !b.sections) return;
@@ -319,7 +323,7 @@ function createAuditor(opts) {
           byShip.get(h.ship).push(h.shot);
           const apps = appliedHits.get(id) || [];
           if (apps.length !== 1 || apps[0].tick !== n || apps[0].worker !== w || +apps[0].slot !== slot)
-            v('8', n, w, 'ship ' + h.ship + ' expected shot ' + h.shot + ' once at tick ' + n + ' on ' + w + ', saw ' + apps.length + ' applications at ' + apps.map(a => a.worker + '/' + a.tick).join(', '));
+            v('8', n, w, 'ship ' + h.ship + ' expected shot ' + h.shot + ' once at tick ' + n + ' on ' + w + ', saw ' + apps.length + ' applications' + (apps.length ? ' at ' + apps.map(a => a.worker + '/' + a.tick).join(', ') : ''));
         }
         pendingHits.delete(slot);
         const now = new Map();

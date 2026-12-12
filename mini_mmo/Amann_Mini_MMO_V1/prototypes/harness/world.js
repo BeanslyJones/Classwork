@@ -39,6 +39,14 @@ async function connectOne(prefix, registry, source) {
   const raw = await connectBus(URL, { prefix: 'harness-legacy' });
   return { raw, bus: createSpineBus({ bus: raw, prefix, registry, source }) };
 }
+// [OURS - gap-fill] Identical connection and fault path in the main thread and each validator.
+function busFactory({ prefix, registry, injector, metrics, conns }) {
+  return async source => {
+    const c = await connectOne(prefix, registry, source); conns.push(c);
+    const bus = injector.wrap(c.bus, source);
+    return metrics ? metrics.wrap(bus, source) : bus;
+  };
+}
 async function usable() {
   let raw;
   try { raw = await connectBus(URL, { prefix: 'harness-legacy' }); } catch (e) { return { ok: false, why: 'no NATS server at ' + URL + ' (' + e.message + ')' }; }
@@ -53,7 +61,13 @@ async function createWorld(opts) {
   const u = await usable(); if (!u.ok) return null;
   const prefix = 'harness.' + crypto.randomUUID().replace(/-/g, '');
   const registry = createRegistry({}); await registry.load();
-  const given = opts.settings || {};
+  // Build 82 [OURS - gap-fill]. Use the battle tick for the ladder. Admit the
+  // initial roster before starting the clock, without throttling the setup burst.
+  const given = opts.players ? {
+    'test.tickMs': S.get('tick.ms'),
+    'admission.burst': Math.max(S.get('admission.burst'), opts.players.count * (opts.settings?.['test.shipsPerPlayer'] ?? S.get('test.shipsPerPlayer'))),
+    ...opts.settings
+  } : opts.settings || {};
   const setAll = async entries => { for (const [k, v] of entries) await registry.set(k, v, { admin: true }); };
   await setAll(Object.entries(given).filter(([k]) => k.startsWith('test.')));
   await setAll(Object.entries(FIXED).filter(([k]) => !(k in given)));
@@ -64,16 +78,17 @@ async function createWorld(opts) {
   const ids = Array.isArray(opts.workers) ? opts.workers : Array.from({ length: count }, (_, i) => 'w' + (i + 1));
   const conns = [];
   const injector = createFaultInjector({ get });
-  const make = async source => { const c = await connectOne(prefix, registry, source); conns.push(c); return injector.wrap(c.bus, source); };
+  const metrics = opts.players && require('./metrics.js').createMetrics({ get });
+  const make = busFactory({ prefix, registry, injector, metrics, conns });
   const wopts = opts.world || {};
 
   const world = { prefix, registry, get, ids, workers: new Map(), deadWorkers: [], conductor: null, standby: null, coordinator: null, coordinator2: null, auditor: null, traffic: null, egress: null, lasting: null, pods: [],
-    injector, log: [], buses: {}, faults: [], incarnations: new Map() };
+    metrics, injector, log: [], buses: {}, faults: [], incarnations: new Map() };
   world.buses.admin = await make('harness#admin');
   const maps = createMaps({ bus: world.buses.admin });
   world.maps = maps;
 
-  const hooksOf = id => (opts.hooks || {})[id] || {};
+  const hooksOf = id => ({ ...opts.hooks?.[id], ...(metrics && { applied: metrics.applied }) });
   const logEvent = who => (type, data) => world.log.push({ at: Date.now(), worker: who, type, data });
   async function launchWorker(id, extra) {
     const inc = (world.incarnations.get(id) || 0) + 1; world.incarnations.set(id, inc);
@@ -88,9 +103,10 @@ async function createWorld(opts) {
 
   world.start = async () => {
     await ensureAll(world.buses.admin);
+    if (metrics) await metrics.start(world.buses.admin);
     for (const id of ids) await launchWorker(id);
     world.auditor = createAuditor({ bus: await make('auditor#1'), expectMoves: opts.expectMoves || 0, expect: opts.expect || {} }); await world.auditor.start();
-    world.traffic = createTraffic({ bus: await make('traffic#1'), auditor: world.auditor });
+    if (!opts.players) world.traffic = createTraffic({ bus: await make('traffic#1'), auditor: world.auditor });
     world.egress = createEgress({ bus: await make('egress#1'), hooks: opts.egressHooks || {} }); await world.egress.start();
     world.lasting = createLastingLog({ bus: await make('lasting#1'), hooks: opts.lastingHooks || {} }); await world.lasting.start();
     world.coordinator = createCoordinator({ bus: await make('coordinator#1'), id: 'coordinator#1', onEvent: logEvent('coordinator#1') });
@@ -106,6 +122,18 @@ async function createWorld(opts) {
     world.conductor = createConductor({ bus: cbus, maps: createMaps({ bus: cbus }), id: 'conductor#1', roster });
     if (wopts.standbyConductor) { const sbus = await make('conductor#2'); world.standby = createConductor({ bus: sbus, maps: createMaps({ bus: sbus }), id: 'conductor#2', role: 'standby', roster }); }
     world.tickBus = await make('harness#ticks');
+    if (opts.players) {
+      // Observe real admission packets independently of the join responses.
+      world.tickBus.subscribe('change.>', env => {
+        const change = env.body.change;
+        world.auditor.packetSent({ ...env, kind: change.op || change.kind });
+      });
+      world.players = require('./players.js').createPlayers({
+        ...opts.players, make, get, prefix, metrics,
+        settings: Object.fromEntries(registry.list().map(r => [r.name, r.value])), auditor: world.auditor
+      });
+      await world.players.start();
+    }
   };
   // the active conductor first (it makes the lease), then the standby that watches it
   world.startConductors = async () => { await world.conductor.start(); if (world.standby) await world.standby.start(); };
@@ -131,6 +159,7 @@ async function createWorld(opts) {
     const quiet = async f => { try { await f(); } catch (_) {} };
     injector.stop();
     if (world.conductor) await quiet(() => world.stopConductors());
+    if (world.players) await quiet(() => world.players.stop());
     if (world.traffic) await quiet(() => world.traffic.stop());
     if (world.coordinator) await quiet(() => world.coordinator.stop());
     if (world.coordinator2) await quiet(() => world.coordinator2.stop());
@@ -147,4 +176,4 @@ async function createWorld(opts) {
   return world;
 }
 
-module.exports = { createWorld, usable, PROFILE, FIXED, URL };
+module.exports = { busFactory, createWorld, usable, PROFILE, FIXED, URL };

@@ -372,17 +372,18 @@ function createVirtualWorker(opts) {
     const byShard = new Map();
     for (const [slot, o] of owned) {
       if (o.held) continue;
-      slice.slots[slot] = { ships: Object.values(o.st.ships).map(s => ({ id: s.id, player: s.player, slot, x: s.x, y: s.y, heading: s.heading, hull: s.hull, dmg: s.dmgTaken, man: s.maneuvers, pk: s.pk, seq: s.inputSeq })), projectiles: o.st.projectiles.length };
+      slice.slots[slot] = { ships: Object.values(o.st.ships).map(s => ({ id: s.id, player: s.player, dmg: s.dmgTaken, man: s.maneuvers, pk: s.pk, seq: s.inputSeq })), projectiles: o.st.projectiles.length };
       // [OURS - gap-fill] Gateway copies consume the same slice grouped by shard.
       if (!slice.shards[o.shard]) slice.shards[o.shard] = { ships: [] };
-      slice.shards[o.shard].ships.push(...slice.slots[slot].ships);
+      for (const { id, player, x, y, heading, hull } of Object.values(o.st.ships))
+        slice.shards[o.shard].ships.push({ id, player, slot, x, y, heading, hull });
       for (const { id, shooter, target, ttl, landsAt } of o.st.projectiles) slice.projectiles.push({ id, shooter, target, ttl, landsAt });
       const extra = { changes: o.feed.core.appliedState(), oneoffs: Array.from(o.feed.oneoffApplied), hitsApplied: Array.from(o.hitsApplied) };
-      // Keep the terminal snapshot in recovery for a missing slice, but retire it from live flight now.
-      o.st.projectiles = o.st.projectiles.filter(q => q.ttl > 0);
       const pad = typeof hooks.padBytes === 'function' ? hooks.padBytes(slot, n) : hooks.padBytes;
       if (pad) extra.pad = 'x'.repeat(pad);
       const sec = sim.sectionOf(o.st, extra); sec.hash = fnv1a(JSON.stringify(sec));
+      // Keep the terminal snapshot in recovery for a missing slice, but retire it from live flight now.
+      o.st.projectiles = o.st.projectiles.filter(q => q.ttl > 0);
       if (!byShard.has(o.shard)) byShard.set(o.shard, {});
       byShard.get(o.shard)[slot] = sec;
     }

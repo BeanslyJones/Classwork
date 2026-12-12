@@ -8,7 +8,7 @@ const { streamDefs, kvDefs, PURPOSES } = require('../spine/streams.js');
 const { HANDOFF_SUBJECT, SLICE_SUBJECT } = require('./virtual-worker.js');
 
 function createMetrics({ get }) {
-  const frames = [], moves = new Map(), copies = new Map(), streams = {}, validators = new Map();
+  const frames = [], moves = new Map(), copies = new Map(), streams = {};
   const received = new Map(), dispatched = new Map(), decisions = new Set(), accepted = new Map(), applications = new Map(), observed = new Map();
   const counts = new Map(), oneoffs = new Set(get('validator.kinds.oneoff').split(',').map(k => k.trim()));
   const rate = (n, ms) => n * get('test.rateWindowMs') / ms;
@@ -24,15 +24,24 @@ function createMetrics({ get }) {
 
   // Validator afterDownstream: exactly one completed decision per raw id, including service actions (joins).
   // Only worker-bound commands have a worker application. A superseded level is accepted but has no apply time.
-  function verdict({ env, input, rejected }) {
+  // Thread diagnostics use the same monotonic process clock. No game message
+  // goes through the diagnostic channel.
+  function dispatch(input) {
+    const key = oneoffs.has(input.kind) ? 'oo.' + input.player + '.' + input.clientSeq : input.ship + '/' + input.clientSeq;
+    const at = dispatched.get(key);
+    dispatched.delete(key);
+    return at;
+  }
+  function validatorCopy(source) { copies.set(source, { messages: 0 }); }
+  function verdict({ env, input, rejected, source, messages, at }) {
+    copies.get(source).messages = messages;
     if (decisions.has(env.id)) return;
     decisions.add(env.id);
     if (rejected) { account(input.player).rejected++; return; }
     account(input.player).accepted++;
     if (input.ship === undefined) return;
     const key = oneoffs.has(input.kind) ? 'oo.' + input.player + '.' + input.clientSeq : input.ship + '/' + input.clientSeq;
-    accepted.set(key, { raw: env.id, at: dispatched.get(key) });
-    dispatched.delete(key);
+    accepted.set(key, { raw: env.id, at });
   }
 
   function record(map, key, at, tick, worker) {
@@ -60,7 +69,6 @@ function createMetrics({ get }) {
     w.subscribe = (subject, handler, opts) => bus.subscribe(subject, count(handler), opts);
     w.consumer = async (stream, opts) => {
       const c = await bus.consumer(stream, opts);
-      if (source.startsWith('validator#')) validators.set(stream, c);
       return { ...c, consume: (handler, options) => c.consume(count(handler), options) };
     };
     w.kv = async (name, opts) => {
@@ -105,8 +113,8 @@ function createMetrics({ get }) {
       else stream.peakWritesPerSecond = Math.max(stream.peakWritesPerSecond, rate(seq - stream.lastSeq, at - stream.lastAt));
       stream.samples++; stream.lastAt = at; stream.lastSeq = seq;
       stream.lag = lag; stream.maxLag = Math.max(stream.maxLag, lag);
-      if (validators.has(name)) {
-        const c = await validators.get(name).info();
+      if (name === PURPOSES.rawInputs.name && stream.samples > 1) {
+        const c = await manager.consumers.info(stream.physical, get('validator.durable'));
         stream.pending = c.num_pending + c.num_ack_pending;
         stream.maxPending = Math.max(stream.maxPending || 0, stream.pending);
       }
@@ -202,7 +210,8 @@ function createMetrics({ get }) {
     }
     return { check, metrics: { workerMs, inputMs, inputs, limits, streams: measurements, ingest } };
   }
-  return { start, wrap, sent, verdict, applied, finish };
+  return { start, wrap, sent, validatorCopy, dispatch, verdict, applied, finish,
+    messages: source => copies.get(source).messages };
 }
 
 module.exports = { createMetrics };
