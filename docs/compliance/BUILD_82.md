@@ -102,3 +102,23 @@ Four copies each of gateway, admission and validator were in the same process as
 the virtual workers. The separate twelve-copy experiment is excluded from verdicts.
 No game, worker, coordinator, conductor or production settings change is approved
 by these results. Check 11 and other handoff section 5 decisions remain open.
+
+## Isolated follow-up on 5ded681
+
+Trial code under prototypes/ladder/trial is opt-in, in a dedicated Node process.
+CR-1 through CR-4 and CR-10: existing worker, conductor, coordinator and validator
+sources unchanged. The test substitutes the worker's tick map lookup, optionally
+batches recovery reads and schedules concurrent validator handlers. No production
+behavior is approved. CR-14: handler width is a command argument, read width is
+TRIAL_READS, defaults are serial. CR-15: no inventory or monetary writes.
+No change to deadlines, input count, budget or acceptance checks. No new owner
+decision. The pre-existing profile is used except for the explicitly labeled
+later-move runs. Review is preliminary. No full-scale or Build 83 sign-off.
+
+The test remembers announcements for one bounded run only. Missing map history
+fails the test. An unexpected fresh start is flagged after the fact. A worker
+restart still needs authoritative map history and must prevent fresh admission
+of a previously owned slot. Per-player ordering in the concurrency experiment
+is local to a copy. Cross-copy redelivery, restart and fencing need independent
+coverage before any integration. The trial uses the same downstream writes and
+acknowledgments. No claim of sustained capacity follows from draining at shutdown.

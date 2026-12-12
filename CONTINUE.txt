@@ -51,3 +51,36 @@ Estimate 6.3 minutes before load-dependent delays. Keep stderr and results, incl
 82S | 15/15 tests green. Static 500 replay A slot 20 read empty shard 25; B used correct shard 22, checks 6/8 cleared but timing failed. Scripted 250 with 12 copies applied 6043 of 23500 vs 10571 with 4. Retain 4. Checking map discrepancy at 1000.
 82T | Static 1000 diagnostic reproduced map mismatch. At tick 56 conductor actually sent version 1, slot 20 on shard 20. Later versionAt(56) inferred version 2, shard 25. Worker read empty recovery.25 and missed handoff. See map1000.log. First 24 not-found reads are expected startup. Do not count them as failed handoffs.
 82U | STOP at Build 82 gate. No original JS changed. Next regression should force delayed map publication and verify previous shard against actual tickVersions.get(n - 1) in harness/virtual-worker.js pickUp, with explicit missing-history handling for a fresh worker. Treat absent state on an occupied transfer as an error, not fresh admission. Test via isolated new files only under no-edit instruction. Separately profile queue age and per-stage throughput at scripted 250 and 100. No timing or audit thresholds widened. Require all modes green before advancing. Index 314, number guard 4151, 15/15 tests, offline gate correctly rejected the ladder.
+82V | Clean resume 5ded681. Index 314. Add isolated test files only. Start controlled tick-version and queue experiments.
+82W | static 500 {
+  errors: [],
+  corrections: [],
+  pickups: [
+    {
+      worker: 'w2',
+      slot: 20,
+      tick: 54,
+      bytes: 47342,
+      ms: 155.27850099999887
+    }
+  ]
+} { pooledP99Ms: 191.46423500000037, maxHandoffMs: 169.59166600000026 } [ '4' ]
+82W | static 1000 { errors: [], corrections: [], pickups: [] } { pooledP99Ms: null, maxHandoffMs: null } [ '1', '4', '6', '8' ]
+82X | First 1000 trial fenced all four workers before move, 24 orphan slots, invalid for handoff evaluation. Keep this failure. 500 recovered, no map disagreement that run. Test concurrent recovery reads separately.
+82Y | 1000 retry {"errors":[],"corrections":[],"pickups":[]} { pooledP99Ms: null, maxHandoffMs: null } [ '1', '4', '6', '8' ] 24
+82Z | scripted 100 1 1 false sent/audited 9400 9400 lag 0 p99/move { pooledP99Ms: 65.80700900000011, maxHandoffMs: 43.18423799999982 } history {"errors":[],"corrections":[],"pickups":[{"worker":"w1","slot":22,"tick":54,"bytes":24427,"ms":40.08508899999924}]} incomplete []
+82Z | scripted 250 1 1 false sent/audited 23500 2998 lag 20510 p99/move { pooledP99Ms: 102.54865400000017, maxHandoffMs: 82.5095650000003 } history {"errors":[],"corrections":[{"tick":55,"guessed":2,"version":1}],"pickups":[{"worker":"w2","slot":20,"tick":56,"bytes":33108,"ms":74.07189999999991}]} incomplete [ '8' ]
+82Z | scripted 250 8 1 false sent/audited 23500 10298 lag 13221 p99/move { pooledP99Ms: 99.86236199999985, maxHandoffMs: 218.80639200000041 } history {"errors":[],"corrections":[{"tick":55,"guessed":2,"version":1}],"pickups":[{"worker":"w1","slot":22,"tick":56,"bytes":60284,"ms":208.7720959999997}]} incomplete [ '8' ]
+82Z | scripted 250 8 16 false sent/audited 23500 7763 lag 15773 p99/move { pooledP99Ms: 135.1202800000001, maxHandoffMs: 63.39371899999969 } history {"errors":[],"corrections":[{"tick":55,"guessed":2,"version":1}],"pickups":[{"worker":"w1","slot":23,"tick":56,"bytes":37006,"ms":50.54145400000016}]} incomplete [ '8' ]
+82Z | static 500 1 16 false sent/audited 0 0 lag 0 p99/move { pooledP99Ms: 150.6043549999995, maxHandoffMs: 99.74333500000103 } history {"errors":[],"corrections":[],"pickups":[{"worker":"w1","slot":23,"tick":54,"bytes":43181,"ms":89.1222629999993}]} incomplete [ '4' ]
+82AA | Three 250 trials corrected inferred map 2 to announced 1 at tick 55 and completed pickup. Check 8 found no eligible claims near that move. Keep all results. Separate sensitivity moves request three ticks later to exercise next claim batch.
+82AB | later 8 false 5776 27 true { pooledP99Ms: 205.77270400000089, maxHandoffMs: 115.59214399999837 } {"errors":[],"corrections":[{"tick":58,"guessed":2,"version":1}],"pickups":[{"worker":"w1","slot":23,"tick":59,"bytes":35769,"ms":104.76432399999976}]} []
+82AB | later 32 false 21302 28 true { pooledP99Ms: 103.97822900000028, maxHandoffMs: 132.47917899999993 } {"errors":[],"corrections":[{"tick":58,"guessed":2,"version":1}],"pickups":[{"worker":"w1","slot":21,"tick":59,"bytes":54064,"ms":117.8101000000006}]} []
+82Z | scripted 250 64 16 false sent/audited 23500 23500 lag 0 p99/move { pooledP99Ms: 115.10574599999927, maxHandoffMs: 102.16207299999951 } history {"errors":[],"corrections":[{"tick":55,"guessed":2,"version":1}],"pickups":[{"worker":"w2","slot":20,"tick":56,"bytes":64340,"ms":90.70371000000159}]} incomplete [ '8' ]
+82Z | scripted 100 8 16 false sent/audited 9400 9400 lag 0 p99/move { pooledP99Ms: 159.2021709999999, maxHandoffMs: 192.27301400000033 } history {"errors":[],"corrections":[],"pickups":[{"worker":"w2","slot":20,"tick":54,"bytes":17136,"ms":177.6110090000002}]} incomplete []
+82Z | scripted 50 8 16 false sent/audited 4700 4700 lag 0 p99/move { pooledP99Ms: 86.90688, maxHandoffMs: 90.92431800000031 } history {"errors":[],"corrections":[],"pickups":[{"worker":"w1","slot":21,"tick":54,"bytes":11343,"ms":44.89753800000017}]} incomplete []
+82AC | later 64 false 23500 31 true { pooledP99Ms: 130.59398599999986, maxHandoffMs: 92.0287270000008 } {"errors":[],"corrections":[{"tick":59,"guessed":2,"version":1}],"pickups":[{"worker":"w2","slot":20,"tick":60,"bytes":62613,"ms":77.30548099999942}]} []
+82AD | unmodified control 100 false 9400 { pooledP99Ms: 113.69338799999969, maxHandoffMs: 38.71209199999976 } []
+82AD | unmodified control 250 false 4406 { pooledP99Ms: 184.42981400000008, maxHandoffMs: 333.09789699999965 } []
+82AE | 64-wide validation with batches of 16 reads cleared all 23500 inputs twice. Later move audited 31 claims with zero violations. Worker p99 161.9 ms and move 92.0 ms failed. Same-host unchanged 250 control only 4406 inputs. Added queue tests after stopping stalled subagent.
+82AF | 20 tests passed, 0 skipped. Original worker and service files unchanged. No default selection or integration. Next isolate validator, gateway and workers in separate processes and instrument real wall-clock queue age and tick wait. Add restart / cross-copy ordering tests. Build 82 still open.

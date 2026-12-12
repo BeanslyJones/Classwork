@@ -1,0 +1,42 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {createQueue,installQueue} = require('./queue');
+const msg = player => ({env:{body:{player}}});
+test('one copy preserves player order and drains accepted jobs before shutdown',async()=>{
+  const q=createQueue(2,'v');
+  const events=[];
+  const a=Promise.withResolvers(), b=Promise.withResolvers();
+  await q.receive(async()=>{events.push('A1');await a.promise;},msg('A'));
+  await q.receive(async()=>events.push('A2'),msg('A'));
+  await q.receive(async()=>{events.push('B1');await b.promise;},msg('B'));
+  assert.deepEqual(events,['A1','B1']);
+  q.close();
+  q.receive(async()=>events.push('late'),msg('C'));
+  const done=q.drain();
+  a.resolve();b.resolve();
+  await done;
+  assert.deepEqual(events,['A1','B1','A2']);
+  assert.equal(q.stats().maxActive,2);
+  assert.equal(q.stats().completed,3);
+});
+test('baseline propagates failure and frees the player lane',async()=>{
+  const q=createQueue(1,'v');
+  await assert.rejects(q.receive(async()=>{throw Error('failed');},msg('A')),/failed/);
+  await q.receive(async()=>{},msg('A'));
+  assert.equal(q.stats().failed,1);
+  assert.equal(q.stats().completed,1);
+  assert.throws(()=>installQueue(0));
+});
+test('saturated consumer waits for space and drains the held callback',async()=>{
+  const q=createQueue(2,'v');
+  const gate=Promise.withResolvers();
+  for(let i=0;i<4;i++) await q.receive(()=>gate.promise,msg(i));
+  const blocked=q.receive(async()=>{},msg(4));
+  assert.equal(q.stats().blocked,1);
+  q.close();
+  gate.resolve();
+  await blocked;
+  await q.drain();
+  assert.equal(q.stats().completed,5);
+});
