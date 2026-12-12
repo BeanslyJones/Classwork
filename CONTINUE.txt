@@ -85,3 +85,15 @@ Estimate 6.3 minutes before load-dependent delays. Keep stderr and results, incl
 82AE | 64-wide validation with batches of 16 reads cleared all 23500 inputs twice. Later move audited 31 claims with zero violations. Worker p99 161.9 ms and move 92.0 ms failed. Same-host unchanged 250 control only 4406 inputs. Added queue tests after stopping stalled subagent.
 82AF | 20 tests passed, 0 skipped. Original worker and service files unchanged. No default selection or integration. Next isolate validator, gateway and workers in separate processes and instrument real wall-clock queue age and tick wait. Add restart / cross-copy ordering tests. Build 82 still open.
 82AG | Architecture clarification. START_MINI_MMO.bat starts gateway and conductor separately. play-shard-conductor.js spawns worker processes. START_VIRTUAL_PLAYERS.bat uses tools/virtual-lan.cjs for isolated multi-process tests through the real lobby. START_LOAD_TEST.bat runs the older single-process core test. Build 82 ladder creates service instances in-process with separate NATS connections. Reuse existing virtual LAN launcher and Bus & Core Inspector V3.1 for comparison. Verify Build 82 coverage before applying any conclusions. No architecture change.
+82AH | Resume 08daa63. Verified doc index. Existing virtual LAN starts real 02-combat processes in disposable world with Core NATS, no JetStream. Test separately from ladder.
+82AI | Distributed smoke 5 pilots 20 ships, 15 seconds, 13.1 frames/s, 20.68 ms p95. Seven roles/copies reported, 14 restore checks clean. Run untraced size sweep next.
+82AJ | Mixed sweep reserves 250 seats at each step. First three attempts show no frames or server samples. Repeat per population and retain filtered child diagnostics. Virtual LAN tick p95 is sampled from sim.perf, not worker p99.
+82AK | LAN 25 [ 0, null, 0 ]
+82AK | LAN 50 [ 0, null, 0 ]
+82AL | Node diagnostic captured cargo-worker validateFixture line 69 before tick zero. Default fixture 9 assets per pilot, schema permits 128 per list. Test 14 vs 15 without changing validation.
+82AK | LAN 100 [ 0, null, 0 ]
+82AM | V3.1 adapter on 5 scripted Build 82 clients observed one runner PID, 6823 matched deliveries, truncated 8 MiB trace, 10215 reported drops. Timing passed but diagnostic only. LAN 15 opened all streams then failed tick zero with INVALID_SCHEMA.
+82AK | LAN 250 [ 0, null, 0 ]
+82AK | LAN 14 [ 13.099345032748365, 35.64, 31 ]
+82AN | Standalone Virtual LAN confirmed 14 pilots/56 ships, 35.64 ms sampled p95, 19 clean restores, five overruns including startup. 15,25,50,100,250 all failed tick 0. cargo-store.js:69 list cap 128, mining.js returns 126 assets at 14, 135 at 15. Separate startup issue, no game code or limit changes.
+82AO | Inspector V3.1 traced 2629 matched cross-process game deliveries at 5 pilots, 1.8 ms observed p95, no reported capture drops. Five 503s and shutdown CONNECTION_DRAINING recorded. Build 82 one PID, 24 connections via live Inspector, both metadata captures partial. Different test paths. See LAN82/Findings.txt in evidence package. Next isolate cargo bootstrap validation and replay, keep 82 timing gate open.
