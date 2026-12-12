@@ -87,7 +87,7 @@ test('82.1b indirect access to the change writer fails the player graph check', 
   fs.writeFileSync(helper, "module.exports = {};\n");
   checkPlayerGraph(entry);
   const modulePath = require.resolve('../spine/changes.js');
-  fs.writeFileSync(helper, 'module.exports = require(' + JSON.stringify(modulePath) + ');\n');
+  fs.writeFileSync(helper, `module.exports = require(${JSON.stringify(modulePath)});\n`);
   assert.throws(() => checkPlayerGraph(entry), e => {
     t.diagnostic(e.message.split('\n')[0]);
     return /writer or worker in .*changes\.js/.test(e.message);

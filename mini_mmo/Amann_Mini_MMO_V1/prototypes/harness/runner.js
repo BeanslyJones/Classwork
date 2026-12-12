@@ -60,7 +60,7 @@ async function runScenario(name, o) {
     const ctx = { world, coordinator: world.coordinator, state: {}, shared };
     let finish, failed = null; const done = new Promise(r => { finish = r; });
     const note = (what, tick, p) => p.then(r => result.actions.push({ name: what, tick, result: r }), e => { result.actions.push({ name: what, tick, error: e.message }); });
-    const move = world.players && name !== 'slots-per-move' && playerPlan(world, warm, stopAt);
+    const move = world.players && name !== 'slots-per-move' ? playerPlan(world, warm, stopAt) : null;
     const sub = world.tickBus.subscribe(TICK_SUBJECT, env => {
       const n = env.body && env.body.tick; if (!Number.isInteger(n)) return;
       if (world.players && n >= warm && n < stopAt) {

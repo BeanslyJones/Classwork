@@ -122,7 +122,7 @@ test('83.7 step 4 report tables reproduce the saved JSON lines', () => {
   const report = fs.readFileSync(path.join(docs, 'STEP4_REPORT_2026-12-12.md'), 'utf8');
   const records = evidence(report);
   const rows = records.filter(r => r.values).map(r => '| ' + r.values.join(' | ') + ' |');
-  assert.deepEqual(report.split('\n').filter(s => s.startsWith('| ') && /\d/.test(s)), rows);
+  assert.deepEqual(report.split('\n').filter((s, i, all) => s.startsWith('| ') && !all[i + 1]?.startsWith('|---')), rows);
   for (const key of ['ladder','big-battle','one-target','ackAfterStore','slots-per-move','stream','scaling'])
     assert.ok(records.some(r => r.source === key), 'Missing run ' + key);
 });
