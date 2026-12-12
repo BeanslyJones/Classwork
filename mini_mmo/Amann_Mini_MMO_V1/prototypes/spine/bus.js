@@ -14,7 +14,7 @@
 //   await bus.publishDurable(subject, envelope, { msgId })   JetStream publish; Nats-Msg-Id = msgId (default envelope.id), a repeat is
 //                                                     dropped inside the stream's dedup window and comes back as { duplicate: true }
 //   (pull waits: expires must be at least 1000 ms in nats.js 2.29)
-//   await bus.consumer(stream, { durable, filter, ack })     -> pull consumer: next(), fetch(n), consume(handler), info(), delete(), close()
+//   await bus.consumer(stream, { durable, filter|filters, ack, maxDeliver, ackWaitMs, startSeq|startTimeMs })     -> pull consumer: next(), fetch(n), consume(handler), info(), delete(), close()
 //   await bus.kv(bucket, opts)                        -> key-value handle: get / put / create / update(key, value, revision) / delete / keys / watch / destroy
 //   bus.envelope({...}) / envelope({...}) / validateEnvelope(env)   the ARC-079 envelope { id, source, schema, tick, applyAtTick?, slot?, ship?, body }
 //
@@ -182,7 +182,11 @@ function createSpineBus(opts) {
     const sname = streamName(stream), m = await manager();
     const cfg = { durable_name: o.durable, ack_policy: policy };
     if (o.filter) cfg.filter_subject = qualify(o.filter);
+    if (o.filters && o.filters.length) cfg.filter_subjects = o.filters.map(qualify); // build 76: several subjects on one consumer (one owner, many slots)
     if (o.maxDeliver) cfg.max_deliver = o.maxDeliver;
+    if (o.ackWaitMs) cfg.ack_wait = nats.nanos(o.ackWaitMs); // build 76: how long an unacked message waits before it is redelivered
+    if (o.startSeq) { cfg.deliver_policy = nats.DeliverPolicy.StartSequence; cfg.opt_start_seq = o.startSeq; } // build 76: a takeover owner resumes from a stream sequence
+    else if (o.startTimeMs) { cfg.deliver_policy = nats.DeliverPolicy.StartTime; cfg.opt_start_time = new Date(o.startTimeMs).toISOString(); } // or from a time
     await m.consumers.add(sname, cfg); // creates, or accepts the same config again
     const c = await client().consumers.get(sname, o.durable);
     let live = null;
@@ -195,8 +199,8 @@ function createSpineBus(opts) {
         return out;
       },
       // Push-style: handler(message) runs for each message in order; the handler (or the caller) acks. Returns stop().
-      async consume(handler) {
-        live = await c.consume();
+      async consume(handler, copts) { // copts.maxMessages (build 76): messages in flight at once (a validator's fetch batch)
+        live = await c.consume(copts && copts.maxMessages ? { max_messages: copts.maxMessages } : undefined);
         (async () => { for await (const m1 of live) { const w = wrap(m1); if (!w) continue; try { await handler(w); } catch (e) { console.error('spine consumer error:', e); } } })().catch(() => {});
         return self.close;
       },

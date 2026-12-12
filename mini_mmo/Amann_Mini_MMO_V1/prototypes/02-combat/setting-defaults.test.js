@@ -32,6 +32,14 @@ const EXPECT = {
   // build 75 (new conductor)
   'tick.ack.deadTicks': 3, 'tick.gatedRoles': 'workers, collision, visibility', 'tick.maxStretchTicks': 4, 'conductor.leaseMs': 375,
   'conductor.leaseBucket': 'conductor', 'conductor.leaseKey': 'lease', 'conductor.casAttempts': 3,
+  // build 76 (inputs, validators, change packets)
+  'validator.checks': 'schema, size, rate, ownership', 'validator.durable': 'validators', 'validator.maxInputsPerSec': 40, 'validator.burst': 20,
+  'validator.rateWindowMs': 1000, 'validator.rateMaxPlayers': 100000, 'validator.maxPayloadBytes': 2048, 'validator.controlMax': 1,
+  'validator.fetchBatch': 64, 'validator.ackWaitMs': 5000, 'validator.maxDeliver': 5, 'validator.nakDelayMs': 200, 'validator.casAttempts': 5,
+  'validator.kinds.continuous': 'controls', 'validator.kinds.oneoff': 'dodge, release, refocus, ability',
+  'validator.serviceRoutes': 'launch:hangar, dock:hangar, undock:hangar, buy:market, take-station:crew, contract:contracts',
+  'svcActions.maxAgeTicks': 133, 'anticheat.maxAgeMs': 86400000, 'anticheat.maxMsgs': 1000000,
+  'changes.appliedMemoryTicks': 64, 'changes.fetchBatch': 64, 'changes.ackWaitMs': 5000,
 };
 
 test('get() returns each default, every name exists, each has a note', () => {
