@@ -33,7 +33,7 @@ test('"all" is refused without --owner-approved when the owner limit is lowered,
 });
 
 for (const name of ['kill-mid-calculate', 'kill-after-publish', 'kill-after-ack']) {
-  test(name + ': one worker dies at that point of HB 10.1; the takeover resumes it, no slot is owned twice, no ship is lost, no claim is lost or doubled, nothing lasting comes from an unconfirmed tick', async t => {
+  test(name + ': one worker dies at that point of HB 10.1; the takeover resumes it, no slot is owned twice, no ship is lost, no hit is lost or doubled, nothing lasting comes from an unconfirmed tick', async t => {
     if (await skip(t)) return;
     const r = await run(name); good(r);
     for (const id of ['2', '3', '4', '5', '8', '9', '10']) assert.equal(rowOf(r, id).pass, true, id + ': ' + formatReport(r));
@@ -64,7 +64,7 @@ test('coordinator-kill: the standby coordinator takes the lease (epoch + 1) and 
   assert.equal(r.report.evidence.moves, 1); assert.equal(r.pass, true, formatReport(r));
 });
 
-test('delay-jitter-loss: delay and jitter on slices and acks and lost slices at the workers (they read the claims from the recovery stream); every check passes and the faults really happened (row F5, OURS)', async t => {
+test('delay-jitter-loss: delay and jitter on slices and acks and lost slices at the workers (they read the projectiles from the recovery stream); every check passes and the faults really happened (row F5, OURS)', async t => {
   if (await skip(t)) return;
   const r = await run('delay-jitter-loss'); good(r);
   assert.equal(rowOf(r, 'F5').pass, true, formatReport(r)); assert.ok(r.injector.lost > 0 && r.injector.delayed > 0, JSON.stringify(r.injector));
@@ -87,7 +87,7 @@ test('orphan: a worker and the only takeover target of one of its shards die tog
 });
 
 for (const [name, who] of [['move-old-owner-dies', 'old'], ['move-new-owner-dies', 'new']]) {
-  test(name + ': the ' + who + ' owner of a planned move dies at the hand-off; the move becomes a crash takeover (not judged as a planned move), no slot is owned twice, no ship, packet or claim is lost', async t => {
+  test(name + ': the ' + who + ' owner of a planned move dies at the hand-off; the move becomes a crash takeover (not judged as a planned move), no slot is owned twice, no ship, packet or hit is lost', async t => {
     if (await skip(t)) return;
     const r = await run(name); good(r);
     assert.equal(r.report.evidence.converted, 1, 'the planned move was converted: ' + JSON.stringify(r.report.facts.converted)); assert.match(r.report.facts.converted[0].why, new RegExp(who + ' owner'));

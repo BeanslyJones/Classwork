@@ -1,19 +1,19 @@
 // AMANN ASSAULT - build 80 (step 4A): the hand-off harness, STUB SHIPS.  [OURS - gap-fill] A TEST TOOL: never shipped.
 //
 // Pure functions that give a virtual worker something to carry through a hand-off: a stub ship (position, heading, hull, ammo, the latest
-// input it applied), stub projectiles that live in the SHOOTER's slot (HB 7.5) and make hit claims addressed to the target's SLOT, not to a
-// worker (HB 7.4). It is not the game: no part damage, no armour, no weapons. Every number is a setting (test.*, CR-14).
+// input it applied), stub projectiles that live in the SHOOTER's slot (HB 7.5) and fly until landsAt. The defender's worker
+// alone decides hits from the previous slices (PRC-017). It is not the game: no part damage, no armour, no weapons. Every number is a setting (test.*, CR-14).
 //
 //   const sim = createStubSim(get);
 //   sim.newSlot(slot)                          an empty slot state { slot, ships, projectiles, rng, shotSeq, ... }
 //   sim.applyChange(state, packet)             one service change packet: add-ship, remove-ship, ammo   -> true when it did something
 //   sim.applyInput(state, shipId, input)       the latest level input { seq, controls }               -> true when it was newer
 //   sim.applyOneoff(state, shipId)             a one-off ship command (a stub counter)
-//   sim.applyClaims(state, claims)             hit claims -> damage -> kills, in that order (HB 4.4 order)        -> { hit, killed, missed }
+//   sim.applyHits(state, hits)               hits -> damage -> kills, in that order (HB 4.4 order)        -> { hit, killed, missed }
 //   sim.takeEvents(state, tick)                the lasting-effect events made since the last call (build 81, check 10): a wreck when a ship is killed, a custody move when
 //                                              a ship is removed, a journal entry when a ship joins. Ids come from the item's life, never the tick (HB 4.5), so a rolled
 //                                              back and repeated event has the same id and the hot log drops the duplicate
-//   sim.calculate(state, tick, ghosts)         move ships by their input, fly projectiles, fire new ones; returns the claims made this tick
+//   sim.calculate(state, tick, ghosts)         move ships by their input, fly projectiles, fire new ones; publish even shots landing now
 //   sim.sectionOf(state)                       the JSON-safe recovery section (full state, HB 3.4)
 // A "kill" in the stub is a respawn in place (hull back to full): ships are never lost to damage, so check 3 (ship count) is about hand-offs only.
 'use strict';
@@ -29,10 +29,16 @@ function createStubSim(get) {
       controls: { steer: 0, throttle: 0 }, inputSeq: 0, shotAcc: 0, maneuvers: 0, dmgTaken: 0, deaths: 0, pk: 0 };
   }
   function applyChange(st, p) {
-    const c = p.change || {}, ship = p.ship;
-    if (c.kind === 'add-ship') { if (st.ships[ship]) return false; st.ships[ship] = newShip(ship, c); st.events.push({ kind: 'journal', id: 'journal.join.' + ship, ship }); return true; }
-    if (c.kind === 'remove-ship') { if (!st.ships[ship]) return false; delete st.ships[ship]; st.projectiles = st.projectiles.filter(q => q.shooter !== ship); st.events.push({ kind: 'custody', id: 'custody.' + ship + '.hangar', ship }); return true; }
-    if (c.kind === 'ammo') { if (!st.ships[ship]) return false; st.ships[ship].ammo += c.rounds; st.ships[ship].pk++; return true; }
+    const c = p.change || {}, ship = p.ship, kind = c.kind || c.op;
+    if (kind === 'add-ship') { if (st.ships[ship]) return false; st.ships[ship] = newShip(ship, { ...c.spec, ...c }); st.events.push({ kind: 'journal', id: 'journal.join.' + ship, ship }); return true; }
+    if (kind === 'remove-ship') {
+      if (!st.ships[ship]) return false;
+      // [OURS - gap-fill] Preserve the final damage counter in the slice even when the ship leaves in this APPLY.
+      st.events.push({ kind: 'custody', id: 'custody.' + ship + '.hangar', ship, dmg: st.ships[ship].dmgTaken });
+      delete st.ships[ship]; st.projectiles = st.projectiles.filter(q => q.shooter !== ship);
+      return true;
+    }
+    if (kind === 'ammo') { if (!st.ships[ship]) return false; st.ships[ship].ammo += c.rounds; st.ships[ship].pk++; return true; }
     return false;
   }
   function applyInput(st, shipId, input) { // latest wins; an input no newer than the one applied is nothing
@@ -43,10 +49,10 @@ function createStubSim(get) {
   }
   function applyOneoff(st, shipId) { const s = st.ships[shipId]; if (!s) return false; s.maneuvers++; return true; }
 
-  // hit claims -> damage -> kills (HB 4.4 / the brief's apply order). A claim for a ship that is no longer here is "missed" (counted, not an error).
-  function applyClaims(st, claims) {
+  // hits -> damage -> kills (HB 4.4 / the brief's apply order). A hit for a ship that is no longer here is "missed" (counted, not an error).
+  function applyHits(st, hits) {
     const out = { hit: 0, killed: 0, missed: 0 }, damage = {};
-    for (const c of claims) { if (!st.ships[c.target]) { out.missed++; continue; } damage[c.target] = (damage[c.target] || 0) + c.dmg; out.hit++; }
+    for (const c of hits) { if (!st.ships[c.ship]) { out.missed++; continue; } damage[c.ship] = (damage[c.ship] || 0) + get('test.hitDamage'); out.hit++; }
     for (const id of Object.keys(damage)) { st.ships[id].hull -= damage[id]; st.ships[id].dmgTaken += damage[id]; }
     for (const s of Object.values(st.ships)) if (s.hull <= 0) { s.hull = get('test.ship.hull'); s.deaths++; st.kills++; out.killed++; st.events.push({ kind: 'wreck', id: 'wreck.' + s.id + '.' + s.deaths, ship: s.id }); }
     return out;
@@ -62,9 +68,9 @@ function createStubSim(get) {
     return mine.length ? { slot: st.slot, ship: mine[Math.floor(nextRand(st) * mine.length)] } : null;
   }
 
-  // One tick of CALCULATE for one slot: move, fly, fire. Claims made this tick are returned (they travel in the slice, HB 7.4).
+  // One tick of CALCULATE for one slot: move, fly, fire. [OURS - gap-fill] TTL zero is the landing snapshot. Retire after SWAP.
   function calculate(st, tick, ghosts) {
-    const claims = [], perTick = get('test.shotsPerSecond') * tickMs() / get('test.rateWindowMs');
+    const perTick = get('test.shotsPerSecond') * tickMs() / get('test.rateWindowMs');
     for (const s of Object.values(st.ships)) {
       s.heading += s.controls.steer * get('test.ship.turnRate');
       s.x += Math.cos(s.heading) * s.controls.throttle * get('test.ship.maxSpeed');
@@ -72,9 +78,8 @@ function createStubSim(get) {
     }
     const keep = [];
     for (const q of st.projectiles) {
-      q.x += q.vx; q.y += q.vy; q.ttl--;
-      if (q.ttl > 0) { keep.push(q); continue; }
-      if (q.target && q.target.ship !== undefined) claims.push({ id: 'c.' + tick + '.' + q.id + '.' + q.target.ship, tick, from: st.slot, slot: q.target.slot, target: q.target.ship, shooter: q.shooter, dmg: get('test.claimDamage') });
+      q.x += q.vx; q.y += q.vy; q.ttl = q.landsAt - tick;
+      if (q.ttl >= 0) keep.push(q);
     }
     st.projectiles = keep;
     for (const s of Object.values(st.ships)) {
@@ -84,11 +89,10 @@ function createStubSim(get) {
         if (s.ammo <= 0) continue;
         s.ammo--; st.shotSeq++;
         st.projectiles.push({ id: 'p.' + s.id + '.' + st.shotSeq, shooter: s.id, x: s.x, y: s.y, vx: Math.cos(s.heading) * get('test.projectile.speed'), vy: Math.sin(s.heading) * get('test.projectile.speed'),
-          ttl: get('test.projectile.ttlTicks'), target: pickTarget(st, s.id, ghosts) });
+          ttl: get('test.projectile.ttlTicks'), landsAt: tick + get('test.projectile.ttlTicks'), target: pickTarget(st, s.id, ghosts) });
       }
     }
     st.lastTick = tick;
-    return claims;
   }
 
   // The recovery section of a slot: FULL state (HB 3.4: ships, projectiles in flight, rng, applied marks). `extra` carries what the worker adds
@@ -100,7 +104,7 @@ function createStubSim(get) {
     return { slot: sec.slot, ships: sec.ships || {}, projectiles: sec.projectiles || [], rng: sec.rng, shotSeq: sec.shotSeq || 0, lastTick: sec.tick, kills: sec.kills || 0, events: [] };
   }
   function takeEvents(st, tick) { const out = st.events.map(e => Object.assign({ tick, slot: st.slot }, e)); st.events = []; return out; }
-  return { takeEvents, nextRand, newSlot, newShip, applyChange, applyInput, applyOneoff, applyClaims, calculate, sectionOf, fromSection };
+  return { takeEvents, nextRand, newSlot, newShip, applyChange, applyInput, applyOneoff, applyHits, calculate, sectionOf, fromSection };
 }
 
 module.exports = { createStubSim };

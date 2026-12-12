@@ -52,27 +52,27 @@ test('check 5 broken (not at all): nobody takes the dead worker\'s slots over (a
 });
 
 // ---- check 8 ----
-test('check 8 passes on the real spine across a kill: hit claims (half of them cross-slot) from the last good tick on are applied exactly once by the new owner, none lost, none doubled', async t => {
+test('check 8 passes on the real spine across a kill: hits (including cross-worker fire) from the last good tick on are applied exactly once by the new owner, none lost, none doubled', async t => {
   if (await skip(t)) return;
   const r = await getRun('kill-before-apply'); good(r);
   const c = r.report.checks['8']; assert.equal(c.pass, true, formatReport(r)); const e = r.report.evidence;
-  assert.ok(e.claims >= S.get('test.minClaims'), 'claims ' + e.claims); assert.ok(e.claimsCross > 0, 'cross-slot ' + e.claimsCross); assert.ok(e.claimsAcross >= S.get('test.minClaimsAcross'), 'across the kill ' + e.claimsAcross);
+  assert.ok(e.hits >= S.get('test.minHits'), 'hits ' + e.hits); assert.ok(e.hitsCross > 0, 'cross-worker ' + e.hitsCross); assert.ok(e.hitsAcross >= S.get('test.minHitsAcross'), 'across the kill ' + e.hitsAcross);
   for (const name of ['drain', 'zombie']) { const x = await getRun(name); good(x); assert.equal(x.report.checks['8'].pass, true, name + ': ' + formatReport(x)); } // across a planned move and across a fence
 });
 
-test('check 8 broken (lost): every worker drops the hit claims of the last good ticks, so the ships never take that damage; the harness reports FAIL and names the ship', async t => {
+test('check 8 broken (lost): every worker drops the hits of the last good ticks, so the ships never take that damage; the harness reports FAIL and names the ship', async t => {
   if (await skip(t)) return;
-  const r = await run('kill-before-apply', { hooks: onOthers({ dropClaim: c => c.tick >= K - 1 && c.tick <= K + 1 }) }); good(r);
-  assert.equal(r.pass, false); assert.deepEqual(failedIds(r), ['8'], formatReport(r)); // only the claims rule is broken
-  assert.ok(r.report.checks['8'].list.some(x => /ship s\d+ took \d+ damage but \d+ was due: a hit claim was lost/.test(x.what)), JSON.stringify(r.report.checks['8'].list.slice(0, 2)));
+  const r = await run('kill-before-apply', { hooks: onOthers({ skipHit: c => c.tick >= K - 1 && c.tick <= K + 1 }) }); good(r);
+  assert.equal(r.pass, false); assert.deepEqual(failedIds(r), ['8'], formatReport(r)); // only the hits rule is broken
+  assert.ok(r.report.checks['8'].list.some(x => /ship s\d+ took \d+ damage but \d+ was due: a hit was lost/.test(x.what)), JSON.stringify(r.report.checks['8'].list.slice(0, 2)));
   assert.match(formatReport(r), /^#8 .*FAIL$/m);
 });
 
-test('check 8 broken (applied twice): a worker applies each claim twice and reports it once; the damage on the ship gives it away and the harness names the ship', async t => {
+test('check 8 broken (applied twice): a worker applies each hit twice and reports it once; the damage on the ship gives it away and the harness names the ship', async t => {
   if (await skip(t)) return;
-  const r = await run('kill-before-apply', { hooks: { w1: { applyClaimTwice: () => true } } }); good(r);
+  const r = await run('kill-before-apply', { hooks: { w1: { applyHitTwice: () => true } } }); good(r);
   assert.equal(r.pass, false); assert.deepEqual(failedIds(r), ['8'], formatReport(r));
-  assert.ok(r.report.checks['8'].list.some(x => /ship s\d+ took \d+ damage but only \d+ was due from valid claims/.test(x.what)), JSON.stringify(r.report.checks['8'].list.slice(0, 2)));
+  assert.ok(r.report.checks['8'].list.some(x => /ship s\d+ took \d+ damage but only \d+ was due from valid hits/.test(x.what)), JSON.stringify(r.report.checks['8'].list.slice(0, 2)));
 });
 
 // ---- check 9 ----
@@ -118,10 +118,10 @@ test('check 10 broken (hot-log commit, kill-before-apply): the lasting log commi
   assert.ok(r.report.checks['10'].list.some(x => /^(wreck|custody|journal) \S+ for tick \d+ was committed at tick \d+ when lastGoodTick was \d+/.test(x.what)), JSON.stringify(r.report.checks['10'].list.slice(0, 2)));
 });
 
-test('check 9 broken (worker use): in kill-after-publish the other workers ignore the fence and use the dead worker\'s slice of tick K; their own reports name it (self-reported, read from the bus) and its claims double the damage', async t => {
+test('check 9 broken (worker use): in kill-after-publish the other workers ignore the fence and use the dead worker\'s slice of tick K; their own reports name it (self-reported, read from the bus) and its projectiles can cause surplus damage', async t => {
   if (await skip(t)) return;
   const h = { ignoreFence: true }, r = await run('kill-after-publish', { hooks: { w1: h, w3: h, w4: h } }); good(r);
-  // 8 fails too, legitimately: the used slice carried claims that the new owner makes again, so ships take that damage twice. 9 must be named.
+  // 8 fails too, legitimately: a fenced projectile can inflict damage the valid slices do not justify. 9 must be named.
   assert.ok(failedIds(r).includes('9'), formatReport(r)); assert.deepEqual(failedIds(r).filter(id => id !== '8' && id !== '9'), [], 'only 9 and its damage (8) fail');
   assert.ok(r.report.checks['9'].list.some(x => /^worker w[134] report: used w2's slice of tick \d+ at tick \d+, but w2 was fenced from tick \d+ with lastGoodTick \d+/.test(x.what)), JSON.stringify(r.report.checks['9'].list.slice(0, 2)));
 });
