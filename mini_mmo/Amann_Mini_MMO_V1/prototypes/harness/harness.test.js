@@ -94,7 +94,7 @@ test('(a2) H1: a mover scenario whose planned moves produced no hand-off evidenc
   const r = await runScenario('moveback', { settings: MEM, plan: [] });  // two moves are expected, none is asked for
   assert.equal(r.error, null, r.error); assert.equal(r.pass, false);
   for (const id of ['1', '6']) { const c = r.report.checks[id]; assert.equal(c.na, false, id); assert.equal(c.pass, false, id); assert.ok(c.evidenceProblem, id + ' names its evidence problem'); }
-  assert.match(formatReport(r), /^#1 .*FAIL$/m); assert.match(formatReport(r), /^#6 .*FAIL$/m); assert.doesNotMatch(formatReport(r), /n\/a/);
+  assert.match(formatReport(r), /^#1 .*FAIL$/m); assert.match(formatReport(r), /^#6 .*FAIL$/m); assert.doesNotMatch(formatReport(r), /^#[16] .*n\/a/m);
   assert.equal(r.report.checks['2'].pass, true);
 });
 
@@ -124,11 +124,12 @@ test('(a4) H5: test.settleTicks below test.auditDeadlineTicks + test.admitLeadTi
   // and the lost packet IS counted when the settle time is allowed (breaks.test.js has the dropChange break itself)
 });
 
-test('(g) the report prints a PASS/FAIL row for checks 1, 2, 3, 4 and 6 and names no other check', async t => {
+test('(g) the report prints a PASS/FAIL row for checks 1, 2, 3, 4, 6, 8 and 10, n/a for 5, 9 and 11 (no crash, no fence, no gated copy), and no check 7', async t => {
   if (await skip(t)) return;
   const text = formatReport(await getRun('drain'));
-  for (const id of ['#1', '#2', '#3', '#4', '#6']) assert.match(text, new RegExp('^' + id + ' .*PASS$', 'm'), id);
-  assert.doesNotMatch(text, /^#[578] /m); assert.match(text, /RESULT: PASS/);
+  for (const id of ['#1', '#2', '#3', '#4', '#6', '#8', '#10']) assert.match(text, new RegExp('^' + id + ' .*PASS$', 'm'), id);
+  for (const id of ['#5', '#9', '#11']) assert.match(text, new RegExp('^' + id + ' .*n/a$', 'm'), id);
+  assert.doesNotMatch(text, /^#7 /m); assert.match(text, /RESULT: PASS/);
   assert.match(formatReport({ scenario: 'x', description: 'y', error: 'boom\nmore', report: null }), /ERROR: boom/);
 });
 

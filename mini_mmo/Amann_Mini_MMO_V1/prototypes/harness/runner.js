@@ -1,11 +1,15 @@
-// AMANN ASSAULT - build 80 (step 4A): the hand-off harness, the RUNNER.  [OURS - gap-fill] A TEST TOOL: never shipped.
+// AMANN ASSAULT - build 80 (step 4A) and 81 (step 4B): the hand-off harness, the RUNNER.  [OURS - gap-fill] A TEST TOOL: never shipped.
 //
 // Starts N virtual workers, the real step 3 conductor and coordinator, the auditor and the traffic on a real NATS server with JetStream, runs one scenario
-// for test.ticks ticks, and prints a PASS/FAIL table for the checks of HB 10.4 that build 80 covers: 1 (planned move within one tick boundary), 2 (no slot
-// owned twice), 3 (no ship lost), 4 (no input or packet lost), 6 (bytes per hand-off). Checks 5, 7 to 11 need the fault injector, the virtual players and
-// the ladder: builds 81 to 83. Every threshold is a setting (test.check*.*, test.handoffMaxBytesPerSlot).
+// for test.ticks ticks, and prints a PASS/FAIL table for the checks of HB 10.4 that builds 80 and 81 cover: 1 (planned move within one tick boundary), 2 (no slot
+// owned twice), 3 (no ship lost), 4 (no input or packet lost), 5 (crash takeover resumes quickly), 6 (bytes per hand-off), 8 (hit claims survive moves), 9 (a fenced
+// worker is never used), 10 (nothing lasting from an unconfirmed tick), 11 (a lost gated copy). Check 7 needs the virtual players and the ladder: builds 82 and 83.
+// Scenarios of build 81 add rows F1 to F5 that are NOT HB checks ([OURS - gap-fill]: conductor and coordinator failover, orphan placement, the real moveBack, bus faults).
+// Check 11 [OURS - gap-fill]: step 3 has no gated roster and a service copy sends no ack, so the harness supplies both and the stretch is the conductor's dead rule (about
+// tick.ack.deadTicks - 1 ticks), not a lease hand-out. At test.crashDeadTicks 3 it passes narrowly; at 6 check 11 FAILs BY DESIGN until step 3 gives gated copies their own ack (owner decision).
+// Every threshold is a setting (test.check*.*, test.handoffMaxBytesPerSlot).
 //
-//   node runner.js [steady|balance|drain|moveback|all] [--set name=value ...] [--owner-approved] [--list]
+//   node runner.js [<scenario>...|all] [--set name=value ...] [--owner-approved] [--list]      (--list prints the scenario names)
 //   exit code 0 = every check PASS, 1 = a FAIL, an error, a run refused for its length, or an unknown scenario, 2 = no NATS server with JetStream
 // A run expected to take longer than test.ownerApprovalOverMin minutes is NOT started (owner rule, HB 10.2): the runner prints the command and the time instead.
 'use strict';
@@ -31,22 +35,28 @@ function settleProblem(g) {
   return g('test.settleTicks') < need ? 'test.settleTicks (' + g('test.settleTicks') + ') must be at least test.auditDeadlineTicks + test.admitLeadTicks (' + need + '): the last packets could not be audited. Run refused.' : null;
 }
 
-// o: { settings, workers, hooks, expectMoves, plan }. Returns null when there is no NATS with JetStream.
+const mergeHooks = (...lists) => { const out = {}; for (const l of lists) for (const [w, h] of Object.entries(l || {})) out[w] = Object.assign(out[w] || {}, h); return out; };
+
+// o: { settings, workers, hooks, expectMoves, expect, plan, egressHooks, lastingHooks }. Returns null when there is no NATS with JetStream.
 async function runScenario(name, o) {
   o = o || {};
   const sc = SCENARIOS[name]; if (!sc) throw new Error('Unknown scenario: ' + name + ' (known: ' + Object.keys(SCENARIOS).join(', ') + ')');
   const settings = Object.assign({}, sc.settings(baseOf(o.settings)), o.settings || {});
   const bad = settleProblem(baseOf(settings));
   if (bad) return { scenario: name, description: sc.description, error: bad, actions: [], report: null, pass: false };
-  const world = await createWorld({ settings, workers: o.workers, hooks: o.hooks, expectMoves: o.expectMoves === undefined ? sc.expectMoves : o.expectMoves });
+  const shared = {}, gs = baseOf(settings);
+  const hooks = mergeHooks(sc.hooks ? sc.hooks(gs, shared) : {}, o.hooks);
+  const worldOpts = typeof sc.world === 'function' ? sc.world(gs) : (sc.world || {});
+  const world = await createWorld({ settings, workers: o.workers, hooks, world: worldOpts, egressHooks: o.egressHooks, lastingHooks: o.lastingHooks,
+    expectMoves: o.expectMoves === undefined ? sc.expectMoves : o.expectMoves, expect: Object.assign({}, sc.expect || {}, o.expect || {}) });
   if (!world) return null;
   const startedAt = Date.now();
   const result = { scenario: name, description: sc.description, error: null, actions: [], report: null };
   try {
     await world.start();
     const g = world.get, warm = g('test.warmupTicks'), stopAt = warm + g('test.ticks'), endAt = stopAt + g('test.settleTicks');
-    const actions = (o.plan || sc.plan(g)).map(a => Object.assign({ fired: false }, a, { tick: warm + a.at }));
-    const ctx = { world, coordinator: world.coordinator, state: {} };
+    const actions = (o.plan || sc.plan(g, shared)).map(a => Object.assign({ fired: false }, a, { tick: warm + a.at }));
+    const ctx = { world, coordinator: world.coordinator, state: {}, shared };
     let finish, failed = null; const done = new Promise(r => { finish = r; });
     const note = (what, tick, p) => p.then(r => result.actions.push({ name: what, tick, result: r }), e => { result.actions.push({ name: what, tick, error: e.message }); });
     const sub = world.tickBus.subscribe(TICK_SUBJECT, env => {
@@ -56,14 +66,16 @@ async function runScenario(name, o) {
       if (n === stopAt) world.traffic.stop().catch(() => {});
       if (n >= endAt) finish();
     });
-    await world.conductor.start();
+    await world.startConductors();
     const limit = endAt * g('tick.ms') * g('test.timeoutFactor') + g('test.estimateOverheadMs');
-    const timer = setTimeout(() => { failed = new Error('the run did not reach tick ' + endAt + ' within ' + limit + ' ms (conductor at tick ' + world.conductor.currentTick() + ')'); finish(); }, limit);
+    const timer = setTimeout(() => { failed = new Error('the run did not reach tick ' + endAt + ' within ' + limit + ' ms (conductor at tick ' + world.currentTick() + ')'); finish(); }, limit);
     await done; clearTimeout(timer); sub();
-    await world.conductor.stop();
+    await world.stopConductors();
     await wait(g('tick.ms') * g('tick.ack.deadTicks')); // the last slices and hand-off events still on their way
     if (failed) throw failed;
     result.report = world.auditor.finish();
+    if (sc.rows) { for (const x of sc.rows(ctx, result.report, g)) result.report.checks[x.id] = x; const cs = Object.values(result.report.checks); result.report.pass = cs.every(c => c.na || c.pass) && cs.some(c => !c.na); }
+    result.faults = world.faults.slice(); result.injector = world.injector.stats();
     result.workers = {}; for (const [id, w] of world.workers) result.workers[id] = w.metrics();
     result.traffic = world.traffic.stats(); result.coordinator = world.coordinator.metrics(); result.conductor = world.conductor.metrics();
     result.settings = { workers: world.ids.length, slots: g('slots.count'), shards: g('shards.count'), tickMs: g('tick.ms'), ticks: endAt, trafficTicks: g('test.ticks') };
@@ -82,7 +94,7 @@ function formatReport(r) {
   lines.push('HAND-OFF HARNESS  scenario ' + r.scenario + (s.workers ? '  (' + s.workers + ' workers, ' + s.slots + ' slots, ' + s.shards + ' shards, tick ' + s.tickMs + ' ms, ' + s.ticks + ' ticks, ' + r.ms + ' ms wall)' : ''));
   lines.push('  ' + r.description);
   if (r.error) { lines.push('  ERROR: ' + r.error.split('\n')[0]); return lines.join('\n'); }
-  const rows = Object.values(r.report.checks).map(c => ({ id: '#' + c.id, check: CHECK_NAMES[c.id], threshold: c.threshold, observed: c.observed + (c.evidenceProblem ? '  [' + c.evidenceProblem + ']' : ''), result: c.na ? 'n/a' : c.pass ? 'PASS' : 'FAIL' }));
+  const rows = Object.values(r.report.checks).map(c => ({ id: /^\d+$/.test(c.id) ? '#' + c.id : c.id, check: c.name || CHECK_NAMES[c.id], threshold: c.threshold, observed: c.observed + (c.evidenceProblem ? '  [' + c.evidenceProblem + ']' : ''), result: c.na ? 'n/a' : c.pass ? 'PASS' : 'FAIL' }));
   const cols = [['id', ''], ['check', 'Check'], ['threshold', 'Threshold'], ['observed', 'Observed'], ['result', 'Result']];
   const width = {}; for (const [k, h] of cols) width[k] = Math.max(h.length, ...rows.map(x => String(x[k]).length));
   const row = x => cols.map(([k]) => String(x[k]).padEnd(width[k])).join('  ').trimEnd();
@@ -92,7 +104,7 @@ function formatReport(r) {
   for (const c of Object.values(r.report.checks)) if (!c.pass && !c.na && c.evidenceProblem) lines.push('  FAIL #' + c.id + ' evidence: ' + c.evidenceProblem);
   const e = r.report.evidence;
   lines.push('  audited ' + e.ticks + ' ticks, ' + e.ships + ' ships admitted, ' + e.packets + ' change packets, ' + e.inputs + ' level inputs, ' + e.oneoffs + ' one-offs, ' + e.moves + ' planned slot moves (' + e.handoffs + ' hand-offs)');
-  lines.push('  RESULT: ' + (r.pass ? 'PASS' : 'FAIL') + '   (checks 5 and 7 to 11 are builds 81 to 83)');
+  lines.push('  RESULT: ' + (r.pass ? 'PASS' : 'FAIL') + '   (check 7 is builds 82 and 83)');
   return lines.join('\n');
 }
 
@@ -121,6 +133,7 @@ async function main(argv) {
   if (settle) { console.error('NOT STARTED: ' + settle); return 1; }
   const limitMs = g('test.ownerApprovalOverMin') * g('test.msPerMinute');
   const total = names.reduce((sum, n) => sum + estimateMs(n, args.settings), 0);
+  console.log('PLANNED: ' + names.length + ' scenarios, about ' + (total / g('test.msPerMinute')).toFixed(1) + ' minutes (owner approval needed over ' + g('test.ownerApprovalOverMin') + ' minutes)');
   if (total > limitMs && !args.approved) {
     console.error('NOT STARTED: expected ' + (total / g('test.msPerMinute')).toFixed(1) + ' minutes, over test.ownerApprovalOverMin (' + g('test.ownerApprovalOverMin') + '). The owner runs it:');
     console.error('  node prototypes/harness/runner.js ' + names.join(' ') + Object.entries(args.settings).map(([k, v]) => ' --set ' + k + '=' + v).join('') + ' --owner-approved');

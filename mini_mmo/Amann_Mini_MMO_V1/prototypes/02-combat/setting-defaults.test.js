@@ -81,6 +81,14 @@ const EXPECT = {
   'test.projectile.speed': 12, 'test.claimDamage': 7, 'test.stubCostPerShipMs': 0, 'test.balanceStubCostMs': 1, 'test.loadReportEveryTicks': 4, 'test.moveFirstTick': 30,
   'test.moveGapTicks': 25, 'test.minAcrossMoves': 1, 'test.auditDeadlineTicks': 6, 'test.violationListMax': 20, 'test.check1.maxGapTicks': 0, 'test.check2.maxViolations': 0,
   'test.check3.maxViolations': 0, 'test.check4.maxViolations': 0, 'test.handoffMaxBytesPerSlot': 65536, 'test.tickPctTail': 0.99, 'test.takeoverResumeTicks': 2, 'test.takeoverSlowTicks': 5,
+  // build 81 (fault injection and HB 10.4 checks 5, 8, 9, 10, 11)
+  'test.fault.rules': '', 'test.fault.delayMs': 6, 'test.fault.jitterMs': 6, 'test.fault.lossShare': 0.1, 'test.fault.firstTick': 25, 'test.fault.pauseTicks': 12,
+  'test.crashDeadTicks': 3, 'test.sliceWaitMs': 25, 'test.claimKeepTicks': 12, 'test.minClaims': 20, 'test.minClaimsAcross': 1, 'test.fight.shotsPerSecond': 20,
+  'test.fight.ammo': 400, 'test.fight.hull': 24, 'test.minLasting': 1, 'test.minZombieSlices': 1, 'test.check5.maxViolations': 0, 'test.check8.maxViolations': 0,
+  'test.check9.maxViolations': 0, 'test.check10.maxViolations': 0, 'test.check11.maxViolations': 0, 'test.timingToleranceTicks': 0.5, 'test.check11.windowTicks': 8,
+  'test.check11.normalTicks': 6, 'test.check11.normalToleranceTicks': 1, 'test.pods': 2, 'test.gatedType': 'visibility', 'test.conductorFailoverMaxMs': 2000,
+  'test.coordinatorLeaseMs': 600, 'test.coordinatorRenewMs': 100, 'test.coordinatorFailoverMaxMs': 5000, 'test.warmTicks': 3, 'test.restartAfterTicks': 8,
+  'test.moveBackMinTicks': 10, 'test.orphanResumeMaxTicks': 40, 'test.slowMs': 45, 'test.slowTicks': 6, 'test.keepMinShips': 2,
 };
 
 test('get() returns each default, every name exists, each has a note', () => {

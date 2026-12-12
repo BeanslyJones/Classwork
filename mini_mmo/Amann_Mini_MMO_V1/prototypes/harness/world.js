@@ -5,6 +5,9 @@
 // conductor and coordinator, the auditor and the traffic. Nothing in the spine is changed; the harness only starts what the spine already has.
 //
 //   const world = await createWorld({ settings: { 'test.ships': 10 }, hooks: { w2: { keepSlot: () => true } } });   // null when there is no NATS with JetStream
+// Build 81 (step 4B): also the fault injector (every bus is wrapped by test.fault.rules), a standby conductor and coordinator copy, gated stub pods, the egress probe, the
+// lasting-effects log, and the whole-world faults (kill a worker, pause one, kill the conductor or the coordinator, kill a pod, restart a worker). Each one is told to the auditor.
+//   opts.world = { standbyConductor, standbyCoordinator, pods: { type, count } }   opts.expect = what the scenario expects (see auditor.js)
 //   await world.start();      // streams, workers, coordinator (waits for the first map), then the conductor is ready to start()
 //   ... world.conductor.start() ...;   await world.close();
 // Settings: test.* names set what a run looks like; PROFILE turns a few of them into the spine settings they steer (tick.ms from test.tickMs, ...).
@@ -22,6 +25,8 @@ const { createCoordinator } = require('../spine/coordinator.js');
 const { createVirtualWorker } = require('./virtual-worker.js');
 const { createAuditor } = require('./auditor.js');
 const { createTraffic } = require('./traffic.js');
+const { createFaultInjector } = require('./fault-injector.js');
+const { createEgress, createLastingLog, createGatedPod } = require('./services.js');
 
 const URL = process.env.SPINE_TEST_NATS || 'nats://127.0.0.1:4222';
 // spine setting <- the test setting that steers it
@@ -58,40 +63,84 @@ async function createWorld(opts) {
   const count = Array.isArray(opts.workers) ? opts.workers.length : (opts.workers || get('test.workers'));
   const ids = Array.isArray(opts.workers) ? opts.workers : Array.from({ length: count }, (_, i) => 'w' + (i + 1));
   const conns = [];
-  const make = async source => { const c = await connectOne(prefix, registry, source); conns.push(c); return c.bus; };
+  const injector = createFaultInjector({ get });
+  const make = async source => { const c = await connectOne(prefix, registry, source); conns.push(c); return injector.wrap(c.bus, source); };
+  const wopts = opts.world || {};
 
-  const world = { prefix, registry, get, ids, workers: new Map(), conductor: null, coordinator: null, auditor: null, traffic: null, log: [], buses: {} };
+  const world = { prefix, registry, get, ids, workers: new Map(), deadWorkers: [], conductor: null, standby: null, coordinator: null, coordinator2: null, auditor: null, traffic: null, egress: null, lasting: null, pods: [],
+    injector, log: [], buses: {}, faults: [], incarnations: new Map() };
   world.buses.admin = await make('harness#admin');
   const maps = createMaps({ bus: world.buses.admin });
   world.maps = maps;
 
+  const hooksOf = id => (opts.hooks || {})[id] || {};
+  const logEvent = who => (type, data) => world.log.push({ at: Date.now(), worker: who, type, data });
+  async function launchWorker(id, extra) {
+    const inc = (world.incarnations.get(id) || 0) + 1; world.incarnations.set(id, inc);
+    const bus = await make('worker#' + id + 'i' + inc);
+    const w = createVirtualWorker(Object.assign({ bus, id, incarnation: inc, hooks: hooksOf(id), onEvent: logEvent(id) }, extra || {}));
+    world.workers.set(id, w); await w.start();
+    return w;
+  }
+  const tickNow = () => (world.auditor ? world.auditor.lastTick() : -1);
+  // every whole-world fault is recorded with the tick it happened in and told to the auditor (which uses the record as evidence only; a check never takes its verdict from it)
+  world.fault = (kind, data) => { const f = Object.assign({ kind, tick: tickNow(), at: performance.now() }, data || {}); world.faults.push(f); if (world.auditor) world.auditor.fault(f); return f; };
+
   world.start = async () => {
     await ensureAll(world.buses.admin);
-    for (const id of ids) {
-      const bus = await make('worker#' + id);
-      const w = createVirtualWorker({ bus, id, hooks: (opts.hooks || {})[id] || {}, onEvent: (type, data) => world.log.push({ at: Date.now(), worker: id, type, data }) });
-      world.workers.set(id, w); await w.start();
-    }
-    world.auditor = createAuditor({ bus: await make('auditor#1'), expectMoves: opts.expectMoves || 0 }); await world.auditor.start();
+    for (const id of ids) await launchWorker(id);
+    world.auditor = createAuditor({ bus: await make('auditor#1'), expectMoves: opts.expectMoves || 0, expect: opts.expect || {} }); await world.auditor.start();
     world.traffic = createTraffic({ bus: await make('traffic#1'), auditor: world.auditor });
-    world.coordinator = createCoordinator({ bus: await make('coordinator#1'), id: 'coordinator#1', onEvent: (type, data) => world.log.push({ at: Date.now(), worker: 'coordinator', type, data }) });
+    world.egress = createEgress({ bus: await make('egress#1'), hooks: opts.egressHooks || {} }); await world.egress.start();
+    world.lasting = createLastingLog({ bus: await make('lasting#1'), hooks: opts.lastingHooks || {} }); await world.lasting.start();
+    world.coordinator = createCoordinator({ bus: await make('coordinator#1'), id: 'coordinator#1', onEvent: logEvent('coordinator#1') });
     await world.coordinator.start();
     const end = Date.now() + get('test.estimateOverheadMs');
     while (Date.now() < end && !(await maps.getShardMap())) await new Promise(r => setTimeout(r, get('test.loadRetryMs')));
     if (!(await maps.getShardMap())) throw new Error('the coordinator wrote no shard map (are all ' + ids.length + ' workers heartbeating?)');
+    if (wopts.standbyCoordinator) { world.coordinator2 = createCoordinator({ bus: await make('coordinator#2'), id: 'coordinator#2', onEvent: logEvent('coordinator#2') }); await world.coordinator2.start(); }
     for (const w of world.workers.values()) { await w.view.refresh(); await w.ready(); }
+    if (wopts.pods) for (let i = 1; i <= wopts.pods.count; i++) { const pod = createGatedPod({ bus: await make('pod#v' + i), type: wopts.pods.type, id: 'v' + i }); world.pods.push(pod); await pod.start(); }
+    const roster = wopts.pods ? { [wopts.pods.type]: () => world.pods.map(p => p.id) } : undefined;
     const cbus = await make('conductor#1');
-    world.conductor = createConductor({ bus: cbus, maps: createMaps({ bus: cbus }), id: 'conductor#1' });
+    world.conductor = createConductor({ bus: cbus, maps: createMaps({ bus: cbus }), id: 'conductor#1', roster });
+    if (wopts.standbyConductor) { const sbus = await make('conductor#2'); world.standby = createConductor({ bus: sbus, maps: createMaps({ bus: sbus }), id: 'conductor#2', role: 'standby', roster }); }
     world.tickBus = await make('harness#ticks');
+  };
+  // the active conductor first (it makes the lease), then the standby that watches it
+  world.startConductors = async () => { await world.conductor.start(); if (world.standby) await world.standby.start(); };
+  world.stopConductors = async () => { if (world.standby) await world.standby.stop(); await world.conductor.stop(); };
+  world.currentTick = () => Math.max(world.conductor.currentTick(), world.standby ? world.standby.currentTick() : -1);
+
+  // ---- the faults that need the whole world ----
+  world.pauseWorker = id => { world.workers.get(id).pause(); return world.fault('pause', { worker: id }); };
+  world.resumeWorker = id => { world.workers.get(id).resume(); return world.fault('resume', { worker: id }); };
+  world.killConductor = async () => { const f = world.fault('conductor-kill', { holder: 'conductor#1' }); await world.conductor.stop(); return f; };
+  world.killCoordinator = async () => { const f = world.fault('coordinator-kill', { holder: 'coordinator#1' }); await world.coordinator.stop(); return f; };
+  world.killPod = index => { const pod = world.pods[index]; pod.kill(); return world.fault('pod-kill', { member: pod.id, type: pod.type }); };
+  world.restartWorker = async id => {
+    const old = world.workers.get(id); world.deadWorkers.push(old);
+    const w = await launchWorker(id, { startState: 'warming', hooks: {} });
+    world.fault('restart', { worker: id, incarnation: w.incarnation }); return w;
+  };
+  world.activeCoordinator = async () => { // whichever copy is the active placer now (waits test.coordinatorFailoverMaxMs)
+    const end = Date.now() + get('test.coordinatorFailoverMaxMs');
+    for (;;) { for (const c of [world.coordinator, world.coordinator2]) if (c && c.isActive()) return c; if (Date.now() >= end) return null; await new Promise(r => setTimeout(r, get('test.loadRetryMs'))); }
   };
   world.close = async () => {
     const quiet = async f => { try { await f(); } catch (_) {} };
-    if (world.conductor) await quiet(() => world.conductor.stop());
+    injector.stop();
+    if (world.conductor) await quiet(() => world.stopConductors());
     if (world.traffic) await quiet(() => world.traffic.stop());
     if (world.coordinator) await quiet(() => world.coordinator.stop());
+    if (world.coordinator2) await quiet(() => world.coordinator2.stop());
+    for (const pod of world.pods) await quiet(() => pod.stop());
     for (const w of world.workers.values()) await quiet(() => w.stop());
+    for (const w of world.deadWorkers) await quiet(() => w.stop());
+    if (world.egress) await quiet(() => world.egress.stop());
+    if (world.lasting) await quiet(() => world.lasting.stop());
     if (world.auditor) await quiet(() => world.auditor.stop());
-    for (const b of ['conductor', 'coordinator']) await quiet(async () => { if (await world.buses.admin.kvExists(b)) await (await world.buses.admin.kv(b, { bindOnly: true })).destroy(); });
+    for (const b of ['conductor', 'coordinator', get('service.leaseBucket')]) await quiet(async () => { if (await world.buses.admin.kvExists(b)) await (await world.buses.admin.kv(b, { bindOnly: true })).destroy(); });
     await quiet(() => deleteAll(world.buses.admin));
     for (const c of conns) { await quiet(() => c.bus.close()); await quiet(() => c.raw.close()); }
   };

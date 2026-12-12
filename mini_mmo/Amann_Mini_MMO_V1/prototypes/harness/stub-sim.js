@@ -10,6 +10,9 @@
 //   sim.applyInput(state, shipId, input)       the latest level input { seq, controls }               -> true when it was newer
 //   sim.applyOneoff(state, shipId)             a one-off ship command (a stub counter)
 //   sim.applyClaims(state, claims)             hit claims -> damage -> kills, in that order (HB 4.4 order)        -> { hit, killed, missed }
+//   sim.takeEvents(state, tick)                the lasting-effect events made since the last call (build 81, check 10): a wreck when a ship is killed, a custody move when
+//                                              a ship is removed, a journal entry when a ship joins. Ids come from the item's life, never the tick (HB 4.5), so a rolled
+//                                              back and repeated event has the same id and the hot log drops the duplicate
 //   sim.calculate(state, tick, ghosts)         move ships by their input, fly projectiles, fire new ones; returns the claims made this tick
 //   sim.sectionOf(state)                       the JSON-safe recovery section (full state, HB 3.4)
 // A "kill" in the stub is a respawn in place (hull back to full): ships are never lost to damage, so check 3 (ship count) is about hand-offs only.
@@ -19,17 +22,17 @@ function createStubSim(get) {
   const nextRand = st => { st.rng = (Math.imul(st.rng, get('test.rngMult')) + get('test.rngInc')) >>> 0; return st.rng / get('test.rngModulus'); };
   const tickMs = () => get('tick.ms');
 
-  function newSlot(slot) { return { slot, ships: {}, projectiles: [], rng: (get('test.seed') + slot * get('test.rngMult')) >>> 0, shotSeq: 0, lastTick: -1, kills: 0 }; }
+  function newSlot(slot) { return { slot, ships: {}, projectiles: [], rng: (get('test.seed') + slot * get('test.rngMult')) >>> 0, shotSeq: 0, lastTick: -1, kills: 0, events: [] }; }
 
   function newShip(id, change) {
     return { id, player: change.player, x: change.x || 0, y: change.y || 0, heading: change.heading || 0, hull: get('test.ship.hull'), ammo: get('test.ship.ammo'),
-      controls: { steer: 0, throttle: 0 }, inputSeq: 0, shotAcc: 0, maneuvers: 0 };
+      controls: { steer: 0, throttle: 0 }, inputSeq: 0, shotAcc: 0, maneuvers: 0, dmgTaken: 0, deaths: 0, pk: 0 };
   }
   function applyChange(st, p) {
     const c = p.change || {}, ship = p.ship;
-    if (c.kind === 'add-ship') { if (st.ships[ship]) return false; st.ships[ship] = newShip(ship, c); return true; }
-    if (c.kind === 'remove-ship') { if (!st.ships[ship]) return false; delete st.ships[ship]; st.projectiles = st.projectiles.filter(q => q.shooter !== ship); return true; }
-    if (c.kind === 'ammo') { if (!st.ships[ship]) return false; st.ships[ship].ammo += c.rounds; return true; }
+    if (c.kind === 'add-ship') { if (st.ships[ship]) return false; st.ships[ship] = newShip(ship, c); st.events.push({ kind: 'journal', id: 'journal.join.' + ship, ship }); return true; }
+    if (c.kind === 'remove-ship') { if (!st.ships[ship]) return false; delete st.ships[ship]; st.projectiles = st.projectiles.filter(q => q.shooter !== ship); st.events.push({ kind: 'custody', id: 'custody.' + ship + '.hangar', ship }); return true; }
+    if (c.kind === 'ammo') { if (!st.ships[ship]) return false; st.ships[ship].ammo += c.rounds; st.ships[ship].pk++; return true; }
     return false;
   }
   function applyInput(st, shipId, input) { // latest wins; an input no newer than the one applied is nothing
@@ -44,8 +47,8 @@ function createStubSim(get) {
   function applyClaims(st, claims) {
     const out = { hit: 0, killed: 0, missed: 0 }, damage = {};
     for (const c of claims) { if (!st.ships[c.target]) { out.missed++; continue; } damage[c.target] = (damage[c.target] || 0) + c.dmg; out.hit++; }
-    for (const id of Object.keys(damage)) st.ships[id].hull -= damage[id];
-    for (const s of Object.values(st.ships)) if (s.hull <= 0) { s.hull = get('test.ship.hull'); st.kills++; out.killed++; }
+    for (const id of Object.keys(damage)) { st.ships[id].hull -= damage[id]; st.ships[id].dmgTaken += damage[id]; }
+    for (const s of Object.values(st.ships)) if (s.hull <= 0) { s.hull = get('test.ship.hull'); s.deaths++; st.kills++; out.killed++; st.events.push({ kind: 'wreck', id: 'wreck.' + s.id + '.' + s.deaths, ship: s.id }); }
     return out;
   }
 
@@ -71,7 +74,7 @@ function createStubSim(get) {
     for (const q of st.projectiles) {
       q.x += q.vx; q.y += q.vy; q.ttl--;
       if (q.ttl > 0) { keep.push(q); continue; }
-      if (q.target && q.target.ship !== undefined) claims.push({ id: 'c.' + tick + '.' + q.id + '.' + q.target.ship, slot: q.target.slot, target: q.target.ship, shooter: q.shooter, dmg: get('test.claimDamage') });
+      if (q.target && q.target.ship !== undefined) claims.push({ id: 'c.' + tick + '.' + q.id + '.' + q.target.ship, tick, from: st.slot, slot: q.target.slot, target: q.target.ship, shooter: q.shooter, dmg: get('test.claimDamage') });
     }
     st.projectiles = keep;
     for (const s of Object.values(st.ships)) {
@@ -94,9 +97,10 @@ function createStubSim(get) {
     return Object.assign({ slot: st.slot, tick: st.lastTick, ships: st.ships, projectiles: st.projectiles, rng: st.rng, shotSeq: st.shotSeq, kills: st.kills }, extra || {});
   }
   function fromSection(sec) {
-    return { slot: sec.slot, ships: sec.ships || {}, projectiles: sec.projectiles || [], rng: sec.rng, shotSeq: sec.shotSeq || 0, lastTick: sec.tick, kills: sec.kills || 0 };
+    return { slot: sec.slot, ships: sec.ships || {}, projectiles: sec.projectiles || [], rng: sec.rng, shotSeq: sec.shotSeq || 0, lastTick: sec.tick, kills: sec.kills || 0, events: [] };
   }
-  return { nextRand, newSlot, newShip, applyChange, applyInput, applyOneoff, applyClaims, calculate, sectionOf, fromSection };
+  function takeEvents(st, tick) { const out = st.events.map(e => Object.assign({ tick, slot: st.slot }, e)); st.events = []; return out; }
+  return { takeEvents, nextRand, newSlot, newShip, applyChange, applyInput, applyOneoff, applyClaims, calculate, sectionOf, fromSection };
 }
 
 module.exports = { createStubSim };

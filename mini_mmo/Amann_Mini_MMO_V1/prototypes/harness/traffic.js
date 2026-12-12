@@ -42,18 +42,18 @@ function createTraffic(opts) {
     auditor.packetSent({ id, slot, ship, applyAtTick, kind });
   }
   const dueTick = () => tick + g('test.admitLeadTicks');
-  function admit(slot) {
+  function admit(slot, due) {
     const ship = 's' + (++shipSeq), player = playerForSlot(slot), spread = g('test.ship.spawnSpread');
-    const rec = { slot, player, addTick: dueTick(), removed: false, seq: 0, ship };
+    const rec = { slot, player, addTick: due === undefined ? dueTick() : due, removed: false, seq: 0, ship };
     ships.set(ship, rec); stats.admitted++;
     return track(sendChange(slot, ship, 'add-ship', { player, x: (rand() * 2 - 1) * spread, y: (rand() * 2 - 1) * spread, heading: rand() }, rec.addTick, 'add.' + ship));
   }
   const settled = () => Array.from(ships.values()).filter(s => !s.removed && s.addTick <= tick);
   function remove() {
-    const list = settled(); if (list.length < 2) return;
-    const s = pick(list); s.removed = true; stats.removed++;
-    return track(sendChange(s.slot, s.ship, 'remove-ship', {}, dueTick(), 'rm.' + s.ship));
+    const list = settled(); if (list.length < g('test.keepMinShips')) return;
+    return removeShip(pick(list), dueTick());
   }
+  function removeShip(s, due) { s.removed = true; stats.removed++; return track(sendChange(s.slot, s.ship, 'remove-ship', {}, due, 'rm.' + s.ship)); }
   function ammo() { const list = settled(); if (!list.length) return; const s = pick(list); stats.ammo++; return track(sendChange(s.slot, s.ship, 'ammo', { rounds: g('test.ammoPacketRounds') }, dueTick(), 'ammo.' + (++packetSeq))); }
   function level(s) {
     const value = { seq: ++s.seq, controls: { steer: rand() * 2 - 1, throttle: rand() }, player: s.player };
@@ -87,6 +87,11 @@ function createTraffic(opts) {
     }
     await Promise.all(Array.from(inflight));
   }
+  // Lasting effects due exactly at tick `at` (a fault scenario kills a worker in that tick): in each slot one ship joins (a journal entry) and one settled ship leaves (a custody move).
+  async function effectsAt(slots, at) {
+    for (const slot of slots) { admit(slot, at); const s = settled().find(x => x.slot === slot && x.addTick < at); if (s) removeShip(s, at); }
+    await Promise.all(Array.from(inflight));
+  }
   async function start(firstTick) {
     kv = await openInputsStore(bus); await view.start();
     stopSub = bus.subscribe(TICK_SUBJECT, env => { if (env.body && Number.isInteger(env.body.tick)) onTick(env.body.tick); });
@@ -99,7 +104,7 @@ function createTraffic(opts) {
     await Promise.all(Array.from(inflight));
   }
   async function stop() { running = false; if (stopSub) { stopSub(); stopSub = null; } await Promise.all(Array.from(inflight)).catch(() => {}); await view.stop(); }
-  return { start, stop, aroundTick, stats: () => Object.assign({}, stats, { live: settled().length, total: ships.size }), ships };
+  return { start, stop, aroundTick, effectsAt, stats: () => Object.assign({}, stats, { live: settled().length, total: ships.size }), ships };
 }
 
 module.exports = { createTraffic };
