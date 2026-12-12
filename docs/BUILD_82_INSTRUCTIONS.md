@@ -1,24 +1,24 @@
 # Build 82 (step 4C): instructions for the builder
 
-**For:** any AI coding agent that builds this. **Tester:** the lead (Claude) re-runs everything in section 8 and runs the rules check before anything is committed. Written 2026-12-12 at the owner's request: "make explicit instructions for another AI agent to draw up, then you'll test it."
+**For:** any AI coding agent that builds this; it works on and pushes to its own branch `claude/build-82`. **Tester:** the lead (Claude) fetches that branch, re-runs everything in section 8, runs the rules check, and only then merges it into `claude/affectionate-mendel-j26fdb`. Written 2026-12-12 at the owner's request: "make explicit instructions for another AI agent to draw up, then you'll test it."
 
 Repository `BeanslyJones/Classwork`, branch `claude/affectionate-mendel-j26fdb`. Code root: `mini_mmo/Amann_Mini_MMO_V1/prototypes/` (below: "prototypes").
 
 **Paste this to the builder agent, word for word:**
 
-> You are building build 82 of the Amann Assault Mini MMO in the repository `BeanslyJones/Classwork`, branch `claude/affectionate-mendel-j26fdb`. Read `docs/BUILD_82_INSTRUCTIONS.md` in full and follow it exactly. Section 0 lists hard rules: do not commit, push, delete files or switch branches; change only the files section 7a names; every number is a setting; nothing you run may take over 5 minutes. When you are done, run every command in section 8 yourself and give the report section 9 asks for. If anything would need a change outside section 7a, stop and report it instead of working around it.
+> You are building build 82 of the Amann Assault Mini MMO. Repository: `BeanslyJones/Classwork`. Start from branch `claude/affectionate-mendel-j26fdb` and create a new branch from it named `claude/build-82`. Read `docs/BUILD_82_INSTRUCTIONS.md` on that branch in full and follow it exactly; it is your whole job description. Do all your work on `claude/build-82` only. Change only the files its section 7a names. When you are done, run every command in its section 8, write your report as `docs/BUILD_82_BUILDER_REPORT.md` (section 9 says what goes in it), commit everything to `claude/build-82` and push that branch. Never push to `claude/affectionate-mendel-j26fdb` or any other branch, never force-push, and do not open a pull request. If anything would need a change outside section 7a, stop, write it in the report, commit and push what you have, and say so.
 
 ---
 
 ## 0. Hard rules (breaking any one fails the build)
 
-1. **Do not commit, push, delete files, or switch branches.** Leave all changes in the working tree. The lead commits.
+1. **Branch and push rules.** Create `claude/build-82` from the tip of `claude/affectionate-mendel-j26fdb` (`git fetch origin claude/affectionate-mendel-j26fdb && git checkout -b claude/build-82 origin/claude/affectionate-mendel-j26fdb`). Commit only on `claude/build-82`, in small commits with clear messages (for example `Build 82 part A: MassDrift hits in the harness`). Push with `git push -u origin claude/build-82`; if the push fails on the network, retry up to 4 times, waiting 2, 4, 8 and 16 seconds. Never push to any other branch, never force-push, never rebase or rewrite history that is already pushed, do not open a pull request, do not delete files. The lead tests your branch and merges it.
 2. **Change no file in `prototypes/spine/`, `prototypes/02-combat/` (except the expected-names list in `02-combat/setting-defaults.test.js`), or any game file.** The only folders you write in are `prototypes/harness/` and `prototypes/shared/setting-defaults.js`, plus the CHANGELOG entry. If you find you need a spine change, **stop and report it**; do not work around it.
 3. **Every number is a setting** in `prototypes/shared/setting-defaults.js` (with a note, scope and range) and its name is added to the expected list in `prototypes/02-combat/setting-defaults.test.js`. No separate settings files (no `profile.json`). `node tools/check-new-numbers.js` (run from `mini_mmo/Amann_Mini_MMO_V1`) must still pass at **4151**.
 4. **Label everything that is not from MassDrift or the design brief `[OURS - gap-fill]`** in a code comment.
 5. **Never run** `prototypes/02-combat/test.js` or `prototypes/03-architecture/bench.js`. If `03-architecture/BASELINE.md` changes, restore it with `git checkout -- mini_mmo/Amann_Mini_MMO_V1/prototypes/03-architecture/BASELINE.md`.
 6. **Nothing you run may take over 5 minutes.** The runner must refuse any run it estimates over `test.ownerApprovalOverMin` (5) unless `--owner-approved` is given. You never pass `--owner-approved`.
-7. Use a private NATS server with JetStream on 127.0.0.1:4222 for tests (`nats-server -a 127.0.0.1 -p 4222 -js -sd <temp folder>`). Stop only the process you started.
+7. Use a private NATS server with JetStream on 127.0.0.1:4222 for tests (`nats-server -a 127.0.0.1 -p 4222 -js -sd <temp folder>`). If `nats-server` is not installed, use `mini_mmo/Amann_Mini_MMO_V1/nats-server.exe` on Windows, or download the NATS server release for your system from the official NATS GitHub releases. Run `npm install` in `mini_mmo/Amann_Mini_MMO_V1` once if the `nats` package is missing. Stop only the process you started.
 8. Preserve line endings: harness files are LF; if a file you edit has CRLF, keep CRLF.
 9. No new npm dependencies.
 
@@ -166,6 +166,7 @@ Function names are the ones in the code at commit `d08eb67`. Line numbers drift;
 | `shared/setting-defaults.js` | the `test.*` block | add section 4a's settings next to the other `test.*` entries; rename the three claim settings |
 | `02-combat/setting-defaults.test.js` | the expected-names list | the same additions and renames |
 | `CHANGELOG.md` (in `Amann_Mini_MMO_V1`) | top | a "Build 82" entry in the same style as build 81's |
+| `docs/BUILD_82_BUILDER_REPORT.md` | new file | your report (section 9) |
 
 ## 8. What the lead will run to test your build (make sure it all passes first)
 
@@ -185,10 +186,20 @@ From `prototypes`, one at a time, each test file 3 times:
 | `node tools/check-new-numbers.js` (from `Amann_Mini_MMO_V1`) | passes at 4151 |
 | `node harness/runner.js all` | OVERALL PASS, under 5 minutes |
 | `node harness/runner.js ladder --steps 5,25,50,100` | exit 0, all rows PASS, every row with one-off evidence |
-| `git diff --stat -- mini_mmo/Amann_Mini_MMO_V1/prototypes/spine mini_mmo/Amann_Mini_MMO_V1/prototypes/02-combat` | only `02-combat/setting-defaults.test.js` changed |
+| `git diff --stat origin/claude/affectionate-mendel-j26fdb...claude/build-82` | only the files section 7a names, plus `docs/BUILD_82_BUILDER_REPORT.md`; in `spine/` and `02-combat/` only `02-combat/setting-defaults.test.js` |
 
 Then a reviewer writes `docs/compliance/BUILD_82.md`. The lead adds the register and INDEX rows and commits.
 
 ## 9. Your report (when done)
 
-Give, in this order: (1) every command of section 8 and its exact result; (2) files created and changed; (3) for each break test, the violation text it produced; (4) any flake, with the test name and output captured before the rerun; (5) anything you could not do honestly and why (a check you could not build without a spine change is reported as blocked, never faked); (6) new settings with their defaults; (7) owner decisions you think are needed. Do not write the compliance doc, the register or the INDEX.
+Write it as `docs/BUILD_82_BUILDER_REPORT.md` on `claude/build-82`, commit it with your last commit, and push. Put in, in this order:
+1. Every command of section 8 and its exact result (pass and fail counts, exit codes, the ladder summary table).
+2. Files created and files changed.
+3. For each break test, the violation text it produced.
+4. Any flake: the test name and the output captured before you reran it.
+5. Anything you could not do honestly and why. A check you could not build without a change outside section 7a is reported as blocked, never faked.
+6. New and renamed settings with their defaults.
+7. Owner decisions you think are needed.
+8. The final commit id you pushed.
+
+Do not write the compliance doc, the register or the INDEX: the lead does those after testing. Your last message in your own chat should say: "Build 82 pushed to claude/build-82 at <commit id>; report in docs/BUILD_82_BUILDER_REPORT.md."
