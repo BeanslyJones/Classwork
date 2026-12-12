@@ -47,13 +47,16 @@ function createMetrics({ get }) {
   function record(map, key, at, tick, worker) {
     if (!map.has(key)) map.set(key, { at, tick, worker });
   }
+  const placement = {};
+  function place(id, info) { placement[id] = info; }
   function applied(audit, tick, worker) {
-    const at = now();
+    const at = audit.appliedAt;
     for (const id of audit.oneoffs) record(applications, id, at, tick, worker);
     for (const [ship, seq] of Object.entries(audit.inputs)) record(applications, ship + '/' + seq, at, tick, worker);
   }
   function slice(body) {
     for (const [slot, state] of Object.entries(body.slots)) {
+      applied(body.audit.slots[slot], body.tick, body.worker);
       for (const id of body.audit.slots[slot].oneoffs) record(observed, id, null, body.tick, body.worker);
       for (const ship of state.ships) if (ship.seq) record(observed, ship.id + '/' + ship.seq, null, body.tick, body.worker);
     }
@@ -94,9 +97,7 @@ function createMetrics({ get }) {
       return bus.publishDurable(subject, env, opts);
     };
     if (source.startsWith('worker#')) w.publish = (subject, env) => {
-      if (subject.startsWith(ackPrefix)) frames.push({ worker: subject.slice(ackPrefix.length), tick: env.tick, ms: env.body.ms });
-      if (subject === HANDOFF_SUBJECT) moves.set(env.body.worker + '/' + env.tick, env.body);
-      if (subject.startsWith(SLICE_SUBJECT + '.')) slice(env.body);
+      if (subject.startsWith(SLICE_SUBJECT + '.')) env.body.ingest = copy.messages;
       return bus.publish(subject, env);
     };
     return w;
@@ -127,9 +128,22 @@ function createMetrics({ get }) {
     for (const def of kvDefs({ get })) add(def.bucket, 'KV_' + bus.streamName(def.bucket));
     await sample();
     started = now();
-    unsubscribe = bus.subscribe(TICK_SUBJECT, env => {
+    // [OURS - gap-fill] Time stamps originate in the worker's APPLY phase.
+    // The observer independently reads what reached the bus, including acks.
+    const stops = [
+      bus.subscribe(ackPrefix + '*', (env, subject) => {
+        frames.push({ worker: subject.slice(ackPrefix.length), tick: env.tick, ms: env.body.ms });
+      }),
+      bus.subscribe(HANDOFF_SUBJECT, env => moves.set(env.body.worker + '/' + env.tick, env.body)),
+      bus.subscribe(SLICE_SUBJECT + '.*', env => {
+        copies.set(env.source, { messages: env.body.ingest });
+        slice(env.body);
+      })
+    ];
+    unsubscribe = () => stops.forEach(stop => stop());
+    stops.push(bus.subscribe(TICK_SUBJECT, env => {
       if (env.tick % get('test.streamSampleTicks') === 0) sampling = sampling.then(sample).catch(e => { sampleError = e; });
-    });
+    }));
   }
 
   function summary(values) {
@@ -176,8 +190,11 @@ function createMetrics({ get }) {
       gateway.push(decision.at - arrival); validator.push(application.at - decision.at); total.push(application.at - arrival);
     }
     const inputMs = { gatewayToValidator: summary(gateway), validatorToWorker: summary(validator), endToEnd: summary(total) };
-    const workerMs = { ...timings(frames), byWorker: {} };
+    const workerMs = { ...timings(frames), byWorker: {}, placement };
     const limits = { workerP99Ms: get('tick.ms'), handoffMaxMs: get('tick.ms') * (1 + get('test.handoffOverrunPct') / get('test.percentScale')), inputPathP99Ms: get('test.inputPathP99Ms') };
+    for (const worker of Object.keys(placement)) {
+      if (!frames.some(x => x.worker === worker)) fail('no worker ack from ' + worker);
+    }
     for (const worker of new Set(frames.map(x => x.worker))) {
       const rows = frames.filter(x => x.worker === worker), times = timings(rows);
       workerMs.byWorker[worker] = times;
@@ -210,7 +227,7 @@ function createMetrics({ get }) {
     }
     return { check, metrics: { workerMs, inputMs, inputs, limits, streams: measurements, ingest } };
   }
-  return { start, wrap, sent, validatorCopy, dispatch, verdict, applied, finish,
+  return { start, wrap, sent, validatorCopy, dispatch, verdict, place, finish,
     messages: source => copies.get(source).messages };
 }
 

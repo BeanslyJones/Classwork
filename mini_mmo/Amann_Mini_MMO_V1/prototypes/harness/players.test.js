@@ -103,6 +103,13 @@ test('82.4 five players in all three modes, checks 1 to 11 and one-off evidence'
     assert.ok(r.report.checks[4].pass && r.report.checks[7].pass);
     assert.ok(r.report.evidence.oneoffs >= 10, mode + ': ' + r.report.evidence.oneoffs + ' one-offs');
     const { workerMs, inputMs, streams, ingest } = r.metrics;
+    const placements = Object.values(workerMs.placement);
+    assert.equal(placements.length, S.get('test.workers'));
+    const pinned = placements.filter(p => p.pinned);
+    if (process.platform === 'linux' && os.availableParallelism() >= placements.length)
+      assert.equal(pinned.length, placements.length);
+    assert.equal(new Set(pinned.map(p => p.cpu)).size, pinned.length);
+    assert.equal(new Set(pinned.map(p => p.tid)).size, pinned.length);
     for (const sample of [workerMs.normal, workerMs.handoff, inputMs.gatewayToValidator, inputMs.validatorToWorker, inputMs.endToEnd]) {
       assert.ok(sample.count > 0 && sample.p50 >= 0 && sample.p50 <= sample.p99 && sample.p99 <= sample.max, JSON.stringify(sample));
     }

@@ -90,7 +90,7 @@ async function runScenario(name, o) {
     }
     if (sc.rows) { for (const x of sc.rows(ctx, result.report, g)) result.report.checks[x.id] = x; const cs = Object.values(result.report.checks); result.report.pass = cs.every(c => c.na || c.pass) && cs.some(c => !c.na); }
     result.faults = world.faults.slice(); result.injector = world.injector.stats();
-    result.workers = {}; for (const [id, w] of world.workers) result.workers[id] = w.metrics();
+    result.workers = {}; for (const [id, w] of world.workers) result.workers[id] = await w.metrics();
     result.traffic = (world.players || world.traffic).stats(); result.coordinator = world.coordinator.metrics(); result.conductor = world.conductor.metrics();
     result.settings = { workers: world.ids.length, slots: g('slots.count'), shards: g('shards.count'), tickMs: g('tick.ms'), ticks: endAt, trafficTicks: g('test.ticks') };
     result.log = world.log;
@@ -229,6 +229,14 @@ async function ladder(args) {
     if (!row.pass) failed = true;
     console.log(JSON.stringify(row));
     const failures = checkIds.filter(id => row.checks[id].status === 'FAIL');
+    if (!row.pass) {
+      if (row.error) console.error(count, mode, row.error);
+      for (const id of failures) {
+        const c = row.checks[id];
+        console.error(count, mode, '#' + id, c.observed, c.threshold || '', c.evidenceProblem || '');
+        for (const v of c.list || []) console.error('  ', v.what);
+      }
+    }
     summary.push([count, mode, row.pass ? 'PASS' : 'FAIL', row.evidence?.oneoffs || 0, failures.join(',') || '-'].join('\t'));
   }
   console.error(summary.join('\n'));

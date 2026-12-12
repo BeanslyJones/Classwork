@@ -11,7 +11,7 @@ const { Worker, parentPort, workerData } = require('node:worker_threads');
 
 // [OURS - gap-fill] Validators get independent event loops so a gateway frame
 // or a worker calculation cannot block the next validator's KV round trip.
-// Only lifecycle and test observations use the parent port. The roster comes
+// Only lifecycle signals use the parent port. The roster comes
 // from admission announcements. Every input, verdict write and ack uses NATS.
 async function validateInThread({ prefix, settings, source }) {
   const get = name => settings[name], registry = { get };
@@ -24,8 +24,9 @@ async function validateInThread({ prefix, settings, source }) {
   const service = createValidator({ bus, owns: (player, ship) => owners.get(ship) === player,
     hooks: { afterDownstream({ input, rejected }) {
       const { id, player, ship, kind, slot, clientSeq } = input;
-      parentPort.postMessage({ source, messages: metrics.messages(source), at: metrics.dispatch(input),
-        env: { id }, input: { id, player, ship, kind, slot, clientSeq }, rejected });
+      bus.publish('harness.validation', bus.envelope({ id: 'observed.' + id, body: {
+        source, messages: metrics.messages(source), at: metrics.dispatch(input),
+        env: { id }, input: { id, player, ship, kind, slot, clientSeq }, rejected } }));
     } } });
   await service.start();
   parentPort.once('message', async () => {
@@ -116,6 +117,7 @@ function createPlayers({ make, get, prefix, settings, count, mode, hooks = {}, m
   async function start() {
     observer = await make('harness#players');
     await ensureIngressStreams(observer);
+    observer.subscribe('harness.validation', env => afterDownstream(env.body));
     unsubscribe = observer.subscribe(JOINED_SUBJECT, ({ body }) => {
       const p = byId.get(body.player);
       if (p) p.joins.set(body.requestId, body.ship);
@@ -138,7 +140,7 @@ function createPlayers({ make, get, prefix, settings, count, mode, hooks = {}, m
       } });
       await new Promise((resolve, reject) => {
         thread.on('error', err => { reject(err); console.error(source, err); });
-        thread.on('message', info => info === 'ready' ? resolve() : afterDownstream(info));
+        thread.once('message', resolve);
       });
     }
     for (let i = 1; i <= get('test.gatewayCopies'); i++) {
