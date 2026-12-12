@@ -4,6 +4,10 @@
 
 Repository `BeanslyJones/Classwork`, branch `claude/affectionate-mendel-j26fdb`. Code root: `mini_mmo/Amann_Mini_MMO_V1/prototypes/` (below: "prototypes").
 
+**Paste this to the builder agent, word for word:**
+
+> You are building build 82 of the Amann Assault Mini MMO in the repository `BeanslyJones/Classwork`, branch `claude/affectionate-mendel-j26fdb`. Read `docs/BUILD_82_INSTRUCTIONS.md` in full and follow it exactly. Section 0 lists hard rules: do not commit, push, delete files or switch branches; change only the files section 7a names; every number is a setting; nothing you run may take over 5 minutes. When you are done, run every command in section 8 yourself and give the report section 9 asks for. If anything would need a change outside section 7a, stop and report it instead of working around it.
+
 ---
 
 ## 0. Hard rules (breaking any one fails the build)
@@ -43,13 +47,13 @@ Not in this build: gated pods acking every tick (D1, build 83) and per-shard con
 
 **Why:** the owner ruled (PRC-017) that where MassDrift has a method we use it. In MassDrift no hit is sent between workers: every worker reads every slice, tests the shots in flight against **its own ships only**, and in the next apply step the hit ship's own worker claims the hit (closest claim wins), applies the damage and announces it in its slice. Today `stub-sim.js` makes the **shooter** address hit claims to the target's slot (HB 7.4, now superseded).
 
-**Do:**
-1. In `stub-sim.js`: shots stay in the shooter's slot section and are published in the shooter's slice (position, velocity, damage, shooter ship, shot id, fire tick). Remove the creation of claims addressed to another slot.
-2. In `stub-sim.js` / `virtual-worker.js`: in CALCULATE of tick N, each worker tests every shot in flight from **all** slices of tick N-1 (its own included) against **its own** ships, and records each hit it finds in its own slot section as `hitsFound` (shot id, target ship, distance). In APPLY of tick N+1 each worker settles its own `hitsFound`: if two of a worker's ships were hit by the same shot, the closest wins; if a shot hit ships owned by different workers, every worker reads the others' `hitsFound` from the slices and the closest claim wins (ties broken by the lower ship id), so every worker reaches the same answer without a message. The winning worker applies the damage; the shooter's worker retires the shot when it sees it claimed.
-3. A worker that takes over a slot after a crash re-tests from the **same read-only slices** (from the recovery stream when the live slice did not arrive) and must reach the same result. No hit ids are needed for de-duplication; a hit is identified by (shot id, target ship) only for auditing.
-4. Remove the `dropClaim` and `applyClaimTwice` hooks' old meaning and replace them with: `skipHit(shotId)` (the hit ship's worker ignores one hit it found) and `applyHitTwice(shotId)` (applies one hit's damage twice).
-5. Change **check 8** in `auditor.js` to: "every hit is applied exactly once, by the hit ship's own worker, also across moves and kills". The auditor computes the expected hits itself from the published shots and ship positions in the slices (closest claim wins), and compares with the damage each ship shows in its owner's slices. It must not trust a worker's own count.
-6. Keep checks 1 to 6 and 9 to 11 working unchanged.
+**Do (the stub has no hull shapes, so a shot keeps the target it picked when fired; what changes is WHO decides and applies the hit):**
+1. **Shots stay with the shooter.** The shooter's slot keeps its projectiles (as today) and publishes every projectile in flight in its slice: `{ id, shooter, target: { slot, ship }, ttl, landsAt }` where `landsAt = fire tick + test.projectile.ttlTicks`. The shooter no longer makes claims.
+2. **The hit ship's own worker finds and applies its hits.** In APPLY of tick n, each worker reads the slices of tick n-1 (from every worker, its own included) and, for each slot it owns now, takes every projectile with `landsAt == n-1` whose `target.ship` is one of that slot's ships. It applies `test.hitDamage` per hit, then kills (same order as today: hits, damage, kills, change packets, inputs).
+3. **The shooter's worker retires the shot** when `ttl` reaches 0 (as today). Nothing is sent between workers.
+4. **After a move or a crash** the new owner of a slot applies the hits of every tick from the loaded section's tick up to n-1, reading the same slices (or, for a slice that did not arrive, the projectile lists in that worker's recovery messages). It knows which it already applied from the section's `hitsApplied` list (shot id + target ship), so nothing is applied twice. This keeps the build 81 fence and recovery-message fallback; only the thing read changes from claims to projectiles.
+5. **Break hooks:** replace `dropClaim(claim)` with `skipHit(hit)` (the hit ship's worker ignores one hit) and `applyClaimTwice(claim)` with `applyHitTwice(hit)` (applies one hit twice but reports it once). `hit` is `{ shot, ship, tick }`.
+7. Keep checks 1 to 6 and 9 to 11 working unchanged.
 
 ## 4. Part B: virtual players through the real gateway
 
@@ -85,7 +89,7 @@ None of these exist yet. Add each with a note, scope `test` and a range, and add
 | `test.handoffOverrunPct` | 50 | allowed hand-off tick overrun over `tick.ms` (HB 10.4 check 7) |
 | `test.inputPathP99Ms` | 150 | p99 gateway-to-worker input time limit (2 × `tick.ms`) |
 
-The existing claim settings (`test.claimDamage`, `test.claimKeepTicks`, `test.minClaims`, `test.minClaimsAcross`) belong to the old cross-slot claims. Rename them to hit settings (`test.hitDamage`, `test.minHits`, `test.minHitsAcross`) and remove `test.claimKeepTicks` if nothing uses it after Part A; update the expected-names list to match. Use the existing `test.oneoffEveryTicks` only for the old scenarios; players use `test.oneoffsPerPlayerPerMin`.
+Rename three old claim settings (same defaults, same ranges, notes reworded for hits): `test.claimDamage` to `test.hitDamage`, `test.minClaims` to `test.minHits`, `test.minClaimsAcross` to `test.minHitsAcross`. Keep `test.claimKeepTicks` under its name: it also bounds how long slices and map versions are kept. Update the expected-names list to match. Use the existing `test.oneoffEveryTicks` only for the old scenarios; players use `test.oneoffsPerPlayerPerMin`.
 
 ## 5. Part C: measurements and check 7
 
@@ -129,6 +133,39 @@ Each test name starts with its number. Each must pass on the real spine; each br
 | 82.14 | ladder 5 to 100 | `runner.js ladder --steps 5,25,50,100` (12 runs, must estimate under 5 minutes) exits 0 |
 
 Update the existing tests that relied on the old cross-slot claims (in `faults.test.js`, `breaks.test.js`, `scenarios.test.js`) to the new hit method; do not delete a test, rewrite it.
+
+## 7a. Where each change goes in the existing code (all under `prototypes/`)
+
+Function names are the ones in the code at commit `d08eb67`. Line numbers drift; search for the name.
+
+| File | Where | Change |
+| :--- | :--- | :--- |
+| `harness/stub-sim.js` | header comment | rewrite the lines about claims addressed to a slot (HB 7.4) to describe MassDrift hits (PRC-017) |
+| `harness/stub-sim.js` | `calculate(st, tick, ghosts)` | delete the `claims.push({ id: 'c.' + tick ...})` line; on fire, store `landsAt`; return nothing about hits (keep its return value an empty array or change callers) |
+| `harness/stub-sim.js` | `applyClaims(st, claims)` | rename to `applyHits(st, hits)`; a hit is `{ shot, ship, tick }`; damage is `get('test.hitDamage')`; keep the hit, damage, kill order and the wreck event |
+| `harness/stub-sim.js` | `applyChange(st, p)` | also accept `p.change.op` (the real admission in `spine/admission.js` sends `op: 'add-ship'`, the stub reads `kind`); either name works |
+| `harness/stub-sim.js` | `sectionOf` / `fromSection` | projectiles already go in the section; add nothing else here |
+| `harness/virtual-worker.js` | header comment, lines on CLAIMS and the hook list | rewrite for hits; list `skipHit` and `applyHitTwice` |
+| `harness/virtual-worker.js` | `owned` entries (`claimFrom`, `claimsApplied`) | rename to `hitFrom`, `hitsApplied` (key `shot + '/' + ship`) |
+| `harness/virtual-worker.js` | `onSlice(env)` | store each worker's `projectiles` list per tick instead of `claims` |
+| `harness/virtual-worker.js` | `claimsFromRecovery(t, w)` and `windowClaims(from, to)` | become `projectilesFromRecovery` and `windowHits`: return the hits that land in the window for ships this worker owns; keep the fence check (`fence.ownerOk`) and the `mark(w, t, ...)` use report |
+| `harness/virtual-worker.js` | `runTick(env)`, the per-slot block that builds `mine` and calls `sim.applyClaims` | build `mine` from `windowHits` for this slot's ships, call `sim.applyHits`, record in `hitsApplied`, call the new hooks |
+| `harness/virtual-worker.js` | `runTick(env)`, where the slice and recovery sections are built (`slice = { ..., claims: claimsOut ...}` and `extra = { ..., claimsOut ..., claimsApplied ...}`) | publish `projectiles` instead of `claims`; sections carry `hitsApplied` |
+| `harness/virtual-worker.js` | `metrics()` / `stats` | rename `claimsApplied`, `claimsMissed`, `claimsFromRecovery` to hit names |
+| `harness/auditor.js` | header comment for check 8, `CHECK_NAMES['8']` | "Hits applied once by the hit ship's worker" |
+| `harness/auditor.js` | `start()`, the `combat.recovery.>` subscription | collect each section's projectile list instead of `claimsOut` |
+| `harness/auditor.js` | `evaluate()`, the block starting `// check 8: hit claims` through the `c8 = mk('8', ...)` line | rebuild as in Part A step 6; keep the fenced-slice handling and the evidence rule (`test.minHits`, `test.minHitsAcross`, at least one hit whose shooter and target are on different workers) |
+| `harness/traffic.js` | `level` and one-off senders | leave as they are for the existing 18 scenarios; player runs use `players.js` instead and must not call them |
+| `harness/players.js` | new file | Part B; uses `createGateway` (`spine/gateway.js`), `createAdmission` (`spine/admission.js`), `createValidator` and `ensureIngressStreams` (`spine/inputs.js`), and the memory transport (`spine/memory-transport.js`) |
+| `harness/metrics.js` | new file | Part C measurements |
+| `harness/world.js` | `createWorld(opts)` | new option `opts.players` (count and mode): when set, start the gateway, admission and validator copies on their own buses (through `make(...)` so faults can hit them), and the players from `players.js`; when not set, nothing changes |
+| `harness/runner.js` | `parseArgs(argv)` | accept a first word `ladder` or `verify`, and `--steps`, `--modes` |
+| `harness/runner.js` | `main(argv)` | add the `ladder` branch (estimate, refusal, one run per step and mode, one JSON line each, summary) and the `verify` branch (read a file, exit 1 on any failed row); the existing scenario path stays as it is |
+| `harness/faults.test.js`, `breaks.test.js`, `scenarios.test.js` | tests that use `dropClaim`, `applyClaimTwice` or claim counts | rewrite to the hit hooks and names; do not delete a test |
+| `harness/players.test.js` | new file | tests 82.1 to 82.14 |
+| `shared/setting-defaults.js` | the `test.*` block | add section 4a's settings next to the other `test.*` entries; rename the three claim settings |
+| `02-combat/setting-defaults.test.js` | the expected-names list | the same additions and renames |
+| `CHANGELOG.md` (in `Amann_Mini_MMO_V1`) | top | a "Build 82" entry in the same style as build 81's |
 
 ## 8. What the lead will run to test your build (make sure it all passes first)
 
