@@ -70,6 +70,17 @@ const EXPECT = {
   'health.lateAckShare': 0.9, 'health.lateAckTicks': 10, 'health.missedBeats': 2, 'health.clearTicks': 200, 'health.publishEveryTicks': 13,
   'health.forgetTicks': 800, 'health.allSlowShare': 1, 'health.allSlowMinWorkers': 2, 'health.ingestService': 'validator',
   'health.ingestQueueDepth': 1000, 'health.confirmTicks': 13, 'health.degradeStepTicks': 80, 'health.degradeMaxStep': 3,
+  // build 80 (hand-off test harness)
+  'recovery.ackAfterStore': 1, 'test.workers': 4, 'test.slotsCount': 24, 'test.shardsCount': 6, 'test.tickMs': 30, 'test.deadTicks': 6, 'test.leadTicks': 3,
+  'test.beatMs': 100, 'test.ticks': 90, 'test.warmupTicks': 6, 'test.settleTicks': 12, 'test.timeoutFactor': 10, 'test.estimateOverheadMs': 10000,
+  'test.ownerApprovalOverMin': 5, 'test.msPerMinute': 60000, 'test.mapWaitMs': 1000, 'test.loadWaitMs': 1000, 'test.loadRetryMs': 5, 'test.seed': 4242,
+  'test.rngMult': 1664525, 'test.rngInc': 1013904223, 'test.rngModulus': 4294967296, 'test.ships': 36, 'test.shipPlacement': 'spread', 'test.admitLeadTicks': 3,
+  'test.admitEveryTicks': 7, 'test.removeEveryTicks': 11, 'test.packetEveryTicks': 3, 'test.inputsPerTick': 3, 'test.oneoffEveryTicks': 5,
+  'test.playerSearchLimit': 100000, 'test.ammoPacketRounds': 20, 'test.ship.hull': 100, 'test.ship.ammo': 50, 'test.ship.maxSpeed': 4, 'test.ship.turnRate': 0.2,
+  'test.ship.spawnSpread': 400, 'test.shotsPerSecond': 2, 'test.rateWindowMs': 1000, 'test.crossShardFireShare': 0.5, 'test.projectile.ttlTicks': 4,
+  'test.projectile.speed': 12, 'test.claimDamage': 7, 'test.stubCostPerShipMs': 0, 'test.balanceStubCostMs': 1, 'test.loadReportEveryTicks': 4, 'test.moveFirstTick': 30,
+  'test.moveGapTicks': 25, 'test.minAcrossMoves': 1, 'test.auditDeadlineTicks': 6, 'test.violationListMax': 20, 'test.check1.maxGapTicks': 0, 'test.check2.maxViolations': 0,
+  'test.check3.maxViolations': 0, 'test.check4.maxViolations': 0, 'test.handoffMaxBytesPerSlot': 65536, 'test.tickPctTail': 0.99, 'test.takeoverResumeTicks': 2, 'test.takeoverSlowTicks': 5,
 };
 
 test('get() returns each default, every name exists, each has a note', () => {
