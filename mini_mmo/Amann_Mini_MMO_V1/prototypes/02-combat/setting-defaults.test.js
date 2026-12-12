@@ -23,6 +23,12 @@ const EXPECT = {
   'weather.smooth.enabled': 1, 'weather.smoothDelayMs': 0,
   // build 73
   'roster.teams': 2, 'workers.count': 2,
+  // build 74 (spine bus and streams)
+  'bus.rpcTimeoutMs': 2000, 'spine.prefix': 'amann.spine', 'streams.partitions': 1, 'streams.storage': 'file', 'streams.retention': 'limits', 'streams.replicas': 1,
+  'streams.dedupWindowMs': 120000, 'rawInputs.maxAgeTicks': 133, 'inputs.oneoff.maxAgeTicks': 133, 'inputs.bucket': 'inputs', 'inputs.history': 1,
+  'inputs.replicas': 1, 'recovery.keepSlices': 8, 'recovery.replicas': 1, 'changes.maxAgeTicks': 16, 'hotlog.maxAgeMs': 0, 'hotlog.replicas': 1,
+  'shardmap.bucket': 'shardmap', 'shardmap.history': 16, 'shardmap.replicas': 1, 'slots.count': 4096, 'slots.hashOffset': 2166136261,
+  'slots.hashPrime': 16777619, 'shards.count': 72,
 };
 
 test('get() returns each default, every name exists, each has a note', () => {

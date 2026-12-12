@@ -582,5 +582,6 @@ Every document in the repository, with its status and what it is the authority f
 | `docs/compliance/BUILD_71.md` | 2026-12-11 | review | current | rules check for build 71 (client weather smoothing) | Required by COMPLIANCE_CHECK before the commit | Build 71 commit |
 | `docs/compliance/BUILD_72.md` | 2026-12-11 | review | current | rules check for build 72 (combat numbers into a data library) | Required by COMPLIANCE_CHECK before the commit | Build 72 commit |
 | `docs/compliance/BUILD_73.md` | 2026-12-11 | review | current | rules check for build 73 (id-keyed ship store, open-roster caps) | Required by COMPLIANCE_CHECK before the commit | Build 73 commit |
+| `docs/compliance/BUILD_74.md` | 2026-12-12 | review | current | rules check for build 74 (spine bus interface and streams) | Required by COMPLIANCE_CHECK before the commit | Build 74 commit |
 | `docs/STEP3_PROPOSALS_2026-12-11.md` | 2026-12-11 | plan | current | proposals for the four step 3 items: crash rule, inputs keyed by slot, message formats, tick time budget | Proposals awaiting owner approval; the crash behaviour decision is ARC-076. |
 | `docs/HANDOFF_2026-12-11.md` | 2026-12-11 | handoff | current | **start here**: project, owner rules, status, drift guard, plan reading order, next step | Handoff for the next AI session; replaces HANDOFF_2026-12-09. |

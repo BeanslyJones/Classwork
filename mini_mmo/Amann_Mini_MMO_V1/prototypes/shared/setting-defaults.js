@@ -63,6 +63,31 @@
     // build 73 [OURS - gap-fill]: open-roster caps (WO 13 "open roster"; owner step 2 plan, Build 73). Read at start-up only.
     'roster.teams': d(2, 'Teams a seat is dealt to: team = seat mod roster.teams (2 = even seats blue, odd seats red, the old seat & 1). Seats, commands, ship dealing and the distance-map gating follow it. The combat rules for a third side (spawn side, per-side money, build queue, AI budget, human/AI flag) are not designed yet: above 2, seat dealing and a plain circular world are tested, nothing more (design open).', 'restart', { min: 2, max: 64 }),
     'workers.count': d(2, 'Battle workers the play conductor starts (AMANN_WORKERS overrides). Read once at start-up by circular/scale.js; every worker-count loop (conductor, coordinator, recorder, checkpoints) follows it. 2 is the tested default; 1 and 3 restore in roster-caps.test.js.', 'restart', { min: 1, max: 16 }),
+    // build 74 (step 3A) [OURS - gap-fill unless marked MD]: the spine bus and its streams (prototypes/spine/). Read at start-up.
+    'bus.rpcTimeoutMs': d(2000, 'Spine bus: default wait for a request/reply and for a pull from a stream (build 74; same value as RPC_TIMEOUT_MS in shared/constants.js, kept as its own setting so the spine can differ).', 'restart', { min: 100, max: 60000 }),
+    'spine.prefix': d('amann.spine', 'Subject prefix of every new spine subject, stream and bucket (dots become underscores in stream and bucket names), so the new streams never meet the old game (amann.assault). Dot-separated letters, digits, _ and -.', 'restart'),
+    'streams.partitions': d(1, 'MD: one stream per purpose. Above 1 each stream is split into this many streams with partitioned subject suffixes (p<k>). Raise it only when a measurement shows one stream leader is the limit (WO 13n.1, HB 4).', 'restart', { min: 1, max: 64 }),
+    'streams.storage': d('file', 'Storage of the spine streams: file (default, no per-message sync; HB 4.1) or memory (tests only).', 'restart', { choices: ['file', 'memory'] }),
+    'streams.retention': d('limits', 'Retention policy of the raw-inputs, one-off and hot-log streams (limits, interest or workqueue). Recovery and changes always use limits: their keep rules are per-subject and age limits.', 'restart', { choices: ['limits', 'interest', 'workqueue'] }),
+    'streams.replicas': d(1, 'JetStream replicas of the streams that have no replica setting of their own (1 on one dev server, 3 in production).', 'restart', { min: 1, max: 5 }),
+    'streams.dedupWindowMs': d(120000, 'Window in which JetStream drops a repeated Nats-Msg-Id on a stream (durable publish dedup, ARC-078). Value events need ids that repeat only inside this window.', 'restart', { min: 1000, max: 86400000 }),
+    'rawInputs.maxAgeTicks': d(133, 'Unvalidated raw inputs expire after this many ticks (same as inputs.oneoff.maxAgeTicks; MD gives no figure).', 'restart', { min: 1, max: 100000 }),
+    'inputs.oneoff.maxAgeTicks': d(133, 'Unapplied one-off ship commands expire after this many ticks (about 10 s at 75 ms ticks; HB 4.2).', 'restart', { min: 1, max: 100000 }),
+    'inputs.bucket': d('inputs', 'Key-value bucket of the inputs store, key <slotId>.<shipId> (HB 4.2, ARC-077). The spine prefix is put in front.', 'restart'),
+    'inputs.history': d(1, 'Versions kept per input key; 1 = the latest input wins (HB 4.2).', 'restart', { min: 1, max: 64 }),
+    'inputs.replicas': d(1, 'Replicas of the inputs bucket (1 dev, 3 prod; HB 4.2).', 'restart', { min: 1, max: 5 }),
+    'recovery.keepSlices': d(8, 'MD: the recovery stream keeps this many slices per subject (max_msgs_per_subject), one subject per shard (ARC-030). HB 9 calls this recovery.slicesPerSubject; the owner brief for build 74 names it keepSlices.', 'restart', { min: 1, max: 1000 }),
+    'recovery.replicas': d(1, 'Replicas of the recovery stream (1 dev, 3 prod; HB 4.1).', 'restart', { min: 1, max: 5 }),
+    'changes.maxAgeTicks': d(16, 'Change packets are kept this many ticks; must exceed recovery.keepSlices so a new owner can replay what the old one missed (HB 4.4).', 'restart', { min: 1, max: 100000 }),
+    'hotlog.maxAgeMs': d(0, 'Hot-log events older than this many ms are dropped; 0 = keep until the owner decides a limit (money and items count only once saved, CR-15).', 'restart', { min: 0, max: 315360000000 }),
+    'hotlog.replicas': d(1, 'Replicas of the hot-log stream (1 dev, 3 prod).', 'restart', { min: 1, max: 5 }),
+    'shardmap.bucket': d('shardmap', 'Key-value bucket that holds the shard map (key shards) and the slot map (key slots), HB 3.3. The spine prefix is put in front.', 'restart'),
+    'shardmap.history': d(16, 'Map versions kept in the shardmap bucket (HB 4.3).', 'restart', { min: 1, max: 64 }),
+    'shardmap.replicas': d(1, 'Replicas of the shardmap bucket (1 dev, 3 prod; HB 4.3).', 'restart', { min: 1, max: 5 }),
+    'slots.count': d(4096, 'Number of slots a world is hashed into ("a few thousand", WO 13m.1). Changing it re-maps every player, so it is a new-world setting.', 'newWorld', { min: 1, max: 1048576 }),
+    'slots.hashOffset': d(2166136261, 'FNV-1a 32-bit offset basis of the player-to-slot hash (slot = hash(playerId) mod slots.count). Changing it reshuffles every player.', 'newWorld', { min: 0, max: 4294967295 }),
+    'slots.hashPrime': d(16777619, 'FNV-1a 32-bit prime of the player-to-slot hash. Changing it reshuffles every player.', 'newWorld', { min: 1, max: 4294967295 }),
+    'shards.count': d(72, 'Number of shards, the placement groups of slots (MD example 72; HB 3.1). A crash moves whole shards.', 'restart', { min: 1, max: 4096 }),
   });
   let bound = null; // build 69: a settings registry (Node only); null in the browser
   function get(name) {
