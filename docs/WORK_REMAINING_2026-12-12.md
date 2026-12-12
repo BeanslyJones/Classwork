@@ -181,7 +181,7 @@ Common pass tests for every service build: (a) killing one copy loses no work (t
 | :--- | :--- | :--- |
 | 9 | Visibility as gated partitions by sensor group (needs D1), per-player maps in KV read by gateways and validators; crowd thinning; packed frames; planes and radar; missions and tether services; `area.maxPlayers`; worker health signals (D7) | ladder 5 to 1,000 with visibility on passes all checks; a gated visibility copy kill passes check 11; frame size per client within `frame.*` limits |
 | 10 | Upper ladder 4,000 and 12,000, three modes, stub ships; raise `*.partitions` only where a measured leader is the limit | owner runs; stream leader lag and per-copy ingest within limits; results recorded |
-| 11 | Wider game: own-ship interior, crew stations in battle, boarding (needs D10), scanner and line profile, artillery, AoE, bombers, anti-air, supply contracts, salvage (ECO-102), reputation, clans, ship sections, collision on | the defend-a-miner scenario (OWNER_SCENARIO_DEFEND_MINER) traced beat by beat with no gaps, then played by the owner |
+| 11 | Wider game: own-ship interior, crew stations in battle, boarding (D10 answered 2026-12-12; plan and tests in `docs/STEP11_BOARDING_INSTRUCTIONS.md`), scanner and line profile, artillery, AoE, bombers, anti-air, supply contracts, salvage (ECO-102), reputation, clans, ship sections, collision on | the defend-a-miner scenario (OWNER_SCENARIO_DEFEND_MINER) traced beat by beat with no gaps, then played by the owner |
 | 12 | Sign-off: re-run the whole ladder 5 to 12,000, three modes; crash tests with the owner; only then remove old code paths and unused weather models | owner's sign-off recorded in the register |
 
 ---
