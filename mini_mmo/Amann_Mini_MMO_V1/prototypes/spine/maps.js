@@ -2,6 +2,7 @@
 // (MassDrift does not describe the map.) Two records in one bucket (setting shardmap.bucket, default 'shardmap'):
 //   key 'shards'  { version, fromTick, shards: { <id>: { owner, prevOwner, handedAt } }, workers: { <id>: { state } },
 //                   takeover: { <shardId>: [workerId, ...] }, slotMapRev }
+//   (build 77: both records may also carry coordEpoch, the coordinator fencing epoch; see write())
 //   key 'slots'   { revision, slotsCount, shardsCount, slotsPerShard, moved: { <slotId>: { shard, prevShard, movedAt } }, locks: {} }
 // `version` of the shards record is THE mapVersion (HB 3.3: one number covers both); the slots record has its own `revision` and a
 // shards version names the slot revision it uses in `slotMapRev`.
@@ -59,14 +60,20 @@ function createMaps(opts) {
     o = o || {};
     if (o.expectRevision === undefined) throw fail('BAD_ARGUMENT', 'Writing a map needs expectRevision (the revision you read; 0 to create)');
     wholeNumber(o.expectRevision, 'expectRevision');
+    if (o.epoch !== undefined) wholeNumber(o.epoch, 'epoch');
     const k = await kv();
+    // Build 77 [OURS - gap-fill]: a coordinator copy passes its fencing epoch. The record then carries it as `coordEpoch`, and a write
+    // whose epoch is lower than the stored one is refused with STALE_EPOCH (a deposed copy cannot write). Writes without an epoch
+    // (the conductor) are unchanged and keep whatever coordEpoch the record they copied already had.
+    const stamp = o.epoch === undefined ? {} : { coordEpoch: o.epoch };
     if (o.expectRevision === 0) { // create: the record must not exist yet
-      const next = Object.assign({}, map, { [counter]: 1 });
+      const next = Object.assign({}, map, stamp, { [counter]: 1 });
       return { revision: await k.create(key, next), map: next };
     }
     const cur = await k.get(key);
     if (!cur || cur.revision !== o.expectRevision) throw fail('STALE_REVISION', 'Stale revision for ' + key + ': you hold ' + o.expectRevision + ', the store is at ' + (cur ? cur.revision : 'nothing'));
-    const next = Object.assign({}, map, { [counter]: (cur.value[counter] || 0) + 1 }); // one more than what is stored, whatever the caller sent
+    if (o.epoch !== undefined && (cur.value.coordEpoch || 0) > o.epoch) throw fail('STALE_EPOCH', 'Stale epoch for ' + key + ': you hold ' + o.epoch + ', the record was written at ' + cur.value.coordEpoch);
+    const next = Object.assign({}, map, stamp, { [counter]: (cur.value[counter] || 0) + 1 }); // one more than what is stored, whatever the caller sent
     return { revision: await k.update(key, next, o.expectRevision), map: next };
   }
 

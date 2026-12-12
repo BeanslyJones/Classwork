@@ -40,6 +40,18 @@ const EXPECT = {
   'validator.serviceRoutes': 'launch:hangar, dock:hangar, undock:hangar, buy:market, take-station:crew, contract:contracts',
   'svcActions.maxAgeTicks': 133, 'anticheat.maxAgeMs': 86400000, 'anticheat.maxMsgs': 1000000,
   'changes.appliedMemoryTicks': 64, 'changes.fetchBatch': 64, 'changes.ackWaitMs': 5000,
+  // build 77 (new coordinator)
+  'coordinator.leaseMs': 3000, 'coordinator.writeStopShare': 0.5, 'coordinator.leaseBucket': 'coordinator', 'coordinator.leaseKey': 'lease', 'coordinator.renewMs': 1000,
+  'coordinator.reconcileMs': 500, 'coordinator.debounceMs': 50, 'coordinator.casAttempts': 5, 'placement.takeoverListLength': 3,
+  'placement.takeoverBy': 'shards', 'placement.leadTicks': 2, 'placement.minWorkers': 1, 'placement.workerStaleMs': 3000,
+  'placement.loadStaleMs': 5000, 'placement.maxSlotsPerMove': 32, 'spares.count': 1, 'spares.max': 3, 'spares.perWarning': 1, 'spares.promote': 1,
+  'moveBack.minTicks': 150, 'moveBack.minMs': 60000, 'moveBack.auto': 1, 'balance.enabled': 1, 'balance.highShare': 0.75, 'balance.windowTicks': 200,
+  'balance.moveMaxGapShare': 0.5, 'balance.minGapShare': 0.2, 'placement.services': 'validator, gateway, admission, visibility, collision', 'placement.validator.hosts': 'local',
+  'placement.validator.cores': 1, 'placement.validator.copies': 1, 'placement.gateway.hosts': 'local', 'placement.gateway.cores': 1,
+  'placement.gateway.copies': 1, 'placement.admission.hosts': 'local', 'placement.admission.cores': 1, 'placement.admission.copies': 1,
+  'placement.visibility.hosts': 'local', 'placement.visibility.cores': 1, 'placement.visibility.copies': 0, 'placement.collision.hosts': 'local',
+  'placement.collision.cores': 1, 'placement.collision.copies': 0, 'placement.maxCopies': 16, 'placement.restartMaxPerMin': 5,
+  'placement.restartWindowMs': 60000, 'placement.copyStaleMs': 3000, 'placement.upgradeTimeoutMs': 30000,
 };
 
 test('get() returns each default, every name exists, each has a note', () => {
