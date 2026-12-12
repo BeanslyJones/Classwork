@@ -122,3 +122,14 @@ of a previously owned slot. Per-player ordering in the concurrency experiment
 is local to a copy. Cross-copy redelivery, restart and fencing need independent
 coverage before any integration. The trial uses the same downstream writes and
 acknowledgments. No claim of sustained capacity follows from draining at shutdown.
+
+## Virtual LAN cargo experiment 2026-12-12
+Separate from the ladder gate. The opt-in tools/cargo-trial generator creates
+a temporary tree with one list check substituted. No tracked game files changed.
+Independent review found no blocker for isolated testing. The checks are now
+explicitly invoked only in the generated copy. No generic exemption for enlarged
+lists. The regeneration path uses the configured seat range and trial defaults.
+It establishes matching default inventory content, not a separate roster proof.
+Original supervisor, asset, grant, ID and transaction checks still execute.
+15 tests passed. SQLite replay does not establish production value durability.
+The 250-pilot LAN case still fails journal and NATS limits. No rollout authorized.

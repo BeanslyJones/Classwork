@@ -97,3 +97,14 @@ Estimate 6.3 minutes before load-dependent delays. Keep stderr and results, incl
 82AK | LAN 14 [ 13.099345032748365, 35.64, 31 ]
 82AN | Standalone Virtual LAN confirmed 14 pilots/56 ships, 35.64 ms sampled p95, 19 clean restores, five overruns including startup. 15,25,50,100,250 all failed tick 0. cargo-store.js:69 list cap 128, mining.js returns 126 assets at 14, 135 at 15. Separate startup issue, no game code or limit changes.
 82AO | Inspector V3.1 traced 2629 matched cross-process game deliveries at 5 pilots, 1.8 ms observed p95, no reported capture drops. Five 503s and shutdown CONNECTION_DRAINING recorded. Build 82 one PID, 24 connections via live Inspector, both metadata captures partial. Different test paths. See LAN82/Findings.txt in evidence package. Next isolate cargo bootstrap validation and replay, keep 82 timing gate open.
+82AP | Resume daf7baf. Clean tree and document index 314. Trial restricted to an exact default mining fixture regenerated from unique, in-range pilot seats, with original validation and store transaction retained. Only build in a new temporary directory.
+82AQ | Temporary generator confirmed only the list check changes in a disposable copy. Original 11 cargo store tests passed. Start independent Virtual LAN tests, default 3 rooks, 75 ms, 20 seconds each.
+82AQ | lan14 {"fps":13.098035294705793,"samples":30,"p95":34.55,"ships":56,"verified":19,"failed":0,"missing":0}
+82AQ | lan15 {"fps":13.099345032748367,"samples":32,"p95":32.56,"ships":60,"verified":19,"failed":0,"missing":0}
+82AQ | lan25 {"fps":13.098690130986903,"samples":32,"p95":42.35,"ships":100,"verified":19,"failed":0,"missing":0}
+82AQ | lan50 {"fps":11.744651069786048,"samples":33,"p95":103.97,"ships":200,"verified":17,"failed":0,"missing":0}
+82AQ | lan100 {"fps":0.4963620053822387,"samples":32,"p95":363.84,"ships":400,"verified":7,"failed":0,"missing":0}
+82AQ | lan250 {"fps":0,"samples":0,"p95":null,"ships":null}
+82AR | 50/100 measured above 75 ms. 250 passed initial cargo validation but failed at tick 1 with MAX_PAYLOAD_EXCEEDED plus value INVALID_SCHEMA. Replay without changing any message limit.
+82AS | 15 tests passed in freshly prepared copy including rollback, tamper rejection and replay. 250 diagnostic found 1345896-byte state.full vs 1048576-byte broker and journal.js:89 effects validation. Counting effects in independent replay.
+82AT | Follow-up measured 250 journal effects at limit 128, independently of state.full overflow. No defaults changed. See Cargo82 archive, Report.txt, RESTORE.txt and metrics.txt. Startup through 100, sampled budget passed through 25 only. Lane 25 teardown CONNECTION_DRAINING after client exit. Next isolate journal replay and full-state transport, profile 50-player costs. Build 82 open.
