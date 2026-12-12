@@ -323,14 +323,16 @@ function createAuditor(opts) {
         }
         pendingHits.delete(slot);
         const now = new Map();
-        for (const sh of slotState.ships || []) {
-          const delta = sh.dmg - (before?.get(sh.id) || 0), shots = byShip.get(sh.id) || [], owed = shots.length * g('test.hitDamage');
+        function checkDamage(ship, damage) {
+          const delta = damage - (before?.get(ship) || 0), shots = byShip.get(ship) || [], owed = shots.length * g('test.hitDamage');
           if (delta !== owed) {
             const why = delta < owed ? owed + ' was due: a hit was lost' : 'only ' + owed + ' was due from valid hits';
-            v('8', n, w, 'ship ' + sh.id + ' took ' + delta + ' damage but ' + why + ' (shot ' + shots.join(', shot ') + ')');
+            v('8', n, w, 'ship ' + ship + ' took ' + delta + ' damage but ' + why + ' (shot ' + shots.join(', shot ') + ')');
           }
-          now.set(sh.id, sh.dmg);
         }
+        for (const sh of slotState.ships || []) { checkDamage(sh.id, sh.dmg); now.set(sh.id, sh.dmg); }
+        // A ship removed after hits still has to account for its final damage.
+        for (const e of b.events || []) if (e.slot === slot && e.kind === 'custody') checkDamage(e.ship, e.dmg);
         roster.set(slot, now);
       }
       function observe(w, slot, q) {

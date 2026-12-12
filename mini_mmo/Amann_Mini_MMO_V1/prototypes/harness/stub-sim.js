@@ -31,7 +31,13 @@ function createStubSim(get) {
   function applyChange(st, p) {
     const c = p.change || {}, ship = p.ship, kind = c.kind || c.op;
     if (kind === 'add-ship') { if (st.ships[ship]) return false; st.ships[ship] = newShip(ship, { ...c.spec, ...c }); st.events.push({ kind: 'journal', id: 'journal.join.' + ship, ship }); return true; }
-    if (kind === 'remove-ship') { if (!st.ships[ship]) return false; delete st.ships[ship]; st.projectiles = st.projectiles.filter(q => q.shooter !== ship); st.events.push({ kind: 'custody', id: 'custody.' + ship + '.hangar', ship }); return true; }
+    if (kind === 'remove-ship') {
+      if (!st.ships[ship]) return false;
+      // [OURS - gap-fill] Preserve the final damage counter in the slice even when the ship leaves in this APPLY.
+      st.events.push({ kind: 'custody', id: 'custody.' + ship + '.hangar', ship, dmg: st.ships[ship].dmgTaken });
+      delete st.ships[ship]; st.projectiles = st.projectiles.filter(q => q.shooter !== ship);
+      return true;
+    }
     if (kind === 'ammo') { if (!st.ships[ship]) return false; st.ships[ship].ammo += c.rounds; st.ships[ship].pk++; return true; }
     return false;
   }
