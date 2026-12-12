@@ -226,7 +226,7 @@ async function createWorld(opts) {
         world.auditor.packetSent({ ...env, kind: change.op || change.kind });
       });
       world.players = require('./players.js').createPlayers({
-        ...opts.players, make, get, prefix, metrics,
+        ...opts.players, make, get, prefix, metrics, validatorCpus: cpus.slice(ids.length),
         settings, auditor: world.auditor
       });
       await world.players.start();
@@ -273,4 +273,4 @@ async function createWorld(opts) {
   return world;
 }
 
-module.exports = { busFactory, createWorld, usable, PROFILE, FIXED, URL };
+module.exports = { pin, busFactory, createWorld, usable, PROFILE, FIXED, URL };

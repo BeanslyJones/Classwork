@@ -32,7 +32,7 @@ function createMetrics({ get }) {
     dispatched.delete(key);
     return at;
   }
-  function validatorCopy(source) { copies.set(source, { messages: 0 }); }
+  function validatorCopy(source, placement) { copies.set(source, { messages: 0, placement }); }
   function verdict({ env, input, rejected, source, messages, at }) {
     copies.get(source).messages = messages;
     if (decisions.has(env.id)) return;
@@ -163,7 +163,7 @@ function createMetrics({ get }) {
     // delayed validator callbacks another chance to balance a missing decision.
     unsubscribe();
     const ingest = {};
-    for (const [source, copy] of copies) ingest[source] = { messages: copy.messages, messagesPerSecond: rate(copy.messages, elapsed) };
+    for (const [source, copy] of copies) ingest[source] = { ...copy, messagesPerSecond: rate(copy.messages, elapsed) };
     const list = [];
     let violations = 0;
     function fail(what, { tick = null, worker = null } = {}) {

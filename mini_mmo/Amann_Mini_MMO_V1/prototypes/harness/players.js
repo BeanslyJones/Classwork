@@ -13,7 +13,8 @@ const { Worker, parentPort, workerData } = require('node:worker_threads');
 // or a worker calculation cannot block the next validator's KV round trip.
 // Only lifecycle signals use the parent port. The roster comes
 // from admission announcements. Every input, verdict write and ack uses NATS.
-async function validateInThread({ prefix, settings, source }) {
+async function validateInThread({ prefix, settings, source, cpu }) {
+  const placement = require('./world.js').pin(cpu);
   const get = name => settings[name], registry = { get };
   const injector = require('./fault-injector.js').createFaultInjector({ get });
   const metrics = require('./metrics.js').createMetrics({ get });
@@ -34,11 +35,11 @@ async function validateInThread({ prefix, settings, source }) {
     for (const c of conns) { await c.bus.close(); await c.raw.close(); }
     parentPort.close();
   });
-  parentPort.postMessage('ready');
+  parentPort.postMessage(placement);
 }
 if (workerData?.build82Validator) validateInThread(workerData).catch(e => { throw e; });
 
-function createPlayers({ make, get, prefix, settings, count, mode, hooks = {}, metrics, auditor }) {
+function createPlayers({ make, get, prefix, settings, validatorCpus, count, mode, hooks = {}, metrics, auditor }) {
   if (!['static', 'scripted', 'bots'].includes(mode)) throw Error('Unknown player mode ' + mode);
   const players = [], gateways = [], transports = [], validators = [], admissions = [];
   const byId = new Map(), accounts = new Map(), decided = new Set();
@@ -130,8 +131,7 @@ function createPlayers({ make, get, prefix, settings, count, mode, hooks = {}, m
     }
     for (let i = 1; i <= get('test.validatorCopies'); i++) {
       const source = 'validator#' + i;
-      metrics.validatorCopy(source);
-      const thread = new Worker(__filename, { workerData: { build82Validator: true, prefix, settings, source } });
+      const thread = new Worker(__filename, { workerData: { build82Validator: true, prefix, settings, source, cpu: validatorCpus[i - 1] } });
       const exited = new Promise(resolve => thread.once('exit', resolve));
       let stopping = false;
       validators.push({ stop() {
@@ -140,7 +140,7 @@ function createPlayers({ make, get, prefix, settings, count, mode, hooks = {}, m
       } });
       await new Promise((resolve, reject) => {
         thread.on('error', err => { reject(err); console.error(source, err); });
-        thread.once('message', resolve);
+        thread.once('message', placement => { metrics.validatorCopy(source, placement); resolve(); });
       });
     }
     for (let i = 1; i <= get('test.gatewayCopies'); i++) {
