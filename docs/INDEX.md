@@ -598,3 +598,6 @@ Every document in the repository, with its status and what it is the authority f
 ## Continuation branch
 - `CONTINUE.txt` — active checkpoint log and resume instructions.
 - `ROADMAP_AFTER_81.txt` — remaining stages and gates, subject to the decision register.
+- `mini_mmo/Amann_Mini_MMO_V1/prototypes/ladder/players-progress.txt` — Build 82 client verification log, current.
+- `mini_mmo/Amann_Mini_MMO_V1/prototypes/ladder/metrics-progress.txt` — Build 82 measurement verification log, current.
+- `docs/compliance/BUILD_82.md` — preliminary review, full ladder pending.
