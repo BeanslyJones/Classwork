@@ -52,7 +52,7 @@ function createWorkerRuntime({shard,count=scale.WORKER_COUNT,epoch=1}) {
     settings.dropSeats.forEach(s => P.integer(s,0,scale.SEAT_LIMIT-1));
     P.assert(new Set(settings.dropSeats).size === settings.dropSeats.length,'INVALID_SEATS');
     P.integer(settings.seed,0,0xffffffff);
-    const next = new Sim(settings.seed,settings.overrides || {},null,{mode:'circular',dropSeats:settings.deployment?[]:settings.dropSeats,seatLimit:scale.SEAT_LIMIT});
+    const next = new Sim(settings.seed,settings.overrides || {},null,{mode:'circular',dropSeats:settings.deployment?[]:settings.dropSeats,seatLimit:scale.SEAT_LIMIT,teams:scale.TEAMS});
     P.assert(Number.isFinite(next.dt) && next.dt > 0,'INVALID_TIMESTEP');
     const owners=settings.deployment?deployment.initialize(next,settings,roundId):undefined;
     if(settings.mining)mining.initialize(next,settings,roundId);
@@ -120,7 +120,7 @@ function createWorkerRuntime({shard,count=scale.WORKER_COUNT,epoch=1}) {
       sim.shardApplyFrame(copy(input.ghosts),copy(input.hits));
       rebuildGrids(sim); // Commands can query grids before step rebuilds them.
       sim.setControllers(input.seats);
-      for (const team of [0,1]) sim.setHuman(team,input.seats.some(s => (s&1) === team));
+      for (const team of [0,1]) sim.setHuman(team,input.seats.some(s => sim.teamOfSeat(s) === team)); // build 73: team = seat mod roster.teams; the combat sides stay 0 and 1
       if(sim.sortie)sim.sortie.orders=[];
       for (const c of input.commands) {
         if (Number.isInteger(c.unit) && !sim.shardOwns(c.unit)) continue;
@@ -148,7 +148,7 @@ function createWorkerRuntime({shard,count=scale.WORKER_COUNT,epoch=1}) {
     const stepMs = Number(process.hrtime.bigint()-start)/1e6;
     const snap = sim.snapshot(sim.events.filter(e => e.unit === undefined || sim.shardOwns(e.unit)));
     const frame = {shard,tick:m.key.tick,owners:sim.shardOwnedState(),
-      units:snap.units.flatMap((arr,id) => sim.shardOwns(id) ? [[id,arr]] : []),
+      units:snap.units.flatMap((arr,k) => { const id = sim.units[k].id; return sim.shardOwns(id) ? [[id,arr]] : []; }), // build 73: by ship id, not array position
       proj:snap.proj,projIdx:snap.projIdx,head:sim._snapHead(snap.events),
       mining:mining.view(sim),deployment:deployment.view(sim),claims:copy(sim.shardClaims),weather:{uniform:true},stepMs,thinkMs:sim.prof.think || 0};
     sim.prof = {};

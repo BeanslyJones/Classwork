@@ -3,6 +3,7 @@
 const P=require('./protocol'),D=require('./deployment');
 const sortie=require('./sortie');
 const {TUNABLES,CLASSES}=require('../sim');
+const {shipOf}=require('../ship-store'); // build 73: ships are looked up by id in the ship store, not by array position
 const RULES=Object.freeze({version:1,range:220,halfAngle:0.65,rate:16,holdCapacity:60,crystalStock:100});
 const holdId=(round,id)=>`${round}:hold:${id}`;
 const crystalId=(round,id)=>`${round}:crystal:${id}`;
@@ -40,7 +41,7 @@ function accept(sim,snapshot){
 }
 function command(sim,c){
   if(c.type!=='mineToggle'||!sim.mining)return false;
-  const u=sim.units[c.unit],miner=sim.mining.pilots[c.unit];
+  const u=shipOf(sim,c.unit),miner=sim.mining.pilots[c.unit];
   if(u&&miner&&u.owner===c.ctl&&sim.shardOwns(u.id)&&u.state==='alive'&&typeof c.enabled==='boolean'){
     miner.enabled=c.enabled;miner.remainder=0;miner.target=null;
   }
@@ -56,7 +57,7 @@ function step(sim){
   const assets=new Map(m.cargo.assets.map(a=>[a.assetId,a])),crystals=sites(m,m.cargo.assets,sim.units);
   applyServices(sim,assets);
   for(const [id,miner]of Object.entries(m.pilots)){
-    const u=sim.units[Number(id)];if(!sim.shardOwns(u.id))continue;
+    const u=shipOf(sim,Number(id));if(!sim.shardOwns(u.id))continue;
     const hold=assets.get(holdId(m.roundId,u.id));P.assert(hold,'MISSING_HOLD');
     if(u.state!=='alive'){if(u.state!=='aboard')miner.enabled=false;miner.remainder=0;miner.target=null;continue;}
     if(!miner.enabled||hold.status==='ORBIT')continue;
@@ -83,7 +84,7 @@ function step(sim){
 function applyServices(sim,assets){
   for(const s of sim.deployment.ships){
     if(!sim.shardOwns(s.id))continue;
-    const hold=assets.get(holdId(sim.mining.roundId,s.id)),owed=hold?.metadata?.serviceOwed,u=sim.units[s.id];
+    const hold=assets.get(holdId(sim.mining.roundId,s.id)),owed=hold?.metadata?.serviceOwed,u=shipOf(sim,s.id);
     if(!owed||!['extracted','aboard','alive'].includes(u.state))continue;
     const cls=CLASSES[u.cls],dt=sim.dt,st=sim.sortie.carriers[s.role==='dropship'?s.id:s.parentId],G=sortie.RULES.garage;
     // It takes time, at a speed set by the carrier's bays (chargeRate, repairRate). Progress lives in the ship itself (energy, weak points),

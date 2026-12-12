@@ -4,12 +4,12 @@
 const {connectBus}=require('../shared/bus-nats.js');
 const AMC=require('../shared/constants.js');
 const {Sim}=require('./sim.js');
-const shard=Number(process.env.SHARD_ID), count=Number(process.env.SHARD_COUNT||2);
+const shard=Number(process.env.SHARD_ID), count=Number(process.env.SHARD_COUNT||require('./circular/scale').WORKER_COUNT); // build 73: default is the workers.count setting
 const total=Number(process.env.SHARD_SHIPS||1000), run=process.env.SHARD_RUN;
 if(!run || !Number.isInteger(shard)||shard<0||shard>=count||total%count)throw Error('Invalid shard configuration');
 (async()=>{
  const bus=await connectBus(process.env.BUS||AMC.BUS_URL);
- const sim=new Sim(4242/* setting name: sim.seed (battle random numbers; not the planet seed) */,{hazardCount:0},null,{mode:'stress',count:total/count});
+ const sim=new Sim(4242/* setting name: sim.seed (battle random numbers; not the planet seed) */,{hazardCount:0},null,{mode:'stress',count:total/2});// every worker builds the whole roster (stress count = ships per side); was total/count, the same at 2 workers
  sim.human=[true,true];sim.benchmarkNoAutonomy=true;sim.enableShard(shard,count);sim.profile=true;sim.prof={};
  const base=`md_shard.${run}`;
  let completed=-1,applied=-1,phase='idle',applyMs=0;

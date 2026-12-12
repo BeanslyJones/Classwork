@@ -51,7 +51,7 @@ const STATIC = {
   '/private-view.js': ['private-view.js', JS],
   '/aa-garage-editor.js': ['aa-garage-editor.js', JS],
   '/aa-combat.css': ['aa-combat.css', 'text/css; charset=utf-8'],
-  '/combat.html': ['combat.html', 'text/html; charset=utf-8'], '/fleet-lab.html': ['fleet-lab.html', 'text/html; charset=utf-8'], '/fleet-lab.js': ['fleet-lab.js', JS], '/modules/fleet-blocks.js': ['modules/fleet-blocks.js', JS], '/modules/fleet-equipment.js': ['modules/fleet-equipment.js', JS], '/modules/fleet-salvage.js': ['modules/fleet-salvage.js', JS], '/modules/fleet-vector.js': ['modules/fleet-vector.js', JS], '/orbital-mission.html': ['orbital-mission.html', 'text/html; charset=utf-8'], '/settings-ui.js': ['settings-ui.js', JS], '/weather-time.js': ['weather-time.js', JS], '/orbital-mission.js': ['orbital-mission.js', JS], '/orbital-ui.js': ['orbital-ui.js', JS], '/06-descent/sim.js': ['../06-descent/sim.js', JS], '/perf.html': ['perf.html', 'text/html; charset=utf-8'], '/perf-history.html': ['perf-history.html', 'text/html; charset=utf-8'], '/world-gpu.js': ['world-gpu.js', JS], '/ship-gpu.js': ['ship-gpu.js', JS], '/projectile-gpu.js': ['projectile-gpu.js', JS], '/sim.js': ['sim.js', JS], '/data/combat-data.js': ['data/combat-data.js', JS], '/sfx.js': ['sfx.js', JS],
+  '/combat.html': ['combat.html', 'text/html; charset=utf-8'], '/fleet-lab.html': ['fleet-lab.html', 'text/html; charset=utf-8'], '/fleet-lab.js': ['fleet-lab.js', JS], '/modules/fleet-blocks.js': ['modules/fleet-blocks.js', JS], '/modules/fleet-equipment.js': ['modules/fleet-equipment.js', JS], '/modules/fleet-salvage.js': ['modules/fleet-salvage.js', JS], '/modules/fleet-vector.js': ['modules/fleet-vector.js', JS], '/orbital-mission.html': ['orbital-mission.html', 'text/html; charset=utf-8'], '/settings-ui.js': ['settings-ui.js', JS], '/weather-time.js': ['weather-time.js', JS], '/orbital-mission.js': ['orbital-mission.js', JS], '/orbital-ui.js': ['orbital-ui.js', JS], '/06-descent/sim.js': ['../06-descent/sim.js', JS], '/perf.html': ['perf.html', 'text/html; charset=utf-8'], '/perf-history.html': ['perf-history.html', 'text/html; charset=utf-8'], '/world-gpu.js': ['world-gpu.js', JS], '/ship-gpu.js': ['ship-gpu.js', JS], '/projectile-gpu.js': ['projectile-gpu.js', JS], '/sim.js': ['sim.js', JS], '/data/combat-data.js': ['data/combat-data.js', JS], '/ship-store.js': ['ship-store.js', JS], '/sfx.js': ['sfx.js', JS],
   '/shared/bus.js': ['../shared/bus.js', JS], '/shared/constants.js': ['../shared/constants.js', JS], '/shared/setting-defaults.js': ['../shared/setting-defaults.js', JS], '/shared/wx/smooth-frames.js': ['../shared/wx/smooth-frames.js', JS], '/shared/wx/rng.js': ['../shared/wx/rng.js', JS],
   '/shared/wx/field.js': ['../shared/wx/field.js', JS], '/shared/wx/global.js': ['../shared/wx/global.js', JS],
   '/shared/wx/geo/model.js': ['../shared/wx/geo/model.js', JS],
@@ -64,9 +64,10 @@ const WX_PER_TICK = require('../shared/constants.js').WX_PER_TICK; // battle tic
 const FORWARD = new Set(['detonation', 'weakDown', 'fired', 'crystallizing', 'dodge', 'locked', 'built', 'salvage', 'victory', 'refocus', 'note', 'lane', 'launch', 'deployed']);
 const MODES = ['skirmish', 'carrier', 'beat', 'stress', 'fleet'];
 const FLY = new Set(['grab', 'aim', 'release', 'dodge', 'refocus', 'order', 'lane', 'launchHold', 'launchRelease', 'launchMode', 'nextShip']);
-const {SEAT_LIMIT} = require('./circular/scale'); // build 60: AMANN_MAX_SEATS (default 8)
+const {SEAT_LIMIT, TEAMS} = require('./circular/scale'); // build 60: AMANN_MAX_SEATS (default 8); build 73: TEAMS = roster.teams
+const {teamOfSeat} = require('./ship-store.js'); // build 73: team = seat mod roster.teams (2 = the old seat & 1)
 const TICK = require('./circular/tick-config'); // M1: AMANN_TICK=conductor|clock
-const MAX_SEATS = Math.max(2, Math.min(SEAT_LIMIT, parseInt(process.env.SEATS || String(SEAT_LIMIT), 10))); // players; seat & 1 = team (even blue, odd red)
+const MAX_SEATS = Math.max(2, Math.min(SEAT_LIMIT, parseInt(process.env.SEATS || String(SEAT_LIMIT), 10))); // players; team = seat mod roster.teams (default 2: even blue, odd red)
 
 // ---------------------------------------------------------------- SIM service
 function startSimService(bus, opts) {
@@ -79,7 +80,7 @@ function startSimService(bus, opts) {
   let sim = null;
   let aiEnabled = false;
   let speed = 0.5, paused = false, stationaryTest = false;
-  const seated = new Array(require('../shared/setting-defaults.js').get('seats.max')).fill(false); // which player seats are taken
+  const seated = new Array(MAX_SEATS).fill(false); // which player seats are taken (build 73: sized by the open-roster seat cap, was seats.max even when AMANN_MAX_SEATS differed)
   const humans = [false, false];
   const fleets = {}; // Fleet Battle drafts, by seat
   let pendingEvents = [];
@@ -115,7 +116,7 @@ function startSimService(bus, opts) {
     bus.publish('wx.ctl', lastReset);
   }
   function newSim() {
-    sim = new Sim(seed, overrides, null, { mode: mode, song: song, count: count, stationaryTest, dropSeats, seatLimit: MAX_SEATS,
+    sim = new Sim(seed, overrides, null, { mode: mode, song: song, count: count, stationaryTest, dropSeats, seatLimit: MAX_SEATS, teams: TEAMS,
                                            fleets: Object.keys(fleets).filter(k => seated[k]).map(k => Object.assign({}, fleets[k], { ctl: +k })) });
     sim.human = humans.slice();
     sim.benchmarkNoAutonomy = !aiEnabled;
@@ -131,15 +132,15 @@ function startSimService(bus, opts) {
 
   // Seats: the gateway tells us which sides a person is flying.
   bus.subscribe('seat.*', (msg, subject) => {
-    const seat = +subject.split('.')[1], team = seat & 1;
+    const seat = +subject.split('.')[1], team = teamOfSeat(seat, TEAMS);
     seated[seat] = !!msg.human;
-    humans[team] = seated.some((on, k) => on && (k & 1) === team);
+    humans[team] = seated.some((on, k) => on && teamOfSeat(k, TEAMS) === team);
     sim.setHuman(team, humans[team]);
     sim.setControllers(seated.map((on, k) => (on ? k : -1)).filter(k => k >= 0)); // re-deal the side's ships
   });
   // Flying and building: one subject per seat.
   bus.subscribe('cmd.*', (cmd, subject) => {
-    const seat = +subject.split('.')[1], team = seat & 1;
+    const seat = +subject.split('.')[1], team = teamOfSeat(seat, TEAMS);
     if (!(seat >= 0 && seat < MAX_SEATS) || !cmd || typeof cmd.type !== 'string') return;
     if (FLY.has(cmd.type)) {
       sim.command({ type: cmd.type, unit: Number.isInteger(cmd.unit) ? cmd.unit : undefined, angle: +cmd.angle,
@@ -291,7 +292,7 @@ function startGateway(bus, opts) {
   TICK.validate(); // M1: a bad AMANN_TICK, or clock without the durable game and AMANN_RECORDER=on, stops here with a clear message
   const drop = process.env.CIRCULAR_DROP === '1' ? require('./circular-lobby').createCircularLobby(bus,MAX_SEATS,{deployment:process.env.CIRCULAR_DURABLE==='1'&&process.env.CIRCULAR_DEPLOYMENT==='manifest-v1',mining:process.env.CIRCULAR_MINING==='rook-v1',passwords:process.env.AMANN_MINI_MMO==='1',...(process.env.AMANN_MINI_MMO==='1'?{storePath:path.join(process.env.CIRCULAR_DATA_DIR,'lobby-roster.json'),hasWorld:()=>{const file=path.join(process.env.CIRCULAR_DATA_DIR,'coordinator.sqlite');if(!fs.existsSync(file))return false;const {DatabaseSync}=require('node:sqlite');const d=new DatabaseSync(file,{readOnly:true});try{return !!d.prepare('SELECT record FROM world WHERE id=1').get();}finally{d.close();}}}: {})}) : null;
   const clients = new Map(); // id -> { res, seat }
-  const seats = new Array(MAX_SEATS).fill(null); // client id in each player seat (seat & 1 = team)
+  const seats = new Array(MAX_SEATS).fill(null); // client id in each player seat, up to the open-roster seat cap (team = seat mod roster.teams)
   // Recovery reads presence from the gateway that still owns the SSE sessions.
   const offCircularSeats = bus.subscribe('circular.seats.get', (_m,_s,reply) => {
     if (reply) bus.publish(reply,{seats:seats.flatMap((clientId,seat)=>clientId===null?[]:[seat])});
@@ -445,7 +446,7 @@ function startGateway(bus, opts) {
   }
   bus.subscribe('state.player.*', (snap, subject) => {
     const team = +subject.split('.')[2], text = 'event: snap\ndata: ' + JSON.stringify(snap) + '\n\n';
-    for (const c of clients.values()) if (c.seat >= 0 && (c.seat & 1) === team) write(c, text);
+    for (const c of clients.values()) if (c.seat >= 0 && teamOfSeat(c.seat, TEAMS) === team) write(c, text);
   });
   // Performance: the sim's numbers plus what this gateway is sending.
   const systemProcs = new Map();

@@ -26,6 +26,9 @@
 //    through a spatial grid instead of all-pairs loops.
 //  - Ships carry an owner (the player who commands them) — the unit a shard
 //    would own.
+//  - Build 73: ships are kept in an id-keyed store (ship-store.js). `units` is
+//    its array view in insertion order (= id order while ships are only added);
+//    lookups go by id (this.ships.get), so removing a ship never shifts an id.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.CombatSim = factory();
@@ -38,6 +41,8 @@
   const AMS = typeof module === 'object' && module.exports ? require('../shared/setting-defaults.js') : AmannSettings;
   // build 72: the numbers live in data/combat-data.js (browser global AmannCombatData, loaded before this file). sim.js works on its own mutable copies.
   const DATA = typeof module === 'object' && module.exports ? require('./data/combat-data.js') : AmannCombatData;
+  // build 73: ships live in an id-keyed store (ship-store.js; browser global AmannShipStore, loaded before this file).
+  const STORE = typeof module === 'object' && module.exports ? require('./ship-store.js') : AmannShipStore;
   const TUNABLES = DATA.copy(DATA.tunables); // 'tune' commands change this copy, never the library
   // Ship class table: data/combat-data.js (one row per class; the same rows drive player ships and opposition; see the comments there).
   const CLASSES = DATA.copy(DATA.classes);
@@ -262,12 +267,13 @@
     // rules: momentum drain, stall) rather than the opposition AI. Single
     // player = blue human, red AI; LAN multiplayer flips red to human.
     // Controllers: a seat per player (0 to seatLimit-1, default 8 seats; build 60 made it a setting);
-    // team = seat & 1 (even blue, odd red).
+    // team = seat mod teams (build 73: open-roster setting roster.teams, default 2 = even blue, odd red, the old seat & 1).
     // Single player is controller 0. Each controller holds one ship at a time.
     const seatLimit = opts && Number.isInteger(opts.seatLimit) && opts.seatLimit >= 2 && opts.seatLimit <= 256 ? opts.seatLimit : AMS.get('seats.max');
+    this.teams = opts && Number.isInteger(opts.teams) && opts.teams >= 2 ? opts.teams : AMS.get('roster.teams');
     this.held = new Array(seatLimit).fill(-1);
     // Which controllers play each side; new ships are dealt to them in turn (setControllers).
-    this.ctlOf = [[PLAYER], [ENEMY]]; this._deal = [0, 0];
+    this.ctlOf = Array.from({ length: this.teams }, (_, t) => [t]); this._deal = new Array(this.teams).fill(0);
     this.aim = new Array(seatLimit).fill(0);
     this.human = [true, false];
     // APM matching: ticks of each side's actions (grab / dodge / refocus) over
@@ -310,16 +316,18 @@
     if (this.mode === 'fleet') {
       const given = (opts && Array.isArray(opts.fleets)) ? opts.fleets : [];
       for (const f of given) if (Number.isInteger(f.ctl) && f.ctl >= 0 && f.ctl < this.held.length && !this.fleets.some(g => g.ctl === f.ctl)) this.fleets.push(cleanFleet(f, this.T.fleetBudget, f.ctl));
-      for (const t of [PLAYER, ENEMY]) if (!this.fleets.some(f => (f.ctl & 1) === t)) this.fleets.push(aiFleet(this.rng, this.T.fleetBudget, t));
+      for (const t of [PLAYER, ENEMY]) if (!this.fleets.some(f => this.teamOfSeat(f.ctl) === t)) this.fleets.push(aiFleet(this.rng, this.T.fleetBudget, t));
       this.fleets.sort((a, b) => a.ctl - b.ctl);
       for (const f of this.fleets) { f.hangar = f.ships.slice(); f.next = 0; }
       this.deployIn = this.T.fleetDeploySec;
     }
     const dropSeats = this.mode === 'circular' ? opts.dropSeats : null;
-    const list = dropSeats ? dropSeats.map(seat => ({cls:'fighter', team:seat & 1})) : roster || (this.mode === 'carrier' ? carrierRoster() : this.stressCount ? stressRoster(this.stressCount) : this.mode === 'fleet' ? [] : defaultRoster());
+    const list = dropSeats ? dropSeats.map(seat => ({cls:'fighter', team:this.teamOfSeat(seat)})) : roster || (this.mode === 'carrier' ? carrierRoster() : this.stressCount ? stressRoster(this.stressCount) : this.mode === 'fleet' ? [] : defaultRoster());
     // Stress test: each side starts as a block (columns facing the enemy).
     const cols = this.stressCount ? Math.max(4, Math.ceil(Math.sqrt(this.stressCount) / 1.5)) : 0, gap = 34;
-    this.units = [];
+    // build 73: the id-keyed ship store; `units` is its live array view (getter/setter below keep old readers working).
+    Object.defineProperty(this, 'ships', { value: new STORE.ShipStore(), writable: true, configurable: true, enumerable: false });
+    Object.defineProperty(this, 'units', { get: unitsView, set: unitsReset, enumerable: true, configurable: true });
     let pIdx = 0, eIdx = 0;
     const perTeam = [list.filter(r => r.team === PLAYER).length, list.filter(r => r.team === ENEMY).length];
     for (let i = 0; i < list.length; i++) {
@@ -331,8 +339,7 @@
       if (!CLASSES[r.cls]) throw new Error('unknown class: ' + r.cls);
       if (dropSeats) {
         const angle = TAU * i / dropSeats.length;
-        this._spawn(r.cls,r.team,this.T.spawnDist*Math.cos(angle),this.T.spawnDist*Math.sin(angle),angle+Math.PI);
-        this.units[i].owner = dropSeats[i];
+        this._spawn(r.cls,r.team,this.T.spawnDist*Math.cos(angle),this.T.spawnDist*Math.sin(angle),angle+Math.PI).owner = dropSeats[i];
         continue;
       }
       if (cols) {
@@ -381,10 +388,22 @@
              entryQ: 0, lockCap: 0, lockQ: 0, entered: Object.create(null) };
   }
 
-  // Create a ship. Ships can be added mid-battle (carrier builds); ids are
-  // array indices and never reused.
+  // build 73: `units` reads the store's live array view; assigning an array re-keys the store by each ship's id.
+  function unitsView() { return this.ships.view(); }
+  function unitsReset(list) { this.ships.reset(list); }
+  // The ship with this id (undefined if there is none). Use this, not units[id]: ids are not array positions.
+  Sim.prototype.ship = function (id) { return this.ships.get(id); };
+  // The team a seat plays for (roster.teams; 2 = the old seat & 1).
+  Sim.prototype.teamOfSeat = function (seat) { return STORE.teamOfSeat(seat, this.teams); };
+
+  // Create a ship. Ships can be added mid-battle (carrier builds); ids come
+  // from the ship store and are never reused.
   Sim.prototype._spawn = function (clsName, team, x, y, heading) {
-    const cls = CLASSES[clsName], id = this.units.length;
+    return this.ships.add(this._newUnit(clsName, team, x, y, heading, this.ships.nextId));
+  };
+  // Build a ship object with this id without adding it to the store (restarts and screens replace a ship in place).
+  Sim.prototype._newUnit = function (clsName, team, x, y, heading, id) {
+    const cls = CLASSES[clsName];
     const u = {
       id: id, cls: clsName, team: team,
       owner: this.ctlOf ? this.ctlOf[team][(this._deal[team]++) % this.ctlOf[team].length] : team, // the player who flies it
@@ -422,9 +441,26 @@
       u.mount = 0; u.traverse = 0; u.ox = 0; u.oy = 0;
       u.guns = [u];
     }
-    this.units.push(u);
     return u;
   };
+  // build 73: take a ship out of the battle by id. No other ship's id moves; the id is never handed out again.
+  // Everything that pointed at it (seats holding it, gun locks, cone entries, the AI pick, steering shots) lets go.
+  Sim.prototype.removeShip = function (id) {
+    const u = this.ships.remove(id);
+    if (!u) return undefined;
+    for (let c = 0; c < this.held.length; c++) if (this.held[c] === id) this.held[c] = -1;
+    for (const v of this.units) for (const g of v.guns) {
+      if (g.targetId === id) this._dropLock(g); else delete g.entered[id];
+    }
+    for (let t = 0; t < this.aiPick.length; t++) if (this.aiPick[t] === id) this.aiPick[t] = -1;
+    for (const p of this.projectiles) if (p.active && p.target === id) p.target = -1;
+    delete this.frame[id];
+    if (this._dr) { this._dr.units[id] = undefined; this._dr.n = 0; } // next screen update is a full one
+    this.events.push({ type: 'removed', unit: id, tick: this.tick });
+    return u;
+  };
+  // build 73: record that a ship moved to another slot (ARC-017). Placement and slot moves between workers are step 3/5.
+  Sim.prototype.moveSlot = function (id, fromSlot, toSlot) { return this.ships.moveSlot(id, fromSlot, toSlot); };
 
   // Back-compat for single-player callers: heldUnit / aimAngle = blue's.
   Object.defineProperty(Sim.prototype, 'heldUnit', {
@@ -436,7 +472,7 @@
   Sim.prototype.setHuman = function (team, on) {
     if (this.human[team] === !!on) return;
     this.human[team] = !!on;
-    for (let c = team; c < this.held.length; c += 2) if (this.held[c] >= 0) { this.units[this.held[c]].held = false; this.held[c] = -1; }
+    for (let c = team; c < this.held.length; c += this.teams) if (this.held[c] >= 0) { const h = this.ships.get(this.held[c]); if (h) h.held = false; this.held[c] = -1; }
     for (const u of this.units) if (u.team === team && u.state === ALIVE) { u.momentum = 1; u.stallTimer = 0; }
     this.events.push({ type: 'control', team: team, human: !!on, tick: this.tick });
   };
@@ -455,19 +491,19 @@
       const team = cmd.team | 0;
       if (team !== 0 && team !== 1) continue;
       if (!this.human[team]) continue;
-      const c = Number.isInteger(cmd.ctl) && cmd.ctl >= 0 && cmd.ctl < this.held.length && (cmd.ctl & 1) === team ? cmd.ctl : team; // controller
+      const c = Number.isInteger(cmd.ctl) && cmd.ctl >= 0 && cmd.ctl < this.held.length && this.teamOfSeat(cmd.ctl) === team ? cmd.ctl : team; // controller
       if (cmd.type === 'nextShip') { // Fleet Battle: pick which hangar ship comes in next
         const f = this.fleets.find(g => g.ctl === c);
         if (f && Number.isInteger(cmd.index) && cmd.index >= 0 && cmd.index < f.hangar.length) f.next = cmd.index;
         continue;
       }
       if (cmd.type === 'grab') {
-        const u = this.units[cmd.unit];
+        const u = this.ships.get(cmd.unit);
         // One grabbable unit at a time per side, own ships only — targeting stays
         // enemy-only, possession stays friendly-only.
         if (!u || u.team !== team || u.state !== ALIVE || !this._mayFly(u, c)) continue;
         if (u.held && u.heldBy !== c) continue; // a teammate is flying it
-        if (this.held[c] >= 0) this.units[this.held[c]].held = false;
+        if (this.held[c] >= 0) { const h = this.ships.get(this.held[c]); if (h) h.held = false; }
         this.held[c] = cmd.unit;
         u.held = true; u.heldBy = c;
         this.aim[c] = u.heading;
@@ -477,7 +513,8 @@
         if (typeof cmd.angle === 'number' && isFinite(cmd.angle)) this.aim[c] = cmd.angle;
       } else if (cmd.type === 'release') {
         if (this.held[c] < 0) continue;
-        const u = this.units[this.held[c]];
+        const u = this.ships.get(this.held[c]);
+        if (!u) { this.held[c] = -1; continue; }
         u.held = false;
         u.goal = this.aim[c]; // keeps turning toward it at its own rate after release
         u.momentum = 1;
@@ -487,7 +524,7 @@
       } else if (cmd.type === 'order') {
         // Click-to-move: turn this side's ship toward a direction at its own
         // turn rate. Same effect as a fling: re-energises it (momentum 1).
-        const u = this.units[cmd.unit];
+        const u = this.ships.get(cmd.unit);
         if (!u || u.team !== team || u.state !== ALIVE || u.held || !this._mayFly(u, c)) continue;
         if (typeof cmd.angle !== 'number' || !isFinite(cmd.angle)) continue;
         u.goal = cmd.angle;
@@ -525,7 +562,7 @@
         this.actions[team].push(this.tick);
       } else if (cmd.type === 'lane') {
         // Beat mode: put one of your ships on an instrument lane.
-        const u = this.units[cmd.unit];
+        const u = this.ships.get(cmd.unit);
         if (!u || u.team !== team || LANES.indexOf(cmd.lane) < 0) continue;
         u.lane = cmd.lane;
         this.events.push({ type: 'lane', unit: u.id, lane: u.lane, team: team, tick: this.tick });
@@ -557,9 +594,9 @@
   // Ship a dodge/refocus acts on: the one being held, else the one named in the
   // command (a ship selected with a number key) if it's this side's and alive.
   Sim.prototype._actor = function (cmd, team) {
-    const c = Number.isInteger(cmd.ctl) && cmd.ctl >= 0 && cmd.ctl < this.held.length && (cmd.ctl & 1) === team ? cmd.ctl : team;
-    if (this.held[c] >= 0) return this.units[this.held[c]];
-    const u = typeof cmd.unit === 'number' ? this.units[cmd.unit] : null;
+    const c = Number.isInteger(cmd.ctl) && cmd.ctl >= 0 && cmd.ctl < this.held.length && this.teamOfSeat(cmd.ctl) === team ? cmd.ctl : team;
+    if (this.held[c] >= 0) return this.ships.get(this.held[c]) || null;
+    const u = typeof cmd.unit === 'number' ? this.ships.get(cmd.unit) : null;
     return u && u.team === team && u.state === ALIVE && this._mayFly(u, c) ? u : null;
   };
   // You fly only your own ships: in Fleet Battle your fleet, otherwise your share of your side's ships.
@@ -568,12 +605,12 @@
   // between that side's players in turn (by ship id); a side nobody plays stays
   // with its default controller (the AI flies it). Fleet Battle keeps its fleets.
   Sim.prototype.setControllers = function (seats) {
-    for (const t of [PLAYER, ENEMY]) {
-      const list = seats.filter(k => (k & 1) === t).sort((a, b) => a - b);
+    for (let t = 0; t < this.teams; t++) {
+      const list = seats.filter(k => this.teamOfSeat(k) === t).sort((a, b) => a - b);
       this.ctlOf[t] = list.length ? list : [t];
     }
     if (this.mode === 'fleet' || this.mode === 'circular') return;
-    const deal = [0, 0];
+    const deal = new Array(this.teams).fill(0);
     for (const u of this.units) {
       const list = this.ctlOf[u.team], nu = list[(deal[u.team]++) % list.length];
       if (u.owner !== nu && u.held) { u.held = false; if (this.held[u.heldBy] === u.id) this.held[u.heldBy] = -1; }
@@ -730,7 +767,7 @@
       const tie = Math.abs(off - bestOff) <= 0.03;
       if ((!tie && off < bestOff) || (tie && (d < bestD || (d === bestD && v.id < best)))) { best = v.id; bestOff = off; bestD = d; }
     };
-    if (this._gridLive || this.tick > 0) this.grid.query(u.x, u.y, range + 300, id => consider(this.units[id])); // +300: ships move during the tick
+    if (this._gridLive || this.tick > 0) this.grid.query(u.x, u.y, range + 300, id => consider(this.ships.get(id))); // +300: ships move during the tick
     else for (const v of this.units) consider(v);
     const h = cls.coneHalf;
     return { target: best, grade: best < 0 ? 0 : bestOff < h / 3 ? 3 : bestOff < 2 * h / 3 ? 2 : 1 };
@@ -790,7 +827,7 @@
     if (m.mode === 2) {
       const fresh = this._mlTarget(u); m.target = fresh.target; m.grade = fresh.grade;
     }
-    const t = m.target >= 0 ? this.units[m.target] : null;
+    const t = m.target >= 0 ? this.ships.get(m.target) || null : null;
     // 100% anywhere inside the target's health ring; falls to 1% at lockCatch beyond it, 0 past that.
     if (t && t.state === ALIVE) {
       if (m.mode === 1 || m.mode === 2) {
@@ -857,7 +894,7 @@
         const head = Math.atan2(p.vy, p.vx);
         let best = -1, bestS = Infinity;
         this.gridNow.query(p.x, p.y, p.search, id => {
-          const v = this.units[id];
+          const v = this.ships.get(id);
           if (v.state !== ALIVE || v.team === p.team) return;
           const d = Math.hypot(v.x - p.x, v.y - p.y);
           if (d > p.search || Math.abs(wrapAngle(Math.atan2(v.y - p.y, v.x - p.x) - head)) > 1.0) return;
@@ -868,7 +905,7 @@
       }
     }
     if (p.target < 0 || p.turn <= 0) return;
-    const t = this.units[p.target];
+    const t = this.ships.get(p.target);
     if (!t || t.state !== ALIVE) { p.target = -1; return; }
     const d = Math.hypot(t.x - p.x, t.y - p.y), lead = d / p.speed; // aim where it will be
     const want = Math.atan2(t.y + t.vy * lead - p.y, t.x + t.vx * lead - p.x), cur = Math.atan2(p.vy, p.vx);
@@ -908,7 +945,7 @@
     else for (const u of this.units) hits.push(u.id); // called outside a tick (tests/tools): no grid yet
     hits.sort((a, b) => a - b); // fixed order regardless of grid bucket layout
     for (const id of hits) {
-      const u = this.units[id];
+      const u = this.ships.get(id);
       if (u.state !== ALIVE) continue;
       if (u.team === p.team && !this.T.friendlyFire && !p.ff) continue; // FF toggle (ordnance always can)
       if (p.ff && u.id === p.owner) continue;
@@ -1246,7 +1283,7 @@
     if (!this.shardConfig) throw Error('not a shard');
     for (const e of frame) {
       if (this.shardOwns(e.id)) continue;
-      const u=this.units[e.id];
+      const u=this.ships.get(e.id);
       if (!u || e.id !== u.id) throw Error('ghost id mismatch '+e.id);
       for (const k of ['x','y','vx','vy','heading','energy','state','crystallizeTimer']) u[k]=e[k];
       for(let j=0;j<u.weak.length;j++) { u.weak[j].hp=e.weak[j].hp; u.weak[j].out=e.weak[j].out; }
@@ -1254,7 +1291,7 @@
     // Hits from the preceding tick are applied by the defending worker only.
     for (const h of hits || []) {
       if (!this.shardOwns(h.target)) throw Error('damage routed to wrong owner');
-      const u=this.units[h.target];
+      const u=this.ships.get(h.target);
       if (!u || u.state !== 'alive') continue;
       if (h.kind === 'charge') {
         u.energy = Math.min(CLASSES[u.cls].energyMax, u.energy + h.amount);
@@ -1326,7 +1363,7 @@
     mark('ai');
     // --- Frozen frame + spatial grid: what every ship sees this tick. ---
     const F = this.frame;
-    F.length = this.units.length;
+    F.length = this.ships.nextId; // indexed by id (= units.length while no ship was removed)
     this.grid.clear();
     let maxHull = 0;
     for (const u of this.units) {
@@ -1369,7 +1406,7 @@
     mark('missiles');
     this._charges.sort((a, b) => a.to - b.to || a.from - b.from);
     for (const c of this._charges) {
-      const v = this.units[c.to];
+      const v = this.ships.get(c.to);
       if (!this.shardOwns(c.to)) { this.shardClaims.push({kind:"charge",target:c.to,amount:c.amount,from:c.from,tick:this.tick}); continue; }
       if (v.state !== ALIVE) continue;
       v.energy = Math.min(CLASSES[v.cls].energyMax, v.energy + c.amount);
@@ -1402,7 +1439,7 @@
       if (!boom) {
         this.gridNow.query(p.x, p.y, this.maxHullR + 4, id => {
           if (boom) return;
-          const u = this.units[id];
+          const u = this.ships.get(id);
           if (u.state !== ALIVE || u.id === p.owner) return;
           if (u.team === p.team && !this.T.friendlyFire && !p.ff) return; // missiles/rockets/torpedoes hit allies too
           if (Math.hypot(u.x - p.x, u.y - p.y) < this.T.unitRadius * CLASSES[u.cls].size + 4) boom = true;
@@ -1450,7 +1487,7 @@
     const nx = Math.floor((x1 - x0) / cell) + 1, ny = Math.floor((y1 - y0) / cell) + 1, n = nx * ny;
     const D = cell, DD = cell * Math.SQRT2, idx = u => Math.floor((u.y - y0) / cell) * nx + Math.floor((u.x - x0) / cell);
     const fields = [];
-    for (const team of [PLAYER, ENEMY]) {
+    for (let team = 0; team < this.teams; team++) { // build 73: one distance map per roster team (2 = the old blue and red)
       const f = new Float32Array(n).fill(Infinity);
       for (const u of this.units) if (u.state === ALIVE && u.team === team) f[idx(u)] = 0;
       for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { // forward pass
@@ -1478,7 +1515,9 @@
     const dormantOn = AMS.get('gate.dormantEnabled') === 1;
     for (const u of this.units) {
       if (u.state !== ALIVE) continue;
-      const d = fields[1 - u.team][idx(u)];
+      const at = idx(u);
+      let d = Infinity; // nearest foe: the closest of every other team's map (two teams: the other side's map, as before)
+      for (let t = 0; t < fields.length; t++) if (t !== u.team && fields[t][at] < d) d = fields[t][at];
       // LEGACY: Dormant tier switched off by owner decision CMB-103 (2026-12-11); kept as an option, ignored for now
       u.tier = d > T.gateDormantDist && dormantOn ? 2 : (d > T.gateReducedDist ? 1 : 0);
       if (u.held) u.tier = 0; // the possessed ship is always full-rate
@@ -1490,7 +1529,7 @@
     if (!f.hangar.length) return;
     const k = Math.min(f.next | 0, f.hangar.length - 1), cls = f.hangar.splice(k, 1)[0];
     f.next = 0;
-    const team = f.ctl & 1, side = team === PLAYER ? -1 : 1, slot = Math.floor(f.ctl / 2);
+    const team = this.teamOfSeat(f.ctl), side = team === PLAYER ? -1 : 1, slot = Math.floor(f.ctl / this.teams);
     const x = side * (this.T.spawnDist + (first ? 0 : 140)), y = (slot - 1.5) * 110 + (first ? 0 : (this.rng() - 0.5) * 80);
     const u = this._spawn(cls, team, x, y, team === PLAYER ? 0 : Math.PI);
     u.owner = f.ctl;
@@ -1509,17 +1548,17 @@
   Sim.prototype._reinforce = function () {
     const T = this.T, per = [0, 0], cols = Math.max(4, Math.ceil(Math.sqrt(this.stressCount) / 1.5));
     const depth = Math.ceil(this.stressCount / cols) * 34, cap = Math.max(12, Math.ceil(this.stressCount / 6));
-    for (let id = 0; id < this.units.length; id++) {
-      const old = this.units[id];
+    const list = this.units; // in store order (= id order while no ship was removed); replace() keeps each place
+    for (let k = 0; k < list.length; k++) {
+      const old = list[k], id = old.id;
       if (old.state !== CRYSTALLIZED || per[old.team] >= cap) continue;
       per[old.team]++;
       const side = old.team === PLAYER ? -1 : 1;
       const x = side * (T.spawnDist + cols * 34 + 40 + this.rng() * 120), y = (this.rng() - 0.5) * depth;
-      const fresh = this._spawn(old.cls, old.team, x, y, old.team === PLAYER ? 0 : Math.PI);
-      this.units.pop();
+      const fresh = this._newUnit(old.cls, old.team, x, y, old.team === PLAYER ? 0 : Math.PI, this.ships.nextId);
       fresh.id = id; fresh.decTick = -1 - id;
       fresh.rng = mulberry32((this.seed ^ Math.imul(id + 1, 0x9E3779B1) ^ Math.imul(this.tick + 1, 0x85EBCA6B)) >>> 0);
-      this.units[id] = fresh;
+      this.ships.replace(id, fresh);
       for (const u of this.units) for (const g of u.guns) if (g.targetId === id) { g.targetId = -1; g.lockQ = 0; g.lockCap = 0; }
       for (let t = 0; t < this.held.length; t++) if (this.held[t] === id) this.held[t] = -1;
     }
@@ -1608,7 +1647,10 @@
     const proj = [], projIdx = [];
     for (const p of this.projectiles) if (p.active) { proj.push(this._projArr(p)); projIdx.push(p.i); }
     return Object.assign(this._snapHead(events), {
-      units: units, proj: proj, projIdx: projIdx, ids: viewer ? list.map(u => u.id) : undefined, count: this.units.length,
+      // build 73: a full view sends ids too once ids are no longer array positions (a ship was removed); roster: true says
+      // the list is everyone, so screens drop ships that are not in it.
+      units: units, proj: proj, projIdx: projIdx, ids: viewer || !this.ships.dense() ? list.map(u => u.id) : undefined,
+      roster: !viewer && !this.ships.dense() ? true : undefined, count: this.units.length,
     });
   };
   // The small, always-sent part of every update (settings, scores, mode state, events).
@@ -1636,7 +1678,8 @@
     if (full) {
       const snap = this.snapshot(events);
       snap.full = true;
-      st.units = this.units.map((u, i) => ({ a: snap.units[i], key: this._drKey(u), t: this.tick }));
+      st.units = [];
+      this.units.forEach((u, i) => { st.units[u.id] = { a: snap.units[i], key: this._drKey(u), t: this.tick }; }); // keyed by id
       st.proj = [];
       for (const p of this.projectiles) st.proj[p.i] = p.active ? p.gen : -1;
       return snap;
@@ -1668,9 +1711,10 @@
   Sim.prototype.applySnapshot = function (snap) {
     if (snap.delta) return this._applyDelta(snap);
     this.stationaryTest = snap.stationaryTest === true; this.tick = snap.tick; this.held = snap.held; this.aim = snap.aim; this.human = snap.human;
-    if (!snap.ids && Number.isInteger(snap.count) && snap.count === snap.units.length && this.units.length > snap.count) this.units.length = snap.count;
-    if (snap.ids) for (const u of this.units) u.hidden = true; // filtered view: only listed ships are current
+    if (!snap.ids && Number.isInteger(snap.count) && snap.count === snap.units.length && this.units.length > snap.count) this.ships.truncate(snap.count);
+    if (snap.ids && !snap.roster) for (const u of this.units) u.hidden = true; // filtered view: only listed ships are current
     snap.units.forEach((a, k) => this._applyUnit(snap.ids ? snap.ids[k] : k, a, snap.tick));
+    if (snap.roster) { const keep = new Set(snap.ids); for (const id of this.ships.ids()) if (!keep.has(id)) this.ships.remove(id); } // build 73: ships the server removed
     for (const p of this.projectiles) p.active = false;
     snap.proj.forEach((a, k) => {
       const i = snap.projIdx ? snap.projIdx[k] : k; // server pool slot (older servers: in order)
@@ -1704,17 +1748,17 @@
     this._applyHead(snap);
   };
   Sim.prototype._applyUnit = function (i, a, tick) {
-    let u = this.units[i];
+    let u = this.ships.get(i);
     const cls = CLASS_LIST[a[15]] || 'fighter', team = a[16] | 0;
     if (!u) {
       // A ship the server built after we joined: create it locally to render.
-      while (this.units.length < i) this._spawn('fighter', 0, 0, 0, 0).state = CRYSTALLIZED;
-      u = this._spawn(cls, team, a[0], a[1], a[2]);
+      while (this.ships.nextId < i) this._spawn('fighter', 0, 0, 0, 0).state = CRYSTALLIZED;
+      u = this.ships.nextId === i ? this._spawn(cls, team, a[0], a[1], a[2]) : this.ships.add(this._newUnit(cls, team, a[0], a[1], a[2], i));
     } else if (a[15] !== undefined && (u.cls !== cls || u.team !== team)) {
       // Out of step with the server (e.g. it switched game mode): rebuild this slot.
-      const fresh = this._spawn(cls, team, a[0], a[1], a[2]);
-      this.units.pop(); fresh.id = i; if (fresh.guns[0] === fresh) fresh.guns = [fresh];
-      this.units[i] = u = fresh;
+      const fresh = this._newUnit(cls, team, a[0], a[1], a[2], this.ships.nextId);
+      fresh.id = i; if (fresh.guns[0] === fresh) fresh.guns = [fresh];
+      u = this.ships.replace(i, fresh);
     }
     u.x = a[0]; u.y = a[1]; u.heading = a[2]; u.gunAngle = a[3]; u.momentum = a[4]; u.energy = a[5];
     u.state = CODE_STATE[a[6]]; u.held = !!a[7]; u.targetId = a[8]; u.lockQ = a[9]; u.lockCap = a[10];

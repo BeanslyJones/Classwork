@@ -1,0 +1,33 @@
+# Compliance check: build 73
+
+Date: 2026-12-12. Procedure: `docs/COMPLIANCE_CHECK.md`. Rules: `docs/CORE_RULES.md`.
+Scope: uncommitted changes in `mini_mmo/Amann_Mini_MMO_V1` (24 tracked files incl. `docs/DECISIONS_REGISTER.md`, `docs/INDEX.md`, `CHANGELOG.md`, `sim.js`, `server.js`, `circular/*`, the conductors and workers, `shared/setting-defaults.js`; untracked: `prototypes/02-combat/ship-store.js`, `ship-store.test.js`, `roster-caps.test.js`). Register row ARC-084 and the index row for this file were checked, not edited.
+Nothing committed, pushed or edited except this file. `bench.js` not run. Run: `ship-store.test.js` (all pass) and `roster-caps.test.js` (all pass, 2 skipped: need `CIRCULAR_NATS_SERVER`). `check-doc-index.js` not run.
+
+**Overall: PASS on all eight checks. Three RISKS and nits are listed below; none breaks a core rule.**
+
+## Before commit
+
+| # | Check | Result | Detail |
+|---|-------|--------|--------|
+| 1 | Conductor and coordinator only read settings or fix two-worker assumptions | PASS | No edit adds work. `circular/coordinator.js`: roster check matches ships by id (`u.id===roster[i].id`, `shardOwns(u.id)`), and the tick journal writes every worker's input hash (was `worker-0` and `worker-1` only); same single pass, no new duty. `play-shard-conductor.js`: team via `teamOfSeat(seat,TEAMS)` (was `seat&1`) in two command builders; event merge now covers all other workers (was worker 1 only); warning text. `live-shard-conductor.js`, `massdrift-conductor.js` (experiments): `shards` default from `workers.count`, per-shard arrays sized by `shards`. `circular/scale.js`: reads `workers.count` and `roster.teams` once at start-up. `checkpoint.js` / `recorder.js`: any worker count, roster by id. |
+| 2 | Defaults unchanged | PASS | `roster.teams` 2 (min 2, max 64, restart), `workers.count` 2 (min 1, max 16, restart), `seats.max` unchanged (8). `teamOfSeat(seat,2)` is `seat%2`, equal to `seat&1` for whole seats. The CHANGELOG reports 300-tick fixed-seed runs (several modes and seeds) with identical hashes against build 72, and a 1,500-tick stress run. I did not re-run those comparisons. |
+| 3 | Nothing deleted that is still used; `sim.units` compatible | PASS | `git diff --name-status` shows only `M`; no `D`. Removed `sim.js` lines are the `units[id]` lookups, `seat&1`, `ctl&1`, `this.units.push/pop` and `this.units[i]=`. Each one is replaced by `sim.ship(id)`, `teamOfSeat` or store calls. `sim.units` is a getter for the store's live array and a setter that re-keys by id. The checkpoint codec OMIT set now also lists `ships`. A test double whose `units` is keyed by id still works through `shipOf`. |
+| 4 | Determinism | PASS (RISK noted) | The order is the insertion order of one array (`_list`). `_byId` is an array indexed by id. Ids are never reused: `_next` never goes down except in `reset` and `truncate`, which are the restore and screen-mirror paths. Only the slot index uses a `Map` of `Set`s, and `idsInSlot` sorts it. The sim does not use it yet. No new `Object.keys` or `for..in` over ships in the `sim.js` diff. RISK: `remove` does `indexOf` + `splice` (O(n) per removal). Nothing removes ships in worker worlds yet, but a heavy-removal feature at thousands of ships would pay for it (CR 12). |
+| 5 | `checkpoint.js` fingerprint includes `ship-store.js` | PASS | Line 9 now reads `require.resolve('../ship-store')` along with `sim.js`, `combat-data.js`, `worker-runtime`, `deployment`, `mining`, `sortie`. |
+| 6 | [OURS - gap-fill] present | PASS | Header of `ship-store.js`, ARC-084 row, CHANGELOG ("New `02-combat/ship-store.js` [OURS - gap-fill]") and the `setting-defaults.js` comment. |
+| 7 | Register row ARC-084 and INDEX row | PASS | `docs/DECISIONS_REGISTER.md` line 526 (2026-12-11, CURRENT, source "owner approved step 2 plan ... go all the way through 73"). It states the CR-10 approval and lists what stays index-based. `docs/INDEX.md` line 583 for `BUILD_73.md`. CR-10 mapping: every worker-side edit (`sim.js` id lookups and `removeShip`/`moveSlot`, `worker-runtime.js` team and frame-by-id, `deployment.js`, `mining.js`, `sortie.js` lookups and team, `play-shard-worker.js` team and by-id frame, `checkpoint.js`, the `workers.count` and `roster.teams` reads) falls under ARC-084's "id-keyed store", "team = seat mod roster.teams" or "worker count = workers.count". No worker edit adds a combat feature. |
+| 8 | CHANGELOG | PASS | The Build 73 entry begins "FRESH DATA FOLDER REQUIRED" and names the fingerprint files and the new `teams` field in saves. A "Still index-based on purpose" bullet lists `slice-merge.js`, the play conductor's non-durable merge, `deployment.manifest`/`ownerFor`/`shardOwns` (`id % workers`), two-sided combat state, `combat-checkpoint.js`, the experiments' 0..n-1 checks and projectile slots. `READ_FIRST_MASTER.txt` is also changed (one line; content not read). |
+
+## Notes (not failures)
+
+- **RISK A (CR 14 / CR 12):** `massdrift-worker.js` now builds `count:total/2` with a literal 2 (stress count is ships per side, so it equals `total/count` only at 2 workers). Experiment file, and the comment says so, but it is a new literal 2.
+- **RISK B:** `roster.teams` above 2 is tested only for seat dealing and a plain circular world. The combat sides (`setHuman`, money, build queue) stay 0 and 1, so a third team would play inconsistently. The setting says so (design open). Max 64 invites use before the design exists.
+- **RISK C:** the 2 skipped `roster-caps` tests need NATS; the real-process kill-and-replace result with 1 and 3 workers rests on the CHANGELOG claim.
+- Nit: the register source quotes the owner as "approve everything ... go all the way through 73", with an ellipsis; the exact wording is not in the repo.
+
+## Follow-up (2026-12-11, before commit)
+
+- Independent re-run by the main session: 44 fixed-seed hash comparisons old vs new all identical (skirmish, carrier, stress, fleet, 4-seat, circular; seeds 7 and 4242); all 64 test files pass except the two known baseline failures (`circular/checkpoint-codec`, `circular/crew-leases`); new-numbers check 4151.
+- Known limits carried forward: `ShipStore.remove` is O(n) (fine at today's roster sizes; revisit at slots/step 3), `roster.teams` above 2 is only partly designed (third side's combat rules, AI and money are still two-sided), and the `total/2` in `massdrift-worker.js` is a halving (trivial math) but should be revisited when `workers.count` changes behaviour there.
+- Recorder and clock-tick modes with a worker count other than 2 are not covered by any test yet (the existing test assumes the old tick path).

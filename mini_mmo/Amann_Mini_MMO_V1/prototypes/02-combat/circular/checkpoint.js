@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const zlib = require('node:zlib');
 const {Sim, mulberry32} = require('../sim');
 const {assert, exact, hash, hashBytes} = require('./protocol');
-const BUILD = hashBytes(Buffer.concat([fs.readFileSync(require.resolve('../sim')), fs.readFileSync(require.resolve('../data/combat-data')), fs.readFileSync(__filename), fs.readFileSync(require.resolve('./worker-runtime')), fs.readFileSync(require.resolve('./deployment')), fs.readFileSync(require.resolve('./mining')), fs.readFileSync(require.resolve('./sortie'))]));
+const BUILD = hashBytes(Buffer.concat([fs.readFileSync(require.resolve('../sim')), fs.readFileSync(require.resolve('../data/combat-data')), fs.readFileSync(require.resolve('../ship-store')), fs.readFileSync(__filename), fs.readFileSync(require.resolve('./worker-runtime')), fs.readFileSync(require.resolve('./deployment')), fs.readFileSync(require.resolve('./mining')), fs.readFileSync(require.resolve('./sortie'))]));
 const NODE = `${process.versions.node}/${process.versions.v8}`;
 // v2: data is base64(gzip level 1 of the v8 bytes). Lossless: the restored state is built from the exact same bytes. Almost all of
 // a checkpoint is a pool of mostly empty projectile slots, so this shrinks it about 25x for under 0.3 ms. The decompressed size is
@@ -41,7 +41,7 @@ function unpackPool(packed) {
   return t.projectiles;
 }
 const MAX_RAW_BYTES = 64 * 1024 * 1024;
-const OMIT = new Set(['rng','units','grid','gridNow','frame','_fires','_charges','_deaths','_gridLive','weatherHooks','_growPool','profile','prof']);
+const OMIT = new Set(['rng','units','ships','grid','gridNow','frame','_fires','_charges','_deaths','_gridLive','weatherHooks','_growPool','profile','prof']);
 
 function ownProjectileSlots(sim, shard, count) {
   sim._free = sim._free.filter(i => i % count === shard);
@@ -88,6 +88,7 @@ function restoreCheckpoint(checkpoint) {
   const {props,units,rngState} = v8.deserialize(checkpointBytes(checkpoint));
   assert(props.mode === 'circular' && !props.weatherHooks,'UNSUPPORTED_MODE');
   // The constructor supplies genuine Grid instances; no unit creation is replayed.
+  // Build 73: ships are restored by their saved ids (sim.units = ... re-keys the id store), never by array position.
   const sim = new Sim(props.seed,props.T,[],{mode:'circular',dropSeats:[]});
   Object.assign(sim,props);
   sim.projectiles = unpackPool(props.projectiles);
@@ -98,7 +99,8 @@ function restoreCheckpoint(checkpoint) {
     return u;
   });
   sim.rng.setState(rngState);
-  assert(sim.shardConfig && sim.shardConfig.count === 2,'INVALID_CHECKPOINT');
+  // Build 73: any worker count (workers.count), not only 2.
+  assert(sim.shardConfig && Number.isInteger(sim.shardConfig.count) && sim.shardConfig.count >= 1 && sim.shardConfig.shard < sim.shardConfig.count,'INVALID_CHECKPOINT');
   ownProjectileSlots(sim,sim.shardConfig.shard,sim.shardConfig.count);
   rebuildGrids(sim);
   sim.profile = true; sim.prof = {};

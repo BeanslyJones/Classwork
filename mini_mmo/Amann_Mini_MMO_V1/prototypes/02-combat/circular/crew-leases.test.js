@@ -244,7 +244,7 @@ test('wiring: server.js routes crewTake, crewLeave, crewPolicy and crewGrant to 
 
 test('wiring: a seat that disconnects enqueues the system command crewRelease for that seat (the conductor source)', () => {
   const fs = require('node:fs'), path = require('node:path'), src = fs.readFileSync(path.join(__dirname, '../play-shard-conductor.js'), 'utf8');
-  assert.match(src, /human===false[\s\S]{0,200}type:'crewRelease',seat,ctl:seat,team:seat&1/);
+  assert.match(src, /human===false[\s\S]{0,200}type:'crewRelease',seat,ctl:seat,team:teamOfSeat\(seat,TEAMS\)/); // build 73: team = seat mod roster.teams (was seat&1)
 });
 
 test('snapshot: layoutView carries the policy and who holds each station; skillsView gives levels per seat, not xp', () => {

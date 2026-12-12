@@ -8,7 +8,7 @@ const AMC=require('../shared/constants.js');
 const AMS=require('../shared/setting-defaults.js');
 const {connectBus}=require('../shared/bus-nats.js');
 const fs=require('fs'),path=require('path'),os=require('os');
-const shards=2,total=Number(process.env.SHARD_SHIPS||1000),ticks=Number(process.env.SHARD_TICKS||120);
+const shards=require('./circular/scale').WORKER_COUNT/* build 73: setting workers.count (AMANN_WORKERS), was fixed at 2 */,total=Number(process.env.SHARD_SHIPS||1000),ticks=Number(process.env.SHARD_TICKS||120);
 const targetMs=Number(process.env.TICK_MS||400),run=String(Date.now());
 const base=`md_shard.${run}`,children=[];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -43,7 +43,7 @@ async function main(){
  const samples=[];
  for(let tick=0;tick<ticks;tick++){
    const tickStart=process.hrtime.bigint();
-   const claims=[[],[]];for(const h of deferred)claims[h.target%shards].push(h);deferred=[];
+   const claims=Array.from({length:shards},()=>[]);for(const h of deferred)claims[h.target%shards].push(h);deferred=[];
    const staged=phaseWait('applied',tick);
    for(let shard=0;shard<shards;shard++)bus.publish(`${base}.apply.${shard}`,{tick,ghosts:global.filter(u=>u.id%shards!==shard),hits:claims[shard]});
    if(!(await staged.promise))throw Error(`Timeout at APPLY tick ${tick}`);

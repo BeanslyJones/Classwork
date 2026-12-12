@@ -60,6 +60,9 @@
     // build 71 [OURS - gap-fill]: client weather smoothing (shared/wx/smooth-frames.js). The browser reads the defaults.
     'weather.smooth.enabled': d(1, 'Client weather smoothing: 1 = blend the previous and current server frame by server time, 0 = old behaviour (show each frame as it arrives). Read by shared/wx/geo/view.js.', 'live', { min: 0, max: 1 }),
     'weather.smoothDelayMs': d(0, 'How far behind server time the weather is drawn, ms, so the screen can blend two real frames. 0 = one step of the layer (middle weather.regionStepMs, local weather.localStepMs).', 'live', { min: 0, max: 600000 }),
+    // build 73 [OURS - gap-fill]: open-roster caps (WO 13 "open roster"; owner step 2 plan, Build 73). Read at start-up only.
+    'roster.teams': d(2, 'Teams a seat is dealt to: team = seat mod roster.teams (2 = even seats blue, odd seats red, the old seat & 1). Seats, commands, ship dealing and the distance-map gating follow it. The combat rules for a third side (spawn side, per-side money, build queue, AI budget, human/AI flag) are not designed yet: above 2, seat dealing and a plain circular world are tested, nothing more (design open).', 'restart', { min: 2, max: 64 }),
+    'workers.count': d(2, 'Battle workers the play conductor starts (AMANN_WORKERS overrides). Read once at start-up by circular/scale.js; every worker-count loop (conductor, coordinator, recorder, checkpoints) follows it. 2 is the tested default; 1 and 3 restore in roster-caps.test.js.', 'restart', { min: 1, max: 16 }),
   });
   let bound = null; // build 69: a settings registry (Node only); null in the browser
   function get(name) {

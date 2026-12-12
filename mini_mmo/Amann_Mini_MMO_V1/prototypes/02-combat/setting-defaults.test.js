@@ -21,6 +21,8 @@ const EXPECT = {
   'weather.blendWindowMs': 5000, 'weather.viewFrameExpiryMs': 4000, 'weather.viewFrameExpiryMaxMs': 6000, 'weather.publishMinMs': 1700, 'weather.publishMaxTiles': 64,
   // build 71
   'weather.smooth.enabled': 1, 'weather.smoothDelayMs': 0,
+  // build 73
+  'roster.teams': 2, 'workers.count': 2,
 };
 
 test('get() returns each default, every name exists, each has a note', () => {

@@ -11,9 +11,10 @@ const Wx=require('../shared/wx/agents.js');
 const {ROOT,VERSION,topology,readInt}=require('../shared/wx/geo/model.js');
 const {connectBus}=require('../shared/bus-nats.js');
 const {createSystemMetrics}=require('./system-metrics.js');
-const {SEAT_LIMIT,WORKER_COUNT,SHARDS}=require('./circular/scale');
+const {SEAT_LIMIT,WORKER_COUNT,SHARDS,TEAMS}=require('./circular/scale');
+const {teamOfSeat}=require('./ship-store.js'); // build 73: team = seat mod roster.teams (2 = the old seat & 1)
 const base='play.shard.'+process.pid+'.'+Date.now(),shards=WORKER_COUNT;
-if(shards!==2)console.warn(`AMANN_WORKERS=${shards}: only 2 battle workers have been run so far; treat this as an experiment.`);
+if(shards!==2)console.warn(`AMANN_WORKERS=${shards} (setting workers.count): real-game runs have used 2 battle workers; 1 and 3 pass the short restore test (roster-caps.test.js).`);
 const AMS=require('../shared/setting-defaults.js');
 const interval=Math.max(AMS.get('tick.ms.min.conductor'),Math.min(AMS.get('tick.ms.max.conductor'),+process.env.PLAY_TICK_MS||75));
 const recordTimings=process.env.PLAY_TIMING==='1';
@@ -114,14 +115,14 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
  bus.subscribe('sim.keyframe',()=>{forceFull=true});
  bus.subscribe('seat.*',(m,subject)=>{const seat=+subject.split('.')[1];seated[seat]=!!m.human;
    // A seat that leaves also leaves its crew station (build 53): a system command through the same path as cmd.*; the AI takes over if wired.
-   if(m&&m.human===false&&Number.isInteger(seat)){const command={type:'crewRelease',seat,ctl:seat,team:seat&1};
+   if(m&&m.human===false&&Number.isInteger(seat)){const command={type:'crewRelease',seat,ctl:seat,team:teamOfSeat(seat,TEAMS)};
      if(durableHost?.coordinator.hasWorld()){try{durableHost.coordinator.enqueue(command);}catch(e){bus.publish('circular.error',{code:e.code||'INPUT_REJECTED',seat});}}else queue.push(command);}
  });
  const intakeLimits=process.env.AMANN_INTAKE_LIMITS==='1'?require('./circular/intake').createIntakeLimits():null;
  bus.subscribe('cmd.*',(m,subject)=>{const seat=+subject.split('.')[1];if(!seated[seat]||!m||typeof m.type!=='string')return;
    // Per-seat rate limits (economic commands much tighter). Over-limit commands are dropped; the pilot is told at most once a second.
    if(intakeLimits){const lim=intakeLimits.allow(seat,m.type);if(!lim.ok){if(lim.notify)bus.publish('circular.error',{code:'RATE_LIMITED',seat,economic:!!lim.economic});return;}}
-   const command={...m,ctl:seat,team:seat&1};
+   const command={...m,ctl:seat,team:teamOfSeat(seat,TEAMS)};
    if(durableHost?.coordinator.hasWorld()){
      try{durableHost.coordinator.enqueue(command);}catch(e){bus.publish('circular.error',{code:e.code||'INPUT_REJECTED',seat});}
    } else queue.push(command);
@@ -258,8 +259,8 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
    const frame=frames[0].head;const proj=frames.flatMap(f=>f.proj),projIdx=frames.flatMap(f=>f.projIdx);
    // Unit events belong to their owner. Both workers can detonate projectiles.
    // Shared events such as beat notes or victory play once, from shard zero.
-   const events = frame.events.concat(frames[1].head.events.filter(event =>
-     event.unit !== undefined || event.type === 'detonation'));
+   const events = frame.events.concat(frames.slice(1).flatMap(f => f.head.events.filter(event =>
+     event.unit !== undefined || event.type === 'detonation'))); // build 73: every other worker, not only worker 1
    bus.publish('state.full',{...frame,events,units,proj,projIdx,count:global.length,full:true,sharded:true});
    const merged=performance.now();
    stageTotals.applySendMs+=applySent-applyStart;stageTotals.applyWaitMs+=calculateStart-applySent;

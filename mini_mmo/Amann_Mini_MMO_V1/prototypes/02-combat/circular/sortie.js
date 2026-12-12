@@ -3,6 +3,8 @@
 // committed by the separate cargo worker. All durations use simulation time.
 const P=require('./protocol');
 const {CLASSES}=require('../sim');
+const {shipOf,teamOfSeat}=require('../ship-store'); // build 73: ships are looked up by id in the ship store, not by array position
+const seatTeam=(sim,seat)=>teamOfSeat(seat,sim.teams||require('./scale').TEAMS); // build 73: team = seat mod roster.teams (2 = the old seat & 1)
 // build 69: the sortie window lengths are the settings orbital.window.openMinutes / closedMinutes (live; x 60 here, read at use time)
 const AMS=require('../../shared/setting-defaults.js');
 const RULES=Object.freeze({version:1,ascentSeconds:12,get windowSeconds(){return AMS.get('orbital.window.openMinutes')*60;},get closedSeconds(){return AMS.get('orbital.window.closedMinutes')*60;},dockRadius:85,
@@ -99,7 +101,7 @@ function command(sim,c){
  // Structure tiles are free and come from the catalogue, not the hold; they are kept in the ship's own layout (sim.sortie.layouts),
  // checked here against the real layout so they never overlap a part. Only while docked in orbit, like installing parts.
  if(sim.sortie&&(c.type==='placeTile'||c.type==='removeTile')){
-  const u=sim.units[c.unit],base=sim.sortie.layouts?.[c.unit];
+  const u=shipOf(sim,c.unit),base=sim.sortie.layouts?.[c.unit];
   if(!u||u.owner!==c.ctl||!sim.shardOwns(u.id)||u.state!=='extracted'||!base)return true;
   if(c.type==='removeTile'){const cat0=catalogueOf(),i=base.items.findIndex(it=>it.uid===c.uid&&!!cat0.structureTile(it.type));if(i>=0)base.items.splice(i,1);return true;} // any corridor, door, hatch or locker, the starter's too (build 45); never a part
   const cat=catalogueOf(),F=components();
@@ -114,7 +116,7 @@ function command(sim,c){
  // crewStation is the owner's own take or release, only while the ship is docked (aboard a carrier) or extracted. The other crew commands
  // (crewTake, crewLeave, crewPolicy, crewGrant, and the system command crewRelease) follow the access policy; see crewTake below.
  if(sim.sortie&&c.type==='crewStation'){
-  const u=sim.units[c.unit],base=sim.sortie.layouts?.[c.unit];
+  const u=shipOf(sim,c.unit),base=sim.sortie.layouts?.[c.unit];
   if(!u||u.owner!==c.ctl||!sim.shardOwns(u.id)||!base||!['aboard','extracted'].includes(u.state)||typeof c.uid!=='string'||typeof c.on!=='boolean')return true;
   if(c.on)crewTake(sim,u,c);else crewFree(sim,u.id,c.uid);
   return true;
@@ -124,7 +126,7 @@ function command(sim,c){
   // The section that runs that ship skips it: its crewTake swaps stations itself.
   if(!(Number.isInteger(c.except)&&sim.shardOwns(c.except)))crewDrop(sim,'pilot:'+c.ctl);return true;}
  if(sim.sortie&&['crewTake','crewLeave','crewPolicy','crewGrant'].includes(c.type)){
-  const u=sim.units[c.unit];
+  const u=shipOf(sim,c.unit);
   if(c.type==='crewLeave'){if(Number.isInteger(c.ctl)&&String(sim.sortie.holds?.['pilot:'+c.ctl]).startsWith(c.unit+':'))crewDrop(sim,'pilot:'+c.ctl);return true;}
   if(!u||!sim.shardOwns(u.id)||!sim.sortie.layouts?.[u.id])return true;
   if(c.type==='crewTake'&&['alive','aboard','extracted'].includes(u.state)&&typeof c.uid==='string')crewTake(sim,u,c);
@@ -133,7 +135,7 @@ function command(sim,c){
   return true;
  }
  if(!sim.sortie||!['uninstallPart','garageService','launch','serviceSet','dockOwn','bayOpen','bayClose','redeploy','ascend','abortAscent','orbitUnload','orbitSell','orbitSellStation','listPart','unlistPart','buyPart','installPart'].includes(c.type))return false;
- const u=sim.units[c.unit],m=sim.deployment.ships[c.unit];
+ const u=shipOf(sim,c.unit),m=sim.deployment.ships[c.unit];
  if(!u||u.owner!==c.ctl||!sim.shardOwns(u.id))return true;
  if(['listPart','unlistPart','buyPart','installPart','uninstallPart'].includes(c.type)){
    if(u.state!=='extracted'||!Number.isSafeInteger(c.serial)||c.serial<=0)return true;
@@ -156,9 +158,9 @@ function command(sim,c){
  if(c.type==='garageService'){
   // Order only; the cargo store takes the credits and the owning worker applies the service from the committed marker.
   if(u.state!=='extracted'||!['recharge','repair','both'].includes(c.kind))return true;
-  const family=c.all===true&&m.role==='dropship'?sim.deployment.ships.filter(s=>(s.id===u.id||s.parentId===u.id)&&sim.shardOwns(s.id)&&sim.units[s.id].state==='extracted'):[m];
+  const family=c.all===true&&m.role==='dropship'?sim.deployment.ships.filter(s=>(s.id===u.id||s.parentId===u.id)&&sim.shardOwns(s.id)&&shipOf(sim,s.id).state==='extracted'):[m];
   for(const t of family){
-   const need=garageNeed(sim,sim.units[t.id],c.kind);
+   const need=garageNeed(sim,shipOf(sim,t.id),c.kind);
    if(need.price>0)sim.sortie.orders.push({type:'garageService',kind:need.kind,price:need.price,unit:t.id,actorId:`pilot:${c.ctl}`});
   }
   return true;
@@ -166,7 +168,7 @@ function command(sim,c){
  if(c.type==='launch'){
   // Relaunch a docked ship while the carrier is on the surface: move it from the docked list to the release queue.
   // The ordinary release step then puts it out of the rear opening, and its hold goes ABOARD -> SURFACE by the deploy effect.
-  const state=sim.sortie.carriers[m.parentId],d=sim.deployment.carriers[m.parentId],carrier=sim.units[m.parentId];
+  const state=sim.sortie.carriers[m.parentId],d=sim.deployment.carriers[m.parentId],carrier=shipOf(sim,m.parentId);
   if(!state||!d||carrier?.state!=='alive'||state.phase!=='surface'||u.state!=='aboard'||!state.docked.includes(u.id))return true;
   if(!state.bayOpen)return true; // cargo doors must be open to launch (the HUD tells the pilot)
   if(carrier.fit&&carrier.fit.hangar===0)return true; // ops: nobody runs a large ship's hangar
@@ -189,7 +191,7 @@ function command(sim,c){
   const state=sim.sortie.carriers[u.id],d=sim.deployment.carriers[u.id];
   if(!state||m.role!=='dropship'||u.state!=='extracted'||state.phase!=='orbit'||!windowOpen(sim)||!sim.mining?.cargo)return true;
   // Only surviving ships already in this pilot's orbit manifest; no respawns, repairs or fresh inventory.
-  const manifest=sim.deployment.ships.filter(s=>s.id===u.id||s.parentId===u.id).filter(s=>sim.units[s.id].state==='extracted');
+  const manifest=sim.deployment.ships.filter(s=>s.id===u.id||s.parentId===u.id).filter(s=>shipOf(sim,s.id).state==='extracted');
   const holds=new Map(sim.mining.cargo.assets.map(a=>[a.metadata?.shipUid,a]));
   if(manifest.some(s=>holds.get(s.uid)?.status!=='ORBIT'||holds.get(s.uid)?.metadata?.components?.some(p=>p.state==='market')))return true;
   // Do not leave any unresolved listing or orbital action in the same APPLY batch.
@@ -198,12 +200,12 @@ function command(sim,c){
   const count=sim.deployment.ships.filter(s=>s.role==='dropship').length,angle=2*Math.PI*pilot/count;
   u.x=sim.T.spawnDist*Math.cos(angle);u.y=sim.T.spawnDist*Math.sin(angle);u.heading=u.goal=u.gunAngle=angle+Math.PI;u.state='alive';u.vx=u.vy=0;u.momentum=1;u.stallTimer=0;
   d.queue=manifest.filter(s=>s.id!==u.id).map(s=>s.id).sort((a,b)=>a-b);d.previous=null;d.nextReleaseTick=sim.tick+1;
-  for(const id of d.queue){const child=sim.units[id];child.state='aboard';child.x=u.x;child.y=u.y;child.vx=child.vy=0;}
+  for(const id of d.queue){const child=shipOf(sim,id);child.state='aboard';child.x=u.x;child.y=u.y;child.vx=child.vy=0;}
   state.phase='surface';state.started=null;state.arrived=null;state.docked=[];state.bayOpen=false;state.sortieNo=(state.sortieNo||0)+1;
   return true;
  }
  if(c.type==='dockOwn'){
-  const carrier=sim.units[m.parentId],state=sim.sortie.carriers[m.parentId];
+  const carrier=shipOf(sim,m.parentId),state=sim.sortie.carriers[m.parentId];
   if(m.role!=='rook'||u.state!=='alive'||carrier?.state!=='alive'||state?.phase!=='surface')return true;
   // Same pilot authorizes both ends. Other pilots require an accepted contract.
   if(Math.hypot(u.x-carrier.x,u.y-carrier.y)>RULES.dockRadius)return true;
@@ -230,7 +232,7 @@ function garageNeed(sim,u,kind){
 }
 function service(sim){
  for(const [id,s] of Object.entries(sim.sortie.carriers)){
-  const carrier=sim.units[Number(id)];
+  const carrier=shipOf(sim,Number(id));
   if(!s.service||!sim.shardOwns(carrier.id)||!['surface','orbit'].includes(s.phase)||!['alive','extracted'].includes(carrier.state))continue;
   // Doors open: every charge stops and is NOT restarted when the doors close again; the pilot switches charging on again.
   if(s.bayOpen){s.service={};continue;}
@@ -239,7 +241,7 @@ function service(sim){
   let used=0;
   for(const uid of Object.keys(s.service).map(Number).sort((a,b)=>a-b)){
    if(carrier.battery<=0||used>=slots)break;
-   const m=sim.deployment.ships[uid],u=sim.units[uid];
+   const m=sim.deployment.ships[uid],u=shipOf(sim,uid);
    if(!m||m.parentId!==carrier.id||u.state!==want)continue;
    const max=CLASSES[u.cls].energyMax,need=max-u.energy;if(need<=0)continue;
    used++;
@@ -271,7 +273,7 @@ function refreshFit(sim,all){
  const S=sim.sortie,fit=S.fit||(S.fit={}),keys=S.fitKeys||(S.fitKeys={}),t=Number.isInteger(sim.tick)&&!all?sim.tick:null;
  let holds=null,budget=OPS_BUDGET;
  for(const id of Object.keys(S.layouts||{})){
-  const u=sim.units[Number(id)];if(!u||!sim.shardOwns(u.id))continue;
+  const u=shipOf(sim,Number(id));if(!u||!sim.shardOwns(u.id))continue;
   const dirty=!!S.opsDirty?.[id]; // a crew change: recompute on the next run, not on the ship's own turn (still within the automation budget)
   if(t!==null&&u.fit&&!dirty&&(t+Number(id))%FIT_SPREAD!==0)continue;
   if(!holds){holds=new Map();const m=sim.mining;for(const a of m?.cargo?.assets||[])holds.set(a.assetId,a);}
@@ -338,7 +340,7 @@ function crewTake(sim,u,c){
  const S=sim.sortie,seat='pilot:'+c.ctl,id=u.id;
  if(!Number.isInteger(c.ctl))return;
  const st=stationItem(sim,id,c.uid);if(!st||(st.it.damage||0)>0)return; // a real station, undamaged
- const team=Number.isInteger(c.team)?c.team:Number.isInteger(c.ctl)?c.ctl&1:u.team,cur=S.crew?.[id]?.[c.uid];
+ const team=Number.isInteger(c.team)?c.team:Number.isInteger(c.ctl)?seatTeam(sim,c.ctl):u.team,cur=S.crew?.[id]?.[c.uid];
  if(!crewMayTake(S,u,seat,c.ctl,team,c.uid))return;
  if(cur!==undefined&&!(typeof cur==='object'&&cur.seat===seat))return; // taken by someone else
  const level=crewSkill(S,seat,st.role);if(level<1)return;
@@ -359,13 +361,13 @@ function crewGrant(sim,u,c){
 function crewRecheck(sim,u){
  const S=sim.sortie,m=S.crew?.[u.id];if(!m)return;
  for(const uid of Object.keys(m)){const v=m[uid],seat=typeof v==='object'?v.seat:v,n=Number(String(seat).slice(6));
-  if(typeof v==='object'&&u.owner!==n&&!crewMayTake(S,u,seat,n,n&1,uid))crewFree(sim,u.id,uid);}
+  if(typeof v==='object'&&u.owner!==n&&!crewMayTake(S,u,seat,n,seatTeam(sim,n),uid))crewFree(sim,u.id,uid);}
 }
 // Each step: a ship that is gone frees its seats; every 16 ticks every held station earns its holder 16 xp (batched, deterministic).
 function crewStep(sim){
  const S=sim.sortie;if(!S.crew&&!S.holds)return;
  for(const id of Object.keys(S.crew||{})){
-  const u=sim.units[Number(id)];if(u&&!sim.shardOwns(u.id))continue;
+  const u=shipOf(sim,Number(id));if(u&&!sim.shardOwns(u.id))continue;
   if(!u||!['alive','aboard','extracted'].includes(u.state))for(const uid of Object.keys(S.crew[id]))crewFree(sim,Number(id),uid);
  }
  if(!Number.isInteger(sim.tick)||sim.tick%XP_EVERY!==0||!S.holds)return;
@@ -381,7 +383,7 @@ function afterStep(sim){
  crewStep(sim);refreshCapabilities(sim);refreshFit(sim);
  service(sim);
  for(const [id,s]of Object.entries(sim.sortie.carriers)){
-  const carrier=sim.units[Number(id)];if(!sim.shardOwns(carrier.id))continue;
+  const carrier=shipOf(sim,Number(id));if(!sim.shardOwns(carrier.id))continue;
   if(carrier.state!=='alive'){if(carrier.state!=='extracted')s.phase='lost';continue;}
   if(s.phase==='surface'&&s.bayOpen){
    const deployment=sim.deployment.carriers[id];
@@ -390,7 +392,7 @@ function afterStep(sim){
    const bayRadius=sim.T.unitRadius*1.8;
    for(const m of sim.deployment.ships){
     if(m.parentId!==carrier.id||m.owner!==carrier.owner||!sim.shardOwns(m.id))continue;
-    const u=sim.units[m.id];if(u.state!=='alive'||deployment.previous===u.id&&Math.hypot(u.x-carrier.x,u.y-carrier.y)<sim.T.unitRadius*3.2)continue;
+    const u=shipOf(sim,m.id);if(u.state!=='alive'||deployment.previous===u.id&&Math.hypot(u.x-carrier.x,u.y-carrier.y)<sim.T.unitRadius*3.2)continue;
     const dx=u.x-rearX,dy=u.y-rearY;
     // Rear bay approach, closing relative velocity; prevents immediate recapture of outgoing craft.
     const inward=(u.vx-carrier.vx)*Math.cos(carrier.heading)+(u.vy-carrier.vy)*Math.sin(carrier.heading);
@@ -407,29 +409,29 @@ function afterStep(sim){
 function beforeStep(sim){
  if(!sim.sortie)return;
  for(const [id,s]of Object.entries(sim.sortie.carriers)){
-  const carrier=sim.units[Number(id)];if(!sim.shardOwns(carrier.id)||s.phase!=='arriving')continue;
+  const carrier=shipOf(sim,Number(id));if(!sim.shardOwns(carrier.id)||s.phase!=='arriving')continue;
   if(carrier.state!=='alive'){s.phase='lost';continue;}
   if(!windowOpen(sim)){s.phase='surface';s.started=null;continue;}
   const deployment=sim.deployment.carriers[id];
   const manifest=[carrier.id,...deployment.queue,...s.docked];
-  for(const uid of manifest){const u=sim.units[uid];if(u.state==='alive'||u.state==='aboard'){releaseControl(sim,u);u.state='extracted';u.vx=u.vy=0;}}
+  for(const uid of manifest){const u=shipOf(sim,uid);if(u.state==='alive'||u.state==='aboard'){releaseControl(sim,u);u.state='extracted';u.vx=u.vy=0;}}
   deployment.queue=[];s.phase='orbit';s.arrived=sim.tick;
  }
 }
-function shipView(sim,id){const s=sim.sortie?.carriers[id];return s?{phase:s.phase,started:s.started,arrived:s.arrived,docked:[...s.docked],bayOpen:!!s.bayOpen,sortieNo:s.sortieNo||0,service:Object.keys(s.service||{}).map(Number).sort((a,b)=>a-b),chargeSlots:Number.isInteger(s.chargeSlots)?s.chargeSlots:RULES.service.slots,chargeRate:Number.isFinite(s.chargeRate)?s.chargeRate:RULES.service.rateFactor,battery:Math.round(sim.units[id].battery*100)/100}:null;}
+function shipView(sim,id){const s=sim.sortie?.carriers[id];return s?{phase:s.phase,started:s.started,arrived:s.arrived,docked:[...s.docked],bayOpen:!!s.bayOpen,sortieNo:s.sortieNo||0,service:Object.keys(s.service||{}).map(Number).sort((a,b)=>a-b),chargeSlots:Number.isInteger(s.chargeSlots)?s.chargeSlots:RULES.service.slots,chargeRate:Number.isFinite(s.chargeRate)?s.chargeRate:RULES.service.rateFactor,battery:Math.round(shipOf(sim,id).battery*100)/100}:null;}
 function validate(sim){
  if(!sim.sortie)return;P.assert(sim.sortie.version===1,'INVALID_SORTIE');
  for(const [id,s]of Object.entries(sim.sortie.carriers)){
   if(!sim.shardOwns(Number(id)))continue;
   P.assert(['surface','ascending','arriving','orbit','lost'].includes(s.phase)&&Array.isArray(s.docked)&&new Set(s.docked).size===s.docked.length,'INVALID_SORTIE');
-  for(const uid of s.docked)P.assert(sim.deployment.ships[uid]?.parentId===Number(id)&&['aboard','extracted','crystallizing','crystallized'].includes(sim.units[uid].state),'INVALID_SORTIE');
-  P.assert((sim.units[Number(id)].state==='extracted')===(s.phase==='orbit'),'INVALID_SORTIE');
+  for(const uid of s.docked)P.assert(sim.deployment.ships[uid]?.parentId===Number(id)&&['aboard','extracted','crystallizing','crystallized'].includes(shipOf(sim,uid).state),'INVALID_SORTIE');
+  P.assert((shipOf(sim,Number(id)).state==='extracted')===(s.phase==='orbit'),'INVALID_SORTIE');
   for(const k of Object.keys(s.service||{}))P.assert(sim.deployment.ships[Number(k)]?.parentId===Number(id),'INVALID_SORTIE');
  }
  const S=sim.sortie,isId=id=>!!S.layouts?.[id],okSeat=k=>typeof k==='string'&&SEAT_RE.test(k);
  for(const id of Object.keys(S.crew||{})){
   if(!sim.shardOwns(Number(id)))continue;
-  P.assert(isId(id)&&sim.units[id]&&S.crew[id]&&typeof S.crew[id]==='object','INVALID_SORTIE');
+  P.assert(isId(id)&&shipOf(sim,id)&&S.crew[id]&&typeof S.crew[id]==='object','INVALID_SORTIE');
   for(const [uid,v] of Object.entries(S.crew[id])){
    P.assert(!!stationItem(sim,id,uid),'INVALID_SORTIE');
    if(typeof v==='object'){P.assert(v!==null&&okSeat(v.seat)&&Number.isFinite(v.q)&&v.q>=0&&v.q<=1&&S.holds?.[v.seat]===id+':'+uid,'INVALID_SORTIE');}

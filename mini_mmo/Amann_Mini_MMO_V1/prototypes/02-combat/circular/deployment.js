@@ -2,6 +2,7 @@
 // Physical ship lifecycle only. Cargo quantities and settlement remain owned by
 // the cargo service; this module never grants minerals or writes its database.
 const {CLASSES}=require('../sim');
+const {shipOf}=require('../ship-store'); // build 73: ships are looked up by id in the ship store, not by array position
 const P=require('./protocol');
 const sortie=require('./sortie');
 const {WORKER_COUNT}=require('./scale');
@@ -32,7 +33,7 @@ function initialize(sim,settings,roundId){
   P.assert(sim.units.length===0&&sim.tick===0,'DEPLOYMENT_ALREADY_STARTED');
   for(const m of ships){
     const pilot=settings.dropSeats.indexOf(m.owner),angle=2*Math.PI*pilot/settings.dropSeats.length;
-    const u=sim._spawn(m.cls,m.owner&1,sim.T.spawnDist*Math.cos(angle),sim.T.spawnDist*Math.sin(angle),angle+Math.PI);
+    const u=sim._spawn(m.cls,sim.teamOfSeat(m.owner),sim.T.spawnDist*Math.cos(angle),sim.T.spawnDist*Math.sin(angle),angle+Math.PI);
     u.owner=m.owner;u.dropNoRecharge=true;
     if(m.parentId!==null){u.state='aboard';u.vx=u.vy=0;}
     else carriers[m.id]={queue:ships.filter(s=>s.parentId===m.id).map(s=>s.id),previous:null,nextReleaseTick:0};
@@ -50,22 +51,22 @@ function validate(sim,settings,roundId){
     const c=d.carriers[id],children=expected.filter(s=>s.parentId===id).map(s=>s.id);
     P.integer(c.nextReleaseTick);
     P.assert(c.previous===null||children.includes(c.previous),'CHECKPOINT_MANIFEST_MISMATCH');
-    P.assert(Array.isArray(c.queue)&&P.canonical(c.queue)===P.canonical(children.filter(i=>sim.units[i].state==='aboard'&&!sim.sortie?.carriers[id]?.docked.includes(i))),'CHECKPOINT_MANIFEST_MISMATCH');
-    P.assert(sim.units[id].state==='alive'||c.queue.length===0,'CHECKPOINT_MANIFEST_MISMATCH');
+    P.assert(Array.isArray(c.queue)&&P.canonical(c.queue)===P.canonical(children.filter(i=>shipOf(sim,i).state==='aboard'&&!sim.sortie?.carriers[id]?.docked.includes(i))),'CHECKPOINT_MANIFEST_MISMATCH');
+    P.assert(shipOf(sim,id).state==='alive'||c.queue.length===0,'CHECKPOINT_MANIFEST_MISMATCH');
   }
   sortie.validate(sim);
   P.assert(Array.isArray(d.commands)&&d.commands.length===0&&Array.isArray(d.events)&&d.events.length===0,'CHECKPOINT_MANIFEST_MISMATCH');
 }
 function command(sim,c){
   if(!sim.deployment||c.type!=='dropDestruct')return false;
-  const u=sim.units[c.unit];
+  const u=shipOf(sim,c.unit);
   if(u&&u.owner===c.ctl&&sim.shardOwns(u.id)&&['alive','aboard'].includes(u.state))sim.deployment.commands.push({type:c.type,unit:u.id});
   return true;
 }
 function losePassengers(sim,carrier,state){
   if(carrier.state==='alive'||carrier.state==='extracted')return;
   for(const id of [...state.queue,...(sim.sortie?.carriers[carrier.id]?.docked||[])]){
-    const u=sim.units[id];
+    const u=shipOf(sim,id);
     if(u.state!=='aboard')continue;
     u.x=carrier.x;u.y=carrier.y;u.energy=0;u.state='alive';sim._kill(u,'dropship-loss');
     sim.deployment.events.push({type:'dropPassengerLost',unit:id,carrier:carrier.id,tick:sim.tick});
@@ -74,18 +75,18 @@ function losePassengers(sim,carrier,state){
 }
 function beforeStep(sim){
   const d=sim.deployment;if(!d)return;d.events=[];
-  for(const c of d.commands){const u=sim.units[c.unit];if(!['alive','aboard'].includes(u.state))continue;u.state='alive';u.energy=0;sim._kill(u,'self-destruct');}
+  for(const c of d.commands){const u=shipOf(sim,c.unit);if(!['alive','aboard'].includes(u.state))continue;u.state='alive';u.energy=0;sim._kill(u,'self-destruct');}
   d.commands=[];
   for(const [key,state]of Object.entries(d.carriers)){
-    const carrier=sim.units[Number(key)];if(!sim.shardOwns(carrier.id))continue;
+    const carrier=shipOf(sim,Number(key));if(!sim.shardOwns(carrier.id))continue;
     losePassengers(sim,carrier,state);
-    state.queue=state.queue.filter(id=>sim.units[id].state==='aboard');
-    if(state.previous!==null){const prev=sim.units[state.previous];if(prev?.state!=='alive'||Math.hypot(prev.x-carrier.x,prev.y-carrier.y)>=sim.T.unitRadius*(CLASSES.capital.size+CLASSES.fighter.size))state.previous=null;}
+    state.queue=state.queue.filter(id=>shipOf(sim,id).state==='aboard');
+    if(state.previous!==null){const prev=shipOf(sim,state.previous);if(prev?.state!=='alive'||Math.hypot(prev.x-carrier.x,prev.y-carrier.y)>=sim.T.unitRadius*(CLASSES.capital.size+CLASSES.fighter.size))state.previous=null;}
     if(carrier.state!=='alive'||['ascending','arriving'].includes(sim.sortie?.carriers[carrier.id]?.phase)||!state.queue.length||sim.tick<state.nextReleaseTick)continue;
-    const previous=state.previous===null?null:sim.units[state.previous];
+    const previous=state.previous===null?null:shipOf(sim,state.previous);
     const clearRadius=sim.T.unitRadius*(CLASSES.capital.size+CLASSES.fighter.size);
     if(previous?.state==='alive'&&Math.hypot(previous.x-carrier.x,previous.y-carrier.y)<clearRadius)continue;
-    const id=state.queue.shift(),u=sim.units[id],heading=carrier.heading+Math.PI;
+    const id=state.queue.shift(),u=shipOf(sim,id),heading=carrier.heading+Math.PI;
     // Start at the rear opening inside the hull envelope, then use ordinary
     // R15 motion to leave it. It is damageable from this very boundary.
     const offset=sim.T.unitRadius*CLASSES.capital.size*.65;
@@ -100,16 +101,16 @@ function beforeStep(sim){
 function afterStep(sim){
   const d=sim.deployment;if(!d)return;
   for(const [key,state]of Object.entries(d.carriers)){
-    const carrier=sim.units[Number(key)];if(!sim.shardOwns(carrier.id))continue;
+    const carrier=shipOf(sim,Number(key));if(!sim.shardOwns(carrier.id))continue;
     losePassengers(sim,carrier,state);
-    for(const id of [...state.queue,...(sim.sortie?.carriers[carrier.id]?.docked||[])]){const u=sim.units[id];if(u.state!=='aboard')continue;u.x=carrier.x;u.y=carrier.y;u.heading=carrier.heading;u.vx=u.vy=0;}
+    for(const id of [...state.queue,...(sim.sortie?.carriers[carrier.id]?.docked||[])]){const u=shipOf(sim,id);if(u.state!=='aboard')continue;u.x=carrier.x;u.y=carrier.y;u.heading=carrier.heading;u.vx=u.vy=0;}
   }
   sim.events.push(...d.events);d.events=[];
 }
 function view(sim){
   const d=sim.deployment;if(!d)return null;
   return {version:1,unload:d.config.unload,...(sim.sortie?.skills&&Object.keys(sim.sortie.skills).length?{skills:sortie.skillsView(sim)}:{}),ships:d.ships.filter(s=>sim.shardOwns(s.id)).map(s=>{
-    const u=sim.units[s.id],c=d.carriers[s.id];
+    const u=shipOf(sim,s.id),c=d.carriers[s.id];
     return {...s,...(sim.sortie?{sortie:sortie.shipView(sim,s.id)}:{}),...(sim.sortie?.layouts?.[s.id]?{layout:sortie.layoutView(sim,s.id)}:{}),state:u.state,energy:Math.round(u.energy*10)/10,hull:u.weak.length?Math.round(100*u.weak.reduce((n,w)=>n+(w.out?0:Math.min(1,w.hp/sim.T.weakHp)),0)/u.weak.length):100,remaining:c?c.queue.length:0,nextReleaseTick:c?.nextReleaseTick??null};
   })};
 }

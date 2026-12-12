@@ -7,13 +7,13 @@ const AMC=require('../shared/constants.js');
 const AMS=require('../shared/setting-defaults.js');
 const {connectBus}=require('../shared/bus-nats.js');
 const fs=require('fs'),path=require('path'),os=require('os');
-const shards=Number(process.env.SHARDS||2),total=Number(process.env.SHARD_SHIPS||1000),ticks=Number(process.env.SHARD_TICKS||180);
+const shards=Number(process.env.SHARDS||require('./circular/scale').WORKER_COUNT)/* build 73: default is the workers.count setting */,total=Number(process.env.SHARD_SHIPS||1000),ticks=Number(process.env.SHARD_TICKS||180);
 const run=String(Date.now());const base=`live_shard.${run}`,children=[];
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const percentile=(x,p)=>[...x].sort((a,b)=>a-b)[Math.floor((x.length-1)*p)];
 const busAddress=process.env.BUS||AMC.BUS_URL;
 async function main(){
- if(shards!==2 || total%2 || total<20 || total>2000 || !Number.isInteger(ticks)||ticks<2||ticks>3600)throw Error('SHARDS=2, even SHARD_SHIPS 20..2000, SHARD_TICKS 2..3600');
+ if(!Number.isInteger(shards) || shards<1 || total%2 || total<20 || total>2000 || !Number.isInteger(ticks)||ticks<2||ticks>3600)throw Error('SHARDS a whole number >= 1, even SHARD_SHIPS 20..2000, SHARD_TICKS 2..3600');
  const bus=await connectBus(busAddress); const ready=new Set(),pending=new Map(),faults=[];
  bus.subscribe(`${base}.ready`,m=>{if(Number.isInteger(m?.shard))ready.add(m.shard)});
  bus.subscribe(`${base}.fault`,m=>{faults.push(m);console.error('FAULT',m)});
@@ -36,7 +36,7 @@ async function main(){
  for(let tick=0;tick<ticks;tick++){
    // Workers receive the last tick's merged authoritative ghosts. Next-tick
    // claims never modify ghosts, only the target's assigned owner.
-   const apply=[[],[]];
+   const apply=Array.from({length:shards},()=>[]);
    for(const h of deferred){const owner=h.target%shards;apply[owner].push(h)}
    deferred=[];
    let resolve;const promise=new Promise(r=>resolve=r);const p={resolve,acks:new Map()};pending.set(tick,p);
