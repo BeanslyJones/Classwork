@@ -411,6 +411,7 @@ Restated (no new content) in: H1209 L3, L84-89; BO L6-8; TODO L112; `mini_mmo/Am
 | PRC-010 | 2026-12-11 | Write timings in ticks; use plain words in docs; label our gap-fills. | BO L9; PDU L14; CR-11 | CURRENT |
 | PRC-011 | 2026-12-11 | Walkthrough of scenarios requested before building further; accepted suggestions recorded as decisions. | WO 13m, 13q | CURRENT |
 | PRC-012 | 2026-12-11 | **Do not build anything yet; test the plan many times first.** The owner is asked before each test round. Crash tests run only with the owner. Build step 2 is split into smaller builds. Stop testing when a full round is clean or the owner is satisfied. | docs/HANDOFF_2026-12-11.md L19, L39, L85-104 | CURRENT |
+| PRC-013 | 2026-12-12 | **Step 3 may start, in smaller builds.** After the owner tested build 73 (low CPU, gameplay the same) the owner said "Let's run the next steps". Step 3 is split into builds 74 to 79 (`docs/STEP3_BUILD_PLAN_2026-12-12.md`). Old code stays until the step 12 sign-off. Anything expected to take over 5 minutes is run by the owner (CR / `test.ownerApprovalOverMin`). Supersedes PRC-012 for step 3 only. | owner answer in session, 2026-12-12 | CURRENT |
 
 ---
 
