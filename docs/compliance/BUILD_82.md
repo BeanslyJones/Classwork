@@ -80,3 +80,25 @@ load.shotsPerSecond and load.crossSlotShare. Confirmed 2 and 0.5 in a fresh
 scripted five-player run. The stub chooses slots, so the actual cross-shard
 fraction must still be measured separately. Scripted 25 also passed before the
 report-only addition. Full ladder pending.
+
+## Continuation verification — Build 82 remains open
+
+The owner authorized continuing the full ladder. Local test-only profile change
+from 6 to 28 shards keeps 24 initially occupied slot addresses distinct and leaves
+one spare shard per worker. This changes the recovery stream workload. Compare
+only runs using this profile. No existing JavaScript file was changed.
+The new offline checker and its tests are test tooling only. The timing budget
+remains 75 ms. All 15 tests passed with no skips. The default ladder failed
+8 of 21 cases. No Build 83 sign-off. See CONTINUE.txt for the per-case log.
+
+The full run used a standalone NATS 2.11.8 server with JetStream, not a cluster.
+From the mini MMO root the command was
+`node prototypes/ladder/runner.js --all --owner-approved`.
+Estimated 6.3 minutes, measured about 4 minutes 53 seconds to last row.
+All 113,415 cross-slot claims in 225,255 raw claims crossed shards, none unknown.
+These counts cannot prove claim application, and the audit found damage mismatches.
+The worker timing includes tick work after callback entry, not full client latency.
+Four copies each of gateway, admission and validator were in the same process as
+the virtual workers. The separate twelve-copy experiment is excluded from verdicts.
+No game, worker, coordinator, conductor or production settings change is approved
+by these results. Check 11 and other handoff section 5 decisions remain open.

@@ -7,6 +7,7 @@
   "test.copies": 4,
   "percentScale": 100,
   "settings": {
+    "test.shardsCount": 28,
     "admission.burst": 3000,
     "admission.maxJoinsPerSec": 3000,
     "changes.maxAgeTicks": 10000,

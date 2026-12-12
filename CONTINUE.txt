@@ -19,3 +19,35 @@ node prototypes/ladder/runner.js --all --owner-approved > ladder-results.jsonl
 Estimate 6.3 minutes before load-dependent delays. Keep stderr and results, including failures. Review all 21 unique mode/size pairs, delivery, check7, incomplete and claims. Do not infer performance for any untested size. No Build 83 until evidence, review and branch publication are settled.
 82H | Settings and CLI tests complete. 13/13 green on real JetStream, no skips. Scripted 25 players / 75 ships passed, 2350 inputs (1880 continuous and 470 one-offs), p99 14.10 ms, max handoff 20.35 ms. 415/975 raw claims crossed shards, 483 crossed slots. This does not prove the 50% cross-shard target. Resolve exact targeting before sign-off. Original sources remain unchanged.
 82I | Preliminary Luna review passed. Fixed missing effective load fields and confirmed 2 shots/sec and 0.5 cross-slot selection with fresh scripted 5 pass. 13 tests passed again, zero skipped. Numbers 4151, index 314. Local WIP checkpoint only. Next review targeting discrepancy and collect owner ladder evidence. No Build 83 or source edits.
+82J | Restarted clean at 9816163. Index 314. Owner authorized continuation including full ladder. Testing one slot per shard with empty destination shards, isolated from game.
+82K | 25 scripted preflight passed with 28 test shards, 24 slots, 4 workers. 483/975 cross-slot claims, all 483 crossed shards, zero unknown. Four spare shards allow occupied slot move. Starting 21 runs with isolated JetStream 2.11.8, 75 ms unchanged.
+82L | static 5 pass=True check7=True delivery=True incomplete=['4'] crossShard/slot=101/101 unknown=0
+82L | static 25 pass=True check7=True delivery=True incomplete=['4'] crossShard/slot=483/483 unknown=0
+82L | static 50 pass=True check7=True delivery=True incomplete=['4'] crossShard/slot=959/959 unknown=0
+82L | static 100 pass=True check7=True delivery=True incomplete=['4'] crossShard/slot=1932/1932 unknown=0
+82L | static 250 pass=True check7=True delivery=True incomplete=['4'] crossShard/slot=4896/4896 unknown=0
+82L | static 500 pass=False check7=False delivery=True incomplete=['4', '6', '8'] crossShard/slot=9806/9806 unknown=0
+82L | static 1000 pass=False check7=False delivery=True incomplete=['3', '4', '6', '8'] crossShard/slot=19601/19601 unknown=0
+82L | scripted 5 pass=True check7=True delivery=True incomplete=[] crossShard/slot=101/101 unknown=0
+82M | Static 500 flagged 66 repeated admission packets and 66 damage mismatches, no transfer measurement. Keeping failed row. Independent offline verifier checks coverage, settings, budgets and shard evidence. No game edits or relaxed thresholds.
+82L | scripted 25 pass=True check7=True delivery=True incomplete=[] crossShard/slot=483/483 unknown=0
+82L | scripted 50 pass=True check7=True delivery=True incomplete=[] crossShard/slot=959/959 unknown=0
+82L | scripted 100 pass=True check7=True delivery=True incomplete=[] crossShard/slot=1932/1932 unknown=0
+82L | scripted 250 pass=False check7=True delivery=False incomplete=[] crossShard/slot=4896/4896 unknown=0
+82L | scripted 500 pass=False check7=False delivery=False incomplete=['4', '6', '8'] crossShard/slot=9809/9809 unknown=0
+82N | Scripted 5-100 passed. Scripted 250 timing passed but only 10571 of 23500 controls/one-offs accounted for and raw queue lag 12933 at shutdown. Do not treat as capacity pass.
+82L | scripted 1000 pass=False check7=False delivery=False incomplete=['3', '4', '6', '8'] crossShard/slot=19651/19651 unknown=0
+82L | bots 5 pass=True check7=True delivery=True incomplete=['4'] crossShard/slot=101/101 unknown=0
+82L | bots 25 pass=True check7=True delivery=True incomplete=['4'] crossShard/slot=483/483 unknown=0
+82L | bots 50 pass=True check7=True delivery=True incomplete=['4'] crossShard/slot=959/959 unknown=0
+82L | bots 100 pass=True check7=True delivery=True incomplete=['4'] crossShard/slot=1932/1932 unknown=0
+82L | bots 250 pass=False check7=False delivery=False incomplete=['4'] crossShard/slot=4896/4896 unknown=0
+82O | All modes pass through 100. Scripted 1000 sent 94000 inputs, 2035 reached audit. Four virtual workers, all clients and copies in one Node process. Timing excludes time queued before worker callback. Next separate diagnostic replay and service-copy sensitivity, no threshold changes.
+82L | bots 500 pass=False check7=False delivery=False incomplete=['4', '6', '8'] crossShard/slot=9802/9802 unknown=0
+82L | bots 1000 pass=False check7=False delivery=False incomplete=['3', '4', '6', '8'] crossShard/slot=19633/19633 unknown=0
+82P | Full 21-row ladder completed, exit 1, 13 passed, 14 timing passes. Static through 250, scripted and bots through 100. Build 83 blocked. See Report.txt and results.jsonl in checkpoint.
+82Q | Diagnostic static 500 replay finished. Recovery trace saved in reads.log.
+82R | Twelve-copy scripted 250 diagnostic finished, stored separately from ladder.
+82S | 15/15 tests green. Static 500 replay A slot 20 read empty shard 25; B used correct shard 22, checks 6/8 cleared but timing failed. Scripted 250 with 12 copies applied 6043 of 23500 vs 10571 with 4. Retain 4. Checking map discrepancy at 1000.
+82T | Static 1000 diagnostic reproduced map mismatch. At tick 56 conductor actually sent version 1, slot 20 on shard 20. Later versionAt(56) inferred version 2, shard 25. Worker read empty recovery.25 and missed handoff. See map1000.log. First 24 not-found reads are expected startup. Do not count them as failed handoffs.
+82U | STOP at Build 82 gate. No original JS changed. Next regression should force delayed map publication and verify previous shard against actual tickVersions.get(n - 1) in harness/virtual-worker.js pickUp, with explicit missing-history handling for a fresh worker. Treat absent state on an occupied transfer as an error, not fresh admission. Test via isolated new files only under no-edit instruction. Separately profile queue age and per-stage throughput at scripted 250 and 100. No timing or audit thresholds widened. Require all modes green before advancing. Index 314, number guard 4151, 15/15 tests, offline gate correctly rejected the ladder.
