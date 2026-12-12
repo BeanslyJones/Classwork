@@ -13,8 +13,8 @@
 // BUILD 81 (step 4B) adds, every one measured from what the bus carried (slices, recovery messages, map versions, egress frames, hot-log entries, tick starts):
 //   5  crash takeover: every slot of a fenced worker is simulated again within test.takeoverResumeTicks ticks after detection (the tick before the first tick that carries
 //      the takeover map), and the world loses at most test.takeoverSlowTicks ticks of wall time (from the tick the worker missed to the tick after the slots resumed)
-//   8  hit claims survive moves and kills: for every ship, the damage its slice reports (dmg, a counter) equals the damage of the VALID claims addressed to it, within the
-//      auditor's deadline: none lost, none applied twice, none from a fenced worker. Claims come from valid slices and from the recovery messages (a lost slice)
+//   8  Hits applied once by the hit ship's worker. Reconstruct from landing projectiles and the previous defender roster,
+//      then compare shot ids, tick, worker and damage deltas at each valid observation, including the first after recovery.
 //   9  zombie fenced: no egress frame, hand-off load or worker report uses a slice or recovery message of a fenced worker above its lastGoodTick after the fence was in force
 //  10  nothing lasting from an unconfirmed tick: every wreck, custody move and journal entry on the hot log is for a tick at or below the lastGoodTick the conductor had announced
 //  11  gated copy loss: after a gated pod is killed the world stretches at most service.missTicksHandOut ticks (plus test.timingToleranceTicks), then runs normal length
@@ -41,7 +41,7 @@ const CHECK_NAMES = {
   '4': 'No accepted input or change packet lost',
   '5': 'Crash takeover resumes quickly',
   '6': 'Bytes moved per hand-off',
-  '8': 'Claims survive moves',
+  '8': "Hits applied once by the hit ship's worker",
   '9': 'Zombie fenced',
   '10': 'Nothing lasting from an unconfirmed tick',
   '11': 'Gated copy loss',
@@ -59,7 +59,7 @@ function createAuditor(opts) {
   const tickAt = new Map();           // tick -> wall time (ms) its tick-start message reached the auditor
   const slices = new Map();           // tick -> Map(worker -> slice body)
   const sliceAt = new Map();          // 'worker/tick' -> the tick the auditor was in when that slice arrived
-  const recClaims = new Map();        // 'worker/tick' -> claims in that worker's recovery messages for that tick
+  const recShots = new Map();        // 'worker/tick' -> projectiles in that worker's recovery messages for that tick
   const recBytes = new Map();         // 'worker/tick' -> Map(slot -> bytes of the section) as the bus carried it
   const packets = new Map();          // id -> { id, slot, ship, applyAtTick, kind }
   const inputs = new Map();           // ship -> [{ seq, tick }]
@@ -83,11 +83,11 @@ function createAuditor(opts) {
       let m = slices.get(b.tick); if (!m) slices.set(b.tick, m = new Map());
       m.set(b.worker, b); sliceAt.set(b.worker + '/' + b.tick, lastTickSeen); if (b.tick > lastSliceTick) lastSliceTick = b.tick;
     }));
-    unsub.push(bus.subscribe('combat.recovery.>', env => { // the recovery messages the bus carries: claims made, and the size of each slot's section
+    unsub.push(bus.subscribe('combat.recovery.>', env => { // the recovery messages the bus carries: projectiles, and the size of each slot's section
       const b = env.body; if (!b || !Number.isInteger(b.tick) || !b.sections) return;
-      const key = b.worker + '/' + b.tick, list = recClaims.get(key) || [], sizes = recBytes.get(key) || new Map();
-      for (const [slot, sec] of Object.entries(b.sections)) { for (const c of sec.claimsOut || []) list.push(c); sizes.set(+slot, Buffer.byteLength(JSON.stringify(sec))); }
-      recClaims.set(key, list); recBytes.set(key, sizes);
+      const key = b.worker + '/' + b.tick, list = recShots.get(key) || [], sizes = recBytes.get(key) || new Map();
+      for (const [slot, sec] of Object.entries(b.sections)) { for (const q of sec.projectiles || []) if (q.landsAt === b.tick) list.push({ slot: +slot, q }); sizes.set(+slot, Buffer.byteLength(JSON.stringify(sec))); }
+      recShots.set(key, list); recBytes.set(key, sizes);
     }));
     unsub.push(bus.subscribe(HANDOFF_SUBJECT, env => { if (env.body) handoffs.push(env.body); }));
     unsub.push(bus.subscribe(FRAME_SUBJECT + '.>', env => { if (env.body) frames.push(env.body); }));
@@ -243,11 +243,11 @@ function createAuditor(opts) {
     }
 
     // check 4: packets, one-offs, level inputs (what the workers LIST), and the counters the slices carry (what the bus carried; build 80 H3)
-    const appliedP = new Map(), appliedO = new Map(), seqAt = new Map(), appliedC = new Map();
+    const appliedP = new Map(), appliedO = new Map(), seqAt = new Map(), appliedHits = new Map();
     for (const n of auditTicks) for (const [w, b] of valid.get(n)) for (const [slot, a] of Object.entries(((b.audit || {}).slots) || {})) {
       for (const pid of a.applied || []) { if (!appliedP.has(pid)) appliedP.set(pid, []); appliedP.get(pid).push({ tick: n, worker: w, slot }); }
       for (const oid of a.oneoffs || []) { if (!appliedO.has(oid)) appliedO.set(oid, []); appliedO.get(oid).push({ tick: n, worker: w, slot }); }
-      for (const cid of a.claimIds || []) { if (!appliedC.has(cid)) appliedC.set(cid, []); appliedC.get(cid).push({ tick: n, worker: w, slot }); }
+      for (const cid of a.hitIds || []) { if (!appliedHits.has(cid)) appliedHits.set(cid, []); appliedHits.get(cid).push({ tick: n, worker: w, slot }); }
       for (const [ship, seq] of Object.entries(a.inputs || {})) seqAt.set(n + '/' + ship, seq);
     }
     for (const p of packets.values()) {
@@ -279,8 +279,7 @@ function createAuditor(opts) {
     }
     // the slices' own counters (one-offs applied: man, ammo packets applied: pk) against what was accepted: what the bus carried, not what a worker lists
     const lastObs = new Map(); // ship -> { n, ship record } the newest valid observation
-    const dmgSeries = new Map();
-    for (const n of auditTicks) for (const b of valid.get(n).values()) for (const s of Object.values(b.slots || {})) for (const sh of s.ships || []) { lastObs.set(sh.id, { n, sh }); if (!dmgSeries.has(sh.id)) dmgSeries.set(sh.id, []); dmgSeries.get(sh.id).push({ n, dmg: sh.dmg || 0 }); }
+    for (const n of auditTicks) for (const b of valid.get(n).values()) for (const s of Object.values(b.slots || {})) for (const sh of s.ships || []) lastObs.set(sh.id, { n, sh });
     for (const [ship, o] of lastObs) {
       const oo = Array.from(oneoffs.values()).filter(x => x.ship === ship), pk = Array.from(packets.values()).filter(x => x.ship === ship && x.kind === 'ammo');
       const manLow = oo.filter(x => x.tick + deadline <= o.n).length, pkLow = pk.filter(x => x.applyAtTick + deadline <= o.n).length;
@@ -302,31 +301,65 @@ function createAuditor(opts) {
     }
     for (const m of moves) if (!m.pending && !handoffs.some(h => h.slot === m.slot && h.worker === m.to && h.tick >= m.tick - 1)) v('6', m.tick, m.to, 'no hand-off bytes recorded for slot ' + m.slot + ' (planned move to ' + m.to + ')');
 
-    // check 8: hit claims. The universe is what the bus carried: claims in valid slices and in valid recovery messages; each must land on its ship exactly once.
-    const claims = new Map(); let cross = 0, invalidClaims = 0;
-    const addClaim = c => { if (!claims.has(c.id)) { claims.set(c.id, c); if (c.from !== c.slot) cross++; } };
-    for (const n of sliceTicks) for (const [w, b] of slices.get(n)) for (const c of b.claims || []) { if (fencedAt(w, n)) invalidClaims++; else addClaim(c); }
-    for (const [key, list] of recClaims) { const at = key.indexOf('/'), w = key.slice(0, at), t = +key.slice(at + 1); if (!fencedAt(w, t)) for (const c of list) addClaim(c); }
-    const claimsByShip = new Map(); for (const c of claims.values()) { if (!claimsByShip.has(c.target)) claimsByShip.set(c.target, []); claimsByShip.get(c.target).push(c); }
-    const sum = (list, f) => list.reduce((a, c) => a + (f(c) ? c.dmg : 0), 0);
-    let shipsChecked = 0;
-    for (const [ship, series] of dmgSeries) {
-      const list = claimsByShip.get(ship) || [], last = series[series.length - 1]; shipsChecked++;
-      const upper = sum(list, c => c.tick + 1 <= last.n), lower = sum(list, c => c.tick + 1 + deadline <= last.n);
-      const early = series.find(x => x.dmg > sum(list, c => c.tick + 1 <= x.n));
-      const ids = what => list.filter(what).map(c => c.id).filter(id => (appliedC.get(id) || []).length !== 1).slice(0, 2).join(', ');
-      const worker = lastObs.get(ship) ? Array.from(valid.get(last.n).entries()).filter(([, b]) => Object.values(b.slots || {}).some(s => (s.ships || []).some(x => x.id === ship))).map(([w]) => w)[0] : null;
-      if (last.dmg > upper) v('8', last.n, worker, 'ship ' + ship + ' took ' + last.dmg + ' damage but only ' + upper + ' was due from valid claims (a claim applied twice, or one from a fenced worker' + (ids(c => c.tick + 1 <= last.n) ? '; claim ' + ids(c => c.tick + 1 <= last.n) : '') + ')');
-      else if (early) v('8', early.n, worker, 'ship ' + ship + ' had taken ' + early.dmg + ' damage at tick ' + early.n + ' before its claims were due');
-      else if (last.dmg < lower) v('8', last.n, worker, 'ship ' + ship + ' took ' + last.dmg + ' damage but ' + lower + ' was due: a hit claim was lost' + (ids(c => c.tick + 1 + deadline <= last.n) ? ' (claim ' + ids(c => c.tick + 1 + deadline <= last.n) + ')' : ''));
+    // Check 8 [OURS - gap-fill]. Rebuild from valid shots independently of the worker. A frozen defender retains its
+    // last roster and pending hits until its next valid slice. Hits precede changes, including a same-tick removal.
+    const hits = new Map(), roster = new Map(), pendingHits = new Map(), fencedShots = new Map();
+    let cross = 0, invalidHits = 0, hitsApplied = 0;
+    const shipsChecked = lastObs.size;
+    for (const n of auditTicks) {
+      const version = ticks.get(n)?.mapVersion || view.versionAt(n);
+      for (const [w, b] of valid.get(n)) for (const [key, slotState] of Object.entries(b.slots || {})) {
+        const slot = +key;
+        if (view.ownerOf(version, slot) !== w) continue;
+        const before = roster.get(slot), due = pendingHits.get(slot) || new Map(), byShip = new Map();
+        for (const [id, h] of due) {
+          hits.set(id, h);
+          if (h.worker !== w) cross++;
+          if (!byShip.has(h.ship)) byShip.set(h.ship, []);
+          byShip.get(h.ship).push(h.shot);
+          const apps = appliedHits.get(id) || [];
+          if (apps.length !== 1 || apps[0].tick !== n || apps[0].worker !== w || +apps[0].slot !== slot)
+            v('8', n, w, 'ship ' + h.ship + ' expected shot ' + h.shot + ' once at tick ' + n + ' on ' + w + ', saw ' + apps.length + ' applications at ' + apps.map(a => a.worker + '/' + a.tick).join(', '));
+        }
+        pendingHits.delete(slot);
+        const now = new Map();
+        for (const sh of slotState.ships || []) {
+          const delta = sh.dmg - (before?.get(sh.id) || 0), shots = byShip.get(sh.id) || [], owed = shots.length * g('test.hitDamage');
+          if (delta !== owed) {
+            const why = delta < owed ? owed + ' was due: a hit was lost' : 'only ' + owed + ' was due from valid hits';
+            v('8', n, w, 'ship ' + sh.id + ' took ' + delta + ' damage but ' + why + ' (shot ' + shots.join(', shot ') + ')');
+          }
+          now.set(sh.id, sh.dmg);
+        }
+        roster.set(slot, now);
+      }
+      function observe(w, slot, q) {
+        if (q.landsAt !== n || !q.target) return;
+        const { ship, slot: target } = q.target, id = q.id + '/' + ship;
+        if (fencedAt(w, n)) { fencedShots.set(id, { w, n, ship }); return; }
+        if (view.ownerOf(version, slot) !== w || !roster.get(target)?.has(ship)) return;
+        if (!pendingHits.has(target)) pendingHits.set(target, new Map());
+        pendingHits.get(target).set(id, { shot: q.id, ship, slot: target, tick: n, worker: w });
+      }
+      for (const [w, b] of slices.get(n)) {
+        const from = new Map();
+        for (const [slot, s] of Object.entries(b.slots || {})) for (const sh of s.ships || []) from.set(sh.id, +slot);
+        for (const q of b.projectiles || []) observe(w, from.get(q.shooter), q);
+      }
+      for (const w of Object.keys(view.record(version)?.workers || {}))
+        for (const { slot, q } of recShots.get(w + '/' + n) || []) observe(w, slot, q);
     }
-    for (const [cid, apps] of appliedC) if (apps.length > 1) v('8', apps[1].tick, apps[1].worker, 'claim ' + cid + ' was applied ' + apps.length + ' times (ticks ' + apps.map(x => x.tick).join(', ') + ')');
+    invalidHits = fencedShots.size;
+    for (const [id, apps] of appliedHits) {
+      hitsApplied += apps.length;
+      if (!hits.has(id)) v('8', apps[0].tick, apps[0].worker, 'unexpected shot/ship ' + id + ' was applied');
+    }
 
-    // evidence for check 8: claims across a move or a kill
+    // Evidence for check 8: hits across a move or a kill.
     const handTicks = []; // { slot, tick }: where a slot changed hands (planned moves and crash takeovers)
     for (const m of moves) if (!m.pending) handTicks.push({ slot: m.slot, tick: m.tick });
     for (const t of takeovers) for (const s of t.slots) handTicks.push({ slot: s.slot, tick: t.fromTick });
-    let claimsAcross = 0; for (const c of claims.values()) if (handTicks.some(h => h.slot === c.slot && c.tick >= h.tick - resumeMax - 1 && c.tick <= h.tick)) claimsAcross++;
+    let hitsAcross = 0; for (const c of hits.values()) if (handTicks.some(h => h.slot === c.slot && c.tick >= h.tick - resumeMax - 1 && c.tick <= h.tick)) hitsAcross++;
     let atMoves = 0; // change packets, one-offs and inputs due within a tick of a hand-off, for a slot that changed hands: the "across a move" evidence
     for (const h of handTicks) {
       for (const p of packets.values()) if (p.slot === h.slot && Math.abs(p.applyAtTick - h.tick) <= 1) atMoves++;
@@ -341,9 +374,8 @@ function createAuditor(opts) {
     for (const f of frames) useBad('egress frame: ' + f.by, f.by, f.worker, f.tick, f.at);
     for (const u of useds) useBad('worker ' + u.by + ' report:', u.by, u.worker, u.tick, u.at);
     for (const h of handoffs) { const it = fencedAt(h.fromWorker, h.fromTick); if (it && h.tick >= it.from) v('9', h.tick, h.worker, h.worker + ' loaded slot ' + h.slot + ' from ' + h.fromWorker + '\'s recovery message of tick ' + h.fromTick + ', but ' + h.fromWorker + ' was fenced with lastGoodTick ' + it.L); }
-    for (const c of claims.values()) void c;
-    for (const n of sliceTicks) for (const [w, b] of slices.get(n)) { const it = fencedAt(w, n); if (!it) continue; // claims of a fenced slice that a ship nevertheless took (surplus damage with no valid claim to explain it)
-      for (const c of b.claims || []) { const ser = dmgSeries.get(c.target); if (!ser) continue; const last = ser[ser.length - 1], list = claimsByShip.get(c.target) || []; if (last.dmg > sum(list, x => x.tick + 1 <= last.n) && (appliedC.get(c.id) || []).length) v('9', last.n, w, 'claim ' + c.id + ' of fenced ' + w + ' (tick ' + n + ') was applied to ' + c.target); } }
+    for (const [id, f] of fencedShots) if (appliedHits.has(id) && !hits.has(id))
+      v('9', f.n, f.w, 'shot ' + id + ' of fenced ' + f.w + ' (tick ' + f.n + ') was applied to ' + f.ship);
     const intervalsList = Array.from(intervals.values()).flat();
 
     // check 10: lasting entries. Each was committed when the conductor's announced lastGoodTick was at or above its tick.
@@ -385,7 +417,7 @@ function createAuditor(opts) {
     const evidence = { acrossMoves: atMoves, ticks: auditTicks.length, moves: effective, movesPending: moves.length - effective, handoffs: handoffs.length, ships: adds.size,
       packets: packets.size, inputs: inputsAccepted, appliedInputTicks, oneoffs: oneoffs.size, bytesMax, bytesAvg: handoffs.length ? Math.round(bytesSum / handoffs.length) : 0, gapMax, shipTicks, shipsMax: shipMax,
       takeovers: takeovers.length, takeoverSlots: takeovers.reduce((a, t) => a + t.slots.length, 0), resumedSlots, resumeWorst, slowWorst: rnd(slowWorst), orphans: orphans.length, converted: converted.length,
-      claims: claims.size, claimsCross: cross, claimsAcross, claimsInvalid: invalidClaims, shipsChecked, frames: frames.length, lateSlices: late.length, usedReports: useds.length, fences: intervalsList.length,
+      hits: hits.size, hitsApplied, hitsCross: cross, hitsAcross, hitsInvalid: invalidHits, shipsChecked, frames: frames.length, lateSlices: late.length, usedReports: useds.length, fences: intervalsList.length,
       lasting: lasting.length, lastingKinds: Array.from(new Set(lasting.map(e => e.kind))).sort(), podKills: podKills.length, stretch: rnd(stretch), stretchAt, normalWorst: rnd(normalWorst), partitionsTaken: partsTaken, dupTicks };
     const needAcross = g('test.minAcrossMoves');
     const noAcross = (expectMoves > 0 || expectCrashes > 0) && atMoves < needAcross ? 'only ' + atMoves + ' packets, one-offs or inputs were due at a hand-off tick (test.minAcrossMoves ' + needAcross + ')' : null;
@@ -398,8 +430,8 @@ function createAuditor(opts) {
     const quiet1 = expectMoves === 0 && !moves.length && !takeovers.length, quiet6 = expectMoves === 0 && !handoffs.length;
     const c5 = mk('5', 'resume <= ' + resumeMax + ' ticks after detection, slowdown <= ' + slowMax + ' ticks', takeovers.length + ' takeovers, ' + resumedSlots + ' slots resumed (longest ' + resumeWorst + ' ticks), world lost up to ' + evidence.slowWorst + ' ticks, ' + counts['5'] + ' violations', false,
       expectCrashes > 0 && takeovers.length < expectCrashes ? 'only ' + takeovers.length + ' of ' + expectCrashes + ' expected crash takeovers happened' : (expectCrashes > 0 && !resumedSlots ? 'no slot of a crashed worker was seen simulated again' : null));
-    const c8 = mk('8', '0 lost or doubled', counts['8'] + ' violations; ' + claims.size + ' valid claims (' + cross + ' cross-slot, ' + claimsAcross + ' across a move or kill), ' + invalidClaims + ' from fenced slices ignored, ' + shipsChecked + ' ships checked', false,
-      claims.size < g('test.minClaims') ? 'only ' + claims.size + ' hit claims were made (test.minClaims ' + g('test.minClaims') + ')' : (!cross ? 'no claim crossed a slot' : ((expectMoves > 0 || expectCrashes > 0) && claimsAcross < g('test.minClaimsAcross') ? 'only ' + claimsAcross + ' claims were addressed to a slot that changed hands within the hand-off window (test.minClaimsAcross ' + g('test.minClaimsAcross') + ')' : null)));
+    const c8 = mk('8', '0 lost or doubled', counts['8'] + ' violations; ' + hits.size + ' expected hits, ' + hitsApplied + ' applied (' + cross + ' cross-worker, ' + hitsAcross + ' across a move or kill), ' + invalidHits + ' fenced shots ignored, ' + shipsChecked + ' ships checked', false,
+      hits.size < g('test.minHits') ? 'only ' + hits.size + ' valid hits (test.minHits ' + g('test.minHits') + ')' : (!cross ? 'no hit crossed workers' : ((expectMoves > 0 || expectCrashes > 0) && hitsAcross < g('test.minHitsAcross') ? 'only ' + hitsAcross + ' hits on a slot that changed hands within the hand-off window (test.minHitsAcross ' + g('test.minHitsAcross') + ')' : null)));
     const c9 = mk('9', '0 uses', counts['9'] + ' violations; ' + frames.length + ' frames and ' + useds.length + ' worker reports read, ' + late.length + ' late slices of fenced workers on the bus', false,
       !frames.length ? 'the egress probe sent no frame' : (expect.zombies && late.length < g('test.minZombieSlices') ? 'only ' + late.length + ' late slices of a fenced worker reached the bus (test.minZombieSlices ' + g('test.minZombieSlices') + ')' : null));
     const c10 = mk('10', '0 entries above lastGoodTick', counts['10'] + ' violations; ' + lasting.length + ' entries (' + evidence.lastingKinds.join(', ') + ')', false, lasting.length < g('test.minLasting') ? 'only ' + lasting.length + ' lasting entries were committed (test.minLasting ' + g('test.minLasting') + ')' : null);

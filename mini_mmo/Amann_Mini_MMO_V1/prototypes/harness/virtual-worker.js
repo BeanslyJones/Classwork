@@ -6,25 +6,23 @@
 //   tick start   combat.sync.tick { tick, mapVersion, lastGoodTick }  -> the worker simulates a slot only if THAT version gives it the slot (HB 3.3)
 //   before apply give up a slot it no longer owns (drop the state, close its feeds); pick up a slot it now owns by loading the previous owner's
 //                recovery section (combat_recovery, newest message at or before lastGoodTick and before this tick, HB 7.1) plus the inputs store
-//   APPLY        in this order (HB 4.4, the brief): hit claims -> damage -> kills -> service change packets (each id once, at its applyAtTick) -> one-offs -> level inputs
+//   APPLY        in this order (HB 4.4, the brief): hits -> damage -> kills -> service change packets (each id once, at its applyAtTick) -> one-offs -> level inputs
 //   CALCULATE    stub ships move by their latest input, fire stub projectiles (test.shotsPerSecond), a share of shots aimed at another slot (test.crossShardFireShare)
 //   SWAP         publish the slice to combat.slice.<worker>; write the recovery message per owned shard (full state); ack the tick AFTER the recovery
 //                message is stored when recovery.ackAfterStore is 1 (ARC-078), right after it is sent when 0
 //
 // Pre-bind (HB 6.1, T-2..T-1): when a map version names a slot this worker will own, it opens that slot's change-packet consumer, one-off consumer and
-// inputs watch at once, so nothing is missed at the hand-off tick. Hit claims come from the slices of the previous tick (read from combat.slice.*, addressed to
-// a SLOT, applied by whoever owns that slot under the tick's version, HB 7.4). Heartbeat coord.worker.<id> and load report coord.load.<id> go to the real coordinator.
+// inputs watch at once, so nothing is missed at the hand-off tick. Hits come from projectiles in the previous slices (PRC-017).
 //
-// BUILD 81 (step 4B) [OURS - gap-fill]: hit claims survive moves and kills, and a fenced worker's slices are never used.
-//   * CLAIMS (HB 3.4, 5.2, 7.4): a claim is addressed to a SLOT. Its owner applies it at the next tick. Every slot section in the recovery message carries the claims its ships made
-//     that tick (`claimsOut`) and the ids of the claims it applied (`claimsApplied`, with their tick). A worker that takes over a slot applies every claim of ticks from the
-//     loaded section's tick up to the tick before its own (HB 5.2 "claims from lastGoodTick"), once (dedupe by claim id). If a slice did not arrive (a fault) it reads the
-//     claims from that worker's recovery messages instead, after test.sliceWaitMs (the swap barrier).
-//   * FENCE (HB 7.7, fence.js): a slice, a claim or a recovery message of a worker the newest map lists as fenced, for a tick above its lastGoodTick, is ignored; so is a
+// BUILD 82 (step 4C) [OURS - gap-fill]: the defender applies hits across moves and kills.
+//   * HITS: the shooter's slot publishes its projectiles, including their final tick. The owner of the target ship reads every
+//     landing from the loaded section's tick through the preceding tick, once per shot and ship. Missing slices are recovered
+//     from the same tick's recovery sections after test.sliceWaitMs. The section carries hitsApplied for a new owner.
+//   * FENCE (HB 7.7, fence.js): a slice, a projectile or a recovery message of a worker the newest map lists as fenced, for a tick above its lastGoodTick, is ignored; so is a
 //     slice slot its sender does not own under the tick's map version.
 //   * FAULT POINTS: hooks.killPoint(point, tick, index) is asked at 'before-apply', 'mid-calculate' (after each slot), 'after-publish' (slice and recovery stored, no ack yet)
 //     and 'after-ack'; true = this worker dies there (a crash: nothing is closed). pause()/resume() freeze and thaw the process (a zombie); hooks.slowMs(tick) adds delay.
-//   * `harness.used` events report which slices this worker really used (claims applied, ghosts read), so the auditor measures USE, not what a worker says it did.
+//   * `harness.used` events report which slices this worker really used (hits applied, ghosts read), so the auditor measures USE, not what a worker says it did.
 // TESTS ONLY: opts.hooks breaks a rule on purpose so a test can prove the auditor reports it (all absent by default):
 //   keepSlot(slot, tick)        true = keep simulating a slot the map no longer gives this worker              (breaks check 2)
 //   ignoreLoadedChanges         true = a new owner ignores the applied-change state of the section it loads (packets applied twice across a hand-off)  (breaks check 4)
@@ -38,8 +36,8 @@
 //   holdSlot(slot, tick, since) also gets the tick the worker picked the slot up (breaks check 5 when it holds a taken-over slot)
 //   missMap(tick)               true = this worker does not get the tick's map version: it runs no part of the tick and does not ack (HB 3.3, 7.7 point 1)
 //   lieSectionBytes(bytes)      the section size this worker REPORTS in its hand-off event (the bus still carries the real one)  (breaks the H3 cross-check of check 6)
-//   dropClaim(claim)            true = take a hit claim and do nothing with it                                  (breaks check 8)
-//   applyClaimTwice(claim)      true = apply a hit claim twice but report it once                               (breaks check 8)
+//   skipHit(hit)                true = take a hit and do nothing with it                                  (breaks check 8)
+//   applyHitTwice(hit)          true = apply a hit twice but report it once                               (breaks check 8)
 //   ignoreFence                 true = use every slice and recovery message, fenced or not                      (breaks check 9)
 'use strict';
 const { performance } = require('node:perf_hooks');
@@ -68,15 +66,15 @@ function createVirtualWorker(opts) {
   const view = createMapView({ bus, onShards: rec => { prebind(rec).catch(e => console.error('worker ' + id + ' pre-bind error:', e)); } });
   const tickVersions = new Map(); // tick -> the map version its tick-start message named
   const fence = createFence(view, t => tickVersions.get(t) || 0, () => !!hooks.ignoreFence);
-  const owned = new Map();       // slot -> { st (stub state), feed, shard, since, claimFrom, claimsApplied }
+  const owned = new Map();       // slot -> { st (stub state), feed, shard, since, hitFrom, hitsApplied }
   const feeds = new Map();       // slot -> feed (opened before the slot is owned: pre-bind)
-  const sliceStore = new Map();  // tick -> Map(worker -> { claims, slots: { slot: [ship ids] } }) every slice heard, judged only when used
-  const recClaims = new Map();   // 'worker/tick' -> claims read from that worker's recovery messages (a slice that did not arrive)
+  const sliceStore = new Map();  // tick -> Map(worker -> { projectiles, slots: { slot: [ship ids] } }) every slice heard, judged only when used
+  const recProjectiles = new Map();   // 'worker/tick' -> projectiles read from that worker's recovery messages (a slice that did not arrive)
   const ghosts = new Map();      // slot -> ship ids, from the latest accepted slices (read only; HB 3.2)
   const usedNew = new Map();     // 'worker@tick' -> what was taken from it since the last report
-  const stats = { ticks: 0, ticksMs: [], handoffMs: [], loads: 0, freshStarts: 0, gaveUp: 0, claimsApplied: 0, claimsMissed: 0, hashMismatch: 0, errors: 0,
+  const stats = { ticks: 0, ticksMs: [], handoffMs: [], loads: 0, freshStarts: 0, gaveUp: 0, hitsApplied: 0, hitsMissed: 0, hashMismatch: 0, errors: 0,
     sliceBytes: [], recoveryBytes: [], lateAckSkips: 0, mapFallbacks: 0, packetsApplied: 0, inputsApplied: 0, oneoffsApplied: 0, ackAfterStoreMs: [],
-    claimsFromRecovery: 0, sliceWaits: 0, sliceWaitTimeouts: 0, fencedOut: 0, scanLoads: 0 };
+    hitsFromRecovery: 0, sliceWaits: 0, sliceWaitTimeouts: 0, fencedOut: 0, scanLoads: 0 };
   let feedSeq = 0, beatSeq = 0, beatTimer = null, chain = Promise.resolve(), stopped = false, dead = false, inputsKv = null, jsm = null, lastTick = -1;
   let state = opts.startState || 'live', heard = 0, gate = null, release = null;
   const unsub = [], pending = new Set();
@@ -85,7 +83,7 @@ function createVirtualWorker(opts) {
   async function store() { return inputsKv || (inputsKv = await openInputsStore(bus)); }
   async function manager() { return jsm || (jsm = await bus.nc.jetstreamManager()); }
   const emit = (type, data) => { if (typeof opts.onEvent === 'function') { try { opts.onEvent(type, data || {}); } catch (_) {} } };
-  const mark = (w, t, what, k) => { const key = w + '@' + t; let u = usedNew.get(key); if (!u) usedNew.set(key, u = { worker: w, tick: t, claims: 0, ghosts: 0 }); u[what] += k || 1; };
+  const mark = (w, t, what, k) => { const key = w + '@' + t; let u = usedNew.get(key); if (!u) usedNew.set(key, u = { worker: w, tick: t, hits: 0, ghosts: 0 }); u[what] += k || 1; };
 
   // ---- feeds: change packets, one-offs and inputs of one slot (HB 4.2, 4.4) ----
   function intakeInput(feed, rec) {
@@ -192,9 +190,9 @@ function createVirtualWorker(opts) {
       if (r) intakeInput(feed, { key: r.key, value: r.value });
     }
     bytes += feed.bytes;
-    // HB 5.2 "Resume": claims of every tick from the loaded section's tick up to n-1 are still owed to this slot; ids it already applied are skipped
-    const claimFrom = sec ? Math.min(sec.tick, n - 1) : n - 1;
-    owned.set(slot, { st, feed, shard: view.shardOf(view.versionAt(n), slot), since: n, claimFrom, claimsApplied: new Map(sec && sec.claimsApplied ? sec.claimsApplied : []) });
+    // HB 5.2 "Resume": hits of every tick from the loaded section's tick up to n-1 are still owed to this slot; ids it already applied are skipped
+    const hitFrom = sec ? Math.min(sec.tick, n - 1) : n - 1;
+    owned.set(slot, { st, feed, shard: view.shardOf(view.versionAt(n), slot), since: n, hitFrom, hitsApplied: new Map(sec && sec.hitsApplied ? sec.hitsApplied : []) });
     const ms = performance.now() - t0;
     if (sec) {
       stats.loads++; stats.handoffMs.push(ms);
@@ -214,7 +212,9 @@ function createVirtualWorker(opts) {
     const b = env.body; if (!b || !Number.isInteger(b.tick)) return;
     let m = sliceStore.get(b.tick); if (!m) sliceStore.set(b.tick, m = new Map());
     const slots = {}; for (const [slot, s] of Object.entries(b.slots || {})) slots[slot] = (s.ships || []).map(x => x.id);
-    m.set(b.worker, { claims: Array.isArray(b.claims) ? b.claims : [], slots, at: lastTick });
+    const from = new Map();
+    for (const [slot, ships] of Object.entries(slots)) for (const ship of ships) from.set(ship, +slot);
+    m.set(b.worker, { projectiles: (b.projectiles || []).map(q => ({ q, slot: from.get(q.shooter) })), slots });
   }
   // which workers should have published a slice for tick t: the owners of shards under that tick's map version, minus fenced-out ones
   function publishersOf(t) {
@@ -231,28 +231,39 @@ function createVirtualWorker(opts) {
     while (missing.length && Date.now() < end) { await wait(g('test.loadRetryMs')); missing = have(); }
     if (missing.length) stats.sliceWaitTimeouts++;
   }
-  async function claimsFromRecovery(t, w) { // a slice that did not arrive: its claims are in the recovery messages of the shards that worker owned (HB 4.1, 3.4 "pending hit claims")
-    const key = w + '/' + t; if (recClaims.has(key)) return recClaims.get(key);
+  async function projectilesFromRecovery(t, w) {
+    const key = w + '/' + t; if (recProjectiles.has(key)) return recProjectiles.get(key);
     const v = tickVersions.get(t), rec = v ? view.record(v) : null, out = [];
     if (rec) for (const [sid, s] of Object.entries(rec.shards || {})) {
       if (s.orphaned || s.owner !== w) continue;
-      for (const e of await recoveryMessages(+sid)) if (e.body.tick === t && e.body.worker === w) for (const sec of Object.values(e.body.sections || {})) for (const c of sec.claimsOut || []) out.push(c);
+      for (const e of await recoveryMessages(+sid)) {
+        if (e.body.tick !== t || e.body.worker !== w || !recValid(e.body)) continue;
+        for (const sec of Object.values(e.body.sections || {})) for (const q of sec.projectiles || []) out.push({ q, slot: sec.slot });
+      }
     }
-    recClaims.set(key, out); stats.claimsFromRecovery += out.length; return out;
+    recProjectiles.set(key, out); return out;
   }
-  // every claim of ticks from..to that this worker may use: slices and, for a slice that is missing, recovery messages; fenced and not-owner claims are dropped (HB 7.7)
-  async function windowClaims(from, to) {
+  async function windowHits(from, to) {
     const out = new Map();
     for (let t = from; t <= to; t++) {
       const have = sliceStore.get(t) || new Map();
-      for (const [w, sl] of have) {
-        if (fence.fencedOut(w, t)) { stats.fencedOut++; continue; }
-        for (const c of sl.claims) if (fence.ownerOk(c.from, t, w) && !out.has(c.id)) { out.set(c.id, c); mark(w, t, 'claims'); }
+      function inspect(w, list, recovered) {
+        if (fence.fencedOut(w, t)) { stats.fencedOut++; return; }
+        for (const { q, slot } of list) {
+          if (q.landsAt !== t || !q.target || slot === undefined || !fence.ownerOk(slot, t, w)) continue;
+          const defender = owned.get(q.target.slot), ship = q.target.ship;
+          if (!defender || !defender.st.ships[ship] || t < defender.hitFrom) continue;
+          const key = q.id + '/' + ship;
+          if (defender.hitsApplied.has(key)) continue;
+          let hits = out.get(q.target.slot);
+          if (!hits) out.set(q.target.slot, hits = new Map());
+          if (hits.has(key)) continue;
+          hits.set(key, { shot: q.id, ship, tick: t }); mark(w, t, 'hits');
+          if (recovered) stats.hitsFromRecovery++;
+        }
       }
-      for (const w of publishersOf(t)) {
-        if (have.has(w)) continue;
-        for (const c of await claimsFromRecovery(t, w)) if (!out.has(c.id)) { out.set(c.id, c); mark(w, t, 'claims'); }
-      }
+      for (const [w, sl] of have) inspect(w, sl.projectiles, false);
+      for (const w of publishersOf(t)) if (!have.has(w)) inspect(w, await projectilesFromRecovery(t, w), true);
     }
     return out;
   }
@@ -307,30 +318,29 @@ function createVirtualWorker(opts) {
     at('before-apply', n);
     if (typeof hooks.slowMs === 'function') { const ms = hooks.slowMs(n); if (ms > 0) await wait(ms); }
 
-    // the swap barrier for the previous tick, then the claims owed to the slots owned now (HB 5.2 "Resume")
+    // the swap barrier for the previous tick, then the hits owed to the slots owned now (HB 5.2 "Resume")
     await awaitSlices(n - 1);
-    const owedFrom = owned.size ? Math.min(...Array.from(owned.values()).map(o => o.claimFrom)) : n - 1;
-    const claims = await windowClaims(Math.max(0, owedFrom), n - 1);
+    const owedFrom = owned.size ? Math.min(...Array.from(owned.values()).map(o => o.hitFrom)) : n - 1;
+    const hits = await windowHits(Math.max(0, owedFrom), n - 1);
     takeGhosts(n - 1);
 
     // APPLY (per slot, in slot order) and CALCULATE
-    const slotMs = {}, auditSlots = {}, claimsOut = [], claimsBySlot = {}, events = [];
+    const slotMs = {}, auditSlots = {}, events = [];
     let index = 0;
     for (const slot of sorted(Array.from(owned.keys()))) {
       if (typeof hooks.holdSlot === 'function' && hooks.holdSlot(slot, n, owned.get(slot).since) && want.has(slot)) { owned.get(slot).held = true; continue; }
       owned.get(slot).held = false;
-      const ts = performance.now(), o = owned.get(slot), st = o.st, feed = o.feed, audit = { applied: [], oneoffs: [], inputs: {}, claimIds: [] };
-      const mine = []; // claims addressed to this slot, not yet applied, of the ticks it still is owed
-      for (const c of claims.values()) {
-        if (c.slot !== slot || c.tick < o.claimFrom || o.claimsApplied.has(c.id)) continue;
-        if (typeof hooks.dropClaim === 'function' && hooks.dropClaim(c)) continue;
-        mine.push(c);
+      const ts = performance.now(), o = owned.get(slot), st = o.st, feed = o.feed, audit = { applied: [], oneoffs: [], inputs: {}, hitIds: [] };
+      const mine = [];
+      for (const [key, hit] of hits.get(slot) || []) {
+        if (hooks.skipHit && hooks.skipHit(hit)) continue;
+        mine.push(hit);
+        o.hitsApplied.set(key, hit.tick); audit.hitIds.push(key);
+        if (hooks.applyHitTwice && hooks.applyHitTwice(hit)) mine.push(hit); // applied twice, reported once
       }
-      const res = sim.applyClaims(st, mine); stats.claimsApplied += res.hit; stats.claimsMissed += res.missed;
-      for (const c of mine) { o.claimsApplied.set(c.id, c.tick); audit.claimIds.push(c.id); }
-      if (typeof hooks.applyClaimTwice === 'function') { const twice = mine.filter(c => hooks.applyClaimTwice(c)); if (twice.length) sim.applyClaims(st, twice); } // applied twice, reported once
-      o.claimFrom = n;
-      for (const [cid, ct] of Array.from(o.claimsApplied)) if (ct < n - g('test.claimKeepTicks')) o.claimsApplied.delete(cid);
+      const res = sim.applyHits(st, mine); stats.hitsApplied += res.hit; stats.hitsMissed += res.missed;
+      o.hitFrom = n;
+      for (const [cid, ct] of Array.from(o.hitsApplied)) if (ct < n - g('test.claimKeepTicks')) o.hitsApplied.delete(cid);
       for (const p of feed.core.takeDue(n)) {
         if (typeof hooks.dropChange === 'function' && hooks.dropChange(p)) continue;
         sim.applyChange(st, p); audit.applied.push(p.id); stats.packetsApplied++;
@@ -347,23 +357,29 @@ function createVirtualWorker(opts) {
         if (inp && !(typeof hooks.dropInput === 'function' && hooks.dropInput(ship, n)) && sim.applyInput(st, ship, inp)) stats.inputsApplied++;
         if (st.ships[ship].inputSeq) audit.inputs[ship] = st.ships[ship].inputSeq;
       }
-      const made = sim.calculate(st, n, ghosts);
-      claimsBySlot[slot] = made; for (const c of made) claimsOut.push(c);
+      if (hooks.applied) hooks.applied(audit, n, id); // [OURS - gap-fill] test-only input timing at APPLY
+      sim.calculate(st, n, ghosts);
       for (const e of sim.takeEvents(st, n)) events.push(Object.assign({ worker: id }, e));
       auditSlots[slot] = audit;
       slotMs[slot] = performance.now() - ts + g('test.stubCostPerShipMs') * Object.keys(st.ships).length;
       at('mid-calculate', n, index++);
     }
     for (const k of Array.from(sliceStore.keys())) if (k < n - g('test.claimKeepTicks')) sliceStore.delete(k);
-    for (const k of Array.from(recClaims.keys())) if (+k.slice(k.indexOf('/') + 1) < n - g('test.claimKeepTicks')) recClaims.delete(k);
+    for (const k of Array.from(recProjectiles.keys())) if (+k.slice(k.indexOf('/') + 1) < n - g('test.claimKeepTicks')) recProjectiles.delete(k);
 
     // SWAP: slice (core NATS), recovery message per owned shard (JetStream), then the ack
-    const slice = { worker: id, tick: n, mapVersion: ver, slots: {}, claims: claimsOut, events };
+    const slice = { worker: id, tick: n, mapVersion: ver, slots: {}, shards: {}, projectiles: [], events };
     const byShard = new Map();
     for (const [slot, o] of owned) {
       if (o.held) continue;
-      slice.slots[slot] = { ships: Object.values(o.st.ships).map(s => ({ id: s.id, x: s.x, y: s.y, heading: s.heading, hull: s.hull, dmg: s.dmgTaken, man: s.maneuvers, pk: s.pk, seq: s.inputSeq })), projectiles: o.st.projectiles.length };
-      const extra = { changes: o.feed.core.appliedState(), oneoffs: Array.from(o.feed.oneoffApplied), claimsOut: claimsBySlot[slot] || [], claimsApplied: Array.from(o.claimsApplied) };
+      slice.slots[slot] = { ships: Object.values(o.st.ships).map(s => ({ id: s.id, player: s.player, slot, x: s.x, y: s.y, heading: s.heading, hull: s.hull, dmg: s.dmgTaken, man: s.maneuvers, pk: s.pk, seq: s.inputSeq })), projectiles: o.st.projectiles.length };
+      // [OURS - gap-fill] Gateway copies consume the same slice grouped by shard.
+      if (!slice.shards[o.shard]) slice.shards[o.shard] = { ships: [] };
+      slice.shards[o.shard].ships.push(...slice.slots[slot].ships);
+      for (const { id, shooter, target, ttl, landsAt } of o.st.projectiles) slice.projectiles.push({ id, shooter, target, ttl, landsAt });
+      const extra = { changes: o.feed.core.appliedState(), oneoffs: Array.from(o.feed.oneoffApplied), hitsApplied: Array.from(o.hitsApplied) };
+      // Keep the terminal snapshot in recovery for a missing slice, but retire it from live flight now.
+      o.st.projectiles = o.st.projectiles.filter(q => q.ttl > 0);
       const pad = typeof hooks.padBytes === 'function' ? hooks.padBytes(slot, n) : hooks.padBytes;
       if (pad) extra.pad = 'x'.repeat(pad);
       const sec = sim.sectionOf(o.st, extra); sec.hash = fnv1a(JSON.stringify(sec));
