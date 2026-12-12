@@ -32,8 +32,12 @@ function createMetrics({ get }) {
     dispatched.delete(key);
     return at;
   }
-  function validatorCopy(source, placement) { copies.set(source, { messages: 0, placement }); }
+  function validatorCopy(source, placement) {
+    copies.set(source, { messages: copies.get(source)?.messages ?? 0, placement });
+  }
   function verdict({ env, input, rejected, source, messages, at }) {
+    // A busy new consumer may publish a verdict before the parent sees its ready signal.
+    if (!copies.has(source)) validatorCopy(source);
     copies.get(source).messages = messages;
     if (decisions.has(env.id)) return;
     decisions.add(env.id);
