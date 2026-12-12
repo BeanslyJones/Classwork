@@ -34,7 +34,7 @@ Repository `BeanslyJones/Classwork`. Code root: `mini_mmo/Amann_Mini_MMO_V1/prot
 
 ## 2. What this build delivers
 
-- **Part A:** the build 82 fix-up (8 items; CPU pinning stays on).
+- **Part A:** the build 82 fix-up (CPU pinning stays on) and memory storage for game-speed streams (A8).
 - **Part B:** gated copies (collision, visibility) are waited for like workers (D1, the MassDrift way).
 - **Part C:** the big-battle and one-target scenarios, three measurements, and a NATS restart scenario for the owner.
 - **Part D:** the step 4 report for the owner.
@@ -68,6 +68,8 @@ Settings `scale.*` are real (not `test.*`) because the coordinator will use the 
 - Rejected inputs above `test.maxRejectShare` (default 0) fail the run, with the count and the top 3 reasons.
 - Check 8 in `harness/auditor.js`: a hit whose shooter or defender roster is missing is a violation ("hit could not be checked"), not a silent skip.
 - Each new setting note starts with `[OURS - gap-fill]` where it is ours.
+
+**A8. Memory storage for game-speed streams (ARC-098, MassDrift).** In `spine/streams.js` (`streamDefs(settings)`, the `common = { storage: ... }` line, and the key-value definitions below it that use `storage`): replace the single `streams.storage` with one setting per purpose: `streams.storage.rawInputs`, `streams.storage.oneOffs`, `streams.storage.recovery`, `streams.storage.changes`, `streams.storage.inputsStore` (default `memory`), `streams.storage.hotLog` and `streams.storage.maps` (default `file`). Keep `streams.storage` only as a fallback if a per-purpose value is missing, then remove it from defaults once nothing reads it. Spine tests that create streams must pass with these defaults. Report the ladder at 100 players with memory storage next to the build 82 numbers (file storage).
 
 ## 4. Part B: gated copies are waited for (D1, PRC-017)
 
@@ -116,6 +118,7 @@ Write `docs/STEP4_REPORT_2026-12-12.md` in plain English for the owner: what the
 | 83.5 | scaling by timing | a run whose input rate is ramped fast grows below 80% with reason `time-to-full`; a slow ramp grows at 80% with reason `share`; an idle period after it shrinks with reason `down`; never above `scale.maxCopies` |
 | 83.6 | pinning on, pre-start off | the ladder 5 to 100 passes 12/12 pinned with pre-start off; one unpinned run is also reported (pass or fail, for comparison) |
 | 83.7 | step 4 report | the file exists and lists every number it claims from a saved run file |
+| 83.9 | memory storage | streams for raw inputs, one-offs, recovery, changes and the inputs store are created as memory; hot log and maps as file (read back with JetStream stream info) |
 | 83.8 | nats-restart refused | refused without `--owner-approved`, prints the estimate and the command for the owner |
 
 ## 8. Where each change goes (all under `prototypes/` unless noted)
@@ -128,6 +131,8 @@ Write `docs/STEP4_REPORT_2026-12-12.md` in plain English for the owner: what the
 | `harness/metrics.js` | the check 7 block (`limits = { workerP99Ms: ...}` and the `fail(...)` lines); input timing (`inputTraceShare` use, superseded inputs) | A5, A6, A7 |
 | `harness/auditor.js` | check 8 block in `evaluate()`; check 11 evidence | A7; Part B step 6 |
 | `harness/services.js` | `createGatedPod(opts)` | Part B step 4 |
+| `spine/streams.js` | `streamDefs(settings)` and the key-value definitions using `storage` | A8 |
+| `spine/streams.test.js` (or the existing streams tests) | new tests | A8: each purpose gets its storage setting |
 | `spine/conductor.js` | `rosterFor(role)`, the ack subscription setup, `start()` | Part B steps 1 to 3 |
 | `spine/conductor.test.js` | new tests | G.5 |
 | `harness/scenarios.js` | `SCENARIOS` | `big-battle`, `one-target`, `nats-restart`, measurement scenarios |
