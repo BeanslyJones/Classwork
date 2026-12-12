@@ -594,3 +594,7 @@ Every document in the repository, with its status and what it is the authority f
 | `docs/STEP3_PROPOSALS_2026-12-11.md` | 2026-12-11 | plan | current | proposals for the four step 3 items: crash rule, inputs keyed by slot, message formats, tick time budget | Proposals awaiting owner approval; the crash behaviour decision is ARC-076. |
 | `docs/HANDOFF_2026-12-11.md` | 2026-12-11 | handoff | current | **start here**: project, owner rules, status, drift guard, plan reading order, next step | Handoff for the next AI session; replaces HANDOFF_2026-12-09. |
 | `docs/HANDOFF_2026-12-12.md` | 2026-12-12 | handoff | current | **start here after HANDOFF_2026-12-11**: exact stop point of step 4 (build 81 work in progress, how to re-verify it, builds 82 and 83, open owner decisions) | Written when the owner said stop; use together with HANDOFF_2026-12-11. |
+
+## Continuation branch
+- `CONTINUE.txt` — active checkpoint log and resume instructions.
+- `ROADMAP_AFTER_81.txt` — remaining stages and gates, subject to the decision register.

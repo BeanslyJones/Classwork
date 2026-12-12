@@ -58,3 +58,7 @@ Both new files pass (16 and 14). Coverage to add: I1 (check 10 in `kill-after-pu
 Blocking: none. Recommended in this build (small, harness only): I1, I2, the fix of `mapFallbacks` in `runTick` (D2 option 1), the ordering of I3(a), and exact-id assertions (I4). Can go to build 82: I5, N1 to N5, `mapFallbacks` and lateness in the printed report. Owner: D1 to D5. After fixes re-run `node faults.test.js`, `node scenarios.test.js`, `node harness.test.js`, `node breaks.test.js`, `02-combat/setting-defaults.test.js`, `node tools/check-new-numbers.js` and `node tools/check-doc-index.js`, and add a follow-up line here.
 
 No fresh data folder needed.
+
+## Continuation verification on 31b584c (2026-12-12)
+
+Handoff §3 passed on Linux with JetStream 2.11.8. Spine 120, defaults 5, registry 8 and server passed. Each of three sequential rounds passed 13 harness, 10 breaks, 19 faults and 14 scenarios with zero skips. Steady passed with 1 and 6 inapplicable. List showed 18 scenarios. Index 309 and numbers 4151 at baseline. Check 11 measures the stall and leaves partition takeover timing unproven. This covers the harness with virtual workers only. The older combat, checkpoint and crew suite issues remain separate.
