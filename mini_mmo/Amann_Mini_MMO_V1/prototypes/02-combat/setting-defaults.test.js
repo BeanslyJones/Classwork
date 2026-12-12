@@ -58,6 +58,18 @@ const EXPECT = {
   'admission.shipPrefix': 's', 'admission.idBlock': 1, 'admission.casAttempts': 10, 'admission.casBackoffMs': 5, 'admission.seqBucket': 'admission_seq', 'admission.joinsBucket': 'admission_joins',
   'admission.joinsTtlMs': 3600000, 'admission.durable': 'admission', 'admission.fetchBatch': 16, 'admission.ackWaitMs': 5000, 'admission.maxDeliver': -1,
   'admission.nakDelayMs': 200, 'admission.applyLeadTicks': 2, 'admission.beatMs': 1000,
+  // build 79 (service skeleton and worker health watcher)
+  'service.missTicksHold': 1, 'service.missTicksHandOut': 2, 'service.silentRestartTicks': 40, 'service.reportEveryTicks': 1, 'service.beatMs': 1000,
+  'service.itemWindow': 64, 'service.depthEveryTicks': 13, 'service.concurrency': 1, 'service.workingShare': 0.5, 'service.itemTimeoutMs': 30000, 'service.pullWaitMs': 1000, 'service.maxDeliver': 5, 'service.nakDelayMs': 200,
+  'service.loadLimit.queueDepth': 1000, 'service.loadLimit.tickShare': 0.8, 'service.loadLimit.cpuShare': 0.8, 'service.loadSustainTicks': 13,
+  'service.forgetTicks': 400, 'service.summaryEveryTicks': 13, 'service.leaseBucket': 'service_leases', 'service.lease.maxMovesPerTick': 1,
+  'visibility.partitions': 16, 'collision.partitions': 8, 'cascade.maxNewCopiesPerWindow': 4, 'cascade.windowMs': 60000,
+  'cascade.maxRestartShare': 0.25, 'cascade.coolDownTicks': 400, 'cascade.backoffShare': 1, 'cascade.backoffMinCopies': 2, 'copies.globalCap': 2000,
+  'workers.max': 64, 'health.baselineWindowTicks': 800, 'health.windowTicks': 40, 'health.minSamples': 40, 'health.minRecentShare': 0.5, 'health.minBaselineMs': 1,
+  'health.tailShare': 0.95, 'health.tailFactor': 1.5, 'health.yellowRatio': 1.5, 'health.orangeRatio': 2, 'health.redRatio': 3,
+  'health.lateAckShare': 0.9, 'health.lateAckTicks': 10, 'health.missedBeats': 2, 'health.clearTicks': 200, 'health.publishEveryTicks': 13,
+  'health.forgetTicks': 800, 'health.allSlowShare': 1, 'health.allSlowMinWorkers': 2, 'health.ingestService': 'validator',
+  'health.ingestQueueDepth': 1000, 'health.confirmTicks': 13, 'health.degradeStepTicks': 80, 'health.degradeMaxStep': 3,
 };
 
 test('get() returns each default, every name exists, each has a note', () => {

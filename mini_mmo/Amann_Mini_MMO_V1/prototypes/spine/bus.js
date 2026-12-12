@@ -173,7 +173,7 @@ function createSpineBus(opts) {
   const ACK = { explicit: nats.AckPolicy.Explicit, none: nats.AckPolicy.None, all: nats.AckPolicy.All };
   const wrap = m => {
     const env = decode(m);
-    return env ? { env, subject: unqualify(m.subject), seq: m.seq, redelivered: !!m.redelivered, ack: () => m.ack(), nak: d => m.nak(d), term: () => m.term() } : (m.term(), null);
+    return env ? { env, subject: unqualify(m.subject), seq: m.seq, redelivered: !!m.redelivered, ack: () => m.ack(), nak: d => m.nak(d), term: () => m.term(), working: () => m.working() } : (m.term(), null);
   };
   async function consumer(stream, o) {
     o = o || {};
