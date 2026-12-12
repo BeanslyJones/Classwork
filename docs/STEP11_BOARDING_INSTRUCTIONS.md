@@ -83,7 +83,7 @@ Every service has the build 79 skeleton: a durable queue in front of it, shared 
 
   `delay = printer.baseSeconds × (1 + printer.deathFactor × deathsThisMission) × (1 + printer.useFactor × printerUsesInWindow)`
 
-  where `printerUsesInWindow` counts prints from that printer in the last `printer.useWindowSec`. All numbers are data. [OURS - the owner gave the two factors; the shape of the formula is ours]
+  where `printerUsesInWindow` counts prints from that printer in the last minute (`printer.useWindowSec`, default 60). The factors multiply (owner confirmed, BRD-110). All numbers are data.
 - **Printer** needs power and `printer.suppliesPerPrint` of the printer supply item. No power or no supplies, no print.
 - **Access list** set by the ship owner: everybody, squad, fleet, contract, mission, proximity (`printer.proximityRange`), or this ship's crew. Several may be combined.
 
@@ -91,7 +91,7 @@ Every service has the build 79 skeleton: a durable queue in front of it, shared 
 
 1. A player at the bridge console starts the hack; it takes `hack.bridgeSeconds`.
 2. When it completes, the ship goes into **reboot** for `capture.rebootMinutes` (5): all its systems are off (engines, weapons, shields, doors stay as they are), sent to the ship's worker as a "systems off" change packet.
-3. During reboot, any player of the old owner's side can hack the bridge back (same time). A completed counter-hack cancels the capture and restarts nothing: the ship comes back up for the old owner after the rest of the reboot.
+3. During reboot, any player of the old owner's side can hack the bridge back; it takes the full `hack.bridgeSeconds` (BRD-110). A completed counter-hack cancels the capture and restarts nothing: the ship comes back up for the old owner after the rest of the reboot.
 4. At the end of an uncontested reboot, the roster changes the owner (lasting change, waits for the last good tick). The ship's slot moves at the next dock, land or extract (BRD-003).
 5. Systems come back on with a "systems on" change packet.
 
@@ -101,6 +101,7 @@ Every service has the build 79 skeleton: a durable queue in front of it, shared 
 - **Sale:** through the market only: listing, escrow, buyer pays, roster changes, seller paid. Same value rules as everything else (hot log, ids from the item's life).
 - **Evacuation contract:** a new contract type: the poster names the ship, the pickup area and the pay; the taker's carrier must be larger than the ship; payout when the ship is in orbit.
 - **Left on the planet:** a ship not of a class allowed to stay (data; larger classes, Titans left out) loses battery at `planet.batteryDrainPerMin` and crystallises when empty, like any wreck.
+- **Climbing on its own (SRT-107):** larger classes can climb to orbit and descend on their own power; it takes a very long time (`climb.minutes` and `descent.minutes`, data per class). The sortie service runs the climb; the ship is vulnerable the whole way.
 
 ## 3. Builds (in order, each behind a setting)
 
@@ -174,6 +175,7 @@ Run on the step 4 harness with virtual players through the real gateway. Each "b
 **11I**
 - I.1 Evacuation contract: carrier smaller than the ship → refused; larger → pays when in orbit.
 - I.2 A small ship left on the planet runs down and crystallises; a larger allowed class stays.
+- I.3 A larger class climbs to orbit on its own in its set climb time and descends in its descent time; a small class is refused.
 
 ## 5. The defend-a-miner walkthrough (build 11J; the owner's scenario)
 
@@ -201,14 +203,11 @@ Run as a scripted harness scenario with 4 virtual players (you, the miner, the f
 | 18 | You give the ship to the friend | gift | one roster change |
 | 19 | Friend posts an evacuation contract | contracts (I.1) | contract posted |
 | 20 | You respawn, return to the boarder, detach, extract with the miner | printer, boarding, sortie | everyone in orbit, payout made |
-| 21 | Miner tips you | **open: tips not yet decided** | skipped until decided |
+| 21 | Miner tips you | money service (ECO-105) | one money move, applied once |
 | 22 | Larger dropship carries the ship to orbit; friend sells it | contracts, market (H.2) | contract paid; sale completes once |
 
 **Pass:** every beat passes, no check of the harness fails during the run, and nothing in it needed a worker change beyond the approved attach rule and breach detection.
 
-## 6. Still open (ask the owner before the build that needs it)
+## 6. Still open
 
-1. **Tips** (D10 question 15): can players send each other money?
-2. Respawn formula shape: confirm the two factors multiply (section 2.6).
-3. Whether a counter-hack during the reboot should also need the full `hack.bridgeSeconds` or a shorter time.
-4. Which classes can stay on the planet (SRT-106, data).
+Nothing. The owner answered the last four on 2026-12-12 (ECO-105, BRD-110, SRT-107). Which classes count as "larger" is data, set when the ship classes are tuned.
