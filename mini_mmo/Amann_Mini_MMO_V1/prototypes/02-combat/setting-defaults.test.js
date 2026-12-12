@@ -29,6 +29,9 @@ const EXPECT = {
   'inputs.replicas': 1, 'recovery.keepSlices': 8, 'recovery.replicas': 1, 'changes.maxAgeTicks': 16, 'hotlog.maxAgeMs': 0, 'hotlog.replicas': 1,
   'shardmap.bucket': 'shardmap', 'shardmap.history': 16, 'shardmap.replicas': 1, 'slots.count': 4096, 'slots.hashOffset': 2166136261,
   'slots.hashPrime': 16777619, 'shards.count': 72,
+  // build 75 (new conductor)
+  'tick.ack.deadTicks': 3, 'tick.gatedRoles': 'workers, collision, visibility', 'tick.maxStretchTicks': 4, 'conductor.leaseMs': 375,
+  'conductor.leaseBucket': 'conductor', 'conductor.leaseKey': 'lease', 'conductor.casAttempts': 3,
 };
 
 test('get() returns each default, every name exists, each has a note', () => {

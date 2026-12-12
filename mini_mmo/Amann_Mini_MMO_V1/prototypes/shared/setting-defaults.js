@@ -88,6 +88,14 @@
     'slots.hashOffset': d(2166136261, 'FNV-1a 32-bit offset basis of the player-to-slot hash (slot = hash(playerId) mod slots.count). Changing it reshuffles every player.', 'newWorld', { min: 0, max: 4294967295 }),
     'slots.hashPrime': d(16777619, 'FNV-1a 32-bit prime of the player-to-slot hash. Changing it reshuffles every player.', 'newWorld', { min: 1, max: 4294967295 }),
     'shards.count': d(72, 'Number of shards, the placement groups of slots (MD example 72; HB 3.1). A crash moves whole shards.', 'restart', { min: 1, max: 4096 }),
+    // build 75 (step 3B) [OURS - gap-fill unless marked MD]: the new conductor (prototypes/spine/conductor.js).
+    'tick.ack.deadTicks': d(3, 'A gated member that has not acked a tick this many tick lengths after its start is dead (HB 5.2: 3 = 225 ms at 75 ms ticks). Until then the tick is only late and the world waits (MD slowdown, ARC-076). Owner 13l.1.', 'live', { min: 1, max: 1000 }),
+    'tick.gatedRoles': d('workers, collision, visibility', 'Roles whose acks the conductor waits for, comma separated (MD 3; owner 13o, ARC-005). Validators, gateways and helper services never gate the tick. Read at start-up.', 'restart'),
+    'tick.maxStretchTicks': d(4, 'Alarm when one tick takes longer than this many tick lengths (HB 9). The conductor only raises the event and counts it; judging health belongs to the health watcher.', 'live', { min: 1, max: 1000 }),
+    'conductor.leaseMs': d(375, 'The active conductor renews its lease at every tick start; a standby takes over when it has seen no tick start and no lease change for this long (X-01, ARC-004). Must be longer than (tick.ack.deadTicks + 1) x tick.ms, else a slow tick looks like a dead conductor. 375 = 5 ticks at 75 ms.', 'restart', { min: 10, max: 600000 }),
+    'conductor.leaseBucket': d('conductor', 'Key-value bucket that holds the conductor lease. The spine prefix is put in front.', 'restart'),
+    'conductor.leaseKey': d('lease', 'Key of the conductor lease record { holder, tick, lastGoodTick, renewedAt } in the lease bucket.', 'restart'),
+    'conductor.casAttempts': d(3, 'Times the conductor re-reads the shard map and tries its takeover write again after a stale revision (someone else changed the map). After that it gives up and raises an event; the next tick tries again for members still dead.', 'live', { min: 1, max: 100 }),
   });
   let bound = null; // build 69: a settings registry (Node only); null in the browser
   function get(name) {
