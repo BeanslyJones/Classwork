@@ -93,7 +93,7 @@ From step 5 on, add the step's own game tests (listed per build) and the old gam
 ### Build 82 fix-up (before or with build 83)
 
 From the build 82 review (`docs/compliance/BUILD_82.md`) and ARC-096:
-1. Settings `test.cpuPinning` (default off) and `test.preStartCopies` (default off); without `taskset`, run unpinned with a warning instead of throwing.
+1. Settings `test.cpuPinning` (default on, ARC-096) and `test.preStartCopies` (default off); without `taskset`, run unpinned with a warning instead of throwing.
 2. The harness scaling follows ARC-096 (fill rate and time to full, 80% cap, 40% floor, scale down); report each grow and shrink with its reason.
 3. Test 82.1 also checks indirect reach (no store writer, change writer or worker reachable through `world.js` or `metrics.js` from player code).
 4. Check 7 takes worker tick time from the auditor's own clock (ack arrival) as well as the worker's report, and fails on either.

@@ -34,7 +34,7 @@ Repository `BeanslyJones/Classwork`. Code root: `mini_mmo/Amann_Mini_MMO_V1/prot
 
 ## 2. What this build delivers
 
-- **Part A:** the build 82 fix-up (8 items).
+- **Part A:** the build 82 fix-up (8 items; CPU pinning stays on).
 - **Part B:** gated copies (collision, visibility) are waited for like workers (D1, the MassDrift way).
 - **Part C:** the big-battle and one-target scenarios, three measurements, and a NATS restart scenario for the owner.
 - **Part D:** the step 4 report for the owner.
@@ -43,7 +43,7 @@ Repository `BeanslyJones/Classwork`. Code root: `mini_mmo/Amann_Mini_MMO_V1/prot
 
 ## 3. Part A: build 82 fix-up
 
-**A1. CPU pinning off by default.** New setting `test.cpuPinning` (default `0`). When 0, `world.js` never calls `taskset`. When 1 and `taskset` is missing or fails, print one warning and run unpinned; never throw.
+**A1. CPU pinning on, with a safe fallback.** New setting `test.cpuPinning` (default `1`, ARC-096: MassDrift pins sim pods to cores, and the real launcher pins by `placement.<service>.cores`). When 1, `world.js` pins as build 82 does; if `taskset` is missing or fails, print one warning and run unpinned, never throw. When 0, never pin. Every result row says whether it ran pinned.
 
 **A2. Pre-starting copies off by default.** New setting `test.preStartCopies` (default `0`). When 0, the ladder starts `test.gatewayCopies` and `test.validatorCopies` and grows only by the scaling rule (A3). When 1, the current predicted-demand placement (players.js around "Each connected pilot sends at least one control per tick") is used. Report which was used in every result row.
 
@@ -114,7 +114,7 @@ Write `docs/STEP4_REPORT_2026-12-12.md` in plain English for the owner: what the
 | 83.3 | ackAfterStore cost measured | p99 and hand-off max with it on and off at 25 and 100 players are in the result |
 | 83.4 | check 11 with the real gated path | G.3 passes with no roster passed in, `test.deadTicks` 6 |
 | 83.5 | scaling by timing | a run whose input rate is ramped fast grows below 80% with reason `time-to-full`; a slow ramp grows at 80% with reason `share`; an idle period after it shrinks with reason `down`; never above `scale.maxCopies` |
-| 83.6 | pinning and pre-start off | the ladder 5 to 100 passes 12/12 with both off |
+| 83.6 | pinning on, pre-start off | the ladder 5 to 100 passes 12/12 pinned with pre-start off; one unpinned run is also reported (pass or fail, for comparison) |
 | 83.7 | step 4 report | the file exists and lists every number it claims from a saved run file |
 | 83.8 | nats-restart refused | refused without `--owner-approved`, prints the estimate and the command for the owner |
 
@@ -160,7 +160,7 @@ Plain NATS (rule 7). From `prototypes`, one at a time; each test file 3 times:
 | `cd 02-combat && node server.test.js` | exit 0 |
 | `node tools/check-new-numbers.js` (from `Amann_Mini_MMO_V1`) | passes at 4151 |
 | `node harness/runner.js all` | OVERALL PASS, under 5 minutes |
-| `node harness/runner.js ladder --steps 5,25,50,100` | exit 0, 12/12, with pinning and pre-start off |
+| `node harness/runner.js ladder --steps 5,25,50,100` | exit 0, 12/12, pinned, pre-start off |
 | `node harness/runner.js big-battle one-target` | PASS |
 | `node harness/runner.js nats-restart` | refused, exit 1 |
 | `git diff --stat origin/claude/affectionate-mendel-j26fdb...claude/build-83` | only the files in section 8 |
