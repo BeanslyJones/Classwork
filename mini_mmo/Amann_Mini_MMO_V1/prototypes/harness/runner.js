@@ -82,7 +82,9 @@ async function runScenario(name, o) {
     if (failed) throw failed;
     result.report = world.auditor.finish();
     if (world.metrics) {
+      await world.players.settled();
       const { check, metrics } = await world.metrics.finish();
+      metrics.scaling = world.players.scaling;
       result.metrics = result.report.metrics = metrics;
       result.report.evidence.unvalidated = metrics.inputs.unvalidated;
       result.report.checks['7'] = check;

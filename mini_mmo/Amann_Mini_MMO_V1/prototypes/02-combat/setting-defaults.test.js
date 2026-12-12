@@ -72,6 +72,9 @@ const EXPECT = {
   'health.ingestQueueDepth': 1000, 'health.confirmTicks': 13, 'health.degradeStepTicks': 80, 'health.degradeMaxStep': 3,
   // build 80 (hand-off test harness)
     // Build 82 [OURS - gap-fill] virtual players and scale ladder.
+  'test.validatorBatch': 8,
+  'test.validatorInputsPerSec': 450,
+  'test.gatewayInputsPerSec': 750,
   'test.gatewayCopies': 2,
   'test.admissionCopies': 1,
   'test.validatorCopies': 2,

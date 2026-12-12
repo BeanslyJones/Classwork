@@ -19,9 +19,9 @@ const run = async (mode, opts) => {
   assert.equal(r.error, null, r.error);
   return r;
 };
-const scripted = async () => {
+const scripted = async (settings = memory) => {
   const sends = [];
-  const result = await run('scripted', { playerHooks: { onSend: input => sends.push(input) } });
+  const result = await run('scripted', { settings, playerHooks: { onSend: input => sends.push(input) } });
   return { result, sends };
 };
 let first;
@@ -68,10 +68,13 @@ async function roster(count, settings, hooks) {
 }
 
 test('82.2 both a bad token and a full gateway leave the refused player with zero ships', async () => {
+  const spread = await roster(2, { 'gateway.maxPlayersPerCopy': 1, 'test.gatewayCopies': 1 }, {});
+  assert.equal(new Set(spread.map(p => p.gateway)).size, 2);
+  assert.ok(spread.every(p => p.ships.length === S.get('test.shipsPerPlayer')));
   for (const reason of ['auth', 'full']) {
     const players = reason === 'auth'
       ? await roster(2, {}, { badToken: index => index === 0 })
-      : await roster(2, { 'gateway.maxPlayersPerCopy': 1, 'test.gatewayCopies': 1 }, {});
+      : await roster(2, { 'gateway.maxPlayersPerCopy': 1, 'test.gatewayCopies': 1, 'test.validatorCopies': 1, 'placement.maxCopies': 1 }, {});
     assert.equal(players.length, 2);
     const refused = players.find(p => p.refused === reason);
     assert.ok(refused, JSON.stringify(players));
@@ -131,7 +134,18 @@ test('82.4 five players in all three modes, checks 1 to 11 and one-off evidence'
 });
 
 test('82.5 same seed sends the same scripted sequence through the gateway', async () => {
-  const a = await initial(), b = await scripted();
+  const a = await initial(), b = await scripted({ ...memory,
+    'test.gatewayInputsPerSec': 60, 'test.validatorInputsPerSec': 60,
+    'service.loadSustainTicks': 1, 'placement.maxCopies': 3 });
+  // The opening dodge burst exceeds the two-copy budget after admission.
+  for (const type of ['gateway', 'validator']) {
+    assert.ok(b.result.metrics.scaling.some(e => e.service === type && e.tick >= 0 && e.from === 2 && e.to === 3));
+    const copies = Object.entries(b.result.metrics.ingest).filter(([k]) => k.startsWith(type + '#'));
+    assert.equal(copies.length, 3);
+    assert.ok(copies.every(([, v]) => v.messages > 0));
+  }
+  assert.equal(new Set(b.result.traffic.map(p => p.gateway)).size, 3);
+  assert.ok(b.result.traffic.every(p => p.sent === p.accepted));
   assert.ok(a.sends.some(i => i.kind === 'controls' && i.payload.steer), 'no scripted steering');
   assert.deepEqual(b.sends, a.sends);
 });
@@ -252,6 +266,14 @@ test('82.14 ladder 5 to 100 passes all twelve runs within the owner budget and v
     assert.ok(row && row.pass, count + ' ' + mode + '\n' + p.stderr);
     assert.ok(row.evidence.oneoffs > 0 && row.evidence.handoffs > 0);
     assert.equal(row.checks[7].status, 'PASS');
+    if (count === 100) {
+      for (const type of ['gateway', 'validator']) {
+        const copies = Object.entries(row.metrics.ingest).filter(([k]) => k.startsWith(type + '#'));
+        assert.ok(copies.length > S.get('test.' + type + 'Copies'));
+        assert.ok(copies.every(([, v]) => v.messages > 0));
+      }
+      assert.ok(new Set(row.playerStats.map(p => p.gateway)).size > S.get('test.gatewayCopies'));
+    }
   }
   verify(t, rows, 0);
   t.diagnostic(p.stderr.trim());

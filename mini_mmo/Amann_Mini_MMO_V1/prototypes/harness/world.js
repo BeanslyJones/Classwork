@@ -145,6 +145,9 @@ async function createWorld(opts) {
   // initial roster before starting the clock, without throttling the setup burst.
   const given = opts.players ? {
     'test.tickMs': S.get('tick.ms'),
+    'placement.services': 'gateway, validator',
+    'placement.copyStaleMs': S.get('test.beatMs'),
+    'validator.fetchBatch': opts.settings?.['test.validatorBatch'] ?? S.get('test.validatorBatch'),
     'admission.burst': Math.max(S.get('admission.burst'), opts.players.count * (opts.settings?.['test.shipsPerPlayer'] ?? S.get('test.shipsPerPlayer'))),
     ...opts.settings
   } : opts.settings || {};
@@ -206,7 +209,18 @@ async function createWorld(opts) {
     if (!opts.players) world.traffic = createTraffic({ bus: await make('traffic#1'), auditor: world.auditor });
     world.egress = createEgress({ bus: await make('egress#1'), hooks: opts.egressHooks || {} }); await world.egress.start();
     world.lasting = createLastingLog({ bus: await make('lasting#1'), hooks: opts.lastingHooks || {} }); await world.lasting.start();
-    world.coordinator = createCoordinator({ bus: await make('coordinator#1'), id: 'coordinator#1', onEvent: logEvent('coordinator#1') });
+    // [OURS - gap-fill] Use the coordinator's placement policy and injected launcher.
+    // Track async readiness separately from its synchronous start notification.
+    const starts = new Map();
+    const launcher = opts.players ? {
+      start(service, id) {
+        const ready = world.players.launch(service, id);
+        ready.catch(() => {}); // surfaced to the requester below
+        starts.set(id, { service, ready });
+      },
+      stop(id) { starts.get(id)?.ready.then(copy => copy.stop(), () => {}); }
+    } : undefined;
+    world.coordinator = createCoordinator({ launcher, bus: await make('coordinator#1'), id: 'coordinator#1', onEvent: logEvent('coordinator#1') });
     await world.coordinator.start();
     const end = Date.now() + get('test.estimateOverheadMs');
     while (Date.now() < end && !(await maps.getShardMap())) await new Promise(r => setTimeout(r, get('test.loadRetryMs')));
@@ -229,6 +243,26 @@ async function createWorld(opts) {
         ...opts.players, make, get, prefix, metrics, validatorCpus: cpus.slice(ids.length),
         settings, auditor: world.auditor
       });
+      world.tickBus.subscribe('coord.request.service.*', async ({ body, id }, subject, ctx) => {
+        const { service, want } = body;
+        if (!['validator', 'gateway'].includes(service) || subject !== 'coord.request.service.' + service) return;
+        const reply = error => ctx.respond(world.tickBus.envelope({ id: 'placed.' + id, body: { error } }));
+        try {
+          if (!Number.isInteger(want) || want > get('placement.maxCopies') || want < get('placement.' + service + '.copies'))
+            throw Error('Invalid placement request');
+          await registry.set('placement.' + service + '.copies', want, { admin: true });
+          const deadline = Date.now() + get('test.estimateOverheadMs');
+          while (true) {
+            await world.coordinator.maintainServices();
+            const copies = [...starts.values()].filter(c => c.service === service);
+            if (copies.length >= want) { await Promise.all(copies.map(c => c.ready)); break; }
+            if (Date.now() >= deadline) throw Error('Placement timed out for ' + service);
+            await new Promise(resolve => setTimeout(resolve, get('test.loadRetryMs')));
+          }
+          reply(null);
+        } catch (e) { reply(e.message); }
+      });
+      await world.tickBus.nc.flush();
       await world.players.start();
     }
   };

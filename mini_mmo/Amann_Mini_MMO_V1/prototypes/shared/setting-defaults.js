@@ -252,6 +252,9 @@
     // recovery.ackAfterStore is a spine setting (ARC-078); the virtual worker is its first reader. Every other name here is test.*.
     'recovery.ackAfterStore': d(1, '1 = a worker acks a tick only after its recovery messages are confirmed stored (ARC-078, STEP3_PROPOSALS s1); 0 = it acks right after it sends them (HB 4.1 as first written). The harness measures the cost (step 4D).', 'restart', { min: 0, max: 1 }),
     // Build 82 [OURS - gap-fill] virtual players and scale ladder.
+    'test.validatorBatch': d(8, '[OURS - gap-fill] Pull batch for ladder validators to share queued inputs.', 'test', { min: 1, max: 100000 }),
+    'test.validatorInputsPerSec': d(450, '[OURS - gap-fill] Provisional per-copy input rate before applying service.loadLimit.tickShare.', 'test', { min: 1, max: 100000 }),
+    'test.gatewayInputsPerSec': d(750, '[OURS - gap-fill] Provisional per-copy input rate before applying service.loadLimit.tickShare.', 'test', { min: 1, max: 100000 }),
     'test.gatewayCopies': d(2, 'Gateway copies serving virtual players.', 'test', { min: 1, max: 4096 }),
     'test.admissionCopies': d(1, 'Admission copies sharing the join queue.', 'test', { min: 1, max: 4096 }),
     'test.validatorCopies': d(2, 'Validator copies consuming raw player inputs.', 'test', { min: 1, max: 4096 }),
