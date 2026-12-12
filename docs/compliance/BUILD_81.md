@@ -59,6 +59,6 @@ Blocking: none. Recommended in this build (small, harness only): I1, I2, the fix
 
 No fresh data folder needed.
 
-## Continuation verification on 31b584c (2026-12-12)
+## Follow-up (2026-12-12): build 81 verified by the lead
 
-Handoff §3 passed on Linux with JetStream 2.11.8. Spine 120, defaults 5, registry 8 and server passed. Each of three sequential rounds passed 13 harness, 10 breaks, 19 faults and 14 scenarios with zero skips. Steady passed with 1 and 6 inapplicable. List showed 18 scenarios. Index 309 and numbers 4151 at baseline. Check 11 measures the stall and leaves partition takeover timing unproven. This covers the harness with virtual workers only. The older combat, checkpoint and crew suite issues remain separate.
+The review fixes were applied before the builder was stopped; the lead then ran the full verification on the unchanged build 81 code against a private JetStream broker: spine 120 of 120, `harness.test.js` 13 of 13, `breaks.test.js` 10 of 10, `faults.test.js` 19 of 19, `scenarios.test.js` 14 of 14, setting-defaults 5, settings-registry 8, `server.test.js` passes, new-numbers check 4151. Build 81 is complete. Open owner decisions are in ARC-092 and `docs/WORK_REMAINING_2026-12-12.md`.

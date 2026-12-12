@@ -1,4 +1,0 @@
-Read HB 10 and step 4. Identified worker ack timings, pickup events, and JetStream stream + consumer state as evidence.
-Implemented per-worker and pooled timings, hand-off boundary maxima and missing-evidence checks.
-Added JetStream sequence deltas and pending plus unacked snapshots, worker applied counters and egress probe readings.
-Counted cross-slot and cross-shard claims separately. Five unit tests passed after fixing two fixture bounds. Zero qualifying literals. Live NATS unavailable at 127.0.0.1:4222. Lead owns integrated tests.
