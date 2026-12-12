@@ -47,7 +47,7 @@ From step 5 on, add the step's own game tests (listed per build) and the old gam
 
 ## 2. Owner decisions that gate work (answer before the build that needs it)
 
-**Settled 2026-12-12 by PRC-017 (owner: where MassDrift has a method, use it): D1 (gated pods ack every tick, as MassDrift), D2 (defender authority for hits: the hit ship's worker claims and applies its own hits; no hit messages or hit ids), D4 (real worker follows the harness protocol, listening per shard).** The harness's cross-slot hit claims become MassDrift defender-authority hits in build 82, and check 8 becomes "every hit applied once by the hit ship's own worker, also after a crash". The rows below are kept for the record.
+**Settled 2026-12-12: D9 by VAL-101 (stage big deployments, 128 at a time). By PRC-017 (owner: where MassDrift has a method, use it): D1 (gated pods ack every tick, as MassDrift), D2 (defender authority for hits: the hit ship's worker claims and applies its own hits; no hit messages or hit ids), D4 (real worker follows the harness protocol, listening per shard).** The harness's cross-slot hit claims become MassDrift defender-authority hits in build 82, and check 8 becomes "every hit applied once by the hit ship's own worker, also after a crash". The rows below are kept for the record.
 
 | # | Decision | Blocks | Options (recommendation first) |
 | :--- | :--- | :--- | :--- |
@@ -130,7 +130,7 @@ Common pass tests for every service build: (a) killing one copy loses no work (t
 | Build | Service | Specific instructions | Specific pass tests |
 | :--- | :--- | :--- | :--- |
 | 6A | Hangar / admission (launch, dock, undock) | launch is validator → hangar → "add ship" packet (never a worker one-off); hangar owns the dock link and sends attach/detach to both workers with the same `applyAtTick`, committed at or before lastGoodTick | launch, dock, undock round trip; dock link survives a crash of either worker; no attach committed above lastGoodTick |
-| 6B | Garage | stats frozen at launch, sent as a packet, kept in the slot state | a stats change after launch has no effect until the next launch |
+| 6B | Garage | stats frozen at launch, sent as a packet with the ship id, layout code and check hash (SHP-105), kept in the slot state; fit library in key-value | a stats change after launch has no effect until the next launch; the layout code decodes back to the exact fit; a changed code fails its check hash; two identical fits share one code but keep two ship ids |
 | 6C | Crew | station holders; skills from what the crew member actually did, per mission, contract or fleet action (X-10) | skills reset at mission end; seat holder never two players |
 | 6D | Damage service (parts after a breach) | parts only, only after a breach; walks the penetration path once; tells the interior world "crew hit at cell"; own recovery per slot group | no part damage before a breach; one walk per breach; survives a copy kill |
 | 6E | Missile lock | per-tick slice reader partitioned by shooter slot; sends lock level only on a threshold crossing | lock level matches the legacy engine; no packet without a crossing |
@@ -153,7 +153,7 @@ Common pass tests for every service build: (a) killing one copy loses no work (t
 | :--- | :--- | :--- |
 | 7A | Journal (fresh): reads slices, service events and the hot log in order; acts only on ticks at or before lastGoodTick; permanent log indexed by tick, player, ship, item, contract, area; archiver | nothing written for a tick above lastGoodTick (harness check 10 against the real journal); replay of the log rebuilds the same state; a crash mid-write loses nothing and duplicates nothing |
 | 7B | Hot log on JetStream with ids from the item's life; `value.holdMs` 1,000; pending items; anti-cheat checker; the dedup window set longer than hot-log retention (CR-15) | a replayed event is dropped by id; money spendable only after the hold; dedup window test |
-| 7C | Deployment groups (D9 option a) | 128, 129 and 250 effects; missing, duplicate, conflicting and reordered parts; crash before and after the decision: all or none visible, identical result on retry, no duplicate inventory change, lastGoodTick never advanced early |
+| 7C | Staged deployments (VAL-101: stages of at most `deploy.stageSize`, = the journal limit) | 128, 129 and 250 ships; crash before, during and after each stage: every ship is either aboard or deployed, never both or neither; a retry skips finished stages and never doubles a ship; stages commit in order; no stage committed above lastGoodTick |
 | 7D | Money (Amann) with escrow per contract and balance snapshots; cargo and item custody | money never created or lost (sum check over every event); escrow released once |
 | 7E | World-object service (crystals, rain crystals, wrecks and pools, jettisoned items, claims; partitioned by area; single writer per object) | one writer per object under a copy kill; rain crystal ids deterministic from weather |
 | 7F | Appraisal / provenance service | item history from the journal; visible depth from settings |
