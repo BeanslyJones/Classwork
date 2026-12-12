@@ -290,10 +290,13 @@ async function createWorld(opts) {
     const quiet = async f => { try { await f(); } catch (_) {} };
     injector.stop();
     if (world.conductor) await quiet(() => world.stopConductors());
-    if (world.players) await quiet(() => world.players.stop());
+    // Finish pending requests before stopping placement. A gateway's stopped
+    // heartbeat must never trigger a replacement during world teardown.
+    if (world.players) await quiet(() => world.players.settled());
     if (world.traffic) await quiet(() => world.traffic.stop());
     if (world.coordinator) await quiet(() => world.coordinator.stop());
     if (world.coordinator2) await quiet(() => world.coordinator2.stop());
+    if (world.players) await quiet(() => world.players.stop());
     for (const pod of world.pods) await quiet(() => pod.stop());
     for (const w of world.workers.values()) await quiet(() => w.stop());
     for (const w of world.deadWorkers) await quiet(() => w.stop());
