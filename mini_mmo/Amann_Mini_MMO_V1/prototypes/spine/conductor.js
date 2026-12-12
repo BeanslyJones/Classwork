@@ -13,6 +13,7 @@
 // Subjects (STEP3_PROPOSALS s3 table; unqualified, the bus adds the spine prefix):
 //   combat.sync.tick                      conductor -> every gated role (and the passive standby). Envelope body { tick, mapVersion, lastGoodTick }
 //   combat.sync.ack.<role>.<member>       gated member -> conductor (one wildcard combat.sync.ack.>). Envelope tick = the tick acked, body {}
+//   coord.service.<type>.<copy>          membership only for live, non-worker gated copies (PRC-017, build 83)
 //   The proposals table shows only combat.sync.ack.worker.<w>; the other roles use the same shape [OURS - gap-fill]. The role token
 //   is the role name from tick.gatedRoles, except `workers` -> `worker` (the table's spelling) [OURS - gap-fill].
 //   KV conductor lease (setting conductor.leaseBucket, key conductor.leaseKey)   { holder, tick, lastGoodTick, renewedAt }   [OURS - gap-fill]
@@ -89,9 +90,22 @@ function createConductor(opts) {
     const owners = new Set(Object.values(map.shards || {}).map(s => s.owner));
     return Object.keys(map.workers || {}).filter(w => ACK_STATES.includes(map.workers[w].state) || (owners.has(w) && map.workers[w].state !== 'fenced'));
   }
+  // [OURS - gap-fill] Each tick snapshots this roster once. A live heartbeat can re-admit a dead
+  // service, but a delayed ack cannot. Workers still come exclusively from the shard map.
+  const services = new Map(gatedRoles.filter(r => r !== WORKERS && opts.roster?.[r] === undefined).map(r => [r, new Set()]));
+  function onService(env, subject) {
+    if (hooks.ignoreHeartbeats) return; // test-only G.4
+    const { service, copyId, state } = env.body || {};
+    const live = services.get(service);
+    if (!live || typeof copyId !== 'string' || !MEMBER_RE.test(copyId) || subject !== 'coord.service.' + service + '.' + copyId) return;
+    if (state === 'stopped') live.delete(copyId);
+    if (state !== 'live') return;
+    live.add(copyId);
+    if (dead.delete(key(service, copyId))) emit('revived', { role: service, member: copyId });
+  }
   function rosterFor(role) {
     const given = opts.roster && opts.roster[role];
-    const list = given !== undefined ? (typeof given === 'function' ? given() : given) : (role === WORKERS ? workerRoster() : []);
+    const list = given !== undefined ? (typeof given === 'function' ? given() : given) : (role === WORKERS ? workerRoster() : Array.from(services.get(role)));
     const map = latestMap();
     return list.filter(m => {
       const d = dead.get(key(role, m)); if (!d) return true;
@@ -108,7 +122,7 @@ function createConductor(opts) {
     if (rest.length !== 2) return;
     const role = roleOfToken.get(rest[0]), member = rest[1];
     if (!role) return;
-    if (role !== WORKERS && dead.delete(key(role, member))) emit('revived', { role, member });
+    if (role !== WORKERS && !services.has(role) && dead.delete(key(role, member))) emit('revived', { role, member });
     if (!cur || env.tick !== cur.n || !cur.expected.get(role).has(member)) { metrics.lateAcks++; return; }
     cur.acked.get(role).add(member);
     if (cur.resolve && complete(cur)) cur.resolve('all');
@@ -160,22 +174,40 @@ function createConductor(opts) {
     bus.publish(TICK_SUBJECT, bus.envelope({ id: 'tick-' + n, source: id, tick: n, body: { tick: n, mapVersion: entry ? entry.version : 0, lastGoodTick: lastGood } }));
     metrics.ticks++;
     renewLease(n, lastGood);
-    let outcome = 'all';
-    if (!complete(t)) {
-      outcome = await new Promise(res => {
-        const left = startedAt + get('tick.ack.deadTicks') * tickMs - clock();
+    // [OURS - gap-fill] By default every role uses tick.ack.deadTicks. The harness can keep
+    // its longer worker GC allowance while exercising the production timeout for gated pods.
+    // Retiring a missing copy never releases a different role before its own deadline.
+    const workerLimit = get('tick.ack.deadTicks'), serviceLimit = opts.gatedDeadTicks ?? workerLimit;
+    const missing = [];
+    while (!complete(t)) {
+      let limit = Infinity;
+      for (const [role, set] of t.expected) {
+        if (set.size > t.acked.get(role).size) limit = Math.min(limit, role === WORKERS ? workerLimit : serviceLimit);
+      }
+      const outcome = await new Promise(res => {
+        const left = startedAt + limit * tickMs - clock();
         const timer = setTimeout(() => res('deadline'), Math.max(0, left));
         t.resolve = o => { clearTimeout(timer); res(o); };
       });
+      t.resolve = null;
+      if (outcome === 'stopped' || mode !== 'active') return;
+      if (outcome === 'all') break;
+      for (const [role, set] of t.expected) {
+        if ((role === WORKERS ? workerLimit : serviceLimit) > limit) continue;
+        for (const member of set) {
+          if (t.acked.get(role).has(member)) continue;
+          missing.push({ role, member });
+          dead.set(key(role, member), { version: latestMap()?.version || 0 });
+          services.get(role)?.delete(member);
+          metrics.deadMembers++;
+          emit('dead', { tick: n, role, member, expected: Array.from(set), deadlineTicks: limit });
+        }
+        // The role's window is over. It cannot block a later deadline or retroactively make this tick good.
+        set.clear();
+      }
     }
-    t.resolve = null;
-    if (outcome === 'stopped' || mode !== 'active') return;
-    if (outcome === 'all') lastGood = n;
+    if (!missing.length) lastGood = n;
     else {
-      const missing = [];
-      for (const [role, set] of t.expected) for (const m of set) if (!t.acked.get(role).has(m)) missing.push({ role, member: m });
-      const v = latestMap() ? latestMap().version : 0;
-      for (const x of missing) { dead.set(key(x.role, x.member), { version: v }); metrics.deadMembers++; emit('dead', { tick: n, role: x.role, member: x.member }); }
       const deadWorkers = missing.filter(x => x.role === WORKERS).map(x => x.member);
       if (deadWorkers.length) await reassign(deadWorkers, n);
     }
@@ -230,6 +262,7 @@ function createConductor(opts) {
     mode = 'active';
     await watchMaps();
     stops.push(bus.subscribe(ACK_BASE + '.>', onAck));
+    if (services.size) stops.push(bus.subscribe('coord.service.*.*', onService));
     loopDone = loop();
     emit('active', { tick, lastGoodTick: lastGood });
   }

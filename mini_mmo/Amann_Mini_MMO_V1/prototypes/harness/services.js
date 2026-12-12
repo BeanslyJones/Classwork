@@ -91,16 +91,20 @@ function createGatedPod(opts) {
   const unsub = [];
   let tick = -1, seq = 0, killed = false, acks = 0;
   async function start() {
+    // The skeleton publishes starting/live and periodic live beats on coord.service.<type>.<copy>.
     await copy.start();
     unsub.push(bus.subscribe(TICK_SUBJECT, env => {
       const b = env.body; if (!b || !Number.isInteger(b.tick)) return;
       tick = b.tick;
-      if (killed) return;
+      if (killed || opts.hooks?.holdAck?.(tick)) return; // [OURS - gap-fill] G.1 deliberately withholds an ack
       bus.publish(ackSubject(type, id), bus.envelope({ id: 'ack.' + type + '.' + id + '.' + b.tick, source, tick: b.tick, body: {} })); acks++;
     }));
   }
-  function kill() { killed = true; copy.freeze(); bus.publish(POD_SUBJECT, bus.envelope({ id: 'podkill.' + id, source, tick, body: { pod: id, type, killed: true, tick } })); }
-  async function stop() { while (unsub.length) { try { unsub.pop()(); } catch (_) {} } await copy.stop().catch(() => {}); }
+  function kill() { killed = true; copy.freeze(); } // silent crash: no goodbye, no lease release
+  async function stop() {
+    // Continue acknowledging while a clean stop releases leases, until the skeleton sends stopped.
+    try { await copy.stop(); } finally { while (unsub.length) unsub.pop()(); }
+  }
   return { id, type, start, stop, kill, copy, isKilled: () => killed, status: () => Object.assign({ acks, killed }, copy.status()), partitions: () => copy.partitions().map(p => p.partition) };
 }
 

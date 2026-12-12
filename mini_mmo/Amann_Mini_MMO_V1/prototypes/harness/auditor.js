@@ -26,7 +26,7 @@
 // Violations are recorded with the tick and the worker; the count is complete, the list is cut at test.violationListMax.
 //
 //   const a = createAuditor({ bus, expectMoves });  await a.start();  a.packetSent({...}) ...;  const report = a.finish();  await a.stop();
-// Check 11 [OURS - gap-fill]: the stretch measured is the conductor's dead rule (step 3 has no per-partition ack for gated copies); at test.crashDeadTicks 6 it FAILs BY DESIGN until step 3 gives gated copies their own ack.
+// Check 11 [OURS - gap-fill]: require the conductor's dead event for the first missed ack as well as observed stretch, recovery and lease transfer.
 'use strict';
 const { createMapView } = require('./map-view.js');
 const { TICK_SUBJECT } = require('../spine/conductor.js');
@@ -66,7 +66,7 @@ function createAuditor(opts) {
   const oneoffs = new Map();          // id -> { slot, ship, tick }
   const handoffs = [];                // events from the workers: { worker, slot, tick, bytes, ... }
   const acks = new Map();             // tick -> Set('role/member'): the acks the bus carried (check 10 good ticks)
-  const frames = [], useds = [], lasting = [], podEvents = [], faults = [], kills = [];
+  const frames = [], useds = [], lasting = [], podEvents = [], gatedDeaths = [], faults = [], kills = [];
   const unsub = [];
   let lastTickSeen = -1, lastGoodSeen = -1, lastSliceTick = -1, dupTicks = 0, finished = null;
 
@@ -110,6 +110,7 @@ function createAuditor(opts) {
   function packetSent(p) { packets.set(p.id, { id: p.id, slot: p.slot, ship: p.ship, applyAtTick: p.applyAtTick, kind: p.kind, sentAt: lastTickSeen }); }
   function inputAccepted(i) { let l = inputs.get(i.ship); if (!l) inputs.set(i.ship, l = []); l.push({ seq: i.seq, tick: lastTickSeen, slot: i.slot }); }
   function oneoffAccepted(o) { oneoffs.set(o.id, { slot: o.slot, ship: o.ship, tick: lastTickSeen }); }
+  function gatedDead(event) { gatedDeaths.push({ ...event }); }
   function fault(f) { faults.push(Object.assign({}, f)); }
 
   // The auditor's own fence rule, from the maps: a worker is fenced from the version where it is listed `fenced` (with its lastGoodTick) until a later version lists it otherwise.
@@ -308,6 +309,7 @@ function createAuditor(opts) {
     // Check 8 [OURS - gap-fill]. Rebuild from valid shots independently of the worker. A frozen defender retains its
     // last roster and pending hits until its next valid slice. Hits precede changes, including a same-tick removal.
     const hits = new Map(), roster = new Map(), pendingHits = new Map(), fencedShots = new Map();
+    const uncheckable = new Set(), targets = new Set(), shooters = new Set();
     let cross = 0, invalidHits = 0, hitsApplied = 0;
     const shipsChecked = lastObs.size;
     for (const n of auditTicks) {
@@ -343,7 +345,22 @@ function createAuditor(opts) {
         if (q.landsAt !== n || !q.target) return;
         const { ship, slot: target } = q.target, id = q.id + '/' + ship;
         if (fencedAt(w, n)) { fencedShots.set(id, { w, n, ship }); return; }
-        if (view.ownerOf(version, slot) !== w || !roster.get(target)?.has(ship)) return;
+        if (slot !== undefined && view.ownerOf(version, slot) !== w) return;
+        // [OURS - gap-fill] A confirmed departure while a shot was in flight is a miss.
+        // Missing roster evidence without that removal is a violation, even if recovery supplies the shot.
+        const missingShooter = !roster.get(slot)?.has(q.shooter);
+        const missingDefender = !roster.get(target)?.has(ship);
+        if (!missingShooter && missingDefender && removes.get(ship) <= n && roster.has(target)) return;
+        if (missingShooter || missingDefender) {
+          if (!uncheckable.has(id)) {
+            uncheckable.add(id);
+            const reason = missingShooter ? 'shooter ' + q.shooter : 'defender ' + ship;
+            v('8', n, w, 'ship ' + ship + ' expected shot ' + q.id + ', saw ' + (appliedHits.get(id)?.length || 0) +
+              ' applications; hit could not be checked: missing roster for ' + reason);
+          }
+          return;
+        }
+        targets.add(ship); shooters.add(q.shooter);
         if (!pendingHits.has(target)) pendingHits.set(target, new Map());
         pendingHits.get(target).set(id, { shot: q.id, ship, slot: target, tick: n, worker: w });
       }
@@ -406,16 +423,30 @@ function createAuditor(opts) {
     const podKills = faults.filter(f => f.kind === 'pod-kill');
     const interval = n => (tickAt.has(n) && tickAt.has(n + 1) ? (tickAt.get(n + 1) - tickAt.get(n)) / tickMs - 1 : null);
     let stretch = 0, stretchAt = -1, normalWorst = 0, partsTaken = 0;
-    for (const k of podKills.slice(0, 1)) {
+    for (const k of podKills) {
+      // The kill can race the ack for the current tick. Match the first missing ack, not simply
+      // the longest interval, and demand the actual expected set that the conductor timed out.
+      const key = k.type + '/' + k.member;
+      const death = gatedDeaths.find(d => d.role === k.type && d.member === k.member &&
+        d.tick >= k.tick && d.tick <= k.tick + g('test.check11.windowTicks') &&
+        d.expected.includes(k.member) && acks.get(d.tick - 1)?.has(key) && !acks.get(d.tick)?.has(key));
+      if (!death) v('11', k.tick, k.member, 'no conductor dead event showing ' + key + ' was expected on its first missed tick');
+      else if (!(interval(death.tick) > tol)) v('11', death.tick, k.member, 'no observed wait for ' + key + ' on the tick it missed');
       for (let n = k.tick; n <= k.tick + g('test.check11.windowTicks'); n++) { const x = interval(n); if (x !== null && x > stretch) { stretch = x; stretchAt = n; } }
       if (stretch > g('service.missTicksHandOut') + tol) v('11', stretchAt, k.member, 'tick ' + stretchAt + ' lasted ' + (stretch + 1).toFixed(1) + ' ticks after ' + k.member + ' was killed: a stretch of ' + stretch.toFixed(1) + ' ticks (limit ' + g('service.missTicksHandOut') + ')');
       if (stretchAt >= 0) for (let n = stretchAt + 1; n <= stretchAt + g('test.check11.normalTicks'); n++) {
-        const x = interval(n); if (x === null) continue; if (x > normalWorst) normalWorst = x;
+        const x = interval(n); if (x === null) { v('11', n, k.member, 'missing tick interval after gated loss'); continue; } if (x > normalWorst) normalWorst = x;
         if (x > g('test.check11.normalToleranceTicks')) v('11', n, k.member, 'tick ' + n + ' lasted ' + (x + 1).toFixed(1) + ' ticks, after the stretch at ' + stretchAt + ': the world did not return to normal');
       }
-      const before = Math.max(0, ...podEvents.filter(e => e.pod !== k.member && e.partitions && e.seenTick <= k.tick).map(e => e.partitions.length));
-      const after = Math.max(0, ...podEvents.filter(e => e.pod !== k.member && e.partitions && e.seenTick > k.tick).map(e => e.partitions.length));
-      partsTaken = Math.max(0, after - before);
+      // Compare actual partition IDs, so an unrelated rebalance cannot satisfy the hand-out check.
+      const events = podEvents.filter(e => e.type === k.type && e.partitions);
+      const last = events.filter(e => e.pod === k.member && e.seenTick <= k.tick).at(-1);
+      const taken = new Set();
+      for (const e of events) if (e.pod !== k.member && e.seenTick > k.tick)
+        for (const id of e.partitions) if (last?.partitions.includes(id)) taken.add(id);
+      partsTaken += taken.size;
+      if (!taken.size || taken.size !== last?.partitions.length)
+        v('11', k.tick, k.member, 'only ' + taken.size + ' of ' + (last?.partitions.length || 0) + ' lost partitions observed on surviving copies');
     }
 
     // evidence: what was audited, so an empty run cannot pass
@@ -423,8 +454,9 @@ function createAuditor(opts) {
     const evidence = { acrossMoves: atMoves, ticks: auditTicks.length, moves: effective, movesPending: moves.length - effective, handoffs: handoffs.length, ships: adds.size,
       packets: packets.size, inputs: inputsAccepted, appliedInputTicks, oneoffs: oneoffs.size, bytesMax, bytesAvg: handoffs.length ? Math.round(bytesSum / handoffs.length) : 0, gapMax, shipTicks, shipsMax: shipMax,
       takeovers: takeovers.length, takeoverSlots: takeovers.reduce((a, t) => a + t.slots.length, 0), resumedSlots, resumeWorst, slowWorst: rnd(slowWorst), orphans: orphans.length, converted: converted.length,
-      hits: hits.size, hitsApplied, hitsCross: cross, hitsAcross, hitsInvalid: invalidHits, shipsChecked, frames: frames.length, lateSlices: late.length, usedReports: useds.length, fences: intervalsList.length,
-      lasting: lasting.length, lastingKinds: Array.from(new Set(lasting.map(e => e.kind))).sort(), podKills: podKills.length, stretch: rnd(stretch), stretchAt, normalWorst: rnd(normalWorst), partitionsTaken: partsTaken, dupTicks };
+      distinctTargets: targets.size, distinctShooters: shooters.size, hits: hits.size, hitsApplied, hitsCross: cross, hitsAcross, hitsInvalid: invalidHits, shipsChecked, frames: frames.length, lateSlices: late.length, usedReports: useds.length, fences: intervalsList.length,
+      lasting: lasting.length, lastingKinds: Array.from(new Set(lasting.map(e => e.kind))).sort(), podKills: podKills.length, gatedDeaths: gatedDeaths.slice(),
+      workerDeadTicks: g('tick.ack.deadTicks'), gatedDeadTicks: g('test.crashDeadTicks'), stretch: rnd(stretch), stretchAt, normalWorst: rnd(normalWorst), partitionsTaken: partsTaken, dupTicks };
     const needAcross = g('test.minAcrossMoves');
     const noAcross = (expectMoves > 0 || expectCrashes > 0) && atMoves < needAcross ? 'only ' + atMoves + ' packets, one-offs or inputs were due at a hand-off tick (test.minAcrossMoves ' + needAcross + ')' : null;
     const noMoves = expectMoves > 0 && effective < expectMoves ? 'only ' + effective + ' of ' + expectMoves + ' planned moves happened' : null;
@@ -441,7 +473,7 @@ function createAuditor(opts) {
     const c9 = mk('9', '0 uses', counts['9'] + ' violations; ' + frames.length + ' frames and ' + useds.length + ' worker reports read, ' + late.length + ' late slices of fenced workers on the bus', false,
       !frames.length ? 'the egress probe sent no frame' : (expect.zombies && late.length < g('test.minZombieSlices') ? 'only ' + late.length + ' late slices of a fenced worker reached the bus (test.minZombieSlices ' + g('test.minZombieSlices') + ')' : null));
     const c10 = mk('10', '0 entries above lastGoodTick', counts['10'] + ' violations; ' + lasting.length + ' entries (' + evidence.lastingKinds.join(', ') + ')', false, lasting.length < g('test.minLasting') ? 'only ' + lasting.length + ' lasting entries were committed (test.minLasting ' + g('test.minLasting') + ')' : null);
-    const c11 = mk('11', 'stretch <= ' + g('service.missTicksHandOut') + ' ticks, then normal', counts['11'] + ' violations; stretch ' + evidence.stretch + ' ticks at tick ' + stretchAt + ', then up to ' + evidence.normalWorst + '; ' + partsTaken + ' partitions handed to the other copy', false,
+    const c11 = mk('11', 'stretch <= ' + g('service.missTicksHandOut') + ' ticks, then normal', counts['11'] + ' violations; stretch ' + evidence.stretch + ' ticks at tick ' + stretchAt + ', then up to ' + evidence.normalWorst + '; ' + partsTaken + ' partitions handed to the other copy, ' + gatedDeaths.length + ' conductor dead events', false,
       !podKills.length ? 'no gated copy was killed' : (stretch <= tol ? 'the kill stretched no tick (the conductor did not wait for the killed copy)' : (!partsTaken ? 'no partition was handed to the other copy' : null)));
     const checks = {
       '1': (c => quiet1 && !c.violations ? na(c, 'the scenario plans no move') : c)(mk('1', 'gap <= ' + g('test.check1.maxGapTicks') + ' ticks, A at T-1, B at T', effective + ' moves, ' + counts['1'] + ' violations, longest gap ' + gapMax, false, noMoves)),
@@ -461,7 +493,7 @@ function createAuditor(opts) {
     return { checks, evidence, moves, handoffs: handoffs.slice(), facts, lastTick: lastSliceTick, pass: Object.values(checks).every(c => c.na || c.pass) && Object.values(checks).some(c => !c.na) };
   }
   function finish() { finished = evaluate(); return finished; }
-  return { start, stop, finish, evaluate, packetSent, inputAccepted, oneoffAccepted, fault, view, lastTick: () => lastTickSeen, counts: () => ({ ticks: ticks.size, slices: slices.size, handoffs: handoffs.length }) };
+  return { start, stop, finish, evaluate, packetSent, inputAccepted, oneoffAccepted, fault, gatedDead, view, lastTick: () => lastTickSeen, counts: () => ({ ticks: ticks.size, slices: slices.size, handoffs: handoffs.length }) };
 }
 
 module.exports = { createAuditor, CHECK_NAMES };

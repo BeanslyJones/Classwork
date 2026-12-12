@@ -5,8 +5,6 @@
 // owned twice), 3 (no ship lost), 4 (no input or packet lost), 5 (crash takeover resumes quickly), 6 (bytes per hand-off), 7 (ladder budgets), 8 (defender hits), 9 (a fenced
 // worker is never used), 10 (nothing lasting from an unconfirmed tick), 11 (a lost gated copy). Check 7 runs on the virtual-player ladder.
 // Scenarios of build 81 add rows F1 to F5 that are NOT HB checks ([OURS - gap-fill]: conductor and coordinator failover, orphan placement, the real moveBack, bus faults).
-// Check 11 [OURS - gap-fill]: step 3 has no gated roster and a service copy sends no ack, so the harness supplies both and the stretch is the conductor's dead rule (about
-// tick.ack.deadTicks - 1 ticks), not a lease hand-out. At test.crashDeadTicks 3 it passes narrowly; at 6 check 11 FAILs BY DESIGN until step 3 gives gated copies their own ack (owner decision).
 // Every threshold is a setting (test.check*.*, test.handoffMaxBytesPerSlot).
 //
 //   node runner.js [<scenario>...|all] [--set name=value ...] [--owner-approved] [--list]      (--list prints the scenario names)
@@ -14,7 +12,7 @@
 // A run expected to take longer than test.ownerApprovalOverMin minutes is NOT started (owner rule, HB 10.2): the runner prints the command and the time instead.
 'use strict';
 const { createWorld, usable, URL } = require('./world.js');
-const { SCENARIOS } = require('./scenarios.js');
+const { SCENARIOS, EXPERIMENTS } = require('./scenarios.js');
 const { CHECK_NAMES } = require('./auditor.js');
 const { TICK_SUBJECT } = require('../spine/conductor.js');
 const S = require('../shared/setting-defaults.js');
@@ -24,7 +22,7 @@ const baseOf = overrides => n => (overrides && n in overrides) ? overrides[n] : 
 
 // Planned length of a run in ms: warm-up + traffic + settle ticks, plus the set-up allowance (what the owner rule is measured against).
 function estimateMs(name, overrides) {
-  const sc = SCENARIOS[name]; if (!sc) throw new Error('Unknown scenario: ' + name);
+  const sc = EXPERIMENTS[name] || SCENARIOS[name]; if (!sc) throw new Error('Unknown scenario: ' + name);
   const g = baseOf(Object.assign({}, sc.settings(baseOf(overrides)), overrides || {}));
   return (g('test.warmupTicks') + g('test.ticks') + g('test.settleTicks')) * g('test.tickMs') + g('test.estimateOverheadMs');
 }
@@ -40,8 +38,8 @@ const mergeHooks = (...lists) => { const out = {}; for (const l of lists) for (c
 // o: { settings, workers, hooks, expectMoves, expect, plan, egressHooks, lastingHooks }. Returns null when there is no NATS with JetStream.
 async function runScenario(name, o) {
   o = o || {};
-  const sc = o.players ? { description: o.players.count + ' ' + o.players.mode + ' players', expectMoves: 1,
-    settings: () => ({ 'test.tickMs': S.get('tick.ms') }), plan: () => [] } : SCENARIOS[name];
+  const sc = EXPERIMENTS[name] || (o.players ? { description: o.players.count + ' ' + o.players.mode + ' players', expectMoves: 1,
+    settings: () => ({ 'test.tickMs': S.get('tick.ms') }), plan: () => [] } : SCENARIOS[name]);
   if (!sc) throw new Error('Unknown scenario: ' + name + ' (known: ' + Object.keys(SCENARIOS).join(', ') + ')');
   const settings = Object.assign({}, sc.settings(baseOf(o.settings)), o.settings || {});
   const bad = settleProblem(baseOf(settings));
@@ -61,11 +59,11 @@ async function runScenario(name, o) {
     const ctx = { world, coordinator: world.coordinator, state: {}, shared };
     let finish, failed = null; const done = new Promise(r => { finish = r; });
     const note = (what, tick, p) => p.then(r => result.actions.push({ name: what, tick, result: r }), e => { result.actions.push({ name: what, tick, error: e.message }); });
-    const move = world.players && playerPlan(world, warm, stopAt);
+    const move = world.players && name !== 'slots-per-move' && playerPlan(world, warm, stopAt);
     const sub = world.tickBus.subscribe(TICK_SUBJECT, env => {
       const n = env.body && env.body.tick; if (!Number.isInteger(n)) return;
       if (world.players && n >= warm && n < stopAt) {
-        try { world.players.tick(n); move.tick(n, note); }
+        try { world.players.tick(n); move?.tick(n, note); }
         catch (e) { failed = e; finish(); }
       }
       if (world.traffic && n === warm) world.traffic.start(n).catch(e => { failed = e; finish(); });
@@ -85,6 +83,11 @@ async function runScenario(name, o) {
       await world.players.settled();
       const { check, metrics } = await world.metrics.finish();
       metrics.scaling = world.players.scaling;
+      metrics.preStartCopies = !!g('test.preStartCopies');
+      const affinity = [...Object.values(metrics.workerMs.placement),
+        ...Object.values(metrics.ingest).filter(c => c.placement).map(c => c.placement)];
+      metrics.cpuPinning = { requested: !!g('test.cpuPinning'), pinned: affinity.filter(c => c.pinned).length,
+        threads: affinity.length, complete: affinity.length > 0 && affinity.every(c => c.pinned) };
       result.metrics = result.report.metrics = metrics;
       result.report.evidence.unvalidated = metrics.inputs.unvalidated;
       result.report.checks['7'] = check;
@@ -166,7 +169,7 @@ function ladderRow(players, mode, r) {
   }
   const evidence = r.report?.evidence;
   const pass = !!(r.pass && evidence?.oneoffs && r.traffic.every(p => !p.refused && p.ships.length));
-  return { players, mode, pass, error: r.error || (!pass && r.pass ? 'incomplete roster or no one-offs' : null),
+  return { players, mode, pinned: r.metrics?.cpuPinning.complete ?? false, preStartCopies: r.metrics?.preStartCopies ?? false, pass, error: r.error || (!pass && r.pass ? 'incomplete roster or no one-offs' : null),
     checks, metrics: r.metrics, evidence, playerStats: r.traffic, ms: r.ms };
 }
 
@@ -180,11 +183,13 @@ function verified(row) {
     const c = row.checks?.[id];
     return c && c.status === status(c) && (c.na ? ['5', '9', '11'].includes(id) && !!c.observed : c.pass === true && !c.evidenceProblem);
   })) return false;
-  const { workerMs, inputMs, inputs, limits } = row.metrics;
+  const { workerMs, auditorMs, inputMs, inputs, limits } = row.metrics;
   const within = (value, max) => Number.isFinite(value) && value >= 0 && value <= max;
   const sum = key => row.playerStats.reduce((n, p) => n + p[key], 0);
   return ['sent', 'accepted', 'rejected'].every(k => inputs[k] === sum(k)) &&
     inputs.sent === inputs.accepted + inputs.rejected && !inputs.missing && !inputs.unvalidated &&
+    !!auditorMs && Object.values(auditorMs.byWorker).every(w => within(w.all.p99, limits.workerP99Ms)) &&
+    within(auditorMs.handoff.max, limits.handoffMaxMs) &&
     Object.values(workerMs.byWorker).every(w => within(w.all.p99, limits.workerP99Ms)) &&
     within(workerMs.all.p99, limits.workerP99Ms) && within(workerMs.handoff.max, limits.handoffMaxMs) &&
     within(inputMs.endToEnd.p99, limits.inputPathP99Ms);
@@ -245,6 +250,132 @@ async function ladder(args) {
   return failed ? 1 : 0;
 }
 
+// [OURS - gap-fill] Expand only the named experiments. Store and drain comparisons
+// use the same scripted pilots throughout. Keep stdout machine-readable.
+function experimentPlan(names, settings) {
+  const g = baseOf(settings), runs = [];
+  for (const name of names) {
+    const sc = EXPERIMENTS[name];
+    const add = (extra = {}, count = g('test.battlePlayers'), mode = 'scripted') =>
+      runs.push({ name, count, mode, settings: { ...sc.settings(g), ...settings, ...extra } });
+    if (name === 'ackAfterStore') {
+      for (const count of g('test.storeSteps')) for (const on of [1, 0]) add({ 'recovery.ackAfterStore': on }, count);
+    } else if (name === 'slots-per-move') {
+      // One slot per shard. A drain of one worker can then actually fill even
+      // the largest batch. A single moveSlot call would never exercise the cap.
+      const size = Math.max(...g('test.moveCaps')) * g('test.workers');
+      for (const cap of g('test.moveCaps')) add({ 'placement.maxSlotsPerMove': cap, 'test.slotsCount': size, 'test.shardsCount': size });
+    } else if (name === 'big-battle' || name === 'one-target') {
+      for (const mode of g('test.modes')) add({}, g('test.battlePlayers'), mode);
+    } else add();
+  }
+  return runs;
+}
+
+async function experimentRow({ name, count, mode, settings }, opts = {}) {
+  const result = await runScenario(name, { ...opts, settings, players: { count, mode, hooks: opts.playerHooks } });
+  if (!result) throw Error('NATS with JetStream is required');
+  const row = ladderRow(count, mode, result);
+  row.scenario = name;
+  if (!row.metrics) return row;
+  const { workerMs, auditorMs, limits, streams } = row.metrics;
+  const clocks = [workerMs, auditorMs];
+  row.measurement = {
+    ackAfterStore: baseOf(settings)('recovery.ackAfterStore'),
+    workerP99Ms: Math.max(...clocks.flatMap(c => Object.values(c.byWorker).map(w => w.all.p99))),
+    handoffMaxMs: Math.max(...clocks.map(c => c.handoff.max)),
+    streamsNeedingReview: Object.keys(streams).filter(key => streams[key].needsPartitions === true)
+  };
+  if (name === 'one-target' && (row.evidence.distinctTargets !== 1 || row.evidence.distinctShooters !== count * baseOf(settings)('test.shipsPerPlayer'))) {
+    row.error = 'Expected one distinct target and every ship firing';
+    row.pass = false;
+  }
+  if (name === 'slots-per-move') {
+    const drain = result.actions.find(a => a.name === 'drain occupied shards');
+    const cap = settings['placement.maxSlotsPerMove'];
+    const moved = drain?.result?.moved.length ?? 0, batches = drain?.result?.fromTicks.length ?? 0;
+    const exercised = moved >= cap && batches === Math.ceil(moved / cap) && row.evidence.handoffs >= moved;
+    Object.assign(row.measurement, { cap, moved, batches, exercised, withinLimit: exercised &&
+      clocks.every(c => c.handoff.count > 0) && row.measurement.handoffMaxMs <= limits.handoffMaxMs });
+    if (!exercised) { row.pass = false; row.error = drain?.error || 'Incomplete drain or batch size not exercised'; }
+  }
+  return row;
+}
+
+// Start only a private child, keep its store across the restart, and never
+// signal another process. The child runner gets its own URL before world loads.
+async function restartExperiment(run) {
+  const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+  const { fork, spawn } = require('node:child_process'), { once } = require('node:events');
+  const g = baseOf(run.settings), port = String(g('test.restartPort'));
+  const store = fs.mkdtempSync(path.join(os.tmpdir(), 'step4-nats-'));
+  let server, child, restarted = false;
+  async function start() {
+    server = spawn(g('test.natsBin'), ['-a', '127.0.0.1', '-p', port, '-js', '-sd', store], { stdio: ['ignore', 'ignore', 'pipe'] });
+    const proc = server;
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(Error('Private NATS startup timed out')), g('test.estimateOverheadMs'));
+      const finish = e => { clearTimeout(timer); e ? reject(e) : resolve(); };
+      let log = '';
+      proc.once('error', finish);
+      proc.once('exit', () => finish(Error('Private NATS exited before readiness')));
+      proc.stderr.on('data', data => { log += data; if (log.includes('Server is ready')) finish(); });
+    });
+  }
+  async function stop(proc) {
+    if (!proc?.pid || proc.exitCode !== null || proc.signalCode) return;
+    const exit = once(proc, 'exit');
+    proc.kill();
+    const timer = setTimeout(() => proc.kill('SIGKILL'), g('test.estimateOverheadMs'));
+    try { await exit; } finally { clearTimeout(timer); }
+  }
+  try {
+    await start();
+    child = fork(__filename, [], { env: { ...process.env, SPINE_TEST_NATS: 'nats://127.0.0.1:' + port } });
+    let change;
+    const answer = await new Promise((resolve, reject) => {
+      child.once('error', reject);
+      child.once('exit', () => reject(Error('Restart runner terminated without a result')));
+      child.on('message', m => {
+        if (m.restart && !change) {
+          change = stop(server).then(start).then(() => { restarted = true; });
+          change.catch(reject);
+        } else if (m.row) resolve(m.row);
+        else if (m.error) reject(Error(m.error));
+      });
+      child.send({ run });
+    });
+    await change;
+    return { ...answer, restarted, pass: answer.pass && restarted };
+  } finally {
+    await stop(child); await stop(server);
+    fs.rmSync(store, { recursive: true, force: true });
+  }
+}
+
+async function experiments(args) {
+  const g = baseOf(args.settings), runs = experimentPlan(args.scenarios, args.settings);
+  const minutes = runs.reduce((sum, r) => sum + estimateMs(r.name, r.settings) +
+    r.count * g('test.shipsPerPlayer') * g('admission.rateWindowMs') / (g('admission.maxJoinsPerSec') * g('test.admissionCopies')), 0) / g('test.msPerMinute');
+  console.error('PLANNED: ' + runs.length + ' runs, about ' + minutes.toFixed(2) + ' minutes');
+  if (!Number.isFinite(minutes) || minutes <= 0 || (!args.approved && (minutes > g('test.ownerApprovalOverMin') || runs.some(r => EXPERIMENTS[r.name].ownerOnly)))) {
+    console.error('NOT STARTED. Owner command: node harness/runner.js ' + args.scenarios.join(' ') +
+      Object.entries(args.settings).map(([key, value]) => ' --set ' + key + '=' + value).join('') + ' --owner-approved');
+    return 1;
+  }
+  let bad = false, best = null;
+  for (const r of runs) {
+    const row = r.name === 'nats-restart' ? await restartExperiment(r) : await experimentRow(r);
+    if (!row.pass) bad = true;
+    if (row.measurement?.withinLimit && row.pass) best = Math.max(best ?? 0, row.measurement.cap);
+    console.log(JSON.stringify(row));
+    console.error(r.name, r.count, r.mode, row.pass ? 'PASS' : 'FAIL', row.error || '',
+      Object.values(row.checks).filter(c => !c.pass && !c.na).map(c => '#' + c.id + ' ' + c.observed).join(' '));
+  }
+  if (args.scenarios.includes('slots-per-move')) console.log(JSON.stringify({ largestSafeSlotsPerMove: best }));
+  return bad ? 1 : 0;
+}
+
 // ---- command line ----
 function parseArgs(argv) {
   const out = { scenarios: [], settings: {}, approved: false, list: false, errors: [] };
@@ -268,7 +399,13 @@ async function main(argv) {
   if (args.errors.length) { console.error(args.errors.join('\n')); return 1; }
   if (args.command === 'verify') return args.scenarios.length === 1 ? verify(args.scenarios[0]) : 1;
   if (args.command === 'ladder') return ladder(args);
-  if (args.list) { for (const [n, sc] of Object.entries(SCENARIOS)) console.log(n.padEnd(Math.max(...Object.keys(SCENARIOS).map(k => k.length))) + '  ' + sc.description); return 0; }
+  if (args.list) { for (const [n, sc] of Object.entries({ ...SCENARIOS, ...EXPERIMENTS })) console.log(n.padEnd(Math.max(...Object.keys(SCENARIOS).map(k => k.length))) + '  ' + sc.description); return 0; }
+  if (args.scenarios.some(n => Object.hasOwn(EXPERIMENTS, n))) {
+    if (!args.scenarios.every(n => Object.hasOwn(EXPERIMENTS, n))) {
+      console.error('Run player experiments separately from the automatic scenario suite'); return 1;
+    }
+    return experiments(args);
+  }
   const names = !args.scenarios.length || args.scenarios.includes('all') ? Object.keys(SCENARIOS) : args.scenarios;
   for (const n of names) if (!SCENARIOS[n]) { console.error('Unknown scenario: ' + n + ' (known: ' + Object.keys(SCENARIOS).join(', ') + ', all)'); return 1; }
   const u = await usable();
@@ -294,5 +431,12 @@ async function main(argv) {
   return bad ? 1 : 0;
 }
 
-if (require.main === module) main(process.argv.slice(2)).then(code => { process.exitCode = code; process.stdout.write('', () => process.stderr.write('', () => process.exit(code))); }, e => { console.error(e); process.exit(1); });
-module.exports = { runPlayers, settleProblem, runScenario, formatReport, estimateMs, parseArgs, main };
+if (require.main === module && process.send && process.argv.length === 2) {
+  process.once('message', async ({ run }) => {
+    try {
+      const plan = [{ at: Math.floor(baseOf(run.settings)('test.ticks') / 2), name: 'restart private NATS', run: async () => { process.send({ restart: true }); } }];
+      process.send({ row: await experimentRow(run, { plan }) });
+    } catch (e) { process.send({ error: e.message }); }
+  });
+} else if (require.main === module) main(process.argv.slice(2)).then(code => { process.exitCode = code; process.stdout.write('', () => process.stderr.write('', () => process.exit(code))); }, e => { console.error(e); process.exit(1); });
+module.exports = { experimentPlan, experimentRow, runPlayers, settleProblem, runScenario, formatReport, estimateMs, parseArgs, main };

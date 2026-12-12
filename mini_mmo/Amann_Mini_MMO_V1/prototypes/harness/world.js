@@ -69,19 +69,32 @@ function allowedCpus() {
   });
 }
 
-function pin(cpu) {
+// ARC-096. Report failures to the parent so one unavailable tool produces
+// one warning across the entire ladder, even when many threads start at once.
+function pin(cpu, enabled) {
+  if (!enabled) return { pinned: false, reason: 'Disabled' };
   if (cpu === undefined) return { pinned: false, reason: 'No distinct Linux CPU available' };
-  const tid = fs.readlinkSync('/proc/thread-self').split('/').pop();
-  require('node:child_process').execFileSync('taskset', ['-pc', String(cpu), tid]);
-  const actual = allowedCpus();
-  if (actual.length !== 1 || actual[0] !== cpu) throw Error('Affinity verification failed for ' + tid);
-  return { pinned: true, cpu, tid };
+  try {
+    const tid = fs.readlinkSync('/proc/thread-self').split('/').pop();
+    require('node:child_process').execFileSync('taskset', ['-pc', String(cpu), tid], { stdio: 'pipe' });
+    const actual = allowedCpus();
+    if (actual.length !== 1 || actual[0] !== cpu) throw Error('Affinity verification failed for ' + tid);
+    return { pinned: true, cpu, tid };
+  } catch (e) { return { pinned: false, reason: e.message }; }
 }
 
-async function simulate({ prefix, settings, id, incarnation, cpu, delays }) {
-  const placement = pin(cpu);
+let warned = false;
+function checkPlacement(info) {
+  if (!warned && !info.pinned && info.reason !== 'Disabled') {
+    warned = true;
+    console.warn('CPU pinning unavailable for one or more threads. Using scheduler placement. ' + info.reason);
+  }
+}
+
+async function simulate({ prefix, settings, id, incarnation, cpu, delays, underreportMs }) {
+  const placement = pin(cpu, settings['test.cpuPinning']);
   const get = name => settings[name], injector = createFaultInjector({ get }), conns = [];
-  const metrics = require('./metrics.js').createMetrics({ get });
+  const metrics = require('./metrics.js').createMetrics({ get, underreportMs });
   const make = busFactory({ prefix, registry: { get }, injector, metrics, conns });
   const bus = await make('worker#' + id + 'i' + incarnation);
   const worker = createVirtualWorker({ bus, id, incarnation, hooks: {
@@ -107,6 +120,78 @@ async function simulate({ prefix, settings, id, incarnation, cpu, delays }) {
   parentPort.postMessage({ command: 'start', value: placement });
 }
 if (workerData?.combat82) simulate(workerData).catch(err => { throw err; });
+
+const { createGateway } = require('../spine/gateway.js');
+const { createAdmission, JOINED_SUBJECT } = require('../spine/admission.js');
+const { createValidator, ensureIngressStreams, deleteIngressStreams } = require('../spine/inputs.js');
+
+// [OURS - gap-fill] Validators get independent event loops so a gateway frame
+// or a worker calculation cannot block the next validator's KV round trip.
+// Only lifecycle signals use the parent port. The roster comes
+// from admission announcements. Every input, verdict write and ack uses NATS.
+async function validateInThread({ prefix, settings, source, cpu, capture }) {
+  const placement = pin(cpu, settings['test.cpuPinning']);
+  const get = name => settings[name], registry = { get };
+  const injector = require('./fault-injector.js').createFaultInjector({ get });
+  const metrics = require('./metrics.js').createMetrics({ get });
+  const conns = [], owners = new Map();
+  const make = busFactory({ prefix, registry, injector, metrics, conns });
+  const bus = await make(source);
+  bus.subscribe(JOINED_SUBJECT, ({ body }) => owners.set(body.ship, body.player));
+  // Subscribe before taking the snapshot so late copies also see concurrent admissions.
+  const snapshot = await bus.request('harness.roster', bus.envelope({ id: 'roster.' + source, body: {} }), get('test.estimateOverheadMs'));
+  for (const [ship, player] of snapshot.body.entries) owners.set(ship, player);
+  const service = createValidator({ bus, owns: (player, ship) => owners.get(ship) === player,
+    hooks: { afterDownstream({ input, rejected }) {
+      const { id, player, ship, kind, slot, clientSeq } = input;
+      bus.publish('harness.validation', bus.envelope({ id: 'observed.' + id, body: {
+        source, messages: metrics.messages(source), ...metrics.validation(input),
+        env: { id }, input: { id, player, ship, kind, slot, clientSeq, payload: capture ? input.payload : undefined }, rejected } }));
+    } } });
+  await service.start();
+  parentPort.once('message', async () => {
+    await service.stop(); injector.stop();
+    for (const c of conns) { await c.bus.close(); await c.raw.close(); }
+    parentPort.close();
+  });
+  parentPort.postMessage(placement);
+}
+if (workerData?.build82Validator) validateInThread(workerData).catch(e => { throw e; });
+
+// Build 83 A4 [OURS - gap-fill]. Keep the client graph away from service internals.
+// Return only the lifecycle surface needed by placement. No input or change writer.
+const joinedSubject = JOINED_SUBJECT;
+const preparePlayerStreams = bus => ensureIngressStreams(bus);
+async function cleanupPlayerStreams(bus) {
+  for (const key of ['admission.joinsBucket', 'admission.seqBucket']) {
+    const bucket = bus.setting(key);
+    if (await bus.kvExists(bucket)) await (await bus.kv(bucket, { bindOnly: true })).destroy();
+  }
+  await deleteIngressStreams(bus);
+}
+async function launchGateway(opts) {
+  const gateway = createGateway(opts);
+  await gateway.start();
+  return { id: gateway.id, stop: gateway.stop };
+}
+async function launchAdmission(opts) {
+  const admission = createAdmission(opts);
+  await admission.start();
+  return { stop: admission.stop };
+}
+async function launchValidator(opts, onPlacement) {
+  const thread = new Worker(__filename, { workerData: { ...opts, build82Validator: true } });
+  const exited = new Promise(resolve => thread.once('exit', resolve));
+  let stopping = false;
+  await new Promise((resolve, reject) => {
+    thread.on('error', err => { reject(err); console.error(opts.source, err); });
+    thread.once('message', placement => { onPlacement(placement); resolve(); });
+  });
+  return { stop() {
+    if (!stopping) { stopping = true; thread.postMessage('stop'); }
+    return exited;
+  } };
+}
 
 function combatThread(data) {
   const thread = new Worker(__filename, { workerData: { ...data, combat82: true } });
@@ -161,7 +246,7 @@ async function createWorld(opts) {
   const ids = Array.isArray(opts.workers) ? opts.workers : Array.from({ length: count }, (_, i) => 'w' + (i + 1));
   const conns = [];
   const injector = createFaultInjector({ get });
-  const metrics = opts.players && require('./metrics.js').createMetrics({ get });
+  const metrics = opts.players && require('./metrics.js').createMetrics({ get, count: opts.players.count });
   const make = busFactory({ prefix, registry, injector, metrics, conns });
   const wopts = opts.world || {};
 
@@ -173,18 +258,23 @@ async function createWorld(opts) {
 
   const hooksOf = id => opts.hooks?.[id] || {};
   const settings = Object.fromEntries(registry.list().map(r => [r.name, r.value]));
-  const cpus = opts.players ? allowedCpus().reverse() : [];
+  let cpus = [];
+  if (opts.players && get('test.cpuPinning')) {
+    try { cpus = allowedCpus().reverse(); }
+    catch (e) { checkPlacement({ pinned: false, reason: e.message }); }
+  }
   const logEvent = who => (type, data) => world.log.push({ at: Date.now(), worker: who, type, data });
   async function launchWorker(id, extra) {
     const inc = (world.incarnations.get(id) || 0) + 1; world.incarnations.set(id, inc);
     if (opts.players) {
       const hooks = hooksOf(id);
-      if (Object.keys(hooks).some(k => k !== 'slowMs')) throw Error('Only the scheduled slow-worker hook is supported in threaded ladder worlds');
+      if (Object.keys(hooks).some(k => k !== 'slowMs' && k !== 'underreportMs')) throw Error('Only scheduled delays and ack under-reporting are supported in threaded ladder worlds');
       const ticks = get('test.warmupTicks') + get('test.ticks') + get('test.settleTicks');
       const delays = hooks.slowMs && Array.from({ length: ticks + 1 }, (_, n) => hooks.slowMs(n));
-      const w = combatThread({ id, prefix, settings, incarnation: inc, cpu: cpus[ids.indexOf(id)], delays });
+      const w = combatThread({ id, prefix, settings, incarnation: inc, cpu: cpus[ids.indexOf(id)], delays, underreportMs: !!hooks.underreportMs });
       world.workers.set(id, w);
       const placement = await w.start();
+      checkPlacement(placement);
       metrics.place(id, placement);
       return w;
     }
@@ -199,26 +289,35 @@ async function createWorld(opts) {
 
   world.start = async () => {
     await ensureAll(world.buses.admin);
-    if (metrics) await metrics.start(world.buses.admin);
+    // [OURS - gap-fill] Measure tick and ack arrivals on the auditor's own connection.
+    const auditorBus = await make('auditor#1');
+    if (metrics) await metrics.start(auditorBus);
     if (opts.players) {
       const starts = await Promise.allSettled(ids.map(id => launchWorker(id)));
       const failed = starts.find(s => s.status === 'rejected');
       if (failed) throw failed.reason;
     } else for (const id of ids) await launchWorker(id);
-    world.auditor = createAuditor({ bus: await make('auditor#1'), expectMoves: opts.expectMoves || 0, expect: opts.expect || {} }); await world.auditor.start();
+    world.auditor = createAuditor({ bus: auditorBus, expectMoves: opts.expectMoves || 0, expect: opts.expect || {} }); await world.auditor.start();
     if (!opts.players) world.traffic = createTraffic({ bus: await make('traffic#1'), auditor: world.auditor });
     world.egress = createEgress({ bus: await make('egress#1'), hooks: opts.egressHooks || {} }); await world.egress.start();
     world.lasting = createLastingLog({ bus: await make('lasting#1'), hooks: opts.lastingHooks || {} }); await world.lasting.start();
     // [OURS - gap-fill] Use the coordinator's placement policy and injected launcher.
     // Track async readiness separately from its synchronous start notification.
-    const starts = new Map();
+    const starts = new Map(), retiring = new Map();
     const launcher = opts.players ? {
       start(service, id) {
         const ready = world.players.launch(service, id);
         ready.catch(() => {}); // surfaced to the requester below
         starts.set(id, { service, ready });
       },
-      stop(id) { starts.get(id)?.ready.then(copy => copy.stop(), () => {}); }
+      stop(id) {
+        const entry = starts.get(id);
+        if (!entry) return;
+        starts.delete(id);
+        const retirement = entry.ready.then(() => world.players.retire(entry.service, id));
+        retirement.catch(() => {}); // surfaced to the requester, as for starts
+        retiring.set(id, { service: entry.service, retirement });
+      }
     } : undefined;
     world.coordinator = createCoordinator({ launcher, bus: await make('coordinator#1'), id: 'coordinator#1', onEvent: logEvent('coordinator#1') });
     await world.coordinator.start();
@@ -227,11 +326,16 @@ async function createWorld(opts) {
     if (!(await maps.getShardMap())) throw new Error('the coordinator wrote no shard map (are all ' + ids.length + ' workers heartbeating?)');
     if (wopts.standbyCoordinator) { world.coordinator2 = createCoordinator({ bus: await make('coordinator#2'), id: 'coordinator#2', onEvent: logEvent('coordinator#2') }); await world.coordinator2.start(); }
     for (const w of world.workers.values()) { if (w.view) await w.view.refresh(); await w.ready(); }
-    if (wopts.pods) for (let i = 1; i <= wopts.pods.count; i++) { const pod = createGatedPod({ bus: await make('pod#v' + i), type: wopts.pods.type, id: 'v' + i }); world.pods.push(pod); await pod.start(); }
-    const roster = wopts.pods ? { [wopts.pods.type]: () => world.pods.map(p => p.id) } : undefined;
+    if (wopts.pods) for (let i = 1; i <= wopts.pods.count; i++) { const pod = createGatedPod({ bus: await make('pod#v' + i), type: wopts.pods.type, id: 'v' + i }); world.pods.push(pod); }
+    // [OURS - gap-fill] Real gated heartbeat membership. Only the workers get the longer
+    // shared-process timeout. The gated crash test uses the production dead rule and can break it.
+    const gated = wopts.pods ? {
+      gatedDeadTicks: get('test.crashDeadTicks'),
+      onEvent: (event, data) => { if (event === 'dead' && data.role !== 'workers') world.auditor.gatedDead(data); }
+    } : {};
     const cbus = await make('conductor#1');
-    world.conductor = createConductor({ bus: cbus, maps: createMaps({ bus: cbus }), id: 'conductor#1', roster });
-    if (wopts.standbyConductor) { const sbus = await make('conductor#2'); world.standby = createConductor({ bus: sbus, maps: createMaps({ bus: sbus }), id: 'conductor#2', role: 'standby', roster }); }
+    world.conductor = createConductor({ bus: cbus, maps: createMaps({ bus: cbus }), id: 'conductor#1', ...gated });
+    if (wopts.standbyConductor) { const sbus = await make('conductor#2'); world.standby = createConductor({ bus: sbus, maps: createMaps({ bus: sbus }), id: 'conductor#2', role: 'standby', ...gated }); }
     world.tickBus = await make('harness#ticks');
     if (opts.players) {
       // Observe real admission packets independently of the join responses.
@@ -240,7 +344,7 @@ async function createWorld(opts) {
         world.auditor.packetSent({ ...env, kind: change.op || change.kind });
       });
       world.players = require('./players.js').createPlayers({
-        ...opts.players, make, get, prefix, metrics, validatorCpus: cpus.slice(ids.length),
+        ...opts.players, make, get, prefix, metrics, checkPlacement, validatorCpus: cpus.slice(ids.length),
         settings, auditor: world.auditor
       });
       world.tickBus.subscribe('coord.request.service.*', async ({ body, id }, subject, ctx) => {
@@ -248,14 +352,22 @@ async function createWorld(opts) {
         if (!['validator', 'gateway'].includes(service) || subject !== 'coord.request.service.' + service) return;
         const reply = error => ctx.respond(world.tickBus.envelope({ id: 'placed.' + id, body: { error } }));
         try {
-          if (!Number.isInteger(want) || want > get('placement.maxCopies') || want < get('placement.' + service + '.copies'))
+          if (!Number.isInteger(want) || want > Math.min(get('placement.maxCopies'), get('scale.maxCopies')) || want < 1)
             throw Error('Invalid placement request');
           await registry.set('placement.' + service + '.copies', want, { admin: true });
           const deadline = Date.now() + get('test.estimateOverheadMs');
           while (true) {
             await world.coordinator.maintainServices();
             const copies = [...starts.values()].filter(c => c.service === service);
-            if (copies.length >= want) { await Promise.all(copies.map(c => c.ready)); break; }
+            if (copies.length === want) {
+              await Promise.all(copies.map(c => c.ready));
+              // The coordinator picks the copy. Wait for its drain and stop before confirming.
+              for (const [key, entry] of retiring) if (entry.service === service) {
+                await entry.retirement;
+                retiring.delete(key);
+              }
+              break;
+            }
             if (Date.now() >= deadline) throw Error('Placement timed out for ' + service);
             await new Promise(resolve => setTimeout(resolve, get('test.loadRetryMs')));
           }
@@ -267,7 +379,12 @@ async function createWorld(opts) {
     }
   };
   // the active conductor first (it makes the lease), then the standby that watches it
-  world.startConductors = async () => { await world.conductor.start(); if (world.standby) await world.standby.start(); };
+  world.startConductors = async () => {
+    await world.conductor.start();
+    if (world.standby) await world.standby.start();
+    // Subscribe before the skeleton emits its initial live heartbeat (core NATS has no replay).
+    for (const pod of world.pods) await pod.start();
+  };
   world.stopConductors = async () => { if (world.standby) await world.standby.stop(); await world.conductor.stop(); };
   world.currentTick = () => Math.max(world.conductor.currentTick(), world.standby ? world.standby.currentTick() : -1);
 
@@ -310,4 +427,4 @@ async function createWorld(opts) {
   return world;
 }
 
-module.exports = { pin, busFactory, createWorld, usable, PROFILE, FIXED, URL };
+module.exports = { launchGateway, launchAdmission, launchValidator, preparePlayerStreams, cleanupPlayerStreams, joinedSubject, pin, busFactory, createWorld, usable, PROFILE, FIXED, URL };

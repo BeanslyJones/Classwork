@@ -2,52 +2,18 @@
 // PRC-015: every request, including each ship's join, enters on the client side of a real gateway.
 // Admission's roster and the validator's post-write hook are observers, never client shortcuts.
 'use strict';
-const { createGateway } = require('../spine/gateway.js');
 const { createMemoryTransport } = require('../spine/memory-transport.js');
-const { createAdmission, JOINED_SUBJECT } = require('../spine/admission.js');
-const { createValidator, ensureIngressStreams, deleteIngressStreams } = require('../spine/inputs.js');
+// [OURS - gap-fill] Only the world constructs spine services. Clients use lifecycle helpers and a transport.
+const { launchGateway, launchAdmission, launchValidator, preparePlayerStreams, cleanupPlayerStreams, joinedSubject } = require('./world.js');
 
-const { Worker, parentPort, workerData } = require('node:worker_threads');
+const PERCENT = Number('100'); // percent
 
-// [OURS - gap-fill] Validators get independent event loops so a gateway frame
-// or a worker calculation cannot block the next validator's KV round trip.
-// Only lifecycle signals use the parent port. The roster comes
-// from admission announcements. Every input, verdict write and ack uses NATS.
-async function validateInThread({ prefix, settings, source, cpu }) {
-  const placement = require('./world.js').pin(cpu);
-  const get = name => settings[name], registry = { get };
-  const injector = require('./fault-injector.js').createFaultInjector({ get });
-  const metrics = require('./metrics.js').createMetrics({ get });
-  const conns = [], owners = new Map();
-  const make = require('./world.js').busFactory({ prefix, registry, injector, metrics, conns });
-  const bus = await make(source);
-  bus.subscribe(JOINED_SUBJECT, ({ body }) => owners.set(body.ship, body.player));
-  // Subscribe before taking the snapshot so late copies also see concurrent admissions.
-  const snapshot = await bus.request('harness.roster', bus.envelope({ id: 'roster.' + source, body: {} }), get('test.estimateOverheadMs'));
-  for (const [ship, player] of snapshot.body.entries) owners.set(ship, player);
-  const service = createValidator({ bus, owns: (player, ship) => owners.get(ship) === player,
-    hooks: { afterDownstream({ input, rejected }) {
-      const { id, player, ship, kind, slot, clientSeq } = input;
-      bus.publish('harness.validation', bus.envelope({ id: 'observed.' + id, body: {
-        source, messages: metrics.messages(source), at: metrics.dispatch(input),
-        env: { id }, input: { id, player, ship, kind, slot, clientSeq }, rejected } }));
-    } } });
-  await service.start();
-  parentPort.once('message', async () => {
-    await service.stop(); injector.stop();
-    for (const c of conns) { await c.bus.close(); await c.raw.close(); }
-    parentPort.close();
-  });
-  parentPort.postMessage(placement);
-}
-if (workerData?.build82Validator) validateInThread(workerData).catch(e => { throw e; });
-
-function createPlayers({ make, get, prefix, settings, validatorCpus, count, mode, hooks = {}, metrics, auditor }) {
+function createPlayers({ make, get, prefix, settings, checkPlacement, validatorCpus, count, mode, hooks = {}, metrics, auditor }) {
   if (!['static', 'scripted', 'bots'].includes(mode)) throw Error('Unknown player mode ' + mode);
   const players = [], gateways = [], transports = [], validators = [], admissions = [];
   const byId = new Map(), accounts = new Map(), decided = new Set();
   const shipCount = get('test.shipsPerPlayer'), runTicks = get('test.ticks');
-  const busyCount = Math.round(count * get('test.pctInOneArea') / get('test.percentScale'));
+  const busyCount = Math.round(count * get('test.pctInOneArea') / PERCENT);
   let observer, unsubscribe;
 
   // Independent streams keep scripts stable across different service scheduling and real ship id nonces.
@@ -79,12 +45,16 @@ function createPlayers({ make, get, prefix, settings, validatorCpus, count, mode
     if (!p || decided.has(input.id)) return;
     decided.add(input.id);
     metrics?.verdict(info);
+    const copy = validators.find(c => c.source === info.source);
+    if (copy) copy.inputs++;
     if (rejected) {
       p.rejected++;
       p.reasons[rejected.reason] = (p.reasons[rejected.reason] || 0) + 1;
       return;
     }
     p.accepted++;
+    hooks.onAccepted?.({ player: p.id, clientSeq: input.clientSeq, kind: input.kind,
+      payload: input.payload, shipIndex: input.kind === 'join' ? undefined : p.ships.indexOf(input.ship) });
     const { ship, slot, clientSeq: seq } = input;
     if (input.kind === 'controls') auditor.inputAccepted({ ship, slot, seq });
     if (input.kind === 'dodge') auditor.oneoffAccepted({ ship, slot, id: 'oo.' + p.id + '.' + seq });
@@ -114,51 +84,70 @@ function createPlayers({ make, get, prefix, settings, validatorCpus, count, mode
   function send(p, tick, kind, shipIndex, payload) {
     const ship = kind === 'join' ? undefined : p.ships[shipIndex];
     p.sent++;
+    gateways.find(c => c.id === p.gateway).inputs++;
     metrics?.sent(p.id);
     hooks.onSend?.({ player: p.id, shipIndex, tick, kind, payload });
     p.client.send({ type: 'input', kind, ship, payload });
   }
 
+  const startup = {};
   async function launch(service, id) {
+    const started = performance.now(), first = !Object.hasOwn(startup, service);
+    if (first) startup[service] = null;
+    let copy;
     if (service === 'validator') {
-      const i = validators.length + 1;
       const source = 'validator#' + id;
-      const thread = new Worker(__filename, { workerData: { build82Validator: true, prefix, settings, source, cpu: validatorCpus[i - 1] } });
-      const exited = new Promise(resolve => thread.once('exit', resolve));
-      let stopping = false;
-      validators.push({ stop() {
-        if (!stopping) { stopping = true; thread.postMessage('stop'); }
-        return exited;
-      } });
-      await new Promise((resolve, reject) => {
-        thread.on('error', err => { reject(err); console.error(source, err); });
-        thread.once('message', placement => { metrics.validatorCopy(source, placement); resolve(); });
-      });
-      return validators[i - 1];
-    }
-    if (service === 'gateway') {
+      const cpu = validatorCpus.find(cpu => !validators.some(c => c.cpu === cpu));
+      copy = { id, source, cpu, inputs: 0 };
+      validators.push(copy);
+      const handle = await launchValidator({ prefix, settings, source, cpu, capture: !!hooks.onAccepted },
+        placement => { checkPlacement(placement); metrics.validatorCopy(source, placement); });
+      copy.stop = handle.stop;
+    } else if (service === 'gateway') {
       const bus = await make('gateway#' + id), transport = createMemoryTransport();
-      const gateway = createGateway({ bus, id, transport, accounts: { verify: token => accounts.get(token) },
+      copy = await launchGateway({ bus, id, transport, accounts: { verify: token => accounts.get(token) },
         visibleTo: mode === 'bots' ? visibleTo : undefined });
-      transports.push(transport); gateways.push(gateway); await gateway.start();
-      return gateway;
-    }
-    throw Error('Unsupported placement ' + service);
+      copy.inputs = 0;
+      transports.push(transport); gateways.push(copy);
+    } else throw Error('Unsupported placement ' + service);
+    if (first) startup[service] = (performance.now() - started) / get('test.rateWindowMs');
+    return copy;
   }
 
-  const scaling = [], busy = { gateway: 0, validator: 0 };
-  let changing, scaleError, previousSent = 0;
-  async function grow(service, desired, tick, reason, load = {}) {
+  // [OURS - gap-fill] Drain exactly the copy the coordinator selects, even if two started together.
+  async function retire(service, id) {
+    const group = service === 'gateway' ? gateways : validators;
+    const index = group.findIndex(c => c.id === id);
+    if (index < 0 || group.length <= 1) throw Error('Cannot retire ' + id);
+    if (service === 'gateway') {
+      const occupancy = gateways.map(c => players.filter(p => p.gateway === c.id).length);
+      occupancy[index] = Infinity;
+      for (const p of players) if (p.gateway === id) {
+        const destination = occupancy.indexOf(Math.min(...occupancy));
+        await connect(p, destination);
+        if (p.gateway === id) throw Error('Drain failed for ' + p.id + ' on ' + id);
+        occupancy[destination]++;
+      }
+      transports.splice(index, 1);
+    }
+    const [copy] = group.splice(index, 1);
+    await copy.stop();
+  }
+
+  // ARC-096. [OURS - gap-fill] A placement request is fulfilled by the coordinator, not by
+  // the monitor. Only report completed changes. Startup and optional prediction are pre-run events.
+  const scaling = [], history = [], states = { gateway: {}, validator: {} };
+  let changing, scaleError;
+  async function resize(service, desired, tick, reason, load = {}) {
     const from = service === 'gateway' ? gateways.length : validators.length;
     const room = get('copies.globalCap') - gateways.length - validators.length - admissions.length;
-    const want = Math.min(desired, get('placement.maxCopies'), from + room);
-    if (want <= from) return 0;
+    const want = Math.min(desired, get('placement.maxCopies'), get('scale.maxCopies'), from + room);
+    if (want === from || want < 1 || (want < from && reason !== 'down')) return 0;
     const body = { service, want, tick, reason, metrics: load };
     const reply = await observer.request('coord.request.service.' + service,
-      observer.envelope({ id: 'grow.' + service + '.' + want, body }), get('test.estimateOverheadMs') * 2);
+      observer.envelope({ id: 'resize.' + service + '.' + want + '.' + tick, body }), get('test.estimateOverheadMs') * 2);
     if (reply.body.error) throw Error(reply.body.error);
-    scaling.push({ ...body, from, to: want });
-    if (service === 'gateway' && reason !== 'full' && from > 0) {
+    if (service === 'gateway' && reason !== 'full' && from > 0 && want > from) {
       // Migrate only after welcome, without another join or changing ship ownership.
       const active = players.filter(p => p.client);
       for (let i = 0; i < active.length; i++) {
@@ -166,29 +155,53 @@ function createPlayers({ make, get, prefix, settings, validatorCpus, count, mode
         if (active[i].gateway !== gateways[dest].id) await connect(active[i], dest);
       }
     }
+    scaling.push({ type: service, service, tick, reason, from, to: want, ...load });
     return want;
   }
-  // [OURS - gap-fill] Sample actual client traffic over each simulation tick.
-  // Sustained pressure adds capacity. One burst never triggers a default scale-up.
-  function monitor(tick) {
+
+  // [OURS - gap-fill] Measure elapsed seconds on the monotonic clock, starting after admission.
+  // Keep two windows of counters to compare the current and previous rolling rates. Before
+  // enough history exists use the observed duration and the initial zero-traffic baseline.
+  function monitor(tick, step) {
+    if (!get('test.scalingEnabled') || hooks.stallValidators) return;
+    const now = performance.now() / get('test.rateWindowMs'), window = get('scale.rateWindowSec');
     const sent = players.reduce((sum, p) => sum + p.sent, 0);
-    const rate = (sent - previousSent) * get('test.rateWindowMs') / get('tick.ms');
-    previousSent = sent;
-    if (changing || hooks.stallValidators) return;
-    const queue = sent - decided.size;
-    const frameMs = Math.max(...gateways.map(g => g.metrics().lastFrameMs || 0));
+    const totals = new Map([...gateways, ...validators].map(c => [c.id, c.inputs]));
+    history.push({ now, sent, totals });
+    while (history.length > 1 && history[1].now <= now - 2 * window) history.shift();
+    if (!step || step % get('test.scaleSampleTicks') || changing) return;
+    const prior = history.findLast(s => s.now <= now - window) || history[0];
+    const earlier = history.findLast(s => s.now <= prior.now - window) || history[0];
+    const elapsed = now - prior.now;
+    if (elapsed <= 0) return;
+    // Both tiers receive the same offered demand. Do not hide a validator backlog by
+    // substituting completed work for incoming rate. Check each copy's counters for downscale.
+    const rate = (sent - prior.sent) / elapsed;
+    const previous = prior === earlier ? 0 : (prior.sent - earlier.sent) / (prior.now - earlier.now);
+    const fillRate = (rate - previous) / elapsed;
     const requests = [];
     for (const service of ['validator', 'gateway']) {
-      const copies = service === 'gateway' ? gateways.length : validators.length;
-      const share = get('service.loadLimit.tickShare');
-      const limit = get('test.' + service + 'InputsPerSec') * share;
-      const pressure = service === 'gateway' ? frameMs > get('tick.ms') * share : queue >= get('service.loadLimit.queueDepth');
-      const reason = pressure ? (service === 'gateway' ? 'frame' : 'queue') : 'input rate';
-      busy[service] = pressure || rate > copies * limit ? busy[service] + 1 : 0;
-      if (busy[service] < get('service.loadSustainTicks')) continue;
-      busy[service] = 0;
-      const desired = Math.max(copies + 1, limit ? Math.ceil(rate / limit) : copies + 1);
-      requests.push(() => grow(service, desired, tick, reason, { rate, limit, queue, frameMs }));
+      const copies = service === 'gateway' ? gateways : validators, state = states[service];
+      const perCopy = get('test.' + service + 'InputsPerSec'), capacity = perCopy * copies.length;
+      const loadShare = rate / capacity, timeToFull = fillRate > 0 ? Math.max(0, capacity - rate) / fillRate : Infinity;
+      const startSeconds = startup[service] ?? get('scale.startGuessSec');
+      const leadSeconds = startSeconds * get('scale.safetyFactor');
+      const load = { rate, fillRate, capacity, loadShare, timeToFull: Number.isFinite(timeToFull) ? timeToFull : 'infinite',
+        startSeconds, leadSeconds };
+      const need = loadShare >= get('scale.maxShare') ? 'share' : timeToFull < leadSeconds ? 'time-to-full' : null;
+      const low = copies.every(c => (c.inputs - (prior.totals.get(c.id) || 0)) / elapsed < perCopy * get('scale.downShare'));
+      state.busySince = need && loadShare >= get('scale.minShare') ? state.busySince ?? tick : null;
+      state.idleSince = low ? state.idleSince ?? now : null;
+      const grow = state.busySince != null && tick - state.busySince + 1 >= get('service.loadSustainTicks');
+      const canDrain = service !== 'gateway' || players.filter(p => p.client).length <= (copies.length - 1) * get('gateway.maxPlayersPerCopy');
+      const shrink = copies.length > 1 && canDrain && state.idleSince != null && now - state.idleSince >= get('scale.downSeconds');
+      if (!grow && !shrink) continue;
+      const target = copies.length + (grow ? 1 : -1);
+      requests.push(async () => {
+        if (await resize(service, target, tick, grow ? need : 'down', load)) {
+          state.busySince = state.idleSince = null;
+        }
+      });
     }
     if (requests.length) changing = (async () => {
       for (const request of requests) await request();
@@ -198,38 +211,39 @@ function createPlayers({ make, get, prefix, settings, validatorCpus, count, mode
 
   async function start() {
     observer = await make('harness#players');
-    await ensureIngressStreams(observer);
+    await preparePlayerStreams(observer);
     observer.subscribe('harness.roster', (env, subject, ctx) => {
       const entries = players.flatMap(p => [...p.joins.values()].map(ship => [ship, p.id]));
       ctx.respond(observer.envelope({ id: 'snapshot.' + env.id, body: { entries } }));
     });
     observer.subscribe('harness.validation', env => afterDownstream(env.body));
-    unsubscribe = observer.subscribe(JOINED_SUBJECT, ({ body }) => {
+    unsubscribe = observer.subscribe(joinedSubject, ({ body }) => {
       const p = byId.get(body.player);
       if (p) p.joins.set(body.requestId, body.ship);
     });
     await observer.nc.flush();
     for (let i = 1; i <= get('test.admissionCopies'); i++) {
       const bus = await make('admission#' + i);
-      const service = createAdmission({ bus, copyId: 'a' + i });
-      admissions.push(service); await service.start();
+      admissions.push(await launchAdmission({ bus, copyId: 'a' + i }));
     }
     for (const service of ['validator', 'gateway']) {
       const initial = get('test.' + service + 'Copies');
-      if (await grow(service, initial, -1, 'startup') !== initial) throw Error('Initial copies exceed placement limits');
+      if (await resize(service, initial, -1, 'startup') !== initial) throw Error('Initial copies exceed placement limits');
     }
     for (let i = 0; i < count; i++) {
       const p = newPlayer(i);
       await connect(p);
-      if (p.refused === 'full' && await grow('gateway', gateways.length + 1, -1, 'full')) await connect(p);
+      if (get('test.preStartCopies') && p.refused === 'full' && await resize('gateway', gateways.length + 1, -1, 'full')) await connect(p);
     }
     const active = players.filter(p => p.client);
     // Each connected pilot sends at least one control per tick. Place predictable
     // demand before the first frame, then react to measured pressure during play.
-    const rate = active.length * get('test.rateWindowMs') / get('tick.ms');
-    for (const service of ['gateway', 'validator']) {
-      const limit = get('test.' + service + 'InputsPerSec') * get('service.loadLimit.tickShare');
-      if (limit) await grow(service, Math.ceil(rate / limit), -1, 'connected pilots', { rate, limit });
+    if (get('test.preStartCopies')) {
+      const rate = active.length * get('test.rateWindowMs') / get('tick.ms');
+      for (const service of ['gateway', 'validator']) {
+        const limit = get('test.' + service + 'InputsPerSec') * get('service.loadLimit.tickShare');
+        if (limit) await resize(service, Math.ceil(rate / limit), -1, 'connected pilots', { rate, limit });
+      }
     }
     for (const p of active) p.specs.forEach((spec, i) => send(p, -1, 'join', i, spec));
     const end = Date.now() + get('test.estimateOverheadMs') +
@@ -243,7 +257,6 @@ function createPlayers({ make, get, prefix, settings, validatorCpus, count, mode
     // Join replies can race. The suffix of svc.<player>.<clientSeq> preserves the original ship order.
     const seq = key => Number(key.slice(key.lastIndexOf('.') + 1));
     for (const p of active) p.ships = [...p.joins].sort(([a], [b]) => seq(a) - seq(b)).map(([, ship]) => ship);
-    previousSent = players.reduce((sum, p) => sum + p.sent, 0);
     // Break test: halt actual consumption only AFTER admission. Raw messages continue arriving via the gateway.
     if (hooks.stallValidators) await Promise.all(validators.map(v => v.stop()));
   }
@@ -293,12 +306,14 @@ function createPlayers({ make, get, prefix, settings, validatorCpus, count, mode
     if (pending) pending(true);
     const step = n - get('test.warmupTicks');
     if (step < 0 || step >= runTicks) return;
-    if (step > 0) monitor(n);
+    monitor(n, step);
+    // [OURS - gap-fill] Test 83.5 ramps real client traffic and then leaves connected pilots idle.
+    const active = hooks.activeCount?.(step) ?? players.length;
     const rate = get('test.oneoffsPerPlayerPerMin') * get('tick.ms') / get('test.msPerMinute');
     const start = performance.now(), period = get('tick.ms');
     let index = 0;
     function transmit(p) {
-      if (!p.client) return;
+      if (!p.client || p.index >= active) return;
       // One pilot per player, remaining ships autonomous (PLY-105). The stub runs the per-ship firing
       // cadence and target mix from test.shotsPerSecond and test.crossShardFireShare in every mode.
       const controls = mode === 'bots' ? bot(p, step) : mode === 'scripted' ? p.script[step] : { fire: true };
@@ -327,13 +342,10 @@ function createPlayers({ make, get, prefix, settings, validatorCpus, count, mode
     unsubscribe?.();
     await Promise.allSettled([...gateways, ...validators, ...admissions].map(s => s.stop()));
     if (!observer) return;
-    for (const bucket of [get('admission.joinsBucket'), get('admission.seqBucket')]) {
-      if (await observer.kvExists(bucket)) await (await observer.kv(bucket, { bindOnly: true })).destroy();
-    }
-    await deleteIngressStreams(observer);
+    await cleanupPlayerStreams(observer);
   }
   const stats = () => players.map(({ client, visible, joins, specs, script, ...record }) => ({ ...record, ships: [...record.ships], reasons: { ...record.reasons } }));
-  return { start, tick, stop, launch, scaling, settled, players, stats, gateways, admissions, validators };
+  return { start, tick, stop, launch, retire, scaling, settled, players, stats, gateways, admissions, validators };
 }
 
 module.exports = { createPlayers };

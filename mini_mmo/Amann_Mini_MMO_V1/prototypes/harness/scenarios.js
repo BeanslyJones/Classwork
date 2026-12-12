@@ -16,7 +16,7 @@
 //              move-old-owner-dies         the old owner of a planned move dies at T-1
 //              move-new-owner-dies         the new owner of a planned move dies at T
 //              moveback-crash              a crash takeover, the worker comes back as a new incarnation, the REAL coordinator.moveBack(shard)     [extra row F4]
-// Numbers come from settings (test.fault.*, test.crashDeadTicks, test.fight.*, test.restartAfterTicks, ...): this file holds none. NATS restart is not built (see the build 81 report).
+// Numbers come from settings (test.fault.*, test.crashDeadTicks, test.fight.*, test.restartAfterTicks, ...): this file holds none. Owner-only experiments have their own aggregate estimate.
 'use strict';
 const { createFaultInjector } = require('./fault-injector.js');
 const { ACK_BASE } = require('../spine/conductor.js');
@@ -184,7 +184,7 @@ const SCENARIOS = {
 
   'gated-copy-kill': {
     description: 'one of two copies of a gated service (visibility or collision) dies; the world stretches by at most service.missTicksHandOut ticks, then runs normally (check 11)',
-    settings: CRASH, expectMoves: 0, expect: { gatedKills: true },
+    settings: FIGHT, expectMoves: 0, expect: { gatedKills: true },
     world: g => ({ pods: { type: g('test.gatedType'), count: g('test.pods') } }),
     plan: g => [{ at: faultAt(g), name: 'kill a gated copy', run: async ctx => { const f = ctx.world.killPod(0); return { tick: f.tick, member: f.member }; } }],
   },
@@ -261,4 +261,23 @@ const SCENARIOS = {
   },
 };
 
-module.exports = { SCENARIOS, VICTIM, OTHER };
+// [OURS - gap-fill] The auto suite is the bounded build 80/81 set. Experiments
+// expand into multiple player worlds and have their own aggregate time guard.
+function battle(description, extra = {}) {
+  return { description, experiment: true, expectMoves: 1, world: {},
+    settings: g => ({ 'test.tickMs': g('tick.ms'), 'test.pctInOneArea': Number('100'), ...extra }), // percent
+    plan: () => [] };
+}
+const EXPERIMENTS = {
+  'big-battle': battle('One shared spawn area, all pilots firing through real gateways.'),
+  'one-target': battle('Every stub ship fires at one common defender.', { 'test.oneTarget': 1 }),
+  'ackAfterStore': battle('Compare recovery acknowledgements before and after storage.'),
+  'stream-partitions': battle('Measure stream write rates and replica lag in one battle.'),
+  'slots-per-move': {
+    ...battle('Drain a worker through the coordinator at each configured slot cap.'),
+    plan: g => [{ at: g('test.fault.firstTick'), name: 'drain occupied shards', run: ctx => ctx.coordinator.drain(OTHER) }]
+  },
+  'nats-restart': { ...battle('Owner experiment restarting a dedicated JetStream server mid-battle.'), ownerOnly: true }
+};
+
+module.exports = { EXPERIMENTS, SCENARIOS, VICTIM, OTHER };

@@ -1,13 +1,20 @@
-// AMANN ASSAULT - build 82: HB 10.3 / 10.4 check 7. Test-only instrumentation [OURS - gap-fill].
+// AMANN ASSAULT - builds 82 and 83: HB 10.3 / 10.4 check 7. Test-only instrumentation [OURS - gap-fill].
 // No traffic generation, tick gating, or changes to the spine. All times use the same process's monotonic clock.
 // A worker's ack includes the entire tick through recovery storage. The apply observer timestamps the slot before
 // calculate. The slice supplies independent evidence of the ids reported applied (a level may persist many ticks).
 'use strict';
 const { ACK_BASE, TICK_SUBJECT, roleToken } = require('../spine/conductor.js');
 const { streamDefs, kvDefs, PURPOSES } = require('../spine/streams.js');
-const { HANDOFF_SUBJECT, SLICE_SUBJECT } = require('./virtual-worker.js');
+const HANDOFF_SUBJECT = 'harness.handoff', SLICE_SUBJECT = 'combat.slice';
+const PERCENT = Number('100'); // percent
 
-function createMetrics({ get }) {
+function createMetrics({ get, count, underreportMs }) {
+  const starts = new Map(), rejectReasons = new Map(), writeAcks = new Map();
+  const recoveryTimes = [];
+  function writeTime(name, duration) {
+    if (!writeAcks.has(name)) writeAcks.set(name, []);
+    writeAcks.get(name).push(duration);
+  }
   const frames = [], moves = new Map(), copies = new Map(), streams = {};
   const received = new Map(), dispatched = new Map(), decisions = new Set(), accepted = new Map(), applications = new Map(), observed = new Map();
   const counts = new Map(), oneoffs = new Set(get('validator.kinds.oneoff').split(',').map(k => k.trim()));
@@ -23,29 +30,37 @@ function createMetrics({ get }) {
   const sent = player => { account(player).sent++; };
 
   // Validator afterDownstream: exactly one completed decision per raw id, including service actions (joins).
-  // Only worker-bound commands have a worker application. A superseded level is accepted but has no apply time.
+  // Only worker-bound commands have a worker application. Keep successful writes to time superseded levels.
   // Thread diagnostics use the same monotonic process clock. No game message
   // goes through the diagnostic channel.
-  function dispatch(input) {
+  function validation(input) {
     const key = oneoffs.has(input.kind) ? 'oo.' + input.player + '.' + input.clientSeq : input.ship + '/' + input.clientSeq;
-    const at = dispatched.get(key);
+    const write = dispatched.get(key);
     dispatched.delete(key);
-    return at;
+    // A stale level may lose the compare-and-set race or find a newer version on its first read.
+    // The post-route hook marks when the validator actually observed that supersession.
+    return write || { staleAt: now() };
   }
   function validatorCopy(source, placement) {
     copies.set(source, { messages: copies.get(source)?.messages ?? 0, placement });
   }
-  function verdict({ env, input, rejected, source, messages, at }) {
+  function verdict({ env, input, rejected, source, messages, at, storedAt, staleAt }) {
     // A busy new consumer may publish a verdict before the parent sees its ready signal.
     if (!copies.has(source)) validatorCopy(source);
     copies.get(source).messages = messages;
     if (decisions.has(env.id)) return;
     decisions.add(env.id);
-    if (rejected) { account(input.player).rejected++; return; }
+    if (rejected) {
+      account(input.player).rejected++;
+      rejectReasons.set(rejected.reason, (rejectReasons.get(rejected.reason) || 0) + 1);
+      return;
+    }
     account(input.player).accepted++;
     if (input.ship === undefined) return;
     const key = oneoffs.has(input.kind) ? 'oo.' + input.player + '.' + input.clientSeq : input.ship + '/' + input.clientSeq;
-    accepted.set(key, { raw: env.id, at });
+    const level = !oneoffs.has(input.kind);
+    accepted.set(key, { raw: env.id, at, storedAt, staleAt, level, ship: input.ship, seq: input.clientSeq });
+    if (storedAt !== undefined) writeTime(level ? get('inputs.bucket') : PURPOSES.oneOffs.name, storedAt - at);
   }
 
   function record(map, key, at, tick, worker) {
@@ -66,9 +81,37 @@ function createMetrics({ get }) {
     }
   }
 
+  // [OURS - gap-fill] Tail delay from producer to successful JetStream write acknowledgement.
+  // Distinguish this round trip from replica lag. Failed compare-and-set attempts never count as writes.
+  async function timed(write, done) {
+    const at = now(), result = await write();
+    done(at, now());
+    return result;
+  }
+  function mapWrites(bus) {
+    const out = Object.create(bus);
+    out.kv = async (name, opts) => {
+      const kv = await bus.kv(name, opts);
+      if (name !== get('shardmap.bucket')) return kv;
+      const monitor = Object.create(kv);
+      for (const op of ['put', 'create', 'update']) monitor[op] = (...args) =>
+        timed(() => kv[op](...args), (at, end) => writeTime(name, end - at));
+      return monitor;
+    };
+    return out;
+  }
+
   // Count application messages (core subscriptions, pull deliveries, KV watch events, gateway client inputs).
   // JetStream admin responses and publish receipts are not game ingest. Keep the original fault injector in path.
   function wrap(bus, source) {
+    if (source === 'harness#admin' || source.startsWith('coordinator#')) return mapWrites(bus);
+    if (source.startsWith('admission#')) {
+      const out = Object.create(bus);
+      out.publishDurable = (subject, ...args) => subject.startsWith(PURPOSES.changes.base + '.') ?
+        timed(() => bus.publishDurable(subject, ...args), (at, end) => writeTime(PURPOSES.changes.name, end - at)) :
+        bus.publishDurable(subject, ...args);
+      return out;
+    }
     if (!/^(gateway|validator|worker)#/.test(source)) return bus;
     const copy = { messages: 0 }, w = Object.create(bus);
     copies.set(source, copy);
@@ -85,25 +128,37 @@ function createMetrics({ get }) {
       // only after success in verdict(). A worker may see the write before the publisher gets its ack.
       if (source.startsWith('validator#') && name === get('inputs.bucket')) {
         for (const op of ['create', 'update']) copyKv[op] = (key, rec, rev) => {
-          dispatched.set(key.slice(key.indexOf('.') + 1) + '/' + rec.seq, now());
-          return kv[op](key, rec, rev);
+          const id = key.slice(key.indexOf('.') + 1) + '/' + rec.seq;
+          return timed(() => kv[op](key, rec, rev), (at, storedAt) => dispatched.set(id, { at, storedAt }));
         };
       }
       return copyKv;
     };
     if (source.startsWith('validator#')) w.publishDurable = (subject, env, opts) => {
-      if (env.id.startsWith('oo.')) dispatched.set(env.id, now());
+      if (env.id.startsWith('oo.')) return timed(() => bus.publishDurable(subject, env, opts),
+        (at, storedAt) => dispatched.set(env.id, { at, storedAt }));
       return bus.publishDurable(subject, env, opts);
     };
     if (source.startsWith('gateway#')) w.publishDurable = (subject, env, opts) => {
       // Gateway ingress synchronously builds the envelope and calls here before its first await (before any fault delay).
-      if (subject.split('.')[0] === PURPOSES.rawInputs.base) { copy.messages++; received.set(env.id, now()); }
-      return bus.publishDurable(subject, env, opts);
+      if (subject.split('.')[0] !== PURPOSES.rawInputs.base) return bus.publishDurable(subject, env, opts);
+      copy.messages++; received.set(env.id, now());
+      return timed(() => bus.publishDurable(subject, env, opts), (at, end) => writeTime(PURPOSES.rawInputs.name, end - at));
     };
-    if (source.startsWith('worker#')) w.publish = (subject, env) => {
-      if (subject.startsWith(SLICE_SUBJECT + '.')) env.body.ingest = copy.messages;
-      return bus.publish(subject, env);
-    };
+    if (source.startsWith('worker#')) {
+      w.publishDurable = (subject, ...args) => subject.startsWith(PURPOSES.recovery.base + '.') ?
+        timed(() => bus.publishDurable(subject, ...args), (at, end) => recoveryTimes.push(end - at)) :
+        bus.publishDurable(subject, ...args);
+      w.publish = (subject, env) => {
+        if (subject.startsWith(SLICE_SUBJECT + '.')) env.body.ingest = copy.messages;
+        if (subject.startsWith(ackPrefix)) {
+          // [OURS - gap-fill] Piggyback completed recovery round trips on the next available worker ack.
+          env.body.recoveryTimes = recoveryTimes.splice(0);
+          if (underreportMs) env.body.ms = 0; // A5 break hook. The auditor's clock is untouched.
+        }
+        return bus.publish(subject, env);
+      };
+    }
     return w;
   }
 
@@ -113,7 +168,17 @@ function createMetrics({ get }) {
     await Promise.all(Object.entries(streams).map(async ([name, stream]) => {
       const info = await manager.streams.info(stream.physical);
       const at = now(), seq = info.state.last_seq;
-      const lag = Math.max(0, ...(info.cluster?.replicas || []).map(r => r.lag || 0));
+      const replicas = info.cluster?.replicas || [];
+      const lag = Math.max(0, ...replicas.map(r => r.lag || 0));
+      stream.replicas = replicas.length;
+      // Age of the oldest record still behind the leader. A single server has no replica backlog.
+      // If retention already evicted it, report unknown instead of inferring a delay from throughput.
+      if (lag) {
+        try {
+          const oldest = await manager.streams.getMessage(stream.physical, { seq: seq - lag + 1 });
+          stream.maxLagMs = Math.max(stream.maxLagMs, Date.now() - oldest.time.getTime());
+        } catch (e) { stream.lagError = e.message; }
+      }
       if (!stream.samples) { stream.startAt = at; stream.startSeq = seq; }
       else stream.peakWritesPerSecond = Math.max(stream.peakWritesPerSecond, rate(seq - stream.lastSeq, at - stream.lastAt));
       stream.samples++; stream.lastAt = at; stream.lastSeq = seq;
@@ -127,7 +192,7 @@ function createMetrics({ get }) {
   }
   async function start(bus) {
     manager = await bus.nc.jetstreamManager();
-    const add = (name, physical) => { streams[name] = { physical, samples: 0, maxLag: 0, peakWritesPerSecond: 0 }; };
+    const add = (name, physical) => { streams[name] = { physical, samples: 0, maxLag: 0, maxLagMs: 0, peakWritesPerSecond: 0 }; };
     for (const def of streamDefs({ get })) if (def.purpose !== 'hotLog') add(def.name, bus.streamName(def.name));
     for (const def of kvDefs({ get })) add(def.bucket, 'KV_' + bus.streamName(def.bucket));
     await sample();
@@ -136,7 +201,10 @@ function createMetrics({ get }) {
     // The observer independently reads what reached the bus, including acks.
     const stops = [
       bus.subscribe(ackPrefix + '*', (env, subject) => {
-        frames.push({ worker: subject.slice(ackPrefix.length), tick: env.tick, ms: env.body.ms });
+        const arrived = now(), start = starts.get(env.tick);
+        frames.push({ worker: subject.slice(ackPrefix.length), tick: env.tick, ms: env.body.ms,
+          elapsed: start === undefined ? null : arrived - start });
+        for (const ms of env.body.recoveryTimes || []) writeTime(PURPOSES.recovery.name, ms);
       }),
       bus.subscribe(HANDOFF_SUBJECT, env => moves.set(env.body.worker + '/' + env.tick, env.body)),
       bus.subscribe(SLICE_SUBJECT + '.*', env => {
@@ -146,6 +214,7 @@ function createMetrics({ get }) {
     ];
     unsubscribe = () => stops.forEach(stop => stop());
     stops.push(bus.subscribe(TICK_SUBJECT, env => {
+      if (!starts.has(env.tick)) starts.set(env.tick, now());
       if (env.tick % get('test.streamSampleTicks') === 0) sampling = sampling.then(sample).catch(e => { sampleError = e; });
     }));
   }
@@ -182,43 +251,79 @@ function createMetrics({ get }) {
       else inputs.missing += gap;
     }
     if (inputs.missing) fail(inputs.missing + ' inputs never accepted');
+    inputs.rejectShare = inputs.sent ? inputs.rejected / inputs.sent : 0;
+    inputs.topRejectReasons = Object.fromEntries([...rejectReasons].sort((a, b) => b[1] - a[1]).slice(0, get('test.rejectReasons')));
+    if (inputs.rejectShare > get('test.maxRejectShare')) fail(inputs.rejected + ' rejected inputs of ' + inputs.sent +
+      ', share ' + inputs.rejectShare + ' > ' + get('test.maxRejectShare') + ', top reasons ' + JSON.stringify(inputs.topRejectReasons));
     const gateway = [], validator = [], total = [];
-    // Systematic sample of distinct applied inputs, including one-offs. Start with the first for small static runs.
+    // [OURS - gap-fill] Audit every accepted worker command. Joins have no worker input stage.
+    // A newer committed level replaces an unapplied one at its write receipt. Process sequence numbers
+    // backwards per ship, independent of which validator copy's diagnostic message arrived first.
+    inputs.workerCommands = accepted.size;
+    inputs.superseded = 0;
+    inputs.traceShare = (count ?? counts.size) < get('test.traceAllBelowPlayers') ? 1 : get('test.inputTraceShare');
     let eligible = 0;
     for (const [id, entry] of observed) {
-      const decision = accepted.get(id), arrival = decision && received.get(decision.raw);
-      if (!decision || arrival === undefined) { inputs.unvalidated++; fail('input ' + id + ' applied without a gateway and validator record', entry); continue; }
-      const application = applications.get(id);
-      if (!application || decision.at === undefined) { fail('missing dispatch or application timestamp for ' + id, entry); continue; }
-      if (total.length >= ++eligible * get('test.inputTraceShare')) continue;
-      gateway.push(decision.at - arrival); validator.push(application.at - decision.at); total.push(application.at - arrival);
+      if (!accepted.has(id) || !received.has(accepted.get(id).raw)) {
+        inputs.unvalidated++; fail('input ' + id + ' applied without a gateway and validator record', entry);
+      }
+    }
+    const nextWrite = new Map();
+    for (const [id, d] of [...accepted].sort((a, b) => b[1].seq - a[1].seq)) {
+      const arrival = received.get(d.raw), application = applications.get(id);
+      const newer = nextWrite.get(d.ship);
+      if (d.level && d.storedAt !== undefined) nextWrite.set(d.ship, d.storedAt);
+      let end = application?.at;
+      if (!observed.has(id) && d.level && newer !== undefined) {
+        end = d.staleAt ?? newer;
+        inputs.superseded++;
+      }
+      const dispatch = d.at ?? d.staleAt;
+      if (!Number.isFinite(arrival) || !Number.isFinite(dispatch) || !Number.isFinite(end) || end < dispatch || dispatch < arrival) {
+        fail('missing or out-of-order input trace for ' + id, application);
+        continue;
+      }
+      if (total.length >= ++eligible * inputs.traceShare) continue;
+      gateway.push(dispatch - arrival); validator.push(end - dispatch); total.push(end - arrival);
     }
     const inputMs = { gatewayToValidator: summary(gateway), validatorToWorker: summary(validator), endToEnd: summary(total) };
-    const workerMs = { ...timings(frames), byWorker: {}, placement };
-    const limits = { workerP99Ms: get('tick.ms'), handoffMaxMs: get('tick.ms') * (1 + get('test.handoffOverrunPct') / get('test.percentScale')), inputPathP99Ms: get('test.inputPathP99Ms') };
+    const limits = { workerP99Ms: get('tick.ms'), handoffMaxMs: get('tick.ms') * (1 + get('test.handoffOverrunPct') / PERCENT),
+      inputPathP99Ms: get('test.inputPathP99Ms'), maxRejectShare: get('test.maxRejectShare'), streamLagLimitMs: get('test.streamLagLimitMs') };
     for (const worker of Object.keys(placement)) {
       if (!frames.some(x => x.worker === worker)) fail('no worker ack from ' + worker);
     }
-    for (const worker of new Set(frames.map(x => x.worker))) {
-      const rows = frames.filter(x => x.worker === worker), times = timings(rows);
-      workerMs.byWorker[worker] = times;
-      if (times.all.p99 > limits.workerP99Ms) {
-        const worst = rows.reduce((a, b) => a.ms >= b.ms ? a : b);
-        fail('worker ' + worker + ' tick ' + worst.tick + ' took ' + worst.ms + ' ms; p99 ' + times.all.p99 + ' ms > ' + limits.workerP99Ms + ' ms', worst);
+    function checkTimes(rows, clock) {
+      const valid = rows.filter(x => {
+        if (Number.isFinite(x.ms) && x.ms >= 0) return true;
+        fail(clock + ': missing or invalid timing for worker ' + x.worker + ' tick ' + x.tick, x);
+        return false;
+      });
+      const result = { ...timings(valid), byWorker: {} };
+      for (const worker of new Set(valid.map(x => x.worker))) {
+        const work = valid.filter(x => x.worker === worker), times = timings(work);
+        result.byWorker[worker] = times;
+        if (times.all.p99 > limits.workerP99Ms) {
+          const worst = work.reduce((a, b) => a.ms >= b.ms ? a : b);
+          fail(clock + ': worker ' + worker + ' tick ' + worst.tick + ' took ' + worst.ms + ' ms; p99 ' + times.all.p99 + ' ms > ' + limits.workerP99Ms + ' ms', worst);
+        }
       }
+      for (const move of moves.values()) {
+        const row = valid.find(x => x.tick === move.tick && x.worker === move.worker);
+        if (!row) fail(clock + ': no ack from worker ' + move.worker + ' at hand-off tick ' + move.tick, move);
+        else if (row.ms > limits.handoffMaxMs) fail(clock + ': worker ' + row.worker + ' tick ' + row.tick + ' hand-off ' + row.ms + ' ms > ' + limits.handoffMaxMs + ' ms', row);
+      }
+      result.worstP99 = Math.max(0, ...Object.values(result.byWorker).map(w => w.all.p99));
+      return result;
     }
-    for (const move of moves.values()) {
-      const row = frames.find(x => x.tick === move.tick && x.worker === move.worker);
-      if (!row) fail('no ack from worker ' + move.worker + ' at hand-off tick ' + move.tick, move);
-      else if (row.ms > limits.handoffMaxMs) fail('worker ' + row.worker + ' tick ' + row.tick + ' hand-off ' + row.ms + ' ms > ' + limits.handoffMaxMs + ' ms', row);
-    }
+    const workerMs = { ...checkTimes(frames, 'worker report'), placement };
+    const auditorMs = checkTimes(frames.map(x => ({ ...x, ms: x.elapsed })), 'auditor clock');
     if (!workerMs.normal.count) fail('no normal worker ticks measured');
     if (!moves.size) fail('no hand-off tick measured');
     if (!total.length) fail('no input trace reached a worker');
     if (inputMs.endToEnd.p99 > limits.inputPathP99Ms) fail('input path p99 ' + inputMs.endToEnd.p99 + ' ms > ' + limits.inputPathP99Ms + ' ms');
-    const worstP99 = Math.max(0, ...Object.values(workerMs.byWorker).map(w => w.all.p99));
     const threshold = 'per-worker p99 <= ' + limits.workerP99Ms + ' ms, hand-off max <= ' + limits.handoffMaxMs + ' ms, sent = accepted + rejected, input p99 <= ' + limits.inputPathP99Ms + ' ms';
-    const observedText = 'worst worker p99 ' + worstP99 + ' ms, hand-off max ' + workerMs.handoff.max + ' ms, ' + inputs.sent + ' sent, ' + inputs.accepted + ' accepted, ' + inputs.rejected + ' rejected, input p99 ' + inputMs.endToEnd.p99 + ' ms';
+    const observedText = 'worker report p99 ' + workerMs.worstP99 + ' ms, hand-off max ' + workerMs.handoff.max +
+      ' ms, auditor clock p99 ' + auditorMs.worstP99 + ' ms, hand-off max ' + auditorMs.handoff.max + ' ms, ' + inputs.sent + ' sent, ' + inputs.accepted + ' accepted, ' + inputs.rejected + ' rejected, input p99 ' + inputMs.endToEnd.p99 + ' ms';
     const check = { id: '7', name: 'Tick and input budgets', threshold, observed: observedText, violations, list, evidenceProblem: null, na: false, pass: !violations };
     await sampling;
     if (sampleError) throw sampleError;
@@ -227,11 +332,14 @@ function createMetrics({ get }) {
     for (const [name, s] of Object.entries(streams)) {
       const { physical, startAt, lastAt, startSeq, lastSeq, ...stats } = s;
       const writes = lastSeq - startSeq;
-      measurements[name] = { ...stats, writes, writesPerSecond: rate(writes, lastAt - startAt) };
+      if (stats.lagError) stats.maxLagMs = null;
+      measurements[name] = { ...stats, writes, writesPerSecond: rate(writes, lastAt - startAt),
+        writeAckMs: summary(writeAcks.get(name) || []),
+        needsPartitions: stats.maxLagMs === null ? null : stats.maxLagMs > limits.streamLagLimitMs };
     }
-    return { check, metrics: { workerMs, inputMs, inputs, limits, streams: measurements, ingest } };
+    return { check, metrics: { workerMs, auditorMs, inputMs, inputs, limits, streams: measurements, ingest } };
   }
-  return { start, wrap, sent, validatorCopy, dispatch, verdict, place, finish,
+  return { start, wrap, sent, validatorCopy, validation, verdict, place, finish,
     messages: source => copies.get(source).messages };
 }
 

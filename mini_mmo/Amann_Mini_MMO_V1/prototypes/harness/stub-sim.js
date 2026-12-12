@@ -59,6 +59,16 @@ function createStubSim(get) {
   }
 
   function pickTarget(st, shooter, ghosts) {
+    // Build 83 [OURS - gap-fill] One-target load case. Every shooter (even the target itself)
+    // picks the first ship in the lowest occupied slot of the previous, shared slice roster.
+    // In-place respawn keeps that id stable, including when its slot moves.
+    if (get('test.oneTarget')) {
+      let target = null;
+      for (const [slot, ids] of ghosts) {
+        if (ids.length && (!target || slot < target.slot)) target = { slot, ship: ids[0] };
+      }
+      return target;
+    }
     const cross = nextRand(st) < get('test.crossShardFireShare');
     if (cross) {
       const slots = Array.from(ghosts.keys()).filter(s => s !== st.slot && ghosts.get(s).length).sort((a, b) => a - b);

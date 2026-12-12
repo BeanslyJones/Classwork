@@ -3,6 +3,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const { createRequire } = require('node:module');
 const { spawnSync } = require('node:child_process');
 const { setTimeout: wait } = require('node:timers/promises');
 const { runPlayers, runScenario, formatReport } = require('./runner.js');
@@ -19,24 +20,77 @@ const run = async (mode, opts) => {
   assert.equal(r.error, null, r.error);
   return r;
 };
-const scripted = async (settings = memory) => {
-  const sends = [];
-  const result = await run('scripted', { settings, playerHooks: { onSend: input => sends.push(input) } });
-  return { result, sends };
+// Build 83 [OURS - gap-fill] Gateway client sequences start at a clock-derived value.
+// Compare accepted commands in protocol order within each player, independent of
+// interleaved validator callbacks across connections. Preserve gaps and payloads.
+const repeatSettings = { ...memory, 'test.scalingEnabled': 0, 'test.preStartCopies': 0 };
+const scripted = async (settings = repeatSettings) => {
+  const sends = [], accepted = [];
+  const result = await run('scripted', { settings, playerHooks: {
+    onSend: input => sends.push(input), onAccepted: input => accepted.push(input)
+  } });
+  const base = new Map();
+  accepted.sort((a, b) => a.player.localeCompare(b.player) || a.clientSeq - b.clientSeq);
+  return { result, sends, accepted: accepted.map(({ player, clientSeq, ...command }) => {
+    if (!base.has(player)) base.set(player, clientSeq);
+    return { player, seq: clientSeq - base.get(player), ...command };
+  }) };
 };
 let first;
 const initial = () => first || (first = scripted());
 
-test('82.1 inputs only through the gateway, every applied input has a validator record', async () => {
-  const src = fs.readFileSync(path.join(__dirname, 'players.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
-  assert.doesNotMatch(src, /\b(openInputsStore|publishChange|publishRawInput|createVirtualWorker)\b/);
-  for (const [, name] of src.matchAll(/(?:require|import)\s*\(\s*['"]([^'"]+)['"]/g)) {
-    assert.doesNotMatch(name, /\/(?:changes|(?:virtual-)?worker|traffic)(?:\.js)?$/);
+// [OURS - gap-fill] A4: the client may cross into world.js only at the named
+// service lifecycle boundary. Walk all other literal CommonJS imports without
+// executing them. Reject dynamic access rather than silently skipping an edge.
+function checkPlayerGraph(entry) {
+  const world = require.resolve('./world.js');
+  const allowed = new Set(['launchGateway', 'launchAdmission', 'launchValidator',
+    'preparePlayerStreams', 'cleanupPlayerStreams', 'joinedSubject']);
+  const visited = new Set();
+  function visit(file) {
+    if (visited.has(file)) return;
+    visited.add(file);
+    const src = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+    assert.doesNotMatch(src, /\b(openInputsStore|publishChange|publishRawInput|createVirtualWorker)\b/, 'writer or worker in ' + file);
+    const resolve = createRequire(file).resolve;
+    const rest = src.replace(/\brequire\s*\(\s*(['"])([^'"]+)\1\s*\)/g, (match, quote, name, offset) => {
+      const dep = resolve(name);
+      if (dep === world) {
+        const bindings = src.slice(0, offset).match(/\bconst\s*\{([^{}]+)\}\s*=\s*$/);
+        assert.ok(bindings, 'world imports must be explicitly destructured in ' + file);
+        for (const key of bindings[1].split(',').map(k => k.trim()).filter(Boolean))
+          assert.ok(allowed.has(key), 'forbidden world export ' + key);
+      } else {
+        assert.ok(path.isAbsolute(dep), 'unexpected player dependency ' + dep);
+        visit(dep);
+      }
+      return '';
+    });
+    assert.doesNotMatch(rest, /\b(?:require|import)\b/, 'unresolved dependency in ' + file);
   }
+  visit(entry);
+}
+
+test('82.1 inputs only through the gateway, every applied input has a validator record', async () => {
+  checkPlayerGraph(require.resolve('./players.js'));
   const { result: r } = await initial();
   assert.ok(r.report.evidence.appliedInputTicks > 0);
   assert.ok(r.metrics.inputs.applied > 0);
   assert.equal(r.metrics.inputs.unvalidated, 0);
+});
+
+test('82.1b indirect access to the change writer fails the player graph check', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'build83-graph-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const entry = path.join(dir, 'entry.js'), helper = path.join(dir, 'fixture.js');
+  fs.writeFileSync(entry, "module.exports = require('./fixture.js');\n");
+  fs.writeFileSync(helper, "module.exports = {};\n");
+  checkPlayerGraph(entry);
+  fs.writeFileSync(helper, 'module.exports = require(' + JSON.stringify(require.resolve('../spine/changes.js')) + ');\n');
+  assert.throws(() => checkPlayerGraph(entry), e => {
+    t.diagnostic(e.message.split('\n')[0]);
+    return /writer or worker in .*changes\.js/.test(e.message);
+  });
 });
 
 // Observe the entire roster on a single post-admission tick. A refused player could
@@ -68,7 +122,8 @@ async function roster(count, settings, hooks) {
 }
 
 test('82.2 both a bad token and a full gateway leave the refused player with zero ships', async () => {
-  const spread = await roster(2, { 'gateway.maxPlayersPerCopy': 1, 'test.gatewayCopies': 1 }, {});
+  // [OURS - gap-fill] An immediate second copy at admission requires predictive startup.
+  const spread = await roster(2, { 'gateway.maxPlayersPerCopy': 1, 'test.gatewayCopies': 1, 'test.preStartCopies': 1 }, {});
   assert.equal(new Set(spread.map(p => p.gateway)).size, 2);
   assert.ok(spread.every(p => p.ships.length === S.get('test.shipsPerPlayer')));
   for (const reason of ['auth', 'full']) {
@@ -108,9 +163,15 @@ test('82.4 five players in all three modes, checks 1 to 11 and one-off evidence'
     const { workerMs, inputMs, streams, ingest } = r.metrics;
     const placements = Object.values(workerMs.placement);
     assert.equal(placements.length, S.get('test.workers'));
-    const pinned = placements.filter(p => p.pinned);
-    if (process.platform === 'linux' && os.availableParallelism() >= placements.length)
-      assert.equal(pinned.length, placements.length);
+    const all = placements.concat(Object.values(ingest).filter(c => c.placement).map(c => c.placement));
+    const pinned = all.filter(p => p.pinned);
+    assert.equal(r.metrics.cpuPinning.requested, true);
+    assert.equal(r.metrics.cpuPinning.pinned, pinned.length);
+    assert.ok(all.every(p => p.pinned || p.reason));
+    if (process.platform === 'linux' && os.availableParallelism() >= all.length &&
+        require('node:child_process').spawnSync('taskset', ['-pc', String(process.pid)]).status === 0 &&
+        all.every(p => p.pinned || p.reason === 'No distinct Linux CPU available'))
+      assert.equal(pinned.length, all.length);
     assert.equal(new Set(pinned.map(p => p.cpu)).size, pinned.length);
     assert.equal(new Set(pinned.map(p => p.tid)).size, pinned.length);
     for (const sample of [workerMs.normal, workerMs.handoff, inputMs.gatewayToValidator, inputMs.validatorToWorker, inputMs.endToEnd]) {
@@ -133,13 +194,26 @@ test('82.4 five players in all three modes, checks 1 to 11 and one-off evidence'
   }
 });
 
-test('82.5 same seed sends the same scripted sequence through the gateway', async () => {
+test('82.5 repeated scripted runs without scaling or pre-start send and accept identical inputs', async () => {
+  const a = await initial(), b = await scripted();
+  for (const { sends, accepted, result } of [a, b]) {
+    assert.equal(result.pass, true, formatReport(result));
+    assert.ok(result.metrics.scaling.every(event => event.reason === 'startup'));
+    assert.ok(sends.some(i => i.kind === 'controls' && i.payload.steer), 'no scripted steering');
+    assert.equal(accepted.length, sends.length);
+    assert.ok(accepted.some(i => i.kind === 'controls' && i.payload.steer), 'no accepted steering');
+  }
+  assert.deepEqual(b.sends, a.sends);
+  assert.deepEqual(b.accepted, a.accepted);
+});
+
+test('82.5b scripted sends remain stable as live gateway and validator copies grow', async () => {
   const a = await initial(), b = await scripted({ ...memory,
-    'test.gatewayInputsPerSec': 60, 'test.validatorInputsPerSec': 60,
-    'service.loadSustainTicks': 1, 'placement.maxCopies': 3 });
-  // The opening dodge burst exceeds the two-copy budget after admission.
+    'test.gatewayInputsPerSec': 40, 'test.validatorInputsPerSec': 40, 'scale.rateWindowSec': 1,
+    'service.loadSustainTicks': 1, 'test.scaleSampleTicks': 13, 'scale.maxCopies': 3 });
+  // [OURS - gap-fill] Five players exceed 80% of two 40-input/s copies at the battle tick.
   for (const type of ['gateway', 'validator']) {
-    assert.ok(b.result.metrics.scaling.some(e => e.service === type && e.tick >= 0 && e.from === 2 && e.to === 3));
+    assert.ok(b.result.metrics.scaling.some(e => e.type === type && e.tick >= 0 && e.from === 2 && e.to === 3));
     const copies = Object.entries(b.result.metrics.ingest).filter(([k]) => k.startsWith(type + '#'));
     assert.equal(copies.length, 3);
     assert.ok(copies.every(([, v]) => v.messages > 0));
@@ -177,6 +251,19 @@ test('82.7 slow worker fails check 7, naming the worker and a slowed tick', asyn
   t.diagnostic('worker ' + v.worker + ' tick ' + v.tick + ': ' + v.what);
 });
 
+test('82.7b check 7 catches an under-reporting worker using the independent auditor clock', async t => {
+  const from = S.get('test.warmupTicks'), until = from + S.get('test.slowTicks');
+  const slowed = n => n >= from && n < until;
+  const r = await run('static', { hooks: { w1: {
+    underreportMs: true, slowMs: n => slowed(n) ? S.get('tick.ms') + S.get('test.slowMs') : 0
+  } } });
+  const v = broken(r, 7).find(v => v.worker === 'w1' && slowed(v.tick) && v.what.includes('auditor clock'));
+  assert.ok(v, formatReport(r));
+  assert.equal(r.metrics.workerMs.byWorker.w1.all.max, 0);
+  assert.ok(r.metrics.auditorMs.byWorker.w1.all.p99 > r.metrics.limits.workerP99Ms);
+  t.diagnostic(v.what);
+});
+
 function hits(r) {
   assert.equal(r.error, null, r.error);
   assert.equal(r.report.checks[8].pass, true, formatReport(r));
@@ -186,6 +273,25 @@ function hits(r) {
 }
 test('82.8 defender applies every hit once with cross-worker fire', async () => {
   hits((await initial()).result);
+});
+
+test('82.8b check 8 reports a projectile whose shooter is absent from the slice', async t => {
+  // [OURS - gap-fill] Corrupt only the shooter reference at pickup, leaving all
+  // ships and application counters intact. Neither the shot nor its target is removed.
+  let shot;
+  const corrupt = (slot, section) => {
+    const q = section.projectiles.find(p => p.target);
+    if (shot || !q) return;
+    shot = q.id;
+    q.shooter = 'absent-shooter';
+  };
+  const r = await runScenario('drain', { settings: memory, hooks: { w4: { dropShipAtLoad: corrupt } } });
+  assert.equal(r.error, null, r.error);
+  assert.ok(shot, 'no in-flight shot at hand-off');
+  const v = broken(r, 8).find(v => v.what.includes('hit could not be checked') && v.what.includes(shot));
+  assert.ok(v, formatReport(r));
+  assert.deepEqual(Object.values(r.report.checks).filter(c => !c.na && !c.pass).map(c => c.id), ['8']);
+  t.diagnostic(v.what);
 });
 
 test('82.9 defender applies every hit once across deaths before apply and after publish', async () => {
@@ -266,6 +372,10 @@ test('82.14 ladder 5 to 100 passes all twelve runs within the owner budget and v
     assert.ok(row && row.pass, count + ' ' + mode + '\n' + p.stderr);
     assert.ok(row.evidence.oneoffs > 0 && row.evidence.handoffs > 0);
     assert.equal(row.checks[7].status, 'PASS');
+    assert.equal(row.preStartCopies, false);
+    assert.equal(row.metrics.cpuPinning.requested, true);
+    assert.equal(row.pinned, row.metrics.cpuPinning.complete);
+    if (!row.pinned) assert.match(p.stderr, /CPU pinning unavailable/);
     if (count === 100) {
       for (const type of ['gateway', 'validator']) {
         const copies = Object.entries(row.metrics.ingest).filter(([k]) => k.startsWith(type + '#'));

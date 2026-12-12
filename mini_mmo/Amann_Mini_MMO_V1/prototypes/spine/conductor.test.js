@@ -164,3 +164,47 @@ test('(g) the conductor imports no game code: only spine files, shared settings 
   assert.ok(typeof ackSubject('workers', 'w1') === 'string' && ackSubject('workers', 'w1') === 'combat.sync.ack.worker.w1');
   assert.throws(() => ackSubject('workers', 'a.b'), e => e.code === 'BAD_MEMBER');
 });
+
+// Build 83 (PRC-017) [OURS - gap-fill]. The wire subject and body have to agree.
+// A late ack alone cannot restore a dead copy. A fresh live beat can.
+test('G.5 gated roster ignores unrelated heartbeats and stale acks, then readmits a live copy', async t => {
+  const w = await world({ 'tick.gatedRoles': 'visibility, collision' }); if (!w) return skip(t);
+  const dead = [], revived = [];
+  const c = w.conductor({ onEvent(type, data) {
+    if (type === 'dead') dead.push(data);
+    if (type === 'revived') revived.push(data);
+  } });
+  const beat = (service, copyId, state, subject = service) => w.bus.publish('coord.service.' + subject + '.' + copyId,
+    w.bus.envelope({ id: 'beat.' + service + '.' + state, body: { service, copyId, state } }));
+  try {
+    await c.start();
+    beat('visibility', 'v1', 'starting');
+    beat('validator', 'other', 'live');
+    beat('collision', 'mismatch', 'live', 'visibility');
+    assert.ok(await until(() => c.lastGoodTick() >= 2));
+    assert.equal(dead.length, 0);
+    beat('visibility', 'v1', 'live');
+    assert.ok(await until(() => dead.length === 1));
+    assert.deepEqual(dead[0].expected, ['v1']);
+    assert.equal(dead[0].role, 'visibility');
+    w.bus.publish(ackSubject('visibility', 'v1'), w.bus.envelope({ id: 'late', tick: dead[0].tick, body: {} }));
+    assert.ok(await until(() => c.lastGoodTick() > dead[0].tick + 2));
+    assert.equal(revived.length, 0);
+    beat('visibility', 'v1', 'live');
+    assert.ok(await until(() => dead.length === 2));
+    assert.deepEqual(revived, [{ role: 'visibility', member: 'v1' }]);
+    assert.equal(await w.maps.getMapVersion(), w.version, 'a gated loss cannot change worker placement');
+  } finally { await w.done(); }
+});
+
+test('G.5 explicit roster overrides only its own role', async t => {
+  const w = await world({ 'tick.gatedRoles': 'collision, visibility' }); if (!w) return skip(t);
+  const c = w.conductor({ roster: { collision: [] } });
+  try {
+    await c.start();
+    for (const service of ['collision', 'visibility'])
+      w.bus.publish('coord.service.' + service + '.one', w.bus.envelope({ id: service, body: { service, copyId: 'one', state: 'live' } }));
+    assert.ok(await until(() => c.lastGoodTick() >= 3));
+    assert.deepEqual(c.status().dead, ['visibility/one']);
+  } finally { await w.done(); }
+});
