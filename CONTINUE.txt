@@ -108,3 +108,17 @@ Estimate 6.3 minutes before load-dependent delays. Keep stderr and results, incl
 82AR | 50/100 measured above 75 ms. 250 passed initial cargo validation but failed at tick 1 with MAX_PAYLOAD_EXCEEDED plus value INVALID_SCHEMA. Replay without changing any message limit.
 82AS | 15 tests passed in freshly prepared copy including rollback, tamper rejection and replay. 250 diagnostic found 1345896-byte state.full vs 1048576-byte broker and journal.js:89 effects validation. Counting effects in independent replay.
 82AT | Follow-up measured 250 journal effects at limit 128, independently of state.full overflow. No defaults changed. See Cargo82 archive, Report.txt, RESTORE.txt and metrics.txt. Startup through 100, sampled budget passed through 25 only. Lane 25 teardown CONNECTION_DRAINING after client exit. Next isolate journal replay and full-state transport, profile 50-player costs. Build 82 open.
+82AU | Resume 2ccc1e6, index 314. Found existing clock launcher routes slices to gateway. Compare in fresh disposable copies using cargo trial. Original code untouched.
+82AV | conductor-50-a {"fps":6.6463445105192145,"samples":34,"p95":162.89,"ships":200,"verified":14,"failed":0,"missing":0}
+82AV | clock-50-a {"fps":12.139358192542245,"samples":34,"p95":67.85,"ships":200,"verified":18,"failed":0,"missing":0}
+82AV | clock-50-b {"fps":9.096725818545371,"samples":33,"p95":94.66,"ships":200,"verified":18,"failed":0,"missing":0}
+82AV | conductor-50-b {"fps":3.818354020238275,"samples":31,"p95":297.53,"ships":200,"verified":10,"failed":0,"missing":0}
+82AV | clock-50-raw {"fps":10.062266500622673,"samples":32,"p95":158.76,"ships":200,"verified":14,"failed":0,"missing":0}
+82AV | clock-50-zipped {"fps":7.383242439266236,"samples":32,"p95":267.74,"ships":200,"verified":16,"failed":0,"missing":0}
+82AV | clock-100-test {"fps":0.2978258711406736,"samples":33,"p95":519.54,"ships":400,"verified":11,"failed":0,"missing":0}
+82AW | Gateway CPU snapshot median 190.7% of one core with compression vs 35.5% without at 50, but traffic increased 6924 -> 79484 KB/s, command p95 worsened, and both exceeded tick budget. No default changes. Journal negative proof in tools/cargo-trial/journal.check.cjs reproduced partial state after reopen (128/122), no transaction-limit changes.
+82AV | clock-250-check {"fps":0,"samples":2,"p95":2811.28,"ships":1000,"verified":0,"failed":0,"missing":0}
+82AV | conductor-250-check {"fps":0,"samples":0,"p95":null,"ships":null}
+82AX | Both 250 launches submitted 250 deploy effects across 250 holds and hit INVALID_SCHEMA at tick 0. Conductor also exceeded NATS state.full (1345896 > 1048576 bytes). Clock had no recorded size rejection. Neither produced a frame.
+82AY | 25/25 focused tests passed. Docs index 314, number check 4151. No runtime edits. Keep existing limits and compression. Clock passed 1/2 matched 50-player runs. Build 82 check 7 remains open.
+82AZ | Resume with an isolated atomic deployment group test. Require one durable decision and idempotent receipt across bounded parts. Verify replay, interrupted staging and no partial visibility before repeating 250 startup. Compare82.zip contains evidence and branch bundle.

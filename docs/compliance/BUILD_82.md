@@ -133,3 +133,17 @@ It establishes matching default inventory content, not a separate roster proof.
 Original supervisor, asset, grant, ID and transaction checks still execute.
 15 tests passed. SQLite replay does not establish production value durability.
 The 250-pilot LAN case still fails journal and NATS limits. No rollout authorized.
+
+### 82AV–82AZ | Virtual LAN comparison and journal recovery
+
+The existing two-worker Core NATS launcher met both 50-pilot timing targets
+in one of two clock runs and neither conductor run. All 60 sampled restore
+checks passed across those four runs. Neither 250-pilot diagnostic delivered
+frames. Both attempted 250 deploy effects and logged INVALID_SCHEMA.
+Conductor also exceeded the NATS limit on state.full.
+
+The isolated cargo trial passed 25 tests including a counterexample to
+independent deployment commits. Reopening and replaying the first receipt
+left 128 deployed and 122 aboard. Preserve lastGoodTick and VAL-010/023.
+Test one durable group decision before changing any runtime behavior.
+JetStream check 7 remains open. No runtime or limit changes.
