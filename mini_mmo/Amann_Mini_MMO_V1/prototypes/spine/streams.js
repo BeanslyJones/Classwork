@@ -48,11 +48,23 @@ function subjectFor(purpose, key, settings) {
   return out.join('.');
 }
 
+// ARC-098. [OURS - gap-fill] Older registries can reject an unknown key
+// instead of returning undefined. Propagate all other lookup errors.
+function storageFor(settings, purpose) {
+  const key = 'streams.storage.' + purpose;
+  let value;
+  try { value = settings.get(key); }
+  catch (err) {
+    if (err.message !== 'Unknown setting: ' + key) throw err;
+  }
+  return value ?? settings.get('streams.storage');
+}
+
 function streamDefs(settings) {
   const g = n => settings.get(n);
   const tickMs = g('tick.ms');
   const parts = g('streams.partitions');
-  const common = { storage: g('streams.storage'), replicas: g('streams.replicas') };
+  const replicas = g('streams.replicas');
   const limits = {
     rawInputs: { retention: g('streams.retention'), maxAgeMs: g('rawInputs.maxAgeTicks') * tickMs },
     oneOffs: { retention: g('streams.retention'), maxAgeMs: g('inputs.oneoff.maxAgeTicks') * tickMs },
@@ -65,6 +77,7 @@ function streamDefs(settings) {
   const defs = [];
   for (const [purpose, extra] of Object.entries(limits)) {
     const p = PURPOSES[purpose];
+    const common = { storage: storageFor(settings, purpose), replicas };
     for (let k = 0; k < parts; k++) {
       const base = parts > 1 ? p.base + '.' + partToken(k) : p.base;
       defs.push(Object.assign({ purpose, partition: k, name: parts > 1 ? p.name + '_' + partToken(k) : p.name,
@@ -75,10 +88,10 @@ function streamDefs(settings) {
 }
 
 function kvDefs(settings) {
-  const g = n => settings.get(n), storage = g('streams.storage');
+  const g = n => settings.get(n);
   return [
-    { purpose: 'inputsStore', bucket: g('inputs.bucket'), history: g('inputs.history'), replicas: g('inputs.replicas'), storage },
-    { purpose: 'maps', bucket: g('shardmap.bucket'), history: g('shardmap.history'), replicas: g('shardmap.replicas'), storage },
+    { purpose: 'inputsStore', bucket: g('inputs.bucket'), history: g('inputs.history'), replicas: g('inputs.replicas'), storage: storageFor(settings, 'inputsStore') },
+    { purpose: 'maps', bucket: g('shardmap.bucket'), history: g('shardmap.history'), replicas: g('shardmap.replicas'), storage: storageFor(settings, 'maps') },
   ];
 }
 

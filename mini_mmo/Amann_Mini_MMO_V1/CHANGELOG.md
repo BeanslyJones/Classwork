@@ -1,3 +1,11 @@
+## 2026-12-13 — Fix A8 — JetStream storage by purpose (ARC-098)
+
+**Existing data stays in place.** On a fresh prefix, run `ensureAll` before starting services. Existing streams and buckets retain their storage. Plan migration separately before switching a live world.
+
+- Raw inputs, one-offs, recovery slices, changes and the validated input bucket now default to memory. A full NATS restart loses those records. The value log and shard map default to file storage.
+- Each purpose has a restart setting under `streams.storage.<purpose>`. The old key remains for missing settings and other consumers. Tick duration, retention limits and replica counts are unchanged.
+- Test 83.9 checks all seven backends through JetStream and covers overrides, partitions and legacy fallback.
+
 ## 2026-12-12 — Build 82 (step 4C) — Defender hits and the virtual-player ladder
 
 **No fresh data folder needed.** Harness only. The game and spine are unchanged. The combat test file changes only its expected defaults.

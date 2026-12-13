@@ -3,7 +3,7 @@
 // Needs NATS with JetStream at 127.0.0.1:4222; SKIPs with a message when none answers. Every stream and bucket made is deleted at the end.
 const test = require('node:test'), assert = require('node:assert/strict');
 const S = require('../shared/setting-defaults.js');
-const { ensureAll, deleteAll, streamDefs, subjectFor, partitionOf } = require('./streams.js');
+const { ensureAll, deleteAll, streamDefs, kvDefs, subjectFor, partitionOf } = require('./streams.js');
 const { setup } = require('./testkit.js');
 
 test('the stream table: names, subjects, limits (no server needed)', () => {
@@ -15,7 +15,7 @@ test('the stream table: names, subjects, limits (no server needed)', () => {
   assert.deepEqual([defs.changes.name, defs.changes.subjects], ['changes', ['change.*']]);
   assert.deepEqual([defs.hotLog.name, defs.hotLog.subjects], ['hot_log', ['value.*']]);
   assert.equal(defs.oneOffs.maxAgeMs, 133 * 75); assert.equal(defs.changes.maxAgeMs, 16 * 75);
-  assert.equal(defs.recovery.storage, 'file');
+  assert.equal(defs.recovery.storage, 'memory');
   assert.equal(subjectFor('recovery', 3, S), 'combat.recovery.3');
   assert.equal(subjectFor('changes', 4095, S), 'change.4095');
   assert.equal(subjectFor('oneOffs', 7, S), 'inputs.oneoff.7');
@@ -33,7 +33,57 @@ test('partitionOf: 1 partition is always 0; whole numbers go by modulo; other ke
   assert.ok(partitionOf('money', 4) >= 0 && partitionOf('money', 4) < 4);
 });
 
-test('NATS: ensureAll twice is a no-op the second time; deleteAll removes everything (default FILE storage)', async t => {
+const storageDefaults = {
+  rawInputs: 'memory', oneOffs: 'memory', recovery: 'memory', changes: 'memory',
+  inputsStore: 'memory', hotLog: 'file', maps: 'file',
+};
+
+test('83.9 NATS: JetStream reports the expected storage for each stream and KV bucket', async t => {
+  const k = await setup(); if (!k) return t.skip('no NATS with JetStream at 127.0.0.1:4222');
+  try {
+    const manager = await k.bus.nc.jetstreamManager();
+    const { streams, kv } = await ensureAll(k.bus);
+    const actual = {};
+    for (const { purpose, name } of streams) actual[purpose] = (await manager.streams.info(name)).config.storage;
+    for (const { purpose, bucket } of kv) actual[purpose] = (await manager.streams.info('KV_' + bucket)).config.storage;
+    assert.deepEqual(actual, storageDefaults);
+  } finally {
+    try { await deleteAll(k.bus); } finally { await k.close(); }
+  }
+});
+
+test('83.9 a storage override affects only its purpose, including every partition', () => {
+  for (const [purpose, value] of Object.entries(storageDefaults)) {
+    const override = value === 'memory' ? 'file' : 'memory';
+    const settings = { get(name) {
+      if (name === 'streams.partitions') return 3;
+      if (name === 'streams.storage.' + purpose) return override;
+      if (name === 'streams.storage') throw Error('Unexpected legacy fallback');
+      return S.get(name);
+    } };
+    const defs = [...streamDefs(settings), ...kvDefs(settings)];
+    for (const d of defs) assert.equal(d.storage, d.purpose === purpose ? override : storageDefaults[d.purpose], d.name || d.bucket);
+  }
+});
+
+test('83.9 only missing purpose settings fall back to legacy storage', () => {
+  const settings = { get(name) {
+    if (name === 'streams.storage') return 'memory';
+    if (name === 'streams.storage.hotLog') return undefined;
+    if (name === 'streams.storage.maps') throw Error('Unknown setting: ' + name);
+    return S.get(name);
+  } };
+  const defs = [...streamDefs(settings), ...kvDefs(settings)];
+  assert.deepEqual(Object.fromEntries(defs.map(d => [d.purpose, d.storage])),
+    { ...storageDefaults, hotLog: 'memory', maps: 'memory' });
+  const get = name => {
+    if (name === 'streams.storage.maps') throw Error('Registry unavailable');
+    return S.get(name);
+  };
+  assert.throws(() => kvDefs({ get }), /Registry unavailable/);
+});
+
+test('NATS: ensureAll twice is a no-op the second time; deleteAll removes everything', async t => {
   const k = await setup(); if (!k) return t.skip('no NATS with JetStream at 127.0.0.1:4222');
   try {
     const one = await ensureAll(k.bus);
@@ -43,7 +93,7 @@ test('NATS: ensureAll twice is a no-op the second time; deleteAll removes everyt
     assert.ok(two.streams.every(s => !s.created && !s.updated), JSON.stringify(two.streams));
     assert.ok(two.kv.every(b => !b.created));
     const info = await k.bus.streamInfo('combat_recovery');
-    assert.equal(info.config.storage, 'file'); assert.equal(info.config.max_msgs_per_subject, 8); assert.deepEqual(info.config.subjects, [k.bus.qualify('combat.recovery.*')]);
+    assert.equal(info.config.storage, 'memory'); assert.equal(info.config.max_msgs_per_subject, 8); assert.deepEqual(info.config.subjects, [k.bus.qualify('combat.recovery.*')]);
     assert.ok(await k.bus.kvExists('shardmap') && await k.bus.kvExists('inputs'));
   } finally { await deleteAll(k.bus); }
   try { assert.equal(await k.bus.streamInfo('combat_recovery'), null); assert.equal(await k.bus.kvExists('shardmap'), false); } finally { await k.close(); }
