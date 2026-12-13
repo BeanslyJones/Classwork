@@ -28,7 +28,13 @@ for (const layout of ['both','shard']) test('M2 live slices: ' + layout, async (
     await until(20);
     const move = await w.coordinator.moveSlot(0, 'w2');
     assert.ok(move.moved);
-    await until(52);
+    // The clock can run ahead of unacknowledged slices. Wait on the
+    // actual publication barrier within the same test budget.
+    const end = Date.now() + w.get('test.estimateOverheadMs') + 52 * w.get('tick.ms') * w.get('test.timeoutFactor');
+    const received = () => new Set([...seen.values()].filter(p => p.b.tick < 50 &&
+      KINDS.every(k => p[k]) && p.state[0].slots[0]).map(p => p.b.tick)).size;
+    while (received() < 50 && Date.now() < end) await wait(w.get('test.loadRetryMs'));
+    assert.equal(received(), 50);
     await w.stopConductors();
     await w.tickBus.nc.flush();
     stops.forEach(f => f());
