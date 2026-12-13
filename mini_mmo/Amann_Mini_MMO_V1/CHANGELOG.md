@@ -1,3 +1,7 @@
+## Fix M4 — Add binary location records
+
+The versioned little-endian codec uses 17 bytes per ship or 25 with velocity, plus a five-byte packet header. Sender tables map string IDs to numbers.
+
 ## Fix M3 — Switch readers to per-shard subjects
 
 Shard mode is the default. The worker switch preserves the old layout. Positions and salvos drive hit processing. Gateways join position and state for watched shards.
