@@ -185,3 +185,21 @@ Write `docs/BUILD_83_BUILDER_REPORT.md` on `claude/build-83`, commit it last, pu
 10. The final commit id.
 
 Do not write the compliance doc, the register or the INDEX. Your last chat message: "Build 83 pushed to claude/build-83 at <commit id>; report in docs/BUILD_83_BUILDER_REPORT.md."
+
+---
+
+## 12. Fix-up round 1 (2026-12-13, after the lead read `docs/BUILD_83_BUILDER_REPORT.md`)
+
+> **Paste this to the builder agent, word for word:** Build 83 is not merged yet. Read section 12 of `docs/BUILD_83_INSTRUCTIONS.md` on branch `claude/affectionate-mendel-j26fdb` and do every item on your existing branch `claude/build-83`. All earlier rules in that file still apply. Push only `claude/build-83`, then update `docs/BUILD_83_BUILDER_REPORT.md` with a new section "Fix-up round 1".
+
+**Why it is not merged.** Your own report shows: item A8 is missing; `slots-per-move` crashes with `TypeError: move?.unsubscribe is not a function`; tests pass on some runs and fail on others (harness (j), faults, scenarios `move-old-owner-dies` / `move-new-owner-dies`, gated, players, step4); the 5-100 ladder is 9/12 and `runner.js all` 16/18 on one run. The lead merges only a build whose standard checks pass on every run.
+
+1. **Bring in the newer docs first.** `git fetch origin claude/affectionate-mendel-j26fdb && git merge --no-edit FETCH_HEAD` on `claude/build-83` (a merge, not a rebase; never force-push). Your branch started before item A8 was added, so read section 4 A8 now.
+2. **Do A8** (memory storage per stream, ARC-098) exactly as section 4 says, with its test.
+3. **Fix the `slots-per-move` crash** (`move?.unsubscribe is not a function`). Find what `move` is at that point and handle it properly; do not wrap it in a try/catch that hides it.
+4. **Make every flaky test deterministic.** For each test that failed on any run, find the cause (a race, a timing assumption, a missing wait for an event) and fix it so the result does not depend on machine speed. Never relax a limit or lengthen a timeout to make it pass (section 0). The two `move-*-owner-dies` scenarios must pass every run: either the harness waits for the right event, or there is a real bug in the spine to fix and report.
+5. **Run each test file 5 times** (not 3) and `runner.js all` 3 times. Every run must pass. Report every run.
+6. **Timing at 100 players (ladder rows 10-12, big-battle, one-target).** If they still fail check 7 after items 3-4, do not change the limit. Report, for each failing run: the worker's own p99, the auditor-clock p99, the slowest stage, and CPU use per process. The lead and owner decide from that; a timing failure at 100 players on one shared machine does not block the merge if every correctness check passes and items 1-5 are done.
+7. **Add a "MassDrift" line per mechanism** you touched (rule in `docs/COMPLIANCE_CHECK.md`): matches / differs / silent, with the transcript quote.
+
+**Pass for the merge:** items 1-5 and 7 done; every correctness check passes on every run; timing results reported as in item 6.
