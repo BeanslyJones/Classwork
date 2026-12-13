@@ -191,7 +191,8 @@ const SCENARIOS = {
 
   'delay-jitter-loss': {
     description: 'delay and jitter on slices and acks, and slices lost at the workers (a worker reads a lost slice\'s claims from the recovery stream); no check may break',
-    settings: g => Object.assign(FIGHT(g), { 'test.fault.rules': 'combat.slice=' + [g('test.fault.delayMs'), g('test.fault.jitterMs'), g('test.fault.lossShare')].join('/') + ',' + ACK_BASE + '=' + [g('test.fault.delayMs'), g('test.fault.jitterMs'), 0].join('/') }),
+    settings: g => Object.assign(FIGHT(g), { 'test.fault.rules': (g('slices.layout') === 'worker' ? ['combat.slice'] : ['combat.loc','combat.state'])
+      .map(prefix => prefix + '=' + [g('test.fault.delayMs'), g('test.fault.jitterMs'), g('test.fault.lossShare')].join('/')).join(',') + ',' + ACK_BASE + '=' + [g('test.fault.delayMs'), g('test.fault.jitterMs'), 0].join('/') }),
     expectMoves: 1, expect: {},
     plan: g => [{ at: first(g), name: 'move a slot of w1 to w2', run: async ctx => {
       const view = ctx.world.auditor.view, mine = view.slotsOwnedBy(view.latestVersion(), OTHER), withShips = Array.from(ctx.world.traffic.ships.values()).map(s => s.slot).find(s => mine.includes(s));

@@ -74,8 +74,8 @@ test('delay-jitter-loss: delay and jitter on slices and acks and lost slices at 
 test('delay-jitter-loss is deterministic: the same seed loses the same number of slices at the same workers; another seed does not', async t => {
   if (await skip(t)) return;
   const a = await run('delay-jitter-loss'), b = await run('delay-jitter-loss', { settings: Object.assign({}, MEM, { 'test.seed': S.get('test.seed') + 1 }) }); good(a); good(b);
-  assert.ok(a.injector.bySubject['combat.slice'].lost > 0 && b.injector.bySubject['combat.slice'].lost > 0);
-  assert.notEqual(a.injector.bySubject['combat.slice'].lost, b.injector.bySubject['combat.slice'].lost, 'two seeds, two loss counts');
+  assert.ok(a.injector.bySubject[S.get('slices.layout') === 'worker' ? 'combat.slice' : 'combat.loc.shard'].lost > 0 && b.injector.bySubject[S.get('slices.layout') === 'worker' ? 'combat.slice' : 'combat.loc.shard'].lost > 0);
+  assert.notEqual(a.injector.bySubject[S.get('slices.layout') === 'worker' ? 'combat.slice' : 'combat.loc.shard'].lost, b.injector.bySubject[S.get('slices.layout') === 'worker' ? 'combat.slice' : 'combat.loc.shard'].lost, 'two seeds, two loss counts');
 });
 
 test('orphan: a worker and the only takeover target of one of its shards die together; the shard is orphaned, the real coordinator places it and its slots are simulated again; row F3 (OURS) PASSes', async t => {

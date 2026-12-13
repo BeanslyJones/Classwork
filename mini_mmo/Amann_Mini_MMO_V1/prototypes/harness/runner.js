@@ -15,6 +15,7 @@
 'use strict';
 const { createWorld, usable, URL } = require('./world.js');
 const { SCENARIOS } = require('./scenarios.js');
+const { readSlices } = require('./virtual-worker.js');
 const { CHECK_NAMES } = require('./auditor.js');
 const { TICK_SUBJECT } = require('../spine/conductor.js');
 const S = require('../shared/setting-defaults.js');
@@ -131,7 +132,7 @@ function playerPlan(world, warm, stopAt) {
   const view = world.auditor.view, lead = world.get('placement.leadTicks');
   const mid = Math.floor((warm + stopAt) / 2), latest = new Map();
   let requested = false;
-  const unsubscribe = world.tickBus.subscribe('combat.slice.*', env => latest.set(env.body.worker, env.body));
+  const unsubscribe = readSlices(world.tickBus, env => latest.set(env.body.worker, env.body), ['loc', 'salvo']);
   return {
     unsubscribe,
     tick(n, note) {

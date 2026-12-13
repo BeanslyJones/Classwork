@@ -5,7 +5,7 @@
 'use strict';
 const { ACK_BASE, TICK_SUBJECT, roleToken } = require('../spine/conductor.js');
 const { streamDefs, kvDefs, PURPOSES } = require('../spine/streams.js');
-const { HANDOFF_SUBJECT, SLICE_SUBJECT } = require('./virtual-worker.js');
+const { HANDOFF_SUBJECT, SLICE_SUBJECT, readSlices } = require('./virtual-worker.js');
 
 function createMetrics({ get }) {
   const frames = [], moves = new Map(), copies = new Map(), streams = {};
@@ -102,6 +102,7 @@ function createMetrics({ get }) {
     };
     if (source.startsWith('worker#')) w.publish = (subject, env) => {
       if (subject.startsWith(SLICE_SUBJECT + '.')) env.body.ingest = copy.messages;
+      if (subject.startsWith('combat.state.shard.')) env.body.items[0].meta.ingest = copy.messages;
       return bus.publish(subject, env);
     };
     return w;
@@ -139,10 +140,10 @@ function createMetrics({ get }) {
         frames.push({ worker: subject.slice(ackPrefix.length), tick: env.tick, ms: env.body.ms });
       }),
       bus.subscribe(HANDOFF_SUBJECT, env => moves.set(env.body.worker + '/' + env.tick, env.body)),
-      bus.subscribe(SLICE_SUBJECT + '.*', env => {
+      readSlices(bus, env => {
         copies.set(env.source, { messages: env.body.ingest });
         slice(env.body);
-      })
+      }, ['state'])
     ];
     unsubscribe = () => stops.forEach(stop => stop());
     stops.push(bus.subscribe(TICK_SUBJECT, env => {

@@ -7,7 +7,7 @@ const { spawnSync } = require('node:child_process');
 const { setTimeout: wait } = require('node:timers/promises');
 const { runPlayers, runScenario, formatReport } = require('./runner.js');
 const { createWorld } = require('./world.js');
-const { SLICE_SUBJECT } = require('./virtual-worker.js');
+const { readSlices } = require('./virtual-worker.js');
 const S = require('../shared/setting-defaults.js');
 
 const small = 5, modes = ['static', 'scripted', 'bots'], steps = [small, 25, 50, 100];
@@ -47,7 +47,7 @@ async function roster(count, settings, hooks) {
   try {
     await w.start();
     const seen = new Map(), tick = w.get('test.warmupTicks');
-    const unsubscribe = w.tickBus.subscribe(SLICE_SUBJECT + '.>', ({ body }) => {
+    const unsubscribe = readSlices(w.tickBus, ({ body }) => {
       if (body.tick === tick) seen.set(body.worker, body.slots);
     });
     await w.startConductors();
