@@ -67,6 +67,7 @@
     'bus.rpcTimeoutMs': d(2000, 'Spine bus: default wait for a request/reply and for a pull from a stream (build 74; same value as RPC_TIMEOUT_MS in shared/constants.js, kept as its own setting so the spine can differ).', 'restart', { min: 100, max: 60000 }),
     'spine.prefix': d('amann.spine', 'Subject prefix of every new spine subject, stream and bucket (dots become underscores in stream and bucket names), so the new streams never meet the old game (amann.assault). Dot-separated letters, digits, _ and -.', 'restart'),
     'streams.partitions': d(1, 'MD: one stream per purpose. Above 1 each stream is split into this many streams with partitioned subject suffixes (p<k>). Raise it only when a measurement shows one stream leader is the limit (WO 13n.1, HB 4).', 'restart', { min: 1, max: 64 }),
+    'slices.layout': d('both', '[OURS - gap-fill] Transition switch. MassDrift publishes per shard.', 'restart', { choices: ['worker', 'shard', 'both'] }),
     'streams.storage': d('file', 'Legacy storage for other consumers and fallback for missing purpose settings (ARC-098).', 'restart', { choices: ['file', 'memory'] }),
     'streams.storage.rawInputs': d('memory', 'Unchecked gateway commands (ARC-098).', 'restart', { choices: ['file', 'memory'] }),
     'streams.storage.oneOffs': d('memory', 'One-off ship commands (ARC-098).', 'restart', { choices: ['file', 'memory'] }),

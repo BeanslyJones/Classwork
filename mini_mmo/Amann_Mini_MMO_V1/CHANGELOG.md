@@ -1,3 +1,7 @@
+## Fix M2 — Publish shard messages alongside worker slices
+
+The default both mode allows an incremental transition. Each active shard publishes loc, state and salvo. Projectile slots come from the source section even when a shooter leaves. Recovery publishing is unchanged.
+
 ## Fix M1 — Shard subjects and slice round trips
 
 Added loc, state and salvo helpers without switching the runtime. The state header preserves empty slots and audit counters. The current harness has no source for absent ship fields.

@@ -1,0 +1,61 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const { setTimeout: wait } = require('node:timers/promises');
+const { createWorld } = require('./world');
+const { KINDS, wildcard, joinShard } = require('../spine/slices');
+const normalize = a => a.slice().sort((x,y) => x.id.localeCompare(y.id));
+for (const layout of ['both','shard']) test('M2 live slices: ' + layout, async () => {
+  const w = await createWorld({ settings: { 'slices.layout': layout } });
+  assert.ok(w);
+  try {
+    await w.start();
+    const seen = new Map(), legacy = [], stops = [];
+    stops.push(w.tickBus.subscribe('combat.slice.*', ({body}) => legacy.push(body)));
+    for (const kind of KINDS) stops.push(w.tickBus.subscribe(wildcard(kind), ({body:b}) => {
+      const key = [b.tick,b.worker,b.shard].join('/');
+      if (!seen.has(key)) seen.set(key, { b });
+      seen.get(key)[kind] = b.items;
+    }));
+    await w.tickBus.nc.flush();
+    await w.startConductors();
+    const until = async tick => {
+      const deadline = Date.now() + w.get('test.estimateOverheadMs') + tick * w.get('tick.ms') * w.get('test.timeoutFactor');
+      while (w.currentTick() < tick && Date.now() < deadline) await wait(w.get('test.loadRetryMs'));
+      assert.ok(w.currentTick() >= tick);
+    };
+    await until(w.get('test.warmupTicks'));
+    await w.traffic.start(w.currentTick());
+    await until(20);
+    const move = await w.coordinator.moveSlot(0, 'w2');
+    assert.ok(move.moved);
+    await until(52);
+    await w.stopConductors();
+    await w.tickBus.nc.flush();
+    stops.forEach(f => f());
+    const complete = new Map();
+    for (const parts of seen.values()) {
+      const { tick,worker,shard } = parts.b;
+      if (tick >= 50) continue;
+      const j = joinShard(parts);
+      if (j.slots[0]) assert.equal(shard, tick < move.fromTick ? move.fromShard : move.toShard);
+      if (!complete.has(tick)) complete.set(tick, []);
+      complete.get(tick).push(j);
+    }
+    assert.equal(complete.size, 50);
+    for (const [tick, groups] of complete) {
+      assert.equal(groups.filter(j=>j.slots[0]).length, 1);
+      if (layout === 'shard') continue;
+      const old = legacy.filter(s=>s.tick===tick);
+      assert.ok(old.length);
+      for (const s of old) {
+        const list = groups.filter(j=>j.worker===s.worker);
+        const merge = fn => Object.assign({}, ...list.map(fn));
+        const joined = { ...list[0], slots:merge(j=>j.slots), shards:merge(j=>j.shards),
+          audit:{slots:merge(j=>j.audit.slots)}, events:normalize(list.flatMap(j=>j.events)),
+          projectiles:normalize(list.flatMap(j=>j.projectiles)) };
+        assert.deepEqual(joined, {...s,events:normalize(s.events),projectiles:normalize(s.projectiles)});
+      }
+    }
+    if (layout==='shard') assert.equal(legacy.length,0);
+  } finally { await w.close(); }
+});

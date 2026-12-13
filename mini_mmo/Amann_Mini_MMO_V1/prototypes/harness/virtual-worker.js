@@ -52,6 +52,7 @@ const { fnv1a } = require('../spine/hash.js');
 const { TICK_SUBJECT, ackSubject } = require('../spine/conductor.js');
 const { WORKER_SUBJECT, LOAD_SUBJECT } = require('../spine/coordinator.js');
 
+const { KINDS, subjectOf, splitSlice } = require('../spine/slices.js');
 const SLICE_SUBJECT = 'combat.slice', HANDOFF_SUBJECT = 'harness.handoff', USED_SUBJECT = 'harness.used', EVENT_SUBJECT = 'harness.worker';
 const KILLED = Symbol('killed');
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -369,7 +370,7 @@ function createVirtualWorker(opts) {
 
     // SWAP: slice (core NATS), recovery message per owned shard (JetStream), then the ack
     const slice = { worker: id, tick: n, mapVersion: ver, slots: {}, shards: {}, projectiles: [], events };
-    const byShard = new Map();
+    const byShard = new Map(), shots = [];
     for (const [slot, o] of owned) {
       if (o.held) continue;
       slice.slots[slot] = { ships: Object.values(o.st.ships).map(s => ({ id: s.id, player: s.player, dmg: s.dmgTaken, man: s.maneuvers, pk: s.pk, seq: s.inputSeq })), projectiles: o.st.projectiles.length };
@@ -377,7 +378,11 @@ function createVirtualWorker(opts) {
       if (!slice.shards[o.shard]) slice.shards[o.shard] = { ships: [] };
       for (const { id, player, x, y, heading, hull } of Object.values(o.st.ships))
         slice.shards[o.shard].ships.push({ id, player, slot, x, y, heading, hull });
-      for (const { id, shooter, target, ttl, landsAt } of o.st.projectiles) slice.projectiles.push({ id, shooter, target, ttl, landsAt });
+      for (const { id, shooter, target, ttl, landsAt } of o.st.projectiles) {
+        const shot = { id, shooter, target, ttl, landsAt };
+        slice.projectiles.push(shot);
+        shots.push({ ...shot, slot });
+      }
       const extra = { changes: o.feed.core.appliedState(), oneoffs: Array.from(o.feed.oneoffApplied), hitsApplied: Array.from(o.hitsApplied) };
       const pad = typeof hooks.padBytes === 'function' ? hooks.padBytes(slot, n) : hooks.padBytes;
       if (pad) extra.pad = 'x'.repeat(pad);
@@ -389,7 +394,19 @@ function createVirtualWorker(opts) {
     }
     slice.bytes = size(slice); slice.audit = { slots: auditSlots };
     stats.sliceBytes.push(slice.bytes);
-    bus.publish(SLICE_SUBJECT + '.' + id, bus.envelope({ id: 'slice.' + id + '.' + n, source, tick: n, body: slice }));
+    const layout = g('slices.layout');
+    if (layout !== 'shard') bus.publish(SLICE_SUBJECT + '.' + id, bus.envelope({ id: 'slice.' + id + '.' + n, source, tick: n, body: slice }));
+    if (layout !== 'worker') {
+      const parts = splitSlice({ ...slice, projectiles: shots }, slot => view.shardOf(ver, slot));
+      for (const key of Object.keys(parts.loc)) {
+        const shard = Number(key);
+        for (const kind of KINDS) {
+          const items = parts[kind][key];
+          bus.publish(subjectOf(kind, shard), bus.envelope({ id: kind + '.' + shard + '.' + n + '.' + id,
+            source, tick: n, body: { worker: id, tick: n, mapVersion: ver, shard, items } }));
+        }
+      }
+    }
     const stored = [];
     for (const [shard, sections] of byShard) {
       const renv = bus.envelope({ id: 'rec.' + shard + '.' + n, source, tick: n, body: { worker: id, tick: n, mapVersion: ver, shard, sections } });
