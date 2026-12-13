@@ -16,7 +16,7 @@ const { createFence } = require('./fence.js');
 const { createServiceCopy } = require('../spine/service-skeleton.js');
 const { TICK_SUBJECT, ackSubject } = require('../spine/conductor.js');
 const { subjectFor } = require('../spine/streams.js');
-const { SLICE_SUBJECT } = require('./virtual-worker.js');
+const { readSlices } = require('./virtual-worker.js');
 
 const POD_SUBJECT = 'harness.pod', FRAME_SUBJECT = 'egress.frame';
 
@@ -33,7 +33,7 @@ function createEgress(opts) {
       const b = env.body; if (!b || !Number.isInteger(b.tick)) return;
       tickVersions.set(b.tick, b.mapVersion); at = Math.max(at, b.tick);
     }));
-    unsub.push(bus.subscribe(SLICE_SUBJECT + '.>', env => {
+    unsub.push(readSlices(bus, env => {
       const b = env.body; if (!b || !Number.isInteger(b.tick)) return;
       stats.slices++;
       if (fence.fencedOut(b.worker, b.tick)) { stats.fencedOut++; return; }
@@ -41,7 +41,7 @@ function createEgress(opts) {
       if (!ok.length && Object.keys(b.slots || {}).length) { stats.fencedOut++; return; }
       stats.used++;
       bus.publish(FRAME_SUBJECT + '.' + id.replace(/#/g, '_'), bus.envelope({ id: 'frame.' + id + '.' + b.worker + '.' + b.tick, source: id, tick: b.tick, body: { by: id, at, worker: b.worker, tick: b.tick, slots: ok.map(Number) } }));
-    }));
+    }, ['loc']));
   }
   async function stop() { while (unsub.length) { try { unsub.pop()(); } catch (_) {} } await view.stop(); }
   return { start, stop, stats: () => Object.assign({}, stats) };
@@ -75,11 +75,11 @@ function createLastingLog(opts) {
       tickVersions.set(b.tick, b.mapVersion); at = Math.max(at, b.tick); good = Math.max(good, b.lastGoodTick);
       sweep();
     }));
-    unsub.push(bus.subscribe(SLICE_SUBJECT + '.>', env => {
+    unsub.push(readSlices(bus, env => {
       const b = env.body; if (!b || !Array.isArray(b.events)) return;
       for (const e of b.events) if (!done.has(e.id) && !pending.has(e.id)) pending.set(e.id, e);
       if (typeof hooks.commitAtOnce === 'function') sweep();
-    }));
+    }, ['state']));
   }
   async function stop() { while (unsub.length) { try { unsub.pop()(); } catch (_) {} } await Promise.allSettled(Array.from(work)); await view.stop(); }
   return { start, stop, stats: () => Object.assign({ pending: pending.size }, stats) };
@@ -89,9 +89,13 @@ function createGatedPod(opts) {
   const bus = opts.bus, type = opts.type, id = opts.id, source = type + '#' + id;
   const copy = createServiceCopy({ bus, type, copyId: id, gated: true, onPartitions: list => bus.publish(POD_SUBJECT, bus.envelope({ id: 'pod.' + id + '.' + (++seq), source, tick, body: { pod: id, type, partitions: list.map(p => p.partition), tick } })) });
   const unsub = [];
-  let tick = -1, seq = 0, killed = false, acks = 0;
+  let tick = -1, seq = 0, killed = false, acks = 0, positions = 0;
   async function start() {
     await copy.start();
+    // Gated visibility/collision consume positions only. No audit or value records.
+    unsub.push(readSlices(bus, ({ body }) => {
+      if (!killed) positions = Object.values(body.shards).reduce((sum, s) => sum + s.ships.length, 0);
+    }, ['loc']));
     unsub.push(bus.subscribe(TICK_SUBJECT, env => {
       const b = env.body; if (!b || !Number.isInteger(b.tick)) return;
       tick = b.tick;
@@ -101,7 +105,7 @@ function createGatedPod(opts) {
   }
   function kill() { killed = true; copy.freeze(); bus.publish(POD_SUBJECT, bus.envelope({ id: 'podkill.' + id, source, tick, body: { pod: id, type, killed: true, tick } })); }
   async function stop() { while (unsub.length) { try { unsub.pop()(); } catch (_) {} } await copy.stop().catch(() => {}); }
-  return { id, type, start, stop, kill, copy, isKilled: () => killed, status: () => Object.assign({ acks, killed }, copy.status()), partitions: () => copy.partitions().map(p => p.partition) };
+  return { id, type, start, stop, kill, copy, isKilled: () => killed, status: () => Object.assign({ acks, killed, positions }, copy.status()), partitions: () => copy.partitions().map(p => p.partition) };
 }
 
 module.exports = { createEgress, createLastingLog, createGatedPod, POD_SUBJECT, FRAME_SUBJECT };
