@@ -1,3 +1,7 @@
+## Fix M1 — Shard subjects and slice round trips
+
+Added loc, state and salvo helpers without switching the runtime. The state header preserves empty slots and audit counters. The current harness has no source for absent ship fields.
+
 ## 2026-12-13 — Fix A8 — JetStream storage by purpose (ARC-098)
 
 **Existing data stays in place.** On a fresh prefix, services and `ensureAll` now create the input and shard map buckets with the same settings in either startup order. Existing streams and buckets retain their storage. Plan migration separately before switching a live world.
