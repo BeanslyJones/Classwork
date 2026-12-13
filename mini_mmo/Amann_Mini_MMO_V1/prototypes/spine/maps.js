@@ -16,11 +16,16 @@
 //   shard = floor(slot / slotsPerShard), slotsPerShard = ceil(slots.count / shards.count),
 // and only slots that moved (a planned move, ARC-022) are stored in `moved`. shardOf() answers from the map when loaded, else the formula.
 'use strict';
+const { openBucket } = require('./streams.js');
 const { fnv1a } = require('./hash.js');
 
 const SHARDS_KEY = 'shards', SLOTS_KEY = 'slots';
 function fail(code, message) { const e = new Error(message); e.code = code; return e; }
 const wholeNumber = (v, what) => { if (!Number.isInteger(v) || v < 0) throw fail('BAD_ARGUMENT', what + ' must be a whole number from 0: ' + v); return v; };
+
+function openMapBucket(bus, get = bus.setting) {
+  return openBucket(bus, 'maps', get);
+}
 
 function createMaps(opts) {
   const bus = opts.bus;
@@ -29,7 +34,7 @@ function createMaps(opts) {
   const shardsCount = () => get('shards.count');
   const slotsPerShard = () => Math.ceil(slotsCount() / shardsCount());
   let handle = null, slotCache = null;
-  async function kv() { if (!handle) handle = await bus.kv(get('shardmap.bucket'), { history: get('shardmap.history'), replicas: get('shardmap.replicas'), storage: get('streams.storage') }); return handle; }
+  async function kv() { if (!handle) handle = await openMapBucket(bus, opts.bucketSetting); return handle; }
 
   // slot = hash(playerId) mod slots.count (slots.assign 'hash-mod'); all of a player's ships share it.
   function slotOf(playerId) { return fnv1a(String(playerId), get('slots.hashOffset'), get('slots.hashPrime')) % slotsCount(); }
@@ -94,4 +99,4 @@ function createMaps(opts) {
   return { slotOf, shardOf, defaultShardOf, slotsOfShard, slotsPerShard, initialShardMap, initialSlotMap, getShardMap, setShardMap, getSlotMap, setSlotMap, getMapVersion, initMaps };
 }
 
-module.exports = { createMaps };
+module.exports = { createMaps, openMapBucket };

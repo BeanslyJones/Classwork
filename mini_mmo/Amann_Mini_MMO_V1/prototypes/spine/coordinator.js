@@ -36,7 +36,7 @@
 //   worker stays fenced until it registers again as `warming`), spare choice, the fence write, takeover list spreading, orphan placement,
 //   move-back rules, balance rule, service copy rules (restart limit, upgrade surge, adoption of copies seen in heartbeats).
 'use strict';
-const { createMaps } = require('./maps.js');
+const { createMaps, openMapBucket } = require('./maps.js');
 const S = require('../shared/setting-defaults.js');
 
 const WORKER_SUBJECT = 'coord.worker', LOAD_SUBJECT = 'coord.load', SERVICE_SUBJECT = 'coord.service', WARN_SUBJECT = 'coord.warnings', FLAG_SUBJECT = 'coord.flag.service';
@@ -648,7 +648,7 @@ function createCoordinator(opts) {
     stops.push(bus.subscribe(FLAG_SUBJECT + '.>', onFlag));
     stops.push(bus.subscribe(WARN_SUBJECT, env => { if (env.body && Array.isArray(env.body.workers)) { warnings = env.body.workers.filter(w => ID_RE.test(String(w))); schedule(); } }));
     stops.push(bus.subscribe(TICK_SUBJECT, env => { if (env.body && Number.isInteger(env.body.tick) && env.body.tick > tick) tick = env.body.tick; }));
-    const mk = await bus.kv(get('shardmap.bucket'), { history: get('shardmap.history'), replicas: get('shardmap.replicas'), storage: get('streams.storage') });
+    const mk = await openMapBucket(bus);
     stops.push(await mk.watch('shards', onMapRecord));
     const k = await openLease(), key = get('coordinator.leaseKey');
     if (mode === 'stopped') return stop();    // stopped while starting: close what was opened

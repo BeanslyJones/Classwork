@@ -23,7 +23,7 @@
 // lastGoodTick (ARC-010): a tick is good when every expected gated member has acked it. A tick closed by the dead rule is settled but
 // not good; the next fully acked tick becomes good and lastGoodTick jumps over it (HB 5.2: "N-1 stays the newest good tick until N+1 is good").
 'use strict';
-const { createMaps } = require('./maps.js');
+const { createMaps, openMapBucket } = require('./maps.js');
 
 const TICK_SUBJECT = 'combat.sync.tick';
 const ACK_BASE = 'combat.sync.ack';
@@ -77,7 +77,7 @@ function createConductor(opts) {
   }
   const latestMap = () => known.length ? known[known.length - 1].map : null;
   async function watchMaps() {
-    const k = await bus.kv(get('shardmap.bucket'), { history: get('shardmap.history'), replicas: get('shardmap.replicas'), storage: get('streams.storage') });
+    const k = await openMapBucket(bus);
     const first = await maps.getShardMap(); if (first) addKnown(first.revision, first.map);
     stops.push(await k.watch('shards', r => { if (r.operation === 'PUT') addKnown(r.revision, r.value); }));
   }

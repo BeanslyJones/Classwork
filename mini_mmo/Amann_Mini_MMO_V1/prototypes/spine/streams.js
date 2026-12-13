@@ -87,12 +87,23 @@ function streamDefs(settings) {
   return defs;
 }
 
+// [OURS - gap-fill] The first opener creates the bucket. Services and
+// ensureAll must use the same options, even when a service starts first.
+function kvDef(settings, purpose) {
+  const p = PURPOSES[purpose];
+  if (!p || p.kind !== 'kv') throw new Error('Not a KV purpose: ' + purpose);
+  const prefix = purpose === 'inputsStore' ? 'inputs' : 'shardmap';
+  return { purpose, bucket: settings.get(p.setting), history: settings.get(prefix + '.history'),
+    replicas: settings.get(prefix + '.replicas'), storage: storageFor(settings, purpose) };
+}
+
 function kvDefs(settings) {
-  const g = n => settings.get(n);
-  return [
-    { purpose: 'inputsStore', bucket: g('inputs.bucket'), history: g('inputs.history'), replicas: g('inputs.replicas'), storage: storageFor(settings, 'inputsStore') },
-    { purpose: 'maps', bucket: g('shardmap.bucket'), history: g('shardmap.history'), replicas: g('shardmap.replicas'), storage: storageFor(settings, 'maps') },
-  ];
+  return [kvDef(settings, 'inputsStore'), kvDef(settings, 'maps')];
+}
+
+function openBucket(bus, purpose, get = bus.setting) {
+  const def = kvDef({ get }, purpose);
+  return bus.kv(def.bucket, def);
 }
 
 // Create or update every stream and bucket. Idempotent: a second call changes nothing.
@@ -119,4 +130,4 @@ async function deleteAll(bus) {
   for (const def of kvDefs(settings)) { if (await bus.kvExists(def.bucket)) await (await bus.kv(def.bucket, { bindOnly: true })).destroy(); }
 }
 
-module.exports = { PURPOSES, streamDefs, kvDefs, ensureAll, deleteAll, subjectFor, partitionOf };
+module.exports = { PURPOSES, streamDefs, kvDefs, openBucket, ensureAll, deleteAll, subjectFor, partitionOf };

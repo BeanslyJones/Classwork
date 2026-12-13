@@ -61,7 +61,7 @@
 //
 // Returns { start, stop, accept, frameNow, metrics, clients, subscriptions, clock, id, capacity }.
 'use strict';
-const { createMaps } = require('./maps.js');
+const { createMaps, openMapBucket } = require('./maps.js');
 const { publishRawInput } = require('./inputs.js');
 
 const SLICE_BASE = 'combat.slice', LOAD_BASE = 'gateway.load';
@@ -79,7 +79,7 @@ function createGateway(opts) {
   if (!opts.accounts || typeof opts.accounts.verify !== 'function') throw fail('NO_ACCOUNTS', 'createGateway needs accounts.verify(token)');
   const g = opts.registry ? n => opts.registry.get(n) : bus.setting;
   const now = opts.now || Date.now, host = opts.host || 'local';
-  const maps = opts.maps || createMaps({ bus });
+  const maps = opts.maps || createMaps({ bus, bucketSetting: g });
   const transport = opts.transport || null;
   const visibleTo = opts.visibleTo || defaultVisible;
   const nearby = opts.nearby || null;
@@ -265,7 +265,7 @@ function createGateway(opts) {
     if (started || starting) return; stopped = false; starting = true;
     try {
       beat('starting');
-      const kv = await bus.kv(g('shardmap.bucket'), { history: g('shardmap.history'), replicas: g('shardmap.replicas'), storage: g('streams.storage') });
+      const kv = await openMapBucket(bus, g);
       if (stopped) return;                         // G4: stop() came during start(): abandon after every await
       await refreshMaps();
       if (stopped) return;

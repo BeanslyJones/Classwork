@@ -13,7 +13,7 @@
 //   view.expectedToAck(version, worker)  the conductor's roster rule (conductor.js workerRoster) applied to a given version
 // Slots map records: a slot not in `moved` is in shard floor(slot / slotsPerShard) (maps.js).
 'use strict';
-const { createMaps } = require('../spine/maps.js');
+const { createMaps, openMapBucket } = require('../spine/maps.js');
 
 const ACK_STATES = ['live', 'warming', 'draining']; // the same list as conductor.js: a worker in one of these states is expected to ack
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -36,7 +36,7 @@ function createMapView(opts) {
   const maxOf = m => { let x = -1; for (const k of m.keys()) if (k > x) x = k; return x; };
 
   async function start() {
-    const k = await bus.kv(get('shardmap.bucket'), { history: get('shardmap.history'), replicas: get('shardmap.replicas'), storage: get('streams.storage') });
+    const k = await openMapBucket(bus);
     const s = await maps.getShardMap(); if (s) addShards(s.map);
     const l = await maps.getSlotMap(); if (l) addSlots(l.map);
     stops.push(await k.watch('shards', r => { if (r.operation === 'PUT') addShards(r.value); }));

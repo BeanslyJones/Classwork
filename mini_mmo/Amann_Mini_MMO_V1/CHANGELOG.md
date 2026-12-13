@@ -1,6 +1,6 @@
 ## 2026-12-13 — Fix A8 — JetStream storage by purpose (ARC-098)
 
-**Existing data stays in place.** On a fresh prefix, run `ensureAll` before starting services. Existing streams and buckets retain their storage. Plan migration separately before switching a live world.
+**Existing data stays in place.** On a fresh prefix, services and `ensureAll` now create the input and shard map buckets with the same settings in either startup order. Existing streams and buckets retain their storage. Plan migration separately before switching a live world.
 
 - Raw inputs, one-offs, recovery slices, changes and the validated input bucket now default to memory. A full NATS restart loses those records. The value log and shard map default to file storage.
 - Each purpose has a restart setting under `streams.storage.<purpose>`. The old key remains for missing settings and other consumers. Tick duration, retention limits and replica counts are unchanged.

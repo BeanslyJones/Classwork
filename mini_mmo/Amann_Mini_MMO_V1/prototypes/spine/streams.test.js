@@ -156,3 +156,52 @@ test('NATS: streams.partitions = 3 splits each stream into three with partitione
     assert.equal((await k.bus.streamInfo('combat_recovery_p0')).state.messages, 0);
   } finally { await deleteAll(k.bus); await k.close(); }
 });
+
+for (const first of ['service', 'ensureAll']) {
+  for (const override of [false, true]) {
+    test('83.9 NATS: ' + first + ' first preserves both bucket backends, overrides=' + override, async t => {
+      const { openInputsStore } = require('./inputs.js');
+      const { createMaps } = require('./maps.js');
+      const settings = override ? {
+        'streams.storage.inputsStore': 'file', 'streams.storage.maps': 'memory',
+        'inputs.bucket': 'custom_inputs', 'shardmap.bucket': 'custom_maps',
+      } : {};
+      const k = await setup({ settings }); if (!k) return t.skip('no NATS with JetStream at 127.0.0.1:4222');
+      const { bus } = k;
+      try {
+        const manager = await bus.nc.jetstreamManager();
+        async function check() {
+          const storage = async key => (await manager.streams.info('KV_' + bus.streamName(bus.setting(key)))).config.storage;
+          assert.deepEqual([await storage('inputs.bucket'), await storage('shardmap.bucket')],
+            override ? ['file', 'memory'] : ['memory', 'file']);
+        }
+        async function openServices() {
+          await openInputsStore(bus);
+          await createMaps({ bus }).getMapVersion();
+        }
+        if (first === 'service') await openServices(); else await ensureAll(bus);
+        await check();
+        if (first === 'service') await ensureAll(bus); else await openServices();
+        await check();
+      } finally {
+        try { await deleteAll(bus); } finally { await k.close(); }
+      }
+    });
+  }
+}
+
+test('83.9 the map watcher and map reader respect the gateway bucket settings', async () => {
+  const { createMaps, openMapBucket } = require('./maps.js');
+  const bus = {
+    setting: S.get,
+    async kv(name, options) {
+      assert.equal(name, 'gateway_maps');
+      assert.equal(options.storage, 'memory');
+      return { get: async () => null };
+    },
+  };
+  const bucketSetting = key => key === 'shardmap.bucket' ? 'gateway_maps' :
+    key === 'streams.storage.maps' ? 'memory' : S.get(key);
+  await openMapBucket(bus, bucketSetting);
+  await createMaps({ bus, bucketSetting }).getMapVersion();
+});

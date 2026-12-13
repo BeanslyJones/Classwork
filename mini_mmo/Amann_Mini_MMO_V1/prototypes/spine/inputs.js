@@ -18,7 +18,7 @@
 // The `schema` check cannot see an envelope the bus already dropped as invalid (bus.js terms it); such a message is not recorded.
 'use strict';
 const { createMaps } = require('./maps.js');
-const { subjectFor } = require('./streams.js');
+const { subjectFor, openBucket } = require('./streams.js');
 const { streamsOf, parseList } = require('./route.js');
 
 const RAW_STREAM_PURPOSE = 'rawInputs';
@@ -52,8 +52,7 @@ async function publishRawInput(bus, input) {
 // ---- worker side helpers --------------------------------------------------------------------------------------------------
 // The inputs store handle, created with the same options as everywhere else (the bucket is the setting inputs.bucket).
 async function openInputsStore(bus) {
-  const g = bus.setting;
-  return bus.kv(g('inputs.bucket'), { history: g('inputs.history'), replicas: g('inputs.replicas'), storage: g('streams.storage') });
+  return openBucket(bus, 'inputsStore');
 }
 // The latest input of a ship: { value: { seq, controls, player }, rev } or null. rev is the KV revision and rises with every write.
 async function readInput(kv, slot, ship) {
