@@ -52,12 +52,66 @@ const { fnv1a } = require('../spine/hash.js');
 const { TICK_SUBJECT, ackSubject } = require('../spine/conductor.js');
 const { WORKER_SUBJECT, LOAD_SUBJECT } = require('../spine/coordinator.js');
 
-const { KINDS, subjectOf, splitSlice } = require('../spine/slices.js');
+const { KINDS, subjectOf, wildcard, splitSlice, joinShard } = require('../spine/slices.js');
 const SLICE_SUBJECT = 'combat.slice', HANDOFF_SUBJECT = 'harness.handoff', USED_SUBJECT = 'harness.used', EVENT_SUBJECT = 'harness.worker';
 const KILLED = Symbol('killed');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const size = x => Buffer.byteLength(typeof x === 'string' ? x : JSON.stringify(x));
 const sorted = list => list.slice().sort((a, b) => a - b);
+
+// [OURS - gap-fill] A lost part must not release the worker barrier. Bound
+// incomplete joins by the same history window as recovery claims.
+function readSlices(bus, handler, kinds = KINDS) {
+  if (bus.setting('slices.layout') === 'worker') return bus.subscribe(SLICE_SUBJECT + '.>', handler);
+  const pending = new Map(), keep = bus.setting('test.claimKeepTicks');
+  let latest = -1;
+  const stops = kinds.map(kind => bus.subscribe(wildcard(kind), (env, subject) => {
+    const b = env.body;
+    if (!b || b.tick !== env.tick || env.source !== 'worker#' + b.worker ||
+        subject !== subjectOf(kind, b.shard) || !Array.isArray(b.items)) return;
+    if (b.tick > latest) {
+      latest = b.tick;
+      for (const tick of pending.keys()) if (tick < latest - keep) pending.delete(tick);
+    }
+    if (b.tick < latest - keep) return;
+    if (!pending.has(b.tick)) pending.set(b.tick, new Map());
+    const workers = pending.get(b.tick);
+    if (!workers.has(b.worker)) workers.set(b.worker, new Map());
+    const groups = workers.get(b.worker);
+    if (!Number.isSafeInteger(b.shardCount) || b.shardCount < 1) return;
+    if (groups.size && (groups.version !== b.mapVersion || groups.expected !== b.shardCount)) return;
+    groups.version = b.mapVersion;
+    groups.expected = b.shardCount;
+    if (!groups.has(b.shard)) groups.set(b.shard, {});
+    const parts = groups.get(b.shard);
+    if (parts[kind]) return;
+    parts[kind] = b.items;
+    groups.received = (groups.received || 0) + 1;
+    if (kind === 'loc') parts.slots = b.slots;
+    if (groups.size !== b.shardCount || groups.received !== kinds.length * b.shardCount) return;
+    workers.delete(b.worker);
+    const body = { worker:b.worker, tick:b.tick, mapVersion:b.mapVersion, slots:{}, shards:{}, audit:{slots:{}}, events:[], projectiles:[] };
+    for (const [shard,p] of groups) {
+      if (p.state) {
+        const data = joinShard({ loc: p.loc || [], state:p.state, salvo:p.salvo || [] });
+        Object.assign(body.slots, data.slots);
+        Object.assign(body.audit.slots, data.audit.slots);
+        Object.assign(body.shards, data.shards);
+        body.events.push(...data.events);
+        body.projectiles.push(...data.projectiles);
+        body.bytes = data.bytes;
+        body.ingest = data.ingest;
+      } else {
+        for (const slot of p.slots || []) body.slots[slot] = { ships:[] };
+        for (const ship of p.loc) (body.slots[ship.slot] ||= { ships:[] }).ships.push({id:ship.id});
+        body.shards[shard] = { ships:p.loc };
+        body.projectiles.push(...(p.salvo || []));
+      }
+    }
+    handler({ ...env, body });
+  }));
+  return () => { for (const stop of stops) stop(); pending.clear(); };
+}
 
 function createVirtualWorker(opts) {
   const bus = opts.bus, id = opts.id, hooks = opts.hooks || {}, inc = opts.incarnation || 1;
@@ -215,7 +269,7 @@ function createVirtualWorker(opts) {
     const slots = {}; for (const [slot, s] of Object.entries(b.slots || {})) slots[slot] = (s.ships || []).map(x => x.id);
     const from = new Map();
     for (const [slot, ships] of Object.entries(slots)) for (const ship of ships) from.set(ship, +slot);
-    m.set(b.worker, { projectiles: (b.projectiles || []).map(q => ({ q, slot: from.get(q.shooter) })), slots });
+    m.set(b.worker, { projectiles: (b.projectiles || []).map(q => ({ q, slot: q.slot ?? from.get(q.shooter) })), slots });
   }
   // which workers should have published a slice for tick t: the owners of shards under that tick's map version, minus fenced-out ones
   function publishersOf(t) {
@@ -376,8 +430,8 @@ function createVirtualWorker(opts) {
       slice.slots[slot] = { ships: Object.values(o.st.ships).map(s => ({ id: s.id, player: s.player, dmg: s.dmgTaken, man: s.maneuvers, pk: s.pk, seq: s.inputSeq })), projectiles: o.st.projectiles.length };
       // [OURS - gap-fill] Gateway copies consume the same slice grouped by shard.
       if (!slice.shards[o.shard]) slice.shards[o.shard] = { ships: [] };
-      for (const { id, player, x, y, heading, hull } of Object.values(o.st.ships))
-        slice.shards[o.shard].ships.push({ id, player, slot, x, y, heading, hull });
+      for (const { id, player, x, y, heading, hull, ammo, deaths } of Object.values(o.st.ships))
+        slice.shards[o.shard].ships.push({ id, player, slot, x, y, heading, hull, ammo, deaths });
       for (const { id, shooter, target, ttl, landsAt } of o.st.projectiles) {
         const shot = { id, shooter, target, ttl, landsAt };
         slice.projectiles.push(shot);
@@ -398,12 +452,14 @@ function createVirtualWorker(opts) {
     if (layout !== 'shard') bus.publish(SLICE_SUBJECT + '.' + id, bus.envelope({ id: 'slice.' + id + '.' + n, source, tick: n, body: slice }));
     if (layout !== 'worker') {
       const parts = splitSlice({ ...slice, projectiles: shots }, slot => view.shardOf(ver, slot));
-      for (const key of Object.keys(parts.loc)) {
+      const shardKeys = Object.keys(parts.loc);
+      for (const key of shardKeys) {
         const shard = Number(key);
         for (const kind of KINDS) {
           const items = parts[kind][key];
           bus.publish(subjectOf(kind, shard), bus.envelope({ id: kind + '.' + shard + '.' + n + '.' + id,
-            source, tick: n, body: { worker: id, tick: n, mapVersion: ver, shard, items } }));
+            source, tick: n, body: { worker: id, tick: n, mapVersion: ver, shard, items,
+              shardCount: shardKeys.length, slots: kind === 'loc' ? Object.keys(parts.state[key][0].slots).map(Number) : undefined } }));
         }
       }
     }
@@ -435,7 +491,7 @@ function createVirtualWorker(opts) {
   function beat() { if (dead || gate) return; bus.publish(WORKER_SUBJECT + '.' + id, bus.envelope({ id: 'hb.' + id + 'i' + inc + '.' + (++beatSeq), source, body: { id, host: 'harness', cores: 1, state } })); }
   async function start() {
     await view.start();
-    unsub.push(bus.subscribe(SLICE_SUBJECT + '.>', onSlice));
+    unsub.push(readSlices(bus, onSlice, ['loc', 'salvo']));
     unsub.push(bus.subscribe(TICK_SUBJECT, onTick));
     beat(); beatTimer = setInterval(beat, g('test.beatMs'));
     const v = view.latestVersion(); if (v > 0) await prebind(view.record(v));
@@ -464,4 +520,4 @@ function createVirtualWorker(opts) {
   return { id, incarnation: inc, start, stop, pause, resume, ready, metrics, ownedSlots: () => sorted(Array.from(owned.keys())), isDead: () => dead, view };
 }
 
-module.exports = { createVirtualWorker, SLICE_SUBJECT, HANDOFF_SUBJECT, USED_SUBJECT, EVENT_SUBJECT };
+module.exports = { createVirtualWorker, readSlices, SLICE_SUBJECT, HANDOFF_SUBJECT, USED_SUBJECT, EVENT_SUBJECT };

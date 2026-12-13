@@ -26,8 +26,13 @@ for (const layout of ['both','shard']) test('M2 live slices: ' + layout, async (
     await until(w.get('test.warmupTicks'));
     await w.traffic.start(w.currentTick());
     await until(20);
-    const move = await w.coordinator.moveSlot(0, 'w2');
-    assert.ok(move.moved);
+    const map = (await w.maps.getShardMap()).map;
+    const owner = map.shards[w.maps.shardOf(0)].owner;
+    const destination = Object.values(map.shards).find(sh => !sh.orphaned && sh.owner && sh.owner !== owner);
+    assert.ok(destination, 'need two live owners for the planned move');
+    const move = await w.coordinator.moveSlot(0, destination.owner);
+    assert.ok(move.moved, JSON.stringify(move));
+    assert.ok(move.fromTick > 0 && move.fromTick < 50);
     // The clock can run ahead of unacknowledged slices. Wait on the
     // actual publication barrier within the same test budget.
     const end = Date.now() + w.get('test.estimateOverheadMs') + 52 * w.get('tick.ms') * w.get('test.timeoutFactor');
