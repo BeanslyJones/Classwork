@@ -1,3 +1,7 @@
+## Fix M3 — Switch readers to per-shard subjects
+
+Shard mode is the default. The worker switch preserves the old layout. Positions and salvos drive hit processing. Gateways join position and state for watched shards.
+
 ## Fix M2 — Publish shard messages alongside worker slices
 
 The default both mode allows an incremental transition. Each active shard publishes loc, state and salvo. Projectile slots come from the source section even when a shooter leaves. Recovery publishing is unchanged.

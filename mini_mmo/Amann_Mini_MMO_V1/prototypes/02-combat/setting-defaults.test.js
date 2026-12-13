@@ -24,7 +24,7 @@ const EXPECT = {
   // build 73
   'roster.teams': 2, 'workers.count': 2,
   // build 74 (spine bus and streams)
-  'slices.layout': 'both',
+  'slices.layout': 'shard',
   'bus.rpcTimeoutMs': 2000, 'spine.prefix': 'amann.spine', 'streams.partitions': 1, 'streams.storage': 'file', 'streams.retention': 'limits', 'streams.replicas': 1,
   'streams.storage.rawInputs': 'memory', 'streams.storage.oneOffs': 'memory', 'streams.storage.recovery': 'memory', 'streams.storage.changes': 'memory',
   'streams.storage.inputsStore': 'memory', 'streams.storage.hotLog': 'file', 'streams.storage.maps': 'file',
