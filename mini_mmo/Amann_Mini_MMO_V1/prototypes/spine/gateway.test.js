@@ -6,13 +6,14 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { createGateway, sliceSubject } = require('./gateway.js');
+const { subjectOf, splitSlice } = require('./slices.js');
 const { createMemoryTransport } = require('./memory-transport.js');
 const { createMaps } = require('./maps.js');
 const I = require('./inputs.js');
 const { ensureAll, deleteAll } = require('./streams.js');
 const { setup, wait, until } = require('./testkit.js');
 
-const BASE = { 'streams.storage': 'memory', 'tick.ms': 10, 'shards.count': 6, 'slots.count': 12, 'gateway.frameHz': 50, 'gateway.loadReportMs': 100,
+const BASE = { 'slices.layout': 'worker', 'streams.storage': 'memory', 'tick.ms': 10, 'shards.count': 6, 'slots.count': 12, 'gateway.frameHz': 50, 'gateway.loadReportMs': 100,
   'validator.ackWaitMs': 500, 'validator.nakDelayMs': 100 };
 const skip = t => t.skip('no NATS with JetStream at 127.0.0.1:4222');
 const accounts = { verify: async token => (typeof token === 'string' && !token.startsWith('bad') ? { player: token } : null) };
@@ -33,6 +34,15 @@ async function world(over) {
   // a player whose slot lives in `shard`; n picks the n-th such player
   w.playerIn = (shard, n, tag) => { let found = 0; for (let i = 0; i < 1000; i++) { const p = (tag || 'p') + i; if (maps.shardOf(maps.slotOf(p)) === shard && found++ === (n || 0)) return p; } throw new Error('no player'); };
   w.slice = (worker, tick, shards, mapVersion) => k.bus.publish(sliceSubject(worker), k.bus.envelope({ id: 'sl.' + worker + '.' + tick + '.' + Math.random(), source: 'worker#' + worker, tick, body: { worker, mapVersion: mapVersion || 0, shards } }));
+  w.part = (kind, shard, worker, tick, mapVersion, items, source = 'worker#' + worker) => {
+    const id = `${kind}.${shard}.${tick}.${worker}.${mapVersion}`;
+    k.bus.publish(subjectOf(kind, shard), k.bus.envelope({ id, source, tick, body: { worker, tick, mapVersion, shard, items } }));
+  };
+  w.shardSlice = (shard, worker, tick, mapVersion, ships, kinds = ['loc', 'state']) => {
+    const parts = splitSlice({ slots: {}, shards: { [shard]: { ships } }, events: [], projectiles: [] }, () => shard);
+    for (const kind of kinds) w.part(kind, shard, worker, tick, mapVersion, parts[kind][shard]);
+  };
+  w.tick = tick => k.bus.publish('combat.sync.tick', k.bus.envelope({ id: 'tk.' + tick, source: 'conductor#1', tick, body: { tick } }));
   w.messages = async (stream, filter, n) => {
     const c = await k.bus.consumer(stream, { durable: 'probe' + Math.random().toString(36).slice(2, 8), filter, ack: 'none' });
     try { return await c.fetch(n || 1000, 1000); } finally { await c.delete().catch(() => {}); }
@@ -308,13 +318,110 @@ test('(k) G4: stop() during start() leaves no timer, watcher or subscription run
   } finally { await w.done(); }
 });
 
+const shardSubjects = shard => ['loc', 'state'].map(kind => subjectOf(kind, shard));
+
+test('shard layout switches a moved slot at the planned tick and snaps once when its ship arrives', async t => {
+  const w = await world({ 'slices.layout': 'shard' }); if (!w) return skip(t);
+  try {
+    const gw = w.gateway({ manualFrames: true }); await gw.start();
+    assert.deepEqual(gw.subscriptions(), []);
+    const player = w.playerIn(0, 0), slot = w.maps.slotOf(player), c = await join(gw, player);
+    const state = x => [ship('mover', slot, { x, hull: 10 })];
+    const current = await w.maps.getShardMap(), initialVersion = current.map.version;
+    assert.deepEqual(gw.subscriptions(), shardSubjects(0));
+    w.shardSlice(0, 'w1', 1, initialVersion, state(1));
+    assert.ok(await reached(gw, 1));
+    let frame = await step(gw, c);
+    assert.deepEqual(frame.ships, state(1));
+    assert.equal(frame.shards[0].snap, true);
+
+    const before = gw.metrics().mapChanges, slotRec = await w.maps.getSlotMap();
+    slotRec.map.moved[slot] = { shard: 1, prevShard: 0, movedAt: 4 };
+    const nextSlots = await w.maps.setSlotMap(slotRec.map, { expectRevision: slotRec.revision });
+    assert.ok(await until(() => gw.metrics().mapChanges > before, 3000));
+    assert.deepEqual(gw.subscriptions(), shardSubjects(0), 'an uncommitted slot record does not switch the subscription');
+    const next = await w.maps.setShardMap({ ...current.map, fromTick: 4, slotMapRev: nextSlots.map.revision }, { expectRevision: current.revision });
+    const version = next.map.version;
+    assert.ok(await until(async () => (await step(gw, c)).mapVersion === version, 3000));
+    assert.deepEqual(gw.subscriptions(), shardSubjects(0), 'the source remains subscribed until the planned tick');
+
+    w.shardSlice(0, 'w1', 3, initialVersion, state(3));
+    assert.ok(await reached(gw, 3));
+    assert.deepEqual((await step(gw, c)).ships, state(3));
+    w.tick(4);
+    assert.ok(await reached(gw, 4));
+    assert.deepEqual(gw.subscriptions(), shardSubjects(1), 'the vacated shard and salvo subjects have no subscriptions');
+    assert.deepEqual((await step(gw, c)).ships, state(3), 'the last source frame is held while the destination is in flight');
+
+    w.shardSlice(1, 'w2', 4, version, state(4), ['loc']);
+    w.shardSlice(1, 'w2', 4, initialVersion, state(40), ['state']);
+    w.shardSlice(0, 'w1', 4, version, state(400));
+    await w.bus.nc.flush();
+    assert.deepEqual((await step(gw, c)).ships, state(3), 'different map versions and an unwatched shard cannot complete the move');
+    w.shardSlice(1, 'w2', 4, version, state(4), ['state']);
+    assert.ok(await until(() => gw.metrics().slices === 3, 2000));
+    frame = await step(gw, c);
+    assert.deepEqual(frame.ships, state(4));
+    assert.deepEqual(frame.shards, { 1: { tick: 4, snap: true } });
+    assert.deepEqual((await step(gw, c)).shards, { 1: { tick: 4 } });
+    w.shardSlice(1, 'w2', 5, version, state(5), ['state', 'loc']);
+    assert.ok(await reached(gw, 5));
+    frame = await step(gw, c);
+    assert.deepEqual(frame.ships, state(5));
+    assert.deepEqual(frame.shards, { 1: { tick: 5 } });
+    assert.deepEqual(gw.clients(), [player]);
+    c.close();
+    assert.deepEqual(gw.subscriptions(), []);
+  } finally { await w.done(); }
+});
+
+test('shard layout rejects non-owners on the shared subjects and snaps once on takeover', async t => {
+  const w = await world({ 'slices.layout': 'shard' }); if (!w) return skip(t);
+  try {
+    const player = w.playerIn(0, 0), slot = w.maps.slotOf(player);
+    const gw = w.gateway({ manualFrames: true }); await gw.start();
+    const c = await join(gw, player);
+    const current = await w.maps.getShardMap(), version = current.map.version;
+    const state = x => [ship('same-ship', slot, { x })];
+    w.shardSlice(0, 'w1', 1, version, state(1));
+    assert.ok(await reached(gw, 1));
+    await step(gw, c);
+
+    const shards = { ...current.map.shards, 0: { owner: 'w2', prevOwner: 'w1', handedAt: 3 } };
+    const next = await w.maps.setShardMap({ ...current.map, shards, fromTick: 3 }, { expectRevision: current.revision });
+    assert.ok(await until(async () => (await step(gw, c)).mapVersion === next.map.version, 3000));
+    let before = gw.metrics();
+    w.shardSlice(0, 'w2', 2, next.map.version, state(200));
+    assert.ok(await until(() => gw.metrics().rejectedSections === before.rejectedSections + 2, 2000));
+    assert.equal(gw.clock(), 1);
+    w.shardSlice(0, 'w1', 2, version, state(2));
+    assert.ok(await reached(gw, 2));
+    assert.deepEqual((await step(gw, c)).shards, { 0: { tick: 2 } });
+
+    before = gw.metrics();
+    w.shardSlice(0, 'w1', 99, next.map.version + 1, state(99));
+    w.part('loc', 0, 'w2', 99, next.map.version + 1, state(99), 'worker#w1');
+    assert.ok(await until(() => gw.metrics().rejectedSections === before.rejectedSections + 3, 2000));
+    assert.equal(gw.clock(), 2);
+    assert.equal(gw.metrics().mapChanges, before.mapChanges);
+    w.shardSlice(0, 'w2', 3, next.map.version, state(3));
+    assert.ok(await reached(gw, 3));
+    const frame = await step(gw, c);
+    assert.deepEqual(frame.ships, state(3));
+    assert.deepEqual(frame.shards, { 0: { tick: 3, snap: true } });
+    assert.deepEqual((await step(gw, c)).shards, { 0: { tick: 3 } });
+    assert.equal(gw.metrics().snaps, 1);
+    assert.deepEqual(gw.subscriptions(), shardSubjects(0), 'owner changes keep the same shard subscriptions');
+  } finally { await w.done(); }
+});
+
 // ---- (i) static checks: no weather, no game code (always runs, no NATS) ----
 const code = f => fs.readFileSync(path.join(__dirname, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(l => l.replace(/(^|\s)\/\/.*$/, '')).join('\n');
 const requires = f => [...code(f).matchAll(/require\(\s*['"]([^'"]+)['"]\s*\)/g)].map(x => x[1]);
 const spineOnly = r => r.startsWith('./') || r === '../shared/setting-defaults.js' || r.startsWith('node:');
 test('(i) gateway.js imports no weather and no game code; its code mentions no weather', () => {
   const req = requires('gateway.js');
-  assert.deepEqual(req.slice().sort(), ['./inputs.js', './maps.js']);
+  assert.deepEqual(req.slice().sort(), ['./inputs.js', './maps.js', './slices.js']);
   for (const r of req) { assert.ok(spineOnly(r), r); assert.ok(!/weather|wx|02-combat|08-weather|sim|game/i.test(r), r); }
   assert.ok(!/weather|\bwx\b/i.test(code('gateway.js')), 'no weather in the gateway code, not even a name');
   for (const r of requires('memory-transport.js')) assert.fail('memory-transport.js requires ' + r);

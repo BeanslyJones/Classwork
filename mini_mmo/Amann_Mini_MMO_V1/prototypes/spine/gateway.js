@@ -5,8 +5,9 @@
 //   client <-> transport <-> gateway copy <-> bus
 //     INGRESS  client message -> publishRawInput (inputs.js) with a rising per-player clientSeq. The gateway never validates, never
 //              simulates (CR-6: inputs flow one way, client -> gateway -> raw-inputs stream -> validator).
-//     EGRESS   slices (workers) -> gateway -> frames -> clients. The gateway listens to the slice subject of every worker that owns
-//              a shard holding one of ITS clients' ships, merges by ship id, filters per player, and sends frames at gateway.frameHz.
+//     EGRESS   slices (workers) -> gateway -> frames -> clients. The gateway listens to loc and state for each shard holding
+//              one of its clients' ships, or to those shards' owners in worker mode. It filters per player, merges by ship id,
+//              and sends frames at gateway.frameHz.
 //
 // WEATHER IS NOT HERE (SR #17): this file requires nothing weather (spine/gateway.test.js checks the require lines and the code).
 //
@@ -18,6 +19,7 @@
 // not prevented here (needs a cross-copy presence service; later).
 //
 // Subjects (unqualified; the bus adds the spine prefix):
+//   combat.{loc,state}.shard.<id> worker -> gateways, paired by shard, worker, map version and tick. No salvo subscription.
 //   combat.slice.<worker>          worker -> gateways (core bus, no queue group). STEP3_PROPOSALS s3 table: "combat.slice.<w>". The
 //                                  body is [OURS - gap-fill], the docs give no field list yet:
 //                                  { worker, mapVersion, shards: { <shardId>: { ships: [ { id, slot, ... } ] } } }, envelope tick = the tick.
@@ -62,6 +64,7 @@
 // Returns { start, stop, accept, frameNow, metrics, clients, subscriptions, clock, id, capacity }.
 'use strict';
 const { createMaps, openMapBucket } = require('./maps.js');
+const { subjectOf, joinShard } = require('./slices.js');
 const { publishRawInput } = require('./inputs.js');
 
 const SLICE_BASE = 'combat.slice', LOAD_BASE = 'gateway.load';
@@ -88,8 +91,11 @@ function createGateway(opts) {
   const lastSeq = new Map();      // player -> highest clientSeq used, kept only when it ran ahead of the clock
   const shardStates = new Map();  // shardId -> { lastTick, sender, ships, bySlot, snapGen, mapVersion }
   const watched = new Map();      // shardId -> number of clients whose ships live there
-  const subs = new Map();         // worker -> stop()
-  let shardMap = null, pending = 0, clock = -1, started = false, stopped = false, frameNo = 0, loadNo = 0, fullReported = false;
+  const subs = new Map();         // worker or shard subject -> stop()
+  const perShard = g('slices.layout') !== 'worker';
+  const parts = new Map();        // shard -> unfinished (tick, worker, map version) pairs
+  let shardMap = null, slotMap = null, nextSlots = null;
+  let pending = 0, clock = -1, started = false, stopped = false, frameNo = 0, loadNo = 0, fullReported = false;
   let timers = [], stopWatch = [], chain = Promise.resolve(), refreshing = false, dirty = false, starting = false, stopTick = null;
   const m = { connected: 0, refused: 0, refusedFull: 0, refusedAuth: 0, replaced: 0, inputs: 0, badMessages: 0, frames: 0, framesSent: 0, sendErrors: 0,
     slices: 0, rejectedSections: 0, snaps: 0, staleFrames: 0, heldFrames: 0, mapChanges: 0, lastFrameMs: 0 };
@@ -101,10 +107,23 @@ function createGateway(opts) {
   }
 
   // ---- map and subscriptions ----
-  const shardOfClient = c => { const s = maps.shardOf(c.slot); return s; };
-  function rebuildWatched() { // which shards hold our clients, and drop state of shards nobody here uses
+  function shardOfClient(c) {
+    if (!slotMap) return maps.shardOf(c.slot);
+    return slotMap.moved[c.slot]?.shard ?? Math.floor(c.slot / slotMap.slotsPerShard);
+  }
+  function rebuildWatched(moveTick) { // which shards hold our clients, and drop state of shards nobody here uses
     watched.clear();
-    for (const c of clients.values()) { c.shard = shardOfClient(c); watched.set(c.shard, (watched.get(c.shard) || 0) + 1); }
+    for (const c of clients.values()) {
+      const next = shardOfClient(c);
+      if (moveTick !== undefined && next !== c.shard) {
+        const previous = shardStates.get(c.shard);
+        c.move = { tick: moveTick, shard: c.shard, previous: previous && { ...previous } };
+        c.snapSeen.delete(next); // even on a return visit
+      }
+      c.shard = next;
+      watched.set(next, (watched.get(next) || 0) + 1);
+    }
+    for (const sid of parts.keys()) if (!watched.has(sid)) parts.delete(sid);
     for (const sid of [...shardStates.keys()]) if (!watched.has(sid)) shardStates.delete(sid);
   }
   function wantedWorkers() {
@@ -119,18 +138,57 @@ function createGateway(opts) {
   }
   function reconcile() {
     if (stopped) return;
-    const want = wantedWorkers();
-    for (const w of want) {
-      if (subs.has(w) || !ID_RE.test(String(w))) continue;
-      subs.set(w, bus.subscribe(sliceSubject(w), (env, subject) => onSlice(env, subject)));
+    const want = perShard ? new Set() : wantedWorkers();
+    if (perShard) {
+      for (const sid of watched.keys()) for (const kind of ['loc', 'state']) {
+        const subject = subjectOf(kind, sid);
+        want.add(subject);
+        if (!subs.has(subject)) subs.set(subject, bus.subscribe(subject, env => onPart(env, sid, kind)));
+      }
+    } else {
+      for (const w of want) {
+        if (subs.has(w) || !ID_RE.test(String(w))) continue;
+        subs.set(w, bus.subscribe(sliceSubject(w), env => onSlice(env, w)));
+      }
     }
     for (const [w, stop] of [...subs]) if (!want.has(w)) { subs.delete(w); stop(); }
   }
-  function onMapChange() { m.mapChanges++; rebuildWatched(); reconcile(); }
-  async function refreshMaps() { // read both records (the slot map first: shardOf needs it) and apply; a change during a read triggers one more read
+  // [OURS - gap-fill] Slot revisions take effect at the tick named by the shard map.
+  // The slot record is written first, so its watch alone cannot move the subscription.
+  function applySlotMove() {
+    if (!nextSlots || clock < nextSlots.tick) return;
+    const { map, tick } = nextSlots;
+    nextSlots = null;
+    slotMap = map;
+    rebuildWatched(tick);
+    reconcile();
+  }
+  function advanceClock(tick) {
+    if (tick <= clock) return;
+    clock = tick;
+    applySlotMove();
+  }
+  async function refreshMaps() { // a change during a read triggers one more read
     if (refreshing) { dirty = true; return; }
     refreshing = true;
-    try { do { dirty = false; await maps.getSlotMap(); const r = await maps.getShardMap(); if (r) shardMap = r.map; onMapChange(); } while (dirty); } finally { refreshing = false; }
+    try {
+      do {
+        dirty = false;
+        const slots = await maps.getSlotMap();
+        const shards = await maps.getShardMap();
+        if (shards) shardMap = shards.map;
+        if (perShard && slots?.map.revision === shardMap?.slotMapRev && slots) {
+          if (!slotMap) slotMap = slots.map;
+          else if (slots.map.revision > (nextSlots?.map.revision ?? slotMap.revision)) {
+            nextSlots = { map: slots.map, tick: shardMap.fromTick || 0 };
+          }
+          applySlotMove();
+        }
+        m.mapChanges++;
+        rebuildWatched();
+        reconcile();
+      } while (dirty);
+    } finally { refreshing = false; }
   }
   function queue(fn) { chain = chain.then(fn).catch(e => console.error('gateway ' + id + ' map error:', e)); return chain; }
 
@@ -138,51 +196,113 @@ function createGateway(opts) {
   function accepts(sid, worker, tick) {
     const sh = shardMap && shardMap.shards && shardMap.shards[sid];
     if (!sh) return false;
+    if (perShard) {
+      if (sh.prevOwner && tick < (sh.handedAt ?? shardMap.fromTick ?? 0)) return worker === sh.prevOwner;
+      return !sh.orphaned && worker === sh.owner;
+    }
     return sh.owner === worker || (sh.prevOwner === worker && tick < (shardMap.fromTick || 0));
   }
-  function onSlice(env, subject) {
+  // [OURS - gap-fill] Only complete pairs replace the last visible shard.
+  // Keep partial ticks inside the same window used to hold a missing slice.
+  function onPart(env, sid, kind) {
+    const b = env.body;
+    if (!watched.has(sid)) return;
+    if (!b || b.shard !== sid || !Number.isSafeInteger(env.tick) || env.tick !== b.tick ||
+        !Number.isSafeInteger(b.mapVersion) || !Array.isArray(b.items) ||
+        (kind === 'state' && b.items[0]?.shard !== sid) || typeof b.worker !== 'string' || env.source !== 'worker#' + b.worker ||
+        !accepts(sid, b.worker, env.tick)) { m.rejectedSections++; return; }
+    const tick = env.tick;
+    if (tick <= (shardStates.get(sid)?.lastTick ?? -1)) return;
+    let queue = parts.get(sid);
+    if (!queue) parts.set(sid, queue = { latestTick: tick, ticks: new Map() });
+    queue.latestTick = Math.max(queue.latestTick, tick);
+    const oldest = Math.max(clock, queue.latestTick) - g('gateway.missingSliceHoldTicks') - 1;
+    for (const n of queue.ticks.keys()) if (n < oldest) queue.ticks.delete(n);
+    if (tick < oldest) return;
+    let pair = queue.ticks.get(tick);
+    if (!pair || pair.worker !== b.worker || pair.mapVersion < b.mapVersion) {
+      pair = { worker: b.worker, mapVersion: b.mapVersion, salvo: [] };
+      queue.ticks.set(tick, pair);
+    } else if (pair.mapVersion !== b.mapVersion) return;
+    pair[kind] = b.items;
+    if (!pair.loc || !pair.state) return;
+    for (const n of queue.ticks.keys()) if (n <= tick) queue.ticks.delete(n);
+    const { shards } = joinShard(pair);
+    storeSection(sid, shards[sid], b.worker, tick, b.mapVersion);
+    recordSlice(tick, b.mapVersion);
+  }
+  function recordSlice(tick, mapVersion) {
+    m.slices++;
+    advanceClock(tick);
+    if (shardMap && mapVersion > shardMap.version) queue(refreshMaps);
+  }
+  function storeSection(sid, sec, worker, tick, mapVersion) {
+    let st = shardStates.get(sid);
+    if (!st) shardStates.set(sid, st = { lastTick: -1, sender: null, ships: [], bySlot: new Map(), snapGen: 0, mapVersion: 0 });
+    if (tick <= st.lastTick) return; // late or repeated
+    if (st.lastTick >= 0 && (tick - st.lastTick > 1 || st.sender !== worker)) { st.snapGen++; m.snaps++; }
+    st.lastTick = tick; st.sender = worker; st.ships = sec.ships; st.mapVersion = mapVersion || 0;
+    st.bySlot = new Map();
+    for (const ship of sec.ships) {
+      let list = st.bySlot.get(ship.slot);
+      if (!list) st.bySlot.set(ship.slot, list = []);
+      list.push(ship);
+    }
+  }
+  function onSlice(env, worker) {
     const b = env.body;
     if (!b || typeof b !== 'object' || !b.shards || typeof b.shards !== 'object') return;
-    const worker = subject.slice(SLICE_BASE.length + 1); // the sender is the subject it came on, never a name in the body
     // G3: the owner check comes FIRST. A slice from a worker that owns none of the shards we watch (at this tick) moves nothing:
     // not the clock, not a map read. It is dropped and counted.
     if (env.tick === undefined || ![...watched.keys()].some(sid => accepts(sid, worker, env.tick))) { m.rejectedSections++; return; }
-    m.slices++;
-    if (env.tick > clock) clock = env.tick;
-    if (shardMap && b.mapVersion > shardMap.version) queue(refreshMaps);          // a worker already uses a newer map than we hold
+    recordSlice(env.tick, b.mapVersion);
     for (const [key, sec] of Object.entries(b.shards)) {
       const sid = Number(key);
       if (!watched.has(sid) || !sec || !Array.isArray(sec.ships) || env.tick === undefined) continue;
       if (!accepts(sid, worker, env.tick)) { m.rejectedSections++; continue; }
-      let st = shardStates.get(sid);
-      if (!st) shardStates.set(sid, st = { lastTick: -1, sender: null, ships: [], bySlot: new Map(), snapGen: 0, mapVersion: 0 });
-      if (env.tick <= st.lastTick) continue;                                       // late or repeated
-      if (st.lastTick >= 0 && (env.tick - st.lastTick > 1 || st.sender !== worker)) { st.snapGen++; m.snaps++; } // resumed after a gap or a takeover
-      st.lastTick = env.tick; st.sender = worker; st.ships = sec.ships; st.mapVersion = b.mapVersion || 0;
-      st.bySlot = new Map();
-      for (const ship of sec.ships) { let l = st.bySlot.get(ship.slot); if (!l) st.bySlot.set(ship.slot, l = []); l.push(ship); }
+      storeSection(sid, sec, worker, env.tick, b.mapVersion);
     }
   }
 
   // ---- frames out ----
   function frameFor(c) {
     const hold = g('gateway.missingSliceHoldTicks'), ctx = { slot: c.slot, nearby }, merged = new Map(), shards = {};
+    if (c.move && shardStates.get(c.shard)?.lastTick >= c.move.tick) c.move = null;
     for (const [sid, st] of shardStates) {
+      if (c.move && sid === c.shard) continue;
       const missed = Math.max(0, clock - 1 - st.lastTick), info = { tick: st.lastTick };
       if (missed > hold) { if (sid === c.shard) { info.stale = true; shards[sid] = info; m.staleFrames++; } continue; }
       if (missed) { info.held = missed; m.heldFrames++; }
       const slice = { shard: sid, tick: st.lastTick, ships: st.ships, bySlot: st.bySlot, held: missed };
       const seen = visibleTo(c.player, slice, ctx) || [];
       if (!seen.length && sid !== c.shard) continue;
-      for (const ship of seen) merged.set(ship.id, ship);
+      for (const ship of seen) if (!perShard || sid === c.shard || ship.slot !== c.slot) merged.set(ship.id, ship);
       if (c.snapSeen.get(sid) !== st.snapGen) { info.snap = true; c.snapSeen.set(sid, st.snapGen); }
       shards[sid] = info;
+    }
+    // [OURS - gap-fill] Carry the moving client's old slot through the usual hold window
+    // while the destination's first complete slice is in flight.
+    if (c.move?.previous) {
+      const { shard, previous: st } = c.move;
+      const missed = Math.max(0, clock - 1 - st.lastTick);
+      if (missed > hold) {
+        shards[c.shard] = { tick: st.lastTick, stale: true };
+        m.staleFrames++;
+      } else {
+        const slice = { shard, tick: st.lastTick, ships: st.ships, bySlot: st.bySlot, held: missed };
+        const seen = visibleTo(c.player, slice, ctx) || [];
+        for (const ship of seen) if (ship.slot === c.slot) merged.set(ship.id, ship);
+        if (!shards[shard]) {
+          shards[shard] = missed ? { tick: st.lastTick, held: missed } : { tick: st.lastTick };
+          if (missed) m.heldFrames++;
+        }
+      }
     }
     return { type: 'frame', n: ++c.frames, tick: clock, mapVersion: shardMap ? shardMap.version : 0, ships: [...merged.values()], shards };
   }
   function frameNow() {
     const t0 = performance.now();
-    if (shardMap && (shardMap.fromTick || 0) <= clock) reconcile(); // the old owner's subscription ends at fromTick
+    if (!perShard && shardMap && (shardMap.fromTick || 0) <= clock) reconcile(); // the old owner's subscription ends at fromTick
     for (const c of [...clients.values()]) {
       let frame;
       try { frame = frameFor(c); c.conn.send(frame); m.framesSent++; }
@@ -250,7 +370,7 @@ function createGateway(opts) {
   // ---- load and heartbeat out ----
   function loadBody() {
     return { service: 'gateway', copyId: id, clients: clients.size, pending, capacity: g('gateway.maxPlayersPerCopy'), full: clients.size + pending >= g('gateway.maxPlayersPerCopy'),
-      refused: m.refused, refusedFull: m.refusedFull, frames: m.frames, framesSent: m.framesSent, workers: subs.size, shards: watched.size, frameMs: m.lastFrameMs, clock };
+      refused: m.refused, refusedFull: m.refusedFull, frames: m.frames, framesSent: m.framesSent, workers: perShard ? wantedWorkers().size : subs.size, shards: watched.size, frameMs: m.lastFrameMs, clock };
   }
   function reportLoad(onRefusal) { // a refusal reports at once, once per fullness (the periodic report carries on)
     if (stopped || !started) return;
@@ -276,7 +396,10 @@ function createGateway(opts) {
       }
       // G2 [OURS - gap-fill]: a second clock source. The conductor's tick start (read-only; every pod may hear it) keeps the clock
       // running when ALL slices stop, so a total outage shows as stale after the hold. Slices still move the clock too.
-      stopTick = bus.subscribe(TICK_SUBJECT, env => { if (Number.isInteger(env.tick) && env.tick > clock) clock = env.tick; else if (env.body && Number.isInteger(env.body.tick) && env.body.tick > clock) clock = env.body.tick; });
+      stopTick = bus.subscribe(TICK_SUBJECT, env => {
+        const tick = Number.isInteger(env.tick) && env.tick > clock ? env.tick : env.body?.tick;
+        if (Number.isInteger(tick)) advanceClock(tick);
+      });
       started = true;
       if (transport) transport.onConnect(conn => accept(conn));
       if (!opts.manualFrames) timers.push(setInterval(frameNow, Math.round(g('gateway.frameWindowMs') / g('gateway.frameHz'))));
@@ -298,7 +421,7 @@ function createGateway(opts) {
   }
 
   return { id, start, stop, accept, frameNow,
-    metrics: () => Object.assign({}, m, { clients: clients.size, pending, clock, frameNo, workers: subs.size }),
+    metrics: () => Object.assign({}, m, { clients: clients.size, pending, clock, frameNo, workers: perShard ? wantedWorkers().size : subs.size }),
     clients: () => [...clients.keys()], subscriptions: () => [...subs.keys()].sort(), clock: () => clock,
     get capacity() { return g('gateway.maxPlayersPerCopy'); } };
 }
