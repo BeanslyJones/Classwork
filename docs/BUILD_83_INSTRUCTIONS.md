@@ -190,6 +190,8 @@ Do not write the compliance doc, the register or the INDEX. Your last chat messa
 
 ## 12. Fix-up round 1 (2026-12-13, after the lead read `docs/BUILD_83_BUILDER_REPORT.md`)
 
+**WITHDRAWN 2026-12-13 (ARC-101): do not send this to the builder. Build 83 is on hold until the backbone is MassDrift's.**
+
 > **Paste this to the builder agent, word for word:** Build 83 is not merged yet. Read section 12 of `docs/BUILD_83_INSTRUCTIONS.md` on branch `claude/affectionate-mendel-j26fdb` and do every item on your existing branch `claude/build-83`. All earlier rules in that file still apply. Push only `claude/build-83`, then update `docs/BUILD_83_BUILDER_REPORT.md` with a new section "Fix-up round 1".
 
 **Why it is not merged.** Your own report shows: item A8 is missing; `slots-per-move` crashes with `TypeError: move?.unsubscribe is not a function`; tests pass on some runs and fail on others (harness (j), faults, scenarios `move-old-owner-dies` / `move-new-owner-dies`, gated, players, step4); the 5-100 ladder is 9/12 and `runner.js all` 16/18 on one run. The lead merges only a build whose standard checks pass on every run.
