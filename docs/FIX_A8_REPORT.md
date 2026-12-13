@@ -1,13 +1,31 @@
 # A8 — JetStream storage by purpose
 
-**Review branch** `claude/fix-a8` from Build 82 `c1dd16369868989b823618ced6847d128e32cfbd`. Implementation `3c90da6a5dd1f1417887457261504d2f9c3d4bc4`. Build 83 remains separate. ARC-101 places this work ahead of performance tests. ARC-102 keeps the 75 ms tick.
+**Review branch** `claude/fix-a8` from Build 82 `c1dd16369868989b823618ced6847d128e32cfbd`. Original implementation `3c90da6a5dd1f1417887457261504d2f9c3d4bc4`. Build 83 remains separate. ARC-101 places this work ahead of performance tests. ARC-102 keeps the 75 ms tick.
 
-## Scope and rollout
+## Startup fix — f2f2c722c16234ce1805ac75aaa286a431e33709
+
+**New buckets now use the same settings in either startup order.** Existing buckets retain their storage and records. No migration ran.
+
+- The owner approved correcting the direct input and map callers. In `prototypes/spine`, changed `streams.js`, `inputs.js`, `maps.js`, `gateway.js`, `conductor.js`, `coordinator.js` and `streams.test.js`. Also updated `prototypes/harness/map-view.js`, the changelog and this report.
+- [OURS - gap-fill] A single definition supplies each bucket's name, history, replicas and storage. The map module exposes the map opener to watchers. The gateway reader and watcher both honor its optional registry. No changes to tick, election, takeover, replica or retention rules. MassDrift is silent on startup order for these buckets. The ARC-098 storage and ARC-077 slot decisions below still apply.
+- Four startup cases on fresh private JetStream prefixes checked both backends before and after the second opener, with defaults and reversed settings plus custom names. Before the fix, both service-first cases returned file/file. The other 13 tests passed. The first implementation passed 15/15 three times, then failed two import checks (125/127). The coordinator and gateway imported `./streams.js` directly. Stopped the second exploratory run and routed access through `maps.js` without changing the checks. Independent review also caught the registry issue. Added a fifth test for that path.
+- A live `createGateway().start()` probe verified that a registry override opened only the custom memory-backed map bucket. A separate probe opened preexisting file-backed inputs and a memory-backed map, then ran service startup and `ensureAll`. Both sentinel records and both original backends survived. The original input probe returned memory in both orders. The hot-log negative control below still failed as expected.
+- Final checks used the private server and command limits described below. `git diff --cached --check` passed. `node tools/check-new-numbers.js` remained at 4151. No performance ladder ran.
+
+| Final command from prototypes | Run 1 | Run 2 | Run 3 |
+| --- | --- | --- | --- |
+| `cd spine && node streams.test.js` | 16/16 | 16/16 | 16/16 |
+| `cd spine && node --test *.test.js` | 128/128 | 127/128 | 128/128 |
+| `cd harness && node harness.test.js` | 13/13 | 13/13 | 13/13 |
+
+The second full run failed at `conductor.test.js:69`, “no second move”, actual map version 4 versus expected 3. This test creates its buckets with `ensureAll` first. The cause is unresolved. The isolated command `node --test --test-name-pattern='one worker stops acking' conductor.test.js` passed 1/1 three times. No threshold changed.
+
+## Original scope and rollout
 
 - In `mini_mmo/Amann_Mini_MMO_V1/prototypes`, changed `spine/streams.js`, `spine/streams.test.js`, `shared/setting-defaults.js` and `02-combat/setting-defaults.test.js`. Updated the game root's `CHANGELOG.md` and added this report.
 - JetStream readback on a fresh prefix after `ensureAll` returned memory for rawInputs, oneOffs, recovery, changes and inputsStore. It returned file for hotLog and maps. Storage changes apply at creation. Existing resources retain their backend. Do not discard a live prefix or its money and map records. A full NATS outage that loses all memory replicas loses in-flight inputs and recovery history.
 - [OURS - gap-fill] For an older registry, recognize the exact missing-key exception or a nullish result. Pass other errors through. Retain the global key because leases, admission and other consumers still read it. Per-purpose settings take precedence even when an older test sets the global key.
-- Startup probe with fresh prefixes and `openInputsStore` from `spine/inputs.js` confirmed that running `ensureAll` first creates memory storage. Reversing the order created file storage and a later `ensureAll` left it on file. The Build 82 harness calls `ensureAll` before service startup. Direct callers also open the map bucket with the old key.
+- Before the startup fix, a probe with fresh prefixes and `openInputsStore` from `spine/inputs.js` confirmed that running `ensureAll` first creates memory storage. Reversing the order created file storage and a later `ensureAll` left it on file. The Build 82 harness calls `ensureAll` before service startup. Direct callers also opened the map bucket with the old key.
 
 ## MassDrift evidence
 
@@ -21,7 +39,7 @@ Source is `mini_mmo/research/massdrift_transcripts/Pasted text (2).txt`. ARC-098
 | One-offs and changes | MassDrift silent on separate storage settings. ARC-098 selects memory. |
 | Value log and map | MassDrift silent on these backend settings. ARC-098 keeps file storage for both. |
 
-## Verification
+## Initial verification
 
 Node v24.24.0, nats.js 2.29.3, private NATS Server v2.11.8. Started with `nats-server -a 127.0.0.1 -p 4222 -js -sd <temporary directory>`. Each test command had a 235-second cap. All live runs below used the same execution environment as their server. No limits changed.
 
