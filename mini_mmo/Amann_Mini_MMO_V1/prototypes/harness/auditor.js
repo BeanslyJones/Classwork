@@ -30,7 +30,7 @@
 'use strict';
 const { createMapView } = require('./map-view.js');
 const { TICK_SUBJECT } = require('../spine/conductor.js');
-const { SLICE_SUBJECT, HANDOFF_SUBJECT, USED_SUBJECT, EVENT_SUBJECT } = require('./virtual-worker.js');
+const { readSlices, HANDOFF_SUBJECT, USED_SUBJECT, EVENT_SUBJECT } = require('./virtual-worker.js');
 const { ACK_BASE } = require('../spine/conductor.js');
 const { POD_SUBJECT, FRAME_SUBJECT } = require('./services.js');
 
@@ -78,7 +78,7 @@ function createAuditor(opts) {
       lastTickSeen = Math.max(lastTickSeen, b.tick); lastGoodSeen = Math.max(lastGoodSeen, b.lastGoodTick);
       tickAt.set(b.tick, performance.now()); ticks.set(b.tick, { mapVersion: b.mapVersion, lastGoodTick: b.lastGoodTick });
     }));
-    unsub.push(bus.subscribe(SLICE_SUBJECT + '.>', env => {
+    unsub.push(readSlices(bus, env => {
       const b = env.body; if (!b || !Number.isInteger(b.tick)) return;
       let m = slices.get(b.tick); if (!m) slices.set(b.tick, m = new Map());
       // The per-shard gateway projection duplicates slot data. Keep only the
