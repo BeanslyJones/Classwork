@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 ## 2026-11-23 — R10 GPU world overlays, first migration
 
 - Move Fit/Snap tactical overlays to one batched WebGL2 draw: health/battery rings, cones, targeting lines/reticles, selection/build indicators, crystal and wreck shapes, badges and floating text. Existing GPU hulls, projectiles and weather remain separate passes.

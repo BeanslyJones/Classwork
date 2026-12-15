@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Targeted independent contract verification
 
 User authorized verification and isolated harness implementation. Reviewer `final_contract_check` ran with fresh context, read-only instructions and canonical EGM implementation-readiness persona/standard. This was a bounded check of four residual contracts, not another full-project review.

@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Independent isolated-harness source review
 
 Reviewer `harness_safety_review` used a fresh context and read-only instructions. It inspected protocol, cargo store, journal, service adapters, contracts, fixtures, relevant tests, canonical harness contract and the existing InventoryStore.operation transaction primitive. It did not run code/tests or modify files. This was a bounded implementation audit, not certification of full Phase B or live game integration.

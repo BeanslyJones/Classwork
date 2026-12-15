@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # EGM Stage 8: plan vs MassDrift conformance, 2026-12-09
 
 One Sonnet reviewer read `MASSDRIFT_REFERENCE_ARCHITECTURE.md` first. It then checked the handoff, the project review and the design critic against it. No code was read.

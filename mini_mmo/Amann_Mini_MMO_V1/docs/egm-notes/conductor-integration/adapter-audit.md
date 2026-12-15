@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Independent adapter audit
 
 November 26, 2026. Fresh-context native subagent `adapter_audit`, fork_turns=none. Read-only by instruction, not an OS-enforced filesystem boundary. Scoped code audit, not a complete EGM review pipeline. No tests run by the reviewer. Parent ran the regression suite separately.

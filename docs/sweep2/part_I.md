@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Game-concept sweep, part I
 
 Reference (owner's latest wins): `docs/GAME_DESIGN_RUNDOWN.md` (dated 2026-12-10) and `docs/WORK_ORDER_TARGET_ARCHITECTURE.md` sections 13e to 13h (dated 2026-12-10, newest).

@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Circular Drop independent review of shared state
 
 Reviewed the 19-line owner-review draft of Integration-plan.md. This is a document audit. The tests below are proposed acceptance checks. No game, service, simulation or database was started.

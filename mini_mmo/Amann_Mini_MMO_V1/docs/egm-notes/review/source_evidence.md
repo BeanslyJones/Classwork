@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Focused source evidence
 
 Read-only inspection; no services or tests run. References are relative to `review/code/`; `original/` is the R15/Integrated source baseline and `task012/` is comparison evidence, not an approved replacement. Findings establish implementation presence, not runtime reliability or performance.

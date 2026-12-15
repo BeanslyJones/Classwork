@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # MassDrift-inspired shard ladder — no autonomous ship behavior
 
 The `test-massdrift-ladder.bat` script now runs 1,000 ships with autonomous targeting, automatic firing, random drift, automatic obstacle avoidance, and arena-edge steering disabled. Existing playable game code remains functionally unchanged because these conditions are enabled only when `Sim.benchmarkNoAutonomy === true`, which this ladder worker sets. The physics stepping, projectile integration, collisions, cooldowns, damage and cross-shard hit application are still present. Because automatic firing is disabled, the deterministic injected cross-shard projectile probe is the only expected combat hit source.

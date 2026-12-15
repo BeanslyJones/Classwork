@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Sweep 2, part J: game-concept check against the design rundown
 
 Checked against `docs/GAME_DESIGN_RUNDOWN.md` (reflects owner decisions to 2026-12-10) and the owner answers in `docs/WORK_ORDER_TARGET_ARCHITECTURE.md` sections 13e to 13h, which win over the rundown where they differ.

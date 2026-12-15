@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Amann Assault combat performance baseline
 
 **Decision on November 25, 2026.** The archived Windows telemetry establishes comparison points for rendering and the broker/worker experiments. The four-player, four-fleet combat acceptance run is open. No new owner-hardware measurement or command-to-visible-state trace was produced in this review.

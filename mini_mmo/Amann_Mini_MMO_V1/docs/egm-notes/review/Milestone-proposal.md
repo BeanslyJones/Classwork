@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Delivery milestone proposal supplied to reviewers
 
 Status is an assistant proposal discussed after the current Master-interview snapshot, not an approved milestone policy. The owner then requested this EGM review.

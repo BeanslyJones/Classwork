@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Mini MMO build tree in git
 
 - `Amann_Mini_MMO_V1/`: the full Mini MMO build 66 tree (same as `Amann_Mini_MMO_V1_Master_66.zip`), including the bundled `node_modules` and `nats-server.exe` so it runs as shipped. Start with `READ_FIRST_MASTER.txt`.

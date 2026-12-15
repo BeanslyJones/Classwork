@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Read first: this code is the old layout (build 66)
 The target design and rules live in the repo `docs/` folder:
 - `docs/CORE_RULES.md`: frozen rules (one conductor; workers and coordinator keep only their MassDrift jobs; every new feature is a new service; nothing hard-coded)

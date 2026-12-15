@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Amann Assault — Expandable 2.5D combat planes
 Date: 2026-12-10. Design discussion, not implementation authorization.
 Baseline: Build 66; docs/HANDOFF_2026-12-09.md (updated Dec 10), CORE_RULES.md, WORK_ORDER_TARGET_ARCHITECTURE.md, WORKER_OFFLOAD_PLAN_2026-12-10.md. All proposed implementation details below are our gap-fill, subject to owner approval and the frozen work order.

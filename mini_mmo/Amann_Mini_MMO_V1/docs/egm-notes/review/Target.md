@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Amann Assault review target — November 26
 
 This is a review assembly of existing documents, not a new approved specification. The owner interview contains successive decisions and proposals. Newer explicit owner decisions supersede earlier entries on the same subject. The appended integration plan predates many interview additions and is a review target for drift. Original source documents are preserved.

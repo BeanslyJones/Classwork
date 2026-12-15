@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Live NATS run of build 9 (2026-11-29, container)
 
 Setup: Linux container, nats-server 2.11.8 downloaded from the official release, launcher environment (durable, buffered intake, limits, idle maintenance, passwords), 75 ms tick, data on the container's disk. `tools/sim-players.cjs`, 8 pilots, 40 to 50 s per run. Short runs, not a certification, and not the owner's machine.

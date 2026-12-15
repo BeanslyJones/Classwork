@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Stage 9 — Codebase Details, Mode REVIEW
 
 **Verdict: Phase B does not yet pass implementation readiness.** The proposed reuse is broadly sound, but transaction adaptation, authentication transport and recovery semantics still require implementation choices. Phases C–F were treated as explicitly deferred roadmaps, not executable plans.

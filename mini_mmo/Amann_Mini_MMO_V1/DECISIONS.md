@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 ## 2026-11-23 — R10 staged shader migration
 
 - Prioritize the many per-ship Canvas overlay operations in Fit/Snap views. Batch analytic rings/arcs, lines, polygon triangles and glyph quads in submission order. Reuse the existing world drawing logic through a narrow presentation adapter; do not move authoritative gameplay into shaders.

@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Mini MMO v1 — pinned baseline (master build 3), 2026-11-29
 
 Pinned by the owner as "workable for now". File: `releases/Amann_Mini_MMO_V1_Master_3.zip` (sha256 `ae9b355e60162e32867c3ddf1185f555c687050dddc0a6cd8dc2bb19a940efa3`).

@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Stage 9 — fresh readiness review
 
 **Verdict: ready to finalize as a documentation/specification review, subject to the announced assembly and S1 closing-sequence amendment; not ready to adopt candidate code or certify gameplay/performance.**

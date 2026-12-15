@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # EGM notes — preserved evidence index
 
 Updated November 26, 2026. These are historical snapshots, not a new review or a claim that every old source is available. Read [current handoff](../HANDOFF.md) for precedence, later owner corrections, implementation state and open gates. Original text and disagreements are retained.

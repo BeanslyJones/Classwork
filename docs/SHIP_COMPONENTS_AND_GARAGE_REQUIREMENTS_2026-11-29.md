@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Ship components and garage: owner requirements and design notes (2026-11-29)
 
 Status: requirements recorded from the owner's messages after build 11 and from the "Master Ship Component Review" the owner pasted. Nothing here is built except where marked. Source of the catalogue below: the owner's pasted review (it cites `MASTER_GAME_BIBLE_R13.md`, `DECISIONS.md` sections 3, 4 and 10, `fleet-blocks.js`, `fleet-equipment.js`, `06-descent/sim.js`, `circular/components.js`); I did not re-verify those files here.

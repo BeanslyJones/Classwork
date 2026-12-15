@@ -574,3 +574,4 @@ Every document in the repository, with its status and what it is the authority f
 | `docs/index_build/decisions_extract.md` | 2026-12-11 | notes | source material | none | Every Decisions list from the nine parts, gathered in one file for building the register. |
 | `docs/HANDOFF_NEXT_STEPS_AUDIT_2026-12-11.md` | 2026-12-11 | review/report | current | whether each handoff's next steps were done, planned, superseded or dropped | 276 handed-over items checked; 58 dropped items listed for the to-do or the owner. |
 | `docs/HANDOFF_2026-12-11.md` | 2026-12-11 | handoff | current | **start here**: project, owner rules, status, drift guard, plan reading order, next step | Handoff for the next AI session; replaces HANDOFF_2026-12-09. |
+| `docs/SESSION_RECORD_2026-12-08_TO_12-11.md` | 2026-12-11 | record | current | what was done 2026-12-08 to 12-11, and the owner's corrections and feedback | Background record; the handoff and register stay the authority. |

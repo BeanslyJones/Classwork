@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Ship Construction and Component Bible, version 0 (2026-11-29)
 
 Status: first working draft of the Bible as data plus code, written after the owner's Component Vector Assets V2.1 and the component review. Every number is a placeholder to be changed by playtesting. Nothing here is wired into live combat yet; it is the shared foundation the Hangar, Market, garage, combat and damage code will read.

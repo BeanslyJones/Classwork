@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # R7 performance investigation
 
 Start the game normally from Operations. Use **1000 stationary** on the game menu to isolate rendering, weather and snapshot transport from combat calculation. The stationary fixture starts a new stress scenario; ships do not move, fire, take damage or leave wrecks. Choose a normal stress button to return to combat. Optional weather switches and AI defaults are unchanged.

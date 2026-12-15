@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 ✔ physical contacts grant through cargo; no snapshot reads on ordinary frames (656.461053ms)
 ✔ lost committed reply plus cargo reopen recovers one grant, never an extra grant (136.535462ms)
 ✔ center beam is stronger, fractional work survives checkpoint, full hold stops (3.780924ms)

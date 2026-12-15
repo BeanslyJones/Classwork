@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # MassDrift bible vs our reference and roadmap, 2026-12-09
 
 The bible is Grok's write-up of 11 videos, the website and legal pages. It is a SECONDARY source. The transcript-based reference is PRIMARY, and where they disagree the transcripts win. Only files were read; no code.

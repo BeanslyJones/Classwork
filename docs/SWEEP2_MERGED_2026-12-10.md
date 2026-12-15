@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Second sweep, merged (2026-12-10): game-folder docs vs the rundown
 
 The first sweeps never read `mini_mmo/Amann_Mini_MMO_V1/docs/` (the game folder's own docs, including `MASTER_GAME_BIBLE_R13.md` and the owner interview in `egm-notes/`). Five Haiku reviewers compared them with `GAME_DESIGN_RUNDOWN.md` and WO 13e-13h. Full tables: `docs/sweep2/part_F.md` to `part_J.md` (about 1,350 rows, with heavy overlap: the interview, target and reviews repeat the same rulings).

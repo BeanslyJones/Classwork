@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Goldfish annotated review report
 
 Target v1: [frozen specification](SPEC-reviewed-v1.md), feature1–47/detailed48–196. All reviewer severities retained. Status: proposed repairs applied to documentation under the owner's standing authorization; independent re-audit completed, with residual findings recorded in REPORT.md. No game-source fixes or runtime passes claimed.

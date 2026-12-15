@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Fleet doctrine v0: tiers, roles, boarding, radiation and crystal cores
 
 Status: design draft for review. Every number is a placeholder for playtests. Nothing here changes the running game except the two data packs listed in section 11.

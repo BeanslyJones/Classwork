@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Fresh-reader comprehension report
 
 **Result:** A new implementer can reconstruct the broad game, but cannot derive one unambiguous current implementation contract. The precedence notice helps distinguish history from current rulings; it does not close deliberately open rules or specify which older integration requirements survive. This review uses only Target.md.

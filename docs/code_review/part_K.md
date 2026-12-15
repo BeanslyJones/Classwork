@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Code reuse review, part K: simulation and workers (2026-12-11)
 
 Scope: `prototypes/02-combat/sim.js` (1896 lines, read fully), `circular/worker-runtime.js`, `clock-worker.js`, `slice-merge.js`, `runtime-host.js`, `worker-host.js`, `clock-conductor.js`, `tick-config.js`, `scale.js`, and `play-shard-worker.js`. Read-only review. All paths below are under `/home/user/Classwork/mini_mmo/Amann_Mini_MMO_V1/prototypes/02-combat/`.

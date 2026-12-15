@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Amann Assault review plan · November 25, 2026
 
 This amendment preserves the November 25 Claude export MANIFEST and REVIEW_FLAGS as Layer 1 evidence. Carry forward their AUT, CON, SUP, DUP and GAP identifiers. An earlier standalone EGM execution plan has not been identified. The owner's November 25 Updated EGM Master Handoff governs this review.

@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Amann Assault — Command menu integration / Circular Drop
 
 Owner decisions through November 28, 2026. This addendum supersedes older navigation layouts, not the gameplay architecture. Implementation stage: **menu shell and existing vertical-slice adapter**. Visual concepts are guides, not evidence of implemented systems.

@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 ## What this proposes
 
 The document calls for completing Circular Drop as a closed team test inside the original R15 game, with a lobby, dropship insertion, physical unloading, combat and Rook mining, extraction, orbital settlement, and coordinated readiness for the next round. It requires preserving the original presentation and controls while separating simulation, cargo, contracts, and settlement authority through bus interfaces that support independent worker scaling. The implementation sequence adds gameplay incrementally, then requires recovery, distributed execution, performance, and Windows packaging evidence before claiming completion. Several broader policies remain unresolved or explicitly deferred.

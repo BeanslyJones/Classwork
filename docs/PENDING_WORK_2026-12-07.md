@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Pending work: Amann Mini MMO (2026-12-07, after build 47)
 
 This document lists all the work still open on the Mini MMO, so it can be reviewed and scheduled in one place. It combines:

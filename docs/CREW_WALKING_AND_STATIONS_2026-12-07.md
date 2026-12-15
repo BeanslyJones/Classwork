@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Crew walking, stations, suits and taking over ships (build 39, 2026-12-07)
 
 Owner request: walk around inside the ships; pick up guns and suits; leave one ship and take over another. It must tie into the ship builder: tiles go edge to edge on the builder's grid, keep the real shapes, and crew walk the corridors. It must not slow the main game.

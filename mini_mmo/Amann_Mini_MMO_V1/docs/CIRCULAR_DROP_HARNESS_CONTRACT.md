@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Circular Drop isolated harness contract
 
 This is the executable harness boundary, not an enabled game service. It consolidates the final signatures in the bus specification. Existing R15 and the two unfinished candidates remain unchanged. New files are `protocol.js`, `contracts.js`, `cargo-store.js`, `journal.js`, `fixtures.js`, `harness-service.js`, `bus-protocol.test.js`, `cargo-store.test.js`, `journal.test.js`, `harness.test.js`, and `README.md` under `prototypes/02-combat/circular/`.

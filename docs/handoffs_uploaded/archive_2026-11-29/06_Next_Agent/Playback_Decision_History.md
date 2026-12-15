@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Playback and game-state recording — conversation decision digest
 Reconstructed from the Nov 28 discussion, retrieved conversation context, the attached history addendum and pasted code. Not a verbatim transcript. Times below UTC where known.
 

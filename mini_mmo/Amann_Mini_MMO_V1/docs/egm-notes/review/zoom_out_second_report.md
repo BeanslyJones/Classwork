@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Stage 8 — second zoom-out review
 
 **Disposition: architecture is coherent and preserves R15; make three bounded clarifications before finalizing the review.** Read Review-consolidated, zoom_out_report, comprehension_report, critic_report, source_evidence and Review-scope. This stage independently assessed those documents, not the underlying archives or runtime. No source changes or tests. Explicit-role review substitutes for the unavailable linked specialist resources.

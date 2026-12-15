@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Backlog sweep 2026-12-10
 
 > **Read with care (2026-12-10):** first-pass Haiku sweep, partly rebuilt from notes after a context reset, so spot-check before relying on a status. Some "MISSING" items were deliberately dropped as drift by the Stage 8 MassDrift check (two-phase hand-off, placement comparison, early warning before M3). Treat those as DROPPED unless the owner revives them.

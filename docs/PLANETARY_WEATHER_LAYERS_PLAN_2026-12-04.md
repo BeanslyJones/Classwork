@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Planetary weather layers: plan (performance first)
 
 Status: plan, 2026-12-04, for the owner (Kurt). The weather itself is frozen as it is in the Storm Lab (owner: "leave the weather as is for now"). Numbers marked *measured* come from the audit tools in this build; everything else is a proposal.

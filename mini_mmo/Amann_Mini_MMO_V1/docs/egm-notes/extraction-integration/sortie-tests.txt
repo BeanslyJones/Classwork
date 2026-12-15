@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 ✔ own docking requires proximity and ownership; returned ship stays aboard and dies with carrier (6.526879ms)
 ✔ abort and closed window return to surface; arrival carries only aboard ships and survives checkpoint (14.825455ms)
 ✔ real coordinator commits arrival once, retains overflow, sells once after lost receipt, and preserves surface ships (1335.287282ms)

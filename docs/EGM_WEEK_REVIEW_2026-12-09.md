@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Elephant Goldfish week review, 2026-12-09 (big picture only)
 
 Trimmed review to fit the token budget: Stage 5 only (zoom-out + inventive-catalyst reviewers, Sonnet, docs only, no code). Stages 6-9 skipped.

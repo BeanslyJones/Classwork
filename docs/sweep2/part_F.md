@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Sweep 2, part F: MASTER_GAME_BIBLE_R13.md vs rundown and WO 13e-13h
 
 Source: `mini_mmo/Amann_Mini_MMO_V1/docs/MASTER_GAME_BIBLE_R13.md` (851 lines), read in chunks of about 300 lines.

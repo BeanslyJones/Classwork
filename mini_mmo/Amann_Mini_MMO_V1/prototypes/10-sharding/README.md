@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Two-worker NATS conductor — isolated proof of concept
 
 This **does not yet partition production `sim.js`**. That would require transferring per-ship AI state, RNG, frame reads, projectile ownership, collision and intent resolution while preserving replay determinism. Calling this a production two-worker game would be misleading.

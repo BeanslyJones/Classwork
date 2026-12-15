@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Polish audit: what works, what is only tested, what is missing
 
 Request (owner, 2026-11-30): stop adding features; build and polish what exists. Check the marketplace; ships destroyed on the surface crash and turn into crystals; weather working with one combination raining crystals; the garage grid with drag and drop, rotate and views that show how proximity affects parts; and anything started but not finished.

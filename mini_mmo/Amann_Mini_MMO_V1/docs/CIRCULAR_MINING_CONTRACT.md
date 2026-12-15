@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Circular Drop Rook mining — test contract v1
 
 Implemented November 27, 2026. This extends the original R15 deployment test; it does not add extraction, orbital settlement, production accounts or general contracts.

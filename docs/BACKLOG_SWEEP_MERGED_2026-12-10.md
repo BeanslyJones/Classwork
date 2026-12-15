@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Backlog sweep, merged (2026-12-10)
 
 Replaces the first-pass `BACKLOG_SWEEP_2026-12-10.md`. Five Haiku reviewers read every doc line by line; their full tables are in `docs/sweep/part_A.md` to `part_E.md` (about 1,640 rows; some ideas repeat across docs). "DONE" in those tables means a doc says it was built; nobody checked the code.

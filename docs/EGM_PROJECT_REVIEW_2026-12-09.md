@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Amann Assault: whole-project zoom-out review, 2026-12-09
 
 Stage-5-style zoom-out review (one Sonnet reviewer) over all docs in `docs/` plus `docs/notes/CLAUDE_MEMORY_NOTES_2026-12-09.md`. No code read. `MASSDRIFT_ALIGNMENT_DESIGN` and `PENDING_WORK` were covered by `EGM_WEEK_REVIEW_2026-12-09.md` instead.

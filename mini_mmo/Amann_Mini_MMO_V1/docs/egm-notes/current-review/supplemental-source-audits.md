@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Supplemental independent source audits
 
 These two fresh-context audits preceded the canonical five-stage run. They are not counted as formal stage completions. Both reviewers confirmed actual source access and no inherited parent conversation. Both inspected source only: no edits, tests, services or commits. The records below preserve their findings; proposed checks were not executed.

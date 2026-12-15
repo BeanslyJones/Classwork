@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Circular Drop deployment contract — version 1
 
 This is an implemented deployment-only test in the original R15 simulation. It is not the complete Circular Drop economy/extraction loop. Current source: `prototypes/02-combat/circular/deployment.js` and the existing durable conductor adapter.

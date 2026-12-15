@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # EGM review resolution: next phase spec (feature_spec mode)
 
 Target: `docs/NEXT_PHASE_REVIEW_TARGET_2026-11-29.md` (revision 2). Stages 5 (two passes), 6 and 7 are complete; Stage 8 not yet run.

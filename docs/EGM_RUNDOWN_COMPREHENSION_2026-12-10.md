@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Comprehension report
 
 Files read: `.claude/egm-plugin/agents/comprehension.md` (the reviewer persona), `/home/user/Classwork/docs/GAME_DESIGN_RUNDOWN.md`, and the section 13e and 13f text at the end of `/home/user/Classwork/docs/WORK_ORDER_TARGET_ARCHITECTURE.md`. I used nothing else. I abbreviate the rundown as RD and the work order as WO.

@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Weather in the MMO, and crystal rain: plan
 
 > **SUPERSEDED IN PART (2026-12-11, build order step 1):** step 1, "workers step the sky", is replaced. Weather never runs inside the battle workers; it is its own scalable service (one planetary simulation, Band Lab), and workers only receive change packets such as "radiation type changed" (`CORE_RULES.md` rule 3, `WORK_ORDER_TARGET_ARCHITECTURE.md` 13i, 13p; to-do section 13 for smoothing and adjustable weather rates).

@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Code reuse review, part M: value, persistence and gameplay logic
 
 Reviewer pass 2026-12-11. Read-only. Game root: `mini_mmo/Amann_Mini_MMO_V1/prototypes` (paths below are relative to it).

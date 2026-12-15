@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Claude Code memory notes (copy, 2026-12-09)
 
 A copy of the 8 notes Claude Code keeps in cloud memory for this repository, so they are in git too. The live notes can change; manage them at claude.ai Settings.

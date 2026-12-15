@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Stage 6: Comprehension test
 - **Target:** `docs/STATIONS_IN_BATTLE_DESIGN_2026-12-07.md`, lines 1–182, focused on sections 10–12b.
 - **Context files:** none. The reviewer read only this document.

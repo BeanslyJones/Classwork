@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Code review part L: server core
 
 Reviewer: read-only pass, 2026-12-11. Game root `mini_mmo/Amann_Mini_MMO_V1/prototypes` (paths below are relative to `02-combat/` unless shown). Judged against `CORE_RULES.md`, the service map, reference architecture section 0 and work order sections 1-8.

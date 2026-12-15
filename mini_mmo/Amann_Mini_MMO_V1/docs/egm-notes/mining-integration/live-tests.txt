@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 ✔ real HTTP lobby deploys three fleets; authority, passenger loss and worker recovery hold over NATS (4209.521463ms)
 ✔ real HTTP lobby mines with cargo restart; authority, passenger loss and worker recovery hold over NATS (9333.604992ms)
 ℹ tests 2

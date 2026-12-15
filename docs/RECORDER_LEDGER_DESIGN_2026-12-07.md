@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Recorder and Ledger: moving durability off the conductor (design, 2026-12-07)
 
 Status: **R1 built (build 61), R2 built (build 62), R3 built (build 63); see the notes under the R2 and R3 rows. R4–R5 not started.** Owner answers to Q1–Q4 are in section 6.

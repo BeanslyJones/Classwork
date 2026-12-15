@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # Stage 7 — fresh critic review
 
 **Disposition: revise the current integration contract; preserve R15.** Documentation-only review from explicit design, structural and style perspectives. Read Target, Review-scope, source_evidence, zoom_out_report, comprehension_report and Milestone-proposal. Source findings below rely on the scout’s scoped inspection, not independent execution. Linked specialist resources were unavailable; this is an explicit-role fallback. No code changes or tests.

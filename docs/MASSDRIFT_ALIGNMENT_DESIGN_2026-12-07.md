@@ -1,3 +1,5 @@
+> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
+
 # MassDrift alignment: the conductor becomes a clock (design, 2026-12-07)
 
 Status: **M1 built (build 64, opt-in with `AMANN_TICK=clock`); builds 65–66 added once-a-second mining settlement, the journal process, saving off the tick and the service table; M2–M7 not started.** Owner direction (2026-12-07): "do it exactly how mass drift does it".
