@@ -1,12 +1,13 @@
 // Standalone HTTP/SSE gateway, without a copy of the battle simulation.
 'use strict';
 const os = require('os');
+const AMC=require('../shared/constants.js');
 const { connectBus } = require('../shared/bus-nats.js');
 const { createSystemMetrics } = require('./system-metrics.js');
 const { startHeartbeat } = require('./circular/service-beat.js'); // build 66: the service table
 const { startGateway } = require('./server.js');
 (async () => {
-  const url = process.env.BUS || 'nats://localhost:4222';
+  const url = process.env.BUS || AMC.BUS_URL;
   const bus = await connectBus(url);
   const gw = startGateway(bus, { interestRadius: +(process.env.INTEREST_RADIUS || 0) });
   createSystemMetrics(bus, 'gateway');

@@ -114,7 +114,7 @@ function createCoordinator({directory,journal,requestWorker,cargo,epoch=1,effect
       lap('vRestoreMs');
       P.assert(sim.tick===p.tick&&sim.shardConfig.shard===shard&&sim.shardConfig.count===WORKER_COUNT,'CHECKPOINT_CURSOR_MISMATCH');
       const roster=deployment.manifest(p.settings,p.roundId);
-      P.assert(sim.units.length===roster.length&&sim.units.every((u,i)=>u.id===i&&u.owner===roster[i].owner&&u.cls===roster[i].cls&&sim.shardOwns(i)===(roster[i].worker===shard)),'CHECKPOINT_ROSTER_MISMATCH');
+      P.assert(sim.units.length===roster.length&&sim.units.every((u,i)=>u.id===roster[i].id&&u.owner===roster[i].owner&&u.cls===roster[i].cls&&sim.shardOwns(u.id)===(roster[i].worker===shard)),'CHECKPOINT_ROSTER_MISMATCH'); // build 73: matched by ship id
       lap('vRosterMs');
       if(p.settings.deployment)deployment.validate(sim,p.settings,p.roundId);
       lap('vDeploymentMs');
@@ -450,7 +450,7 @@ function createCoordinator({directory,journal,requestWorker,cargo,epoch=1,effect
       sub('jInputBuildMs');
       const inputHashes=inputs.map(P.hash);
       sub('jInputHashMs');
-      unwrap(await journal.prepareTick({allocationId:allocation.allocationId,input:{commandSeqs:[],dtMicros:Math.round(1e6/(world.settings.overrides?.tickRate??30)),weatherVersion:0,workerInputHashes:{'worker-0':inputHashes[0],'worker-1':inputHashes[1]}},txn:null},ctx()));
+      unwrap(await journal.prepareTick({allocationId:allocation.allocationId,input:{commandSeqs:[],dtMicros:Math.round(1e6/(world.settings.overrides?.tickRate??30)),weatherVersion:0,workerInputHashes:Object.fromEntries(SHARDS.map(s=>['worker-'+s,inputHashes[s]]))},txn:null},ctx())); // build 73: every worker (was worker-0 and worker-1 only)
       sub('jPrepareTickMs');
       mark('journalAllocatePrepareMs');
       const applied=await Promise.all(inputs.map(async(input,shard)=>phase(await requestWorker(shard,'apply',{key,input,inputHash:inputHashes[shard]}),'APPLIED',key,inputHashes[shard],shard)));

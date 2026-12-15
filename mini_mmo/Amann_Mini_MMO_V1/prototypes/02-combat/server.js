@@ -25,6 +25,8 @@ const COMPRESS = process.env.COMPRESS !== '0';
 const DELTA = process.env.DELTA !== '0'; // dead reckoning: send only what changed (DELTA=0 = whole battle every update, to compare) // gzip each screen's live stream (COMPRESS=0 to compare without)
 const { Sim, TUNABLES, SONGS } = require('./sim.js');
 const { createBus } = require('../shared/bus.js');
+const AmannSettings = require('../shared/setting-defaults.js');
+const { createRegistry } = require('../shared/settings-registry.js'); // build 69 [OURS - gap-fill]
 const Wx = require('../shared/wx/agents.js');
 const { ROOT: GEO_ROOT, validWeatherTiming } = require('../shared/wx/geo/model.js');
 
@@ -49,22 +51,23 @@ const STATIC = {
   '/private-view.js': ['private-view.js', JS],
   '/aa-garage-editor.js': ['aa-garage-editor.js', JS],
   '/aa-combat.css': ['aa-combat.css', 'text/css; charset=utf-8'],
-  '/combat.html': ['combat.html', 'text/html; charset=utf-8'], '/fleet-lab.html': ['fleet-lab.html', 'text/html; charset=utf-8'], '/fleet-lab.js': ['fleet-lab.js', JS], '/modules/fleet-blocks.js': ['modules/fleet-blocks.js', JS], '/modules/fleet-equipment.js': ['modules/fleet-equipment.js', JS], '/modules/fleet-salvage.js': ['modules/fleet-salvage.js', JS], '/modules/fleet-vector.js': ['modules/fleet-vector.js', JS], '/orbital-mission.html': ['orbital-mission.html', 'text/html; charset=utf-8'], '/settings-ui.js': ['settings-ui.js', JS], '/weather-time.js': ['weather-time.js', JS], '/orbital-mission.js': ['orbital-mission.js', JS], '/orbital-ui.js': ['orbital-ui.js', JS], '/06-descent/sim.js': ['../06-descent/sim.js', JS], '/perf.html': ['perf.html', 'text/html; charset=utf-8'], '/perf-history.html': ['perf-history.html', 'text/html; charset=utf-8'], '/world-gpu.js': ['world-gpu.js', JS], '/ship-gpu.js': ['ship-gpu.js', JS], '/projectile-gpu.js': ['projectile-gpu.js', JS], '/sim.js': ['sim.js', JS], '/sfx.js': ['sfx.js', JS],
-  '/shared/bus.js': ['../shared/bus.js', JS], '/shared/wx/rng.js': ['../shared/wx/rng.js', JS],
+  '/combat.html': ['combat.html', 'text/html; charset=utf-8'], '/fleet-lab.html': ['fleet-lab.html', 'text/html; charset=utf-8'], '/fleet-lab.js': ['fleet-lab.js', JS], '/modules/fleet-blocks.js': ['modules/fleet-blocks.js', JS], '/modules/fleet-equipment.js': ['modules/fleet-equipment.js', JS], '/modules/fleet-salvage.js': ['modules/fleet-salvage.js', JS], '/modules/fleet-vector.js': ['modules/fleet-vector.js', JS], '/orbital-mission.html': ['orbital-mission.html', 'text/html; charset=utf-8'], '/settings-ui.js': ['settings-ui.js', JS], '/weather-time.js': ['weather-time.js', JS], '/orbital-mission.js': ['orbital-mission.js', JS], '/orbital-ui.js': ['orbital-ui.js', JS], '/06-descent/sim.js': ['../06-descent/sim.js', JS], '/perf.html': ['perf.html', 'text/html; charset=utf-8'], '/perf-history.html': ['perf-history.html', 'text/html; charset=utf-8'], '/world-gpu.js': ['world-gpu.js', JS], '/ship-gpu.js': ['ship-gpu.js', JS], '/projectile-gpu.js': ['projectile-gpu.js', JS], '/sim.js': ['sim.js', JS], '/data/combat-data.js': ['data/combat-data.js', JS], '/ship-store.js': ['ship-store.js', JS], '/sfx.js': ['sfx.js', JS],
+  '/shared/bus.js': ['../shared/bus.js', JS], '/shared/constants.js': ['../shared/constants.js', JS], '/shared/setting-defaults.js': ['../shared/setting-defaults.js', JS], '/shared/wx/smooth-frames.js': ['../shared/wx/smooth-frames.js', JS], '/shared/wx/rng.js': ['../shared/wx/rng.js', JS],
   '/shared/wx/field.js': ['../shared/wx/field.js', JS], '/shared/wx/global.js': ['../shared/wx/global.js', JS],
   '/shared/wx/geo/model.js': ['../shared/wx/geo/model.js', JS],
   '/shared/wx/geo/view.js': ['../shared/wx/geo/view.js', JS],
   '/shared/wx/agents.js': ['../shared/wx/agents.js', JS], '/shared/wx/render.js': ['../shared/wx/render.js', JS], '/shared/wx/gpu.js': ['../shared/wx/gpu.js', JS],
 };
 const WX_LEAD = 2;     // keyframes the weather runs ahead; screens never get further ahead than this
-const WX_PER_TICK = 3; // battle ticks per weather tick (30 Hz battle, 10 Hz weather)
+const WX_PER_TICK = require('../shared/constants.js').WX_PER_TICK; // battle ticks per weather tick (30 Hz battle, 10 Hz weather)
 // Events screens need for effects and sound (everything else stays server-side).
 const FORWARD = new Set(['detonation', 'weakDown', 'fired', 'crystallizing', 'dodge', 'locked', 'built', 'salvage', 'victory', 'refocus', 'note', 'lane', 'launch', 'deployed']);
 const MODES = ['skirmish', 'carrier', 'beat', 'stress', 'fleet'];
 const FLY = new Set(['grab', 'aim', 'release', 'dodge', 'refocus', 'order', 'lane', 'launchHold', 'launchRelease', 'launchMode', 'nextShip']);
-const {SEAT_LIMIT} = require('./circular/scale'); // build 60: AMANN_MAX_SEATS (default 8)
+const {SEAT_LIMIT, TEAMS} = require('./circular/scale'); // build 60: AMANN_MAX_SEATS (default 8); build 73: TEAMS = roster.teams
+const {teamOfSeat} = require('./ship-store.js'); // build 73: team = seat mod roster.teams (2 = the old seat & 1)
 const TICK = require('./circular/tick-config'); // M1: AMANN_TICK=conductor|clock
-const MAX_SEATS = Math.max(2, Math.min(SEAT_LIMIT, parseInt(process.env.SEATS || String(SEAT_LIMIT), 10))); // players; seat & 1 = team (even blue, odd red)
+const MAX_SEATS = Math.max(2, Math.min(SEAT_LIMIT, parseInt(process.env.SEATS || String(SEAT_LIMIT), 10))); // players; team = seat mod roster.teams (default 2: even blue, odd red)
 
 // ---------------------------------------------------------------- SIM service
 function startSimService(bus, opts) {
@@ -77,7 +80,7 @@ function startSimService(bus, opts) {
   let sim = null;
   let aiEnabled = false;
   let speed = 0.5, paused = false, stationaryTest = false;
-  const seated = new Array(8).fill(false); // which player seats are taken
+  const seated = new Array(MAX_SEATS).fill(false); // which player seats are taken (build 73: sized by the open-roster seat cap, was seats.max even when AMANN_MAX_SEATS differed)
   const humans = [false, false];
   const fleets = {}; // Fleet Battle drafts, by seat
   let pendingEvents = [];
@@ -113,7 +116,7 @@ function startSimService(bus, opts) {
     bus.publish('wx.ctl', lastReset);
   }
   function newSim() {
-    sim = new Sim(seed, overrides, null, { mode: mode, song: song, count: count, stationaryTest, dropSeats, seatLimit: MAX_SEATS,
+    sim = new Sim(seed, overrides, null, { mode: mode, song: song, count: count, stationaryTest, dropSeats, seatLimit: MAX_SEATS, teams: TEAMS,
                                            fleets: Object.keys(fleets).filter(k => seated[k]).map(k => Object.assign({}, fleets[k], { ctl: +k })) });
     sim.human = humans.slice();
     sim.benchmarkNoAutonomy = !aiEnabled;
@@ -129,15 +132,15 @@ function startSimService(bus, opts) {
 
   // Seats: the gateway tells us which sides a person is flying.
   bus.subscribe('seat.*', (msg, subject) => {
-    const seat = +subject.split('.')[1], team = seat & 1;
+    const seat = +subject.split('.')[1], team = teamOfSeat(seat, TEAMS);
     seated[seat] = !!msg.human;
-    humans[team] = seated.some((on, k) => on && (k & 1) === team);
+    humans[team] = seated.some((on, k) => on && teamOfSeat(k, TEAMS) === team);
     sim.setHuman(team, humans[team]);
     sim.setControllers(seated.map((on, k) => (on ? k : -1)).filter(k => k >= 0)); // re-deal the side's ships
   });
   // Flying and building: one subject per seat.
   bus.subscribe('cmd.*', (cmd, subject) => {
-    const seat = +subject.split('.')[1], team = seat & 1;
+    const seat = +subject.split('.')[1], team = teamOfSeat(seat, TEAMS);
     if (!(seat >= 0 && seat < MAX_SEATS) || !cmd || typeof cmd.type !== 'string') return;
     if (FLY.has(cmd.type)) {
       sim.command({ type: cmd.type, unit: Number.isInteger(cmd.unit) ? cmd.unit : undefined, angle: +cmd.angle,
@@ -289,7 +292,7 @@ function startGateway(bus, opts) {
   TICK.validate(); // M1: a bad AMANN_TICK, or clock without the durable game and AMANN_RECORDER=on, stops here with a clear message
   const drop = process.env.CIRCULAR_DROP === '1' ? require('./circular-lobby').createCircularLobby(bus,MAX_SEATS,{deployment:process.env.CIRCULAR_DURABLE==='1'&&process.env.CIRCULAR_DEPLOYMENT==='manifest-v1',mining:process.env.CIRCULAR_MINING==='rook-v1',passwords:process.env.AMANN_MINI_MMO==='1',...(process.env.AMANN_MINI_MMO==='1'?{storePath:path.join(process.env.CIRCULAR_DATA_DIR,'lobby-roster.json'),hasWorld:()=>{const file=path.join(process.env.CIRCULAR_DATA_DIR,'coordinator.sqlite');if(!fs.existsSync(file))return false;const {DatabaseSync}=require('node:sqlite');const d=new DatabaseSync(file,{readOnly:true});try{return !!d.prepare('SELECT record FROM world WHERE id=1').get();}finally{d.close();}}}: {})}) : null;
   const clients = new Map(); // id -> { res, seat }
-  const seats = new Array(MAX_SEATS).fill(null); // client id in each player seat (seat & 1 = team)
+  const seats = new Array(MAX_SEATS).fill(null); // client id in each player seat, up to the open-roster seat cap (team = seat mod roster.teams)
   // Recovery reads presence from the gateway that still owns the SSE sessions.
   const offCircularSeats = bus.subscribe('circular.seats.get', (_m,_s,reply) => {
     if (reply) bus.publish(reply,{seats:seats.flatMap((clientId,seat)=>clientId===null?[]:[seat])});
@@ -316,12 +319,17 @@ function startGateway(bus, opts) {
   });
   // The planet's band weather runs here from server start (shared/wx/planet-weather.js): every screen gets the same
   // rad maps, so every player sees the same planet. AMANN_PLANET_WEATHER=0 turns it off; AMANN_PLANET_SEED picks the sky.
-  const planetWx = process.env.AMANN_PLANET_WEATHER === '0' ? null : require('../shared/wx/planet-weather.js').startPlanetWeather({
-    seed: (+process.env.AMANN_PLANET_SEED || 42) >>> 0, onMap: m => broadcast('wx-rad', m) });
+  // Build 70: setting weather.model picks the path (restart scope). bandlab (default) starts these maps; blobSky, stormLab and geo keep their own
+  // existing paths (the blob sky service, the Storm Lab page, geographic weather) and nothing is deleted. weather.stepMs paces the planet step.
+  const weatherModel = AmannSettings.get('weather.model');
+  if (weatherModel !== 'bandlab') console.log('Weather model ' + weatherModel + ': Band Lab planet maps are not started.');
+  const planetWx = process.env.AMANN_PLANET_WEATHER === '0' || weatherModel !== 'bandlab' ? null : require('../shared/wx/planet-weather.js').startPlanetWeather({
+    msPerStep: AmannSettings.get('weather.stepMs'),
+    seed: (+process.env.AMANN_PLANET_SEED || 42/* setting name: planet.seed (planet shape; not the battle sim.seed) */) >>> 0, onMap: m => broadcast('wx-rad', m) });
   function hello(c, id) {
     send(c, 'hello', Object.assign({ id: id, seat: c.seat, admin: c.admin === true }, lobby()));
     if (planetWx) for (const m of planetWx.latest()) send(c, 'wx-rad', m);
-    if (geoWeather && Date.now() - geoAt < Math.min(6000, geoWeather.validForMs || 4000)) send(c, 'wx-geo', geoWeather);
+    if (geoWeather && Date.now() - geoAt < Math.min(AmannSettings.get('weather.viewFrameExpiryMaxMs'), geoWeather.validForMs || AmannSettings.get('weather.viewFrameExpiryMs'))) send(c, 'wx-geo', geoWeather);
   }
   bus.subscribe(GEO_ROOT + '.visual', frame => {
     if (!frame?.grid || !Array.isArray(frame.nodes)) return;
@@ -438,7 +446,7 @@ function startGateway(bus, opts) {
   }
   bus.subscribe('state.player.*', (snap, subject) => {
     const team = +subject.split('.')[2], text = 'event: snap\ndata: ' + JSON.stringify(snap) + '\n\n';
-    for (const c of clients.values()) if (c.seat >= 0 && (c.seat & 1) === team) write(c, text);
+    for (const c of clients.values()) if (c.seat >= 0 && teamOfSeat(c.seat, TEAMS) === team) write(c, text);
   });
   // Performance: the sim's numbers plus what this gateway is sending.
   const systemProcs = new Map();
@@ -493,6 +501,20 @@ function startGateway(bus, opts) {
   // 'local' (default: only the game host's own browser), 'token' (AMANN_ADMIN_TOKEN, sent as
   // ?admin= on /events or the X-Amann-Admin header), or 'open' (anyone; old behaviour).
   const ADMIN_CMDS = new Set(['restart', 'tune', 'speed', 'pause', 'ai']);
+  // Build 69: the 'settings' admin command is answered by the gateway itself (it never reaches the sim or the conductor).
+  //   { type:'settings', op:'get'|'set'|'reset'|'list', name, value, ref } -> one 'settings' event back to the sender.
+  const registry = opts.registry || createRegistry({});
+  function settingsCmd(c, cmd) {
+    const reply = body => send(c, 'settings', Object.assign({ op: cmd.op, name: cmd.name, ref: cmd.ref }, body));
+    const fail = e => reply({ ok: false, error: e.message, code: e.code || 'ERROR' });
+    try {
+      if (cmd.op === 'list') return reply({ ok: true, settings: registry.list() });
+      if (cmd.op === 'get') return reply({ ok: true, value: registry.get(cmd.name), version: registry.version(cmd.name), scope: registry.scope(cmd.name) });
+      if (cmd.op === 'set') return void registry.set(cmd.name, cmd.value, { admin: true, by: 'admin' }).then(r => reply(Object.assign({ ok: true }, r)), fail);
+      if (cmd.op === 'reset') return void registry.reset(cmd.name, { admin: true, by: 'admin' }).then(r => reply(Object.assign({ ok: true }, r)), fail);
+      reply({ ok: false, error: 'Unknown settings op', code: 'BAD_OP' });
+    } catch (e) { fail(e); }
+  }
   const ADMIN_MODE = ['local', 'token', 'open'].includes(process.env.AMANN_ADMIN) ? process.env.AMANN_ADMIN : 'local';
   const ADMIN_TOKEN = process.env.AMANN_ADMIN_TOKEN || '';
   function isAdmin(req, url) {
@@ -507,6 +529,7 @@ function startGateway(bus, opts) {
   function route(c, cmd) {
     if (!cmd || typeof cmd.type !== 'string') return;
     if (intakeLimits && c.seat >= 0 && !intakeLimits.allow(c.seat, cmd.type).ok) return;
+    if (cmd.type === 'settings') { if (c.admin) settingsCmd(c, cmd); return; } // build 69 [OURS - gap-fill]: same admin lock as 'tune'
     if(drop&&settings.mining&&['listPart','unlistPart','buyPart','installPart','uninstallPart'].includes(cmd.type)){
       if(c.seat>=0&&Number.isInteger(cmd.unit)&&Number.isSafeInteger(cmd.serial)&&cmd.serial>0)
         bus.publish('cmd.'+c.seat,{type:cmd.type,unit:cmd.unit,serial:cmd.serial,...(cmd.type==='listPart'&&Number.isSafeInteger(cmd.price)?{price:cmd.price}:{}),...(cmd.type==='installPart'&&Number.isInteger(cmd.x)&&Number.isInteger(cmd.y)?{x:cmd.x,y:cmd.y,rotation:Number.isInteger(cmd.rotation)?cmd.rotation:0}:{})});
@@ -570,7 +593,7 @@ function startGateway(bus, opts) {
       if(!Number.isSafeInteger(serial)||serial<1||!Number.isSafeInteger(after)||after< -1){res.writeHead(400);return res.end();}
       try{
         const auth=JSON.parse(fs.readFileSync(path.join(process.env.CIRCULAR_DATA_DIR,'gateway-read.json'),'utf8'));
-        require('./circular/protocol').send(bus,'circular.v1.cargo.provenance.cargo-1',{senderId:'G',authorityEpoch:0,token:auth.token},{actorId:'pilot:'+pilot.seat,serial,after},2000)
+        require('./circular/protocol').send(bus,'circular.v1.cargo.provenance.'+require('../shared/constants.js').CARGO_PARTITION,{senderId:'G',authorityEpoch:0,token:auth.token},{actorId:'pilot:'+pilot.seat,serial,after},require('../shared/constants.js').RPC_TIMEOUT_MS)
         .then(r=>{res.writeHead(r.ok?200:403,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(r.result));})
         .catch(()=>{res.writeHead(503);res.end();});
       }catch{res.writeHead(503);res.end();}
@@ -622,6 +645,13 @@ function startGateway(bus, opts) {
         } catch (e) { /* ignore malformed */ }
         res.writeHead(204); res.end();
       });
+      return;
+    }
+    // Build 69: read-only list of every setting (no secrets exist here). Changing one needs the admin 'settings' command.
+    // build 69 [OURS - gap-fill]: read-only settings list
+    if (req.method === 'GET' && url.pathname === '/settings') {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ backend: registry.backend, settings: registry.list().map(s => ({ name: s.name, value: s.value, default: s.default, scope: s.scope, version: s.version })) }));
       return;
     }
     // A screen that missed a weather keyframe fetches it from the log (never past the cap).
@@ -762,11 +792,15 @@ function startGateway(bus, opts) {
 function createServer(opts) {
   opts = Object.assign({ interestRadius: +(process.env.INTEREST_RADIUS || 0) }, opts || {});
   const bus = opts.bus || createBus();
+  // Build 69: settings registry; in memory unless the caller (BUS set) hands in a loaded JetStream-backed one.
+  const registry = opts.registry || createRegistry({});
+  opts = Object.assign({}, opts, { registry: registry });
+  const prevBound = AmannSettings.bind(registry); // AmannSettings.get() now asks the registry first
   const wxSvc = opts.weatherExternal ? null : startWeatherService(bus); // before the sim, so it hears the first reset
   const simSvc = startSimService(bus, opts);
   const gw = startGateway(bus, opts);
-  gw.server.on('close', () => { simSvc.stop(); if (wxSvc) wxSvc.stop(); });
-  return { server: gw.server, get sim() { return simSvc.sim; }, seats: gw.seats, clients: gw.clients, bus: bus };
+  gw.server.on('close', () => { simSvc.stop(); if (wxSvc) wxSvc.stop(); AmannSettings.bind(prevBound); });
+  return { server: gw.server, get sim() { return simSvc.sim; }, seats: gw.seats, clients: gw.clients, bus: bus, registry: registry };
 }
 
 if (require.main === module) (async () => {
@@ -775,7 +809,9 @@ if (require.main === module) (async () => {
   const bus = process.env.BUS ? await require('../shared/bus-nats.js').connectBus(process.env.BUS) : undefined;
   const weatherExternal = process.env.WEATHER === 'external';
   if (weatherExternal && !bus) console.warn('WEATHER=external needs BUS=nats://...; running weather in this process instead.');
-  const { server } = createServer({ bus: bus, weatherExternal: weatherExternal && !!bus });
+  let registry; // build 69: BUS set = settings live in JetStream key-value (bucket amann_settings); otherwise in memory
+  if (bus) { registry = createRegistry({ bus: bus }); await registry.load(); }
+  const { server } = createServer({ bus: bus, registry: registry, weatherExternal: weatherExternal && !!bus });
   server.listen(PORT, '0.0.0.0', () => {
     console.log('Bus: ' + (bus ? 'NATS at ' + process.env.BUS + ' (namespace ' + (bus.prefix || '(none)') + ')' : 'in-process') + ' · weather: ' + (weatherExternal && bus ? 'separate program (weather-service.js)' : 'in this process'));
     console.log('Snapshot delivery: ' + SNAP_HZ + ' Hz; simulation: 30 Hz (unchanged).');

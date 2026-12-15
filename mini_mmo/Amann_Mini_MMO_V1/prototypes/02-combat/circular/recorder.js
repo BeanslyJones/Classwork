@@ -21,7 +21,7 @@ function checkSlice(checkpoint, {settings, roundId, tick, shard}) {
   const sim = restoreCheckpoint(checkpoint); // also checks the hash, schema and build
   P.assert(sim.tick === tick && sim.shardConfig.shard === shard && sim.shardConfig.count === WORKER_COUNT, 'CHECKPOINT_CURSOR_MISMATCH');
   const roster = deployment.manifest(settings, roundId);
-  P.assert(sim.units.length === roster.length && sim.units.every((u, i) => u.id === i && u.owner === roster[i].owner && u.cls === roster[i].cls && sim.shardOwns(i) === (roster[i].worker === shard)), 'CHECKPOINT_ROSTER_MISMATCH');
+  P.assert(sim.units.length === roster.length && sim.units.every((u, i) => u.id === roster[i].id && u.owner === roster[i].owner && u.cls === roster[i].cls && sim.shardOwns(u.id) === (roster[i].worker === shard)), 'CHECKPOINT_ROSTER_MISMATCH'); // build 73: matched by ship id
   if (settings.deployment) deployment.validate(sim, settings, roundId);
   P.assert(sim.projectiles.filter(x => x.active).every(x => x.i % WORKER_COUNT === shard), 'PROJECTILE_OWNER_MISMATCH');
 }

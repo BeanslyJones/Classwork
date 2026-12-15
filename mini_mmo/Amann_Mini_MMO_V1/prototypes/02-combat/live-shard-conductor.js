@@ -3,15 +3,17 @@
 // live game's gateway. A single authoritative writer per ship, global snapshots,
 // and one-tick deferred cross-shard claims. Publishes a full merged snapshot.
 const {spawn}=require('child_process');
+const AMC=require('../shared/constants.js');
+const AMS=require('../shared/setting-defaults.js');
 const {connectBus}=require('../shared/bus-nats.js');
 const fs=require('fs'),path=require('path'),os=require('os');
-const shards=Number(process.env.SHARDS||2),total=Number(process.env.SHARD_SHIPS||1000),ticks=Number(process.env.SHARD_TICKS||180);
+const shards=Number(process.env.SHARDS||require('./circular/scale').WORKER_COUNT)/* build 73: default is the workers.count setting */,total=Number(process.env.SHARD_SHIPS||1000),ticks=Number(process.env.SHARD_TICKS||180);
 const run=String(Date.now());const base=`live_shard.${run}`,children=[];
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const percentile=(x,p)=>[...x].sort((a,b)=>a-b)[Math.floor((x.length-1)*p)];
-const busAddress=process.env.BUS||'nats://localhost:4222';
+const busAddress=process.env.BUS||AMC.BUS_URL;
 async function main(){
- if(shards!==2 || total%2 || total<20 || total>2000 || !Number.isInteger(ticks)||ticks<2||ticks>3600)throw Error('SHARDS=2, even SHARD_SHIPS 20..2000, SHARD_TICKS 2..3600');
+ if(!Number.isInteger(shards) || shards<1 || total%2 || total<20 || total>2000 || !Number.isInteger(ticks)||ticks<2||ticks>3600)throw Error('SHARDS a whole number >= 1, even SHARD_SHIPS 20..2000, SHARD_TICKS 2..3600');
  const bus=await connectBus(busAddress); const ready=new Set(),pending=new Map(),faults=[];
  bus.subscribe(`${base}.ready`,m=>{if(Number.isInteger(m?.shard))ready.add(m.shard)});
  bus.subscribe(`${base}.fault`,m=>{faults.push(m);console.error('FAULT',m)});
@@ -26,21 +28,21 @@ async function main(){
    child.stdout.on('data',d=>process.stdout.write(`  [${i}] ${d}`));
    child.stderr.on('data',d=>process.stderr.write(`  [${i} ERR] ${d}`));
  }
- const deadline=Date.now()+12000;
- while(ready.size<shards&&Date.now()<deadline){bus.publish(`${base}.hello`,{});await pause(100)}
+ const deadline=Date.now()+AMS.get('worker.readyWait.live.ms');
+ while(ready.size<shards&&Date.now()<deadline){bus.publish(`${base}.hello`,{});await pause(AMS.get('worker.readyWait.pollMs'))}
  if(ready.size!==shards)throw Error('Missing shard workers, start nats-server and npm install first');
  let global=[],deferred=[],seen=new Set(); const samples=[];
  let probeEnergyBefore=null,probeEnergyAfter=null,crossHits=0,duplicates=0;
  for(let tick=0;tick<ticks;tick++){
    // Workers receive the last tick's merged authoritative ghosts. Next-tick
    // claims never modify ghosts, only the target's assigned owner.
-   const apply=[[],[]];
+   const apply=Array.from({length:shards},()=>[]);
    for(const h of deferred){const owner=h.target%shards;apply[owner].push(h)}
    deferred=[];
    let resolve;const promise=new Promise(r=>resolve=r);const p={resolve,acks:new Map()};pending.set(tick,p);
    const begin=process.hrtime.bigint();
    for(let i=0;i<shards;i++)bus.publish(`${base}.tick.${i}`,{tick,ghosts:global.filter(e=>e.id%shards!==i),hits:apply[i],probe:tick===0});
-   const ok=await Promise.race([promise.then(()=>true),pause(12000).then(()=>false)]);
+   const ok=await Promise.race([promise.then(()=>true),pause(AMS.get('tick.phaseTimeoutMs.live')).then(()=>false)]);
    if(!ok)throw Error(`Timeout tick ${tick}; ACKs ${p.acks.size}/${shards}`);
    const wallMs=Number(process.hrtime.bigint()-begin)/1e6;pending.delete(tick);
    if(faults.length)throw Error('Shard fault: '+JSON.stringify(faults[0]));

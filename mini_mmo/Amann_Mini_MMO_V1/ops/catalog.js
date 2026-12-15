@@ -11,7 +11,7 @@ function catalog(platform=process.platform){
   const binary=path.join(root,'nats-server.exe');
   const bundled=platform==='win32'&&fs.existsSync(binary);
   return {
-    nats:{label:bundled?'NATS broker · bundled 2.11.8':'NATS broker',description:bundled?'Bundled Windows broker. Start/Stop controls this launcher’s process; an external broker is left alone.':'Message broker from PATH. An externally running broker is detected and left alone.',cmd:bundled?binary:'nats-server',args:['-a','127.0.0.1'],optional:true,port:4222},
+    nats:{label:bundled?'NATS broker · bundled 2.11.8':'NATS broker',description:bundled?'Bundled Windows broker. Start/Stop controls this launcher’s process; an external broker is left alone.':'Message broker from PATH. An externally running broker is detected and left alone.',cmd:bundled?binary:'nats-server',args:['-a','127.0.0.1','-js','-sd',path.join(process.env.CIRCULAR_DATA_DIR||path.join(root,'.local','mini-mmo-v1'),'jetstream')],optional:true,port:4222},
     gateway:{label:'HTTP game gateway',description:'Browser, SSE, player commands and performance monitor on port 8080.',cmd:process.execPath,args:[path.join(game,'gateway.js')],needsBus:true,port:8080},
     simulation:{label:'Single simulation worker',description:'Original authoritative combat engine. Cannot run alongside shared-world mode.',cmd:process.execPath,args:[path.join(game,'sim-worker.js')],needsBus:true,exclusive:'combat'},
     shards:{label:'Two-shard conductor + workers',description:'Experimental shared-world APPLY/CALCULATE. Conductor launches two child simulation processes.',cmd:process.execPath,args:[path.join(game,'play-shard-conductor.js')],needsBus:true,exclusive:'combat'},

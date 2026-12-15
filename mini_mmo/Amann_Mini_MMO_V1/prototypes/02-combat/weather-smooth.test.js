@@ -42,7 +42,7 @@ test('durable conductor branch publishes wx.clock and keeps the weather base at 
   const src = fs.readFileSync(__dirname + '/play-shard-conductor.js', 'utf8');
   const durable = src.slice(src.indexOf('if(durableHost){\n     if(mode'), src.indexOf('if(needsReset)resetWeather();'));
   assert.ok(durable.length > 500);
-  assert.match(durable, /legacyActive&&Date\.now\(\)-legacyClockAt<1800\)bus\.publish\('wx\.clock',\{t:\(tick-weatherCycleStart\)\/3\}\)/);
+  assert.match(durable, /legacyActive&&Date\.now\(\)-legacyClockAt<1800\)bus\.publish\('wx\.clock',\{t:\(tick-weatherCycleStart\)\/AMC\.WX_PER_TICK\}\)/);
   assert.match(src, /weatherCycleStart=durableHost\?0:tick/);
 });
 test('legacy weather client fieldRevision changes with time', async () => {

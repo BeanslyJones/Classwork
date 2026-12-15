@@ -4,9 +4,11 @@
 // Still full-frame JSON ghosts: this is a timing/architecture prototype, not
 // an implementation of MassDrift's production transport/recovery system.
 const {spawn}=require('child_process');
+const AMC=require('../shared/constants.js');
+const AMS=require('../shared/setting-defaults.js');
 const {connectBus}=require('../shared/bus-nats.js');
 const fs=require('fs'),path=require('path'),os=require('os');
-const shards=2,total=Number(process.env.SHARD_SHIPS||1000),ticks=Number(process.env.SHARD_TICKS||120);
+const shards=require('./circular/scale').WORKER_COUNT/* build 73: setting workers.count (AMANN_WORKERS), was fixed at 2 */,total=Number(process.env.SHARD_SHIPS||1000),ticks=Number(process.env.SHARD_TICKS||120);
 const targetMs=Number(process.env.TICK_MS||400),run=String(Date.now());
 const base=`md_shard.${run}`,children=[];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -14,7 +16,7 @@ const pct=(a,p)=>a.slice().sort((x,y)=>x-y)[Math.floor((a.length-1)*p)];
 const msSince=t=>Number(process.hrtime.bigint()-t)/1e6;
 async function main(){
  if(total<20||total>2000||total%2||!Number.isInteger(ticks)||ticks<12||ticks>3600||!(targetMs>=16&&targetMs<=2000))throw Error('Bad SHARD_SHIPS/SHARD_TICKS/TICK_MS');
- const bus=await connectBus(process.env.BUS||'nats://localhost:4222');
+ const bus=await connectBus(process.env.BUS||AMC.BUS_URL);
  const ready=new Set(),pending=new Map(),faults=[];
  bus.subscribe(`${base}.ready`,m=>ready.add(m.shard));
  bus.subscribe(`${base}.fault`,m=>{faults.push(m);console.error('Worker fault:',m)});
@@ -30,18 +32,18 @@ async function main(){
    child.stdout.on('data',d=>process.stdout.write(`[worker ${shard}] ${d}`));
    child.stderr.on('data',d=>process.stderr.write(`[worker ${shard} ERR] ${d}`));
  }
- const startWait=Date.now();while(ready.size!==shards&&Date.now()-startWait<12000){bus.publish(`${base}.hello`,{});await sleep(100)}
+ const startWait=Date.now();while(ready.size!==shards&&Date.now()-startWait<AMS.get('worker.readyWait.massdrift.ms')){bus.publish(`${base}.hello`,{});await sleep(AMS.get('worker.readyWait.pollMs'))}
  if(ready.size!==shards)throw Error('Workers did not become ready; start NATS and run npm install');
  const phaseWait=(phase,tick)=>{
    let resolve;const promise=new Promise(r=>resolve=r);
    const key=`${phase}:${tick}`,p={responses:new Map(),resolve};pending.set(key,p);
-   return {promise:Promise.race([promise.then(()=>true),sleep(12000).then(()=>false)]),p,key};
+   return {promise:Promise.race([promise.then(()=>true),sleep(AMS.get('tick.phaseTimeoutMs.massdrift')).then(()=>false)]),p,key};
  };
  let global=[],deferred=[],seen=new Set(),duplicates=0,crossHits=0,probeEnergyBefore=null,probeEnergyAfter=null;
  const samples=[];
  for(let tick=0;tick<ticks;tick++){
    const tickStart=process.hrtime.bigint();
-   const claims=[[],[]];for(const h of deferred)claims[h.target%shards].push(h);deferred=[];
+   const claims=Array.from({length:shards},()=>[]);for(const h of deferred)claims[h.target%shards].push(h);deferred=[];
    const staged=phaseWait('applied',tick);
    for(let shard=0;shard<shards;shard++)bus.publish(`${base}.apply.${shard}`,{tick,ghosts:global.filter(u=>u.id%shards!==shard),hits:claims[shard]});
    if(!(await staged.promise))throw Error(`Timeout at APPLY tick ${tick}`);

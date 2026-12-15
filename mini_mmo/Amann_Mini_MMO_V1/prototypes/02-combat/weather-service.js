@@ -5,12 +5,13 @@
 // (Windows PowerShell: $env:BUS="nats://localhost:4222"; node weather-service.js)
 'use strict';
 const { connectBus } = require('../shared/bus-nats.js');
+const AMC=require('../shared/constants.js');
 const { createSystemMetrics } = require('./system-metrics.js');
 const { startHeartbeat } = require('./circular/service-beat.js'); // build 66: the service table
 const { startWeatherService } = require('./server.js');
 
 (async () => {
-  const url = process.env.BUS || 'nats://localhost:4222';
+  const url = process.env.BUS || AMC.BUS_URL;
   const bus = await connectBus(url);
   startWeatherService(bus);
   createSystemMetrics(bus, 'weather');

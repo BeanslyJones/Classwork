@@ -3,6 +3,7 @@
 // Receives committed tick records from the conductor (authenticated, epoch-fenced) and checkpoint slices straight
 // from the workers, and writes them in batches to recorder.sqlite. Nothing on the conductor's tick path waits for it.
 const fs = require('node:fs');
+const AMC=require('../../shared/constants.js');
 const path = require('node:path');
 const P = require('./protocol');
 const {connectBus} = require('../../shared/bus-nats');
@@ -11,7 +12,7 @@ const C = require('./recorder-config');
 const {startHeartbeat} = require('./service-beat'); // build 66: the service table
 (async () => {
   const trust = P.validateTrust(JSON.parse(fs.readFileSync(process.env.CIRCULAR_TRUST_PATH, 'utf8')));
-  const bus = await connectBus(process.env.BUS || 'nats://localhost:4222');
+  const bus = await connectBus(process.env.BUS || AMC.BUS_URL);
   const rec = openRecorder(path.join(process.env.CIRCULAR_DATA_DIR, 'recorder.sqlite'), {keep: C.KEEP});
   const offs = [
     P.serve(bus, C.SUBJECTS.tick, trust, (payload, ctx) => P.ok('RECORDED', rec.acceptTick(payload, ctx.authorityEpoch)), ['conductor']),

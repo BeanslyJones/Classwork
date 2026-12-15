@@ -8,15 +8,15 @@
 //
 // Clock: whole-number weather ticks, SUB per step. Tick n starts at epoch + n * msPerTick on the SERVER's wall clock;
 // each map carries the server time it was sent (serverNow) so a screen can correct for its own clock. Map k is valid for
-// ticks [k*SUB, (k+1)*SUB) and its shapes glide over that span. A map is sent one step ahead (LEAD), so a screen always
-// has the next one before it is needed; that is a forecast of one step (about 11.5 game seconds), no more.
+// ticks [k*SUB, (k+1)*SUB) and its shapes glide over that span. A map is sent LEAD steps ahead (setting weather.leadSteps, 2), so a screen always
+// has the next one before it is needed; that is a forecast of LEAD steps (about 11.5 game seconds each).
 // Pace: the game clock, 1 sky second = GAME_SECONDS_PER_SKY_SECOND game seconds (one 0.5 s step = 11.5 s).
 //
 // startPlanetWeather({ seed, onMap }) -> { latest(), stop() }. onMap({ k, tick0, swapTick, epoch, msPerTick, serverNow,
 // map (base64 RAD2), storms }) is called for each new map; latest() returns the maps a newly joined screen needs.
 const path = require('node:path');
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const SUB = 16, LEAD = 1;
+const SUB = 16, LEAD = require('../setting-defaults.js').get('weather.leadSteps'); // owner WX-102 (2026-12-11): was 1, now the shared setting (2)
 
 if (!isMainThread && workerData && workerData.planetWeather) {
   // ---------------------------------------------------------------- the thread: runs the band model

@@ -2,8 +2,8 @@
 
 const { createHash } = require('node:crypto');
 const { ROOT, VERSION } = require('./model.js');
+const AmannSettings = require('../../setting-defaults.js'); // build 70: weather.publishMaxTiles
 const LEASE_MS = 4500;
-const BATCH = 64;
 const token = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(value);
 const tileId = (g, id) => Number.isInteger(id) && id >= 0 && id < g.cols * g.rows;
 
@@ -27,4 +27,4 @@ function watchWorld(bus, update) {
   return off;
 }
 
-module.exports = { LEASE_MS, BATCH, token, tileId, fieldSignature, fingerprint, watchWorld };
+module.exports = { LEASE_MS, get BATCH() { return AmannSettings.get('weather.publishMaxTiles'); }, batch: () => AmannSettings.get('weather.publishMaxTiles'), token, tileId, fieldSignature, fingerprint, watchWorld };

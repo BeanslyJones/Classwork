@@ -10,6 +10,7 @@ const {randomUUID}=require('node:crypto');
 const {DatabaseSync}=require('node:sqlite');
 const {connectBus}=require('../../shared/bus-nats');
 const broker=process.env.CIRCULAR_NATS_SERVER;
+const N=require('./scale').WORKER_COUNT; // build 73: the first test follows workers.count / AMANN_WORKERS (default 2); roster-caps.test.js runs it with 1 and 3
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,description,timeout=15000){const end=Date.now()+timeout;while(Date.now()<end){if(await fn())return;await sleep(25);}throw Error('Timed out: '+description);}
 async function port(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p;}
@@ -40,7 +41,7 @@ test('existing conductor uses two real workers and cargo process; worker and con
   bus.subscribe('circular.v1.health.cargo.cargo-1',m=>{cargoPid=m.pid;ownedPids.add(m.pid);});
   const env={...process.env,BUS:'nats://127.0.0.1:'+p,NATS_PREFIX:prefix,CIRCULAR_DURABLE:'1',CIRCULAR_DROP:'1',CIRCULAR_RADIATION:'uniform-matched-v1',CIRCULAR_DATA_DIR:dir,PLAY_TICK_MS:'75'};
   const launch=()=>{child=spawn(process.execPath,[path.join(__dirname,'../play-shard-conductor.js')],{env,stdio:['ignore','pipe','pipe']});child.stdout.on('data',d=>log+=d);child.stderr.on('data',d=>log+=d);return child;};
-  launch();await until(()=>workers.size===2&&cargoPid,'two workers and cargo');
+  launch();await until(()=>workers.size===N&&cargoPid,N+' workers and cargo');
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'combat-trust.json'),'utf8')).S,undefined,'combat verification file excludes supervisor secret');
   const initialCargo=cargoPid;process.kill(initialCargo,'SIGKILL');
   await sleep(100);
@@ -54,19 +55,19 @@ test('existing conductor uses two real workers and cargo process; worker and con
   assert.equal(rows(path.join(dir,'cargo.sqlite'),'cd_transactions').length,0,'empty economic ticks do not call cargo prepare');
   const ticks=rows(path.join(dir,'journal.sqlite'),'cd_ticks').map(r=>JSON.parse(r.record));
   assert.ok(ticks.some(t=>t.decision==='COMMIT'&&t.checkpointHash&&t.input.dtMicros===33333));
-  const victim=workers.get(1),before=frames.at(-1).tick;
+  const victim=workers.get(N-1),before=frames.at(-1).tick;
   pauseDuringPresence=true;process.kill(victim,'SIGKILL');
-  await until(()=>workers.get(1)!==victim&&pauseReplySent,'recovery seat response after pause');
+  await until(()=>workers.get(N-1)!==victim&&pauseReplySent,'recovery seat response after pause');
   await sleep(250);
   assert.equal(latestSettings.paused,true,'recovery preserves a pause received during its awaits');
   const pausedFrames=frames.length;await sleep(250);assert.equal(frames.length,pausedFrames,'no tick publication while paused');
   bus.publish('ctl',{type:'pause',value:false});
-  try{await until(()=>workers.get(1)!==victim&&frames.at(-1).tick>before+2,'worker replacement and resumed frames',20000);}catch(e){throw Error(e.message+'\n'+log+'\n'+JSON.stringify(errors));}
+  try{await until(()=>workers.get(N-1)!==victim&&frames.at(-1).tick>before+2,'worker replacement and resumed frames',20000);}catch(e){throw Error(e.message+'\n'+log+'\n'+JSON.stringify(errors));}
   assert.ok(frames.every(f=>f.count===4));
   const beforeRestart=frames.at(-1).tick;await stop(child);await sleep(150);
   assert.equal(fs.existsSync(path.join(dir,'conductor.lock')),false);
   workers.clear();launch();
-  try{await until(()=>workers.size===2&&frames.at(-1).tick>beforeRestart+2,'conductor restart',15000);}catch(e){throw Error(e.message+'\n'+log+'\n'+JSON.stringify(errors));}
+  try{await until(()=>workers.size===N&&frames.at(-1).tick>beforeRestart+2,'conductor restart',15000);}catch(e){throw Error(e.message+'\n'+log+'\n'+JSON.stringify(errors));}
   assert.ok(presenceQueries>=2);assert.deepEqual(frames.at(-1).human,[true,true]);
   for(let i=1;i<frames.length;i++)assert.ok(frames[i].tick>frames[i-1].tick,'no republished or regressed tick');
   assert.equal(rows(path.join(dir,'cargo.sqlite'),'cd_transactions').length,0);

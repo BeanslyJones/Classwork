@@ -9,10 +9,11 @@
 //   AMANN_RECORDER_EVERY_TICKS  ticks between restore points         [1 s of ticks, from PLAY_TICK_MS]
 //   AMANN_RECORDER_KEEP         restore points kept                  [5]
 //   AMANN_RECORDER_FLUSH_MS     how often the recorder writes to disk [500]
+const AMS = require('../../shared/setting-defaults.js');
 const envInt = (name, def, min, max) => { const v = Number.parseInt(process.env[name], 10); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def; };
 const MODE = (process.env.AMANN_RECORDER || 'off').toLowerCase();
 if (!['off', 'shadow', 'r2', 'on'].includes(MODE)) throw Error('AMANN_RECORDER must be off, shadow, r2 or on (got ' + process.env.AMANN_RECORDER + ')');
-const TICK_MS = envInt('PLAY_TICK_MS', 75, 10, 1000);
+const TICK_MS = envInt('PLAY_TICK_MS', 75, AMS.get('tick.ms.min.recorder'), AMS.get('tick.ms.max.recorder'));
 const EVERY = envInt('AMANN_RECORDER_EVERY_TICKS', Math.max(1, Math.round(1000 / TICK_MS)), 1, 100000);
 const KEEP = envInt('AMANN_RECORDER_KEEP', 5, 1, 1000);
 const FLUSH_MS = envInt('AMANN_RECORDER_FLUSH_MS', 500, 50, 60000);

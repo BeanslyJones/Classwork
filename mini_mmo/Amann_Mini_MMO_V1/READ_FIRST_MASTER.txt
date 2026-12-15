@@ -1,6 +1,8 @@
-> **OLDER / BACKGROUND DOCUMENT (marked 2026-12-11).** Do not take plans or ideas from this file on its own. Start at `docs/HANDOFF_2026-12-11.md`. Where this file disagrees with `docs/DECISIONS_REGISTER.md` or the current plan docs, they win. Status of this file: see `docs/INDEX.md`.
-
-AMANN MINI MMO V1 - MASTER BUILD 66 (2026-12-08)
+AMANN MINI MMO V1 - MASTER BUILD 67 (2026-12-11)
+BUILD 67 NEEDS A FRESH DATA FOLDER: run SET_DATA_FOLDER.bat and pick a NEW folder, or the world will not load (INCOMPATIBLE_CHECKPOINT). Server controls (restart, tune, speed, pause, ai) are admin-only (AMANN_ADMIN = local, token or open). When the money queue is full the tick waits for room instead of dropping items: a known stopgap, see docs/HANDOFF_2026-12-11.md.
+BUILD 72 (combat numbers moved into prototypes/02-combat/data/combat-data.js) ALSO NEEDS A FRESH DATA FOLDER, because sim.js is part of the save fingerprint; behaviour is unchanged, see CHANGELOG.md.
+BUILD 73 (ships kept by id in prototypes/02-combat/ship-store.js; teams, seats and battle workers are settings roster.teams, seats.max, workers.count) ALSO NEEDS A FRESH DATA FOLDER; play is unchanged, see CHANGELOG.md.
+(The text below was written for build 66.)
 Only Node.js 22 or newer is needed. No npm install.
 
 DATA FOLDER
@@ -31,6 +33,9 @@ See CHANGELOG.md (newest builds are at the end of the file, the newest build fir
 - Build 58: smaller checkpoints, so the server's per-tick checkpoint check should be much cheaper.
 - Build 57: detail timing of the server tick in the performance export.
 - Build 56: smooth battle weather (Graphics: "Interpolate weather").
+
+SETTINGS (BUILD 69)
+Tunable numbers are named settings with a default, a scope (live = applies at once, restart, newWorld) and a version. Read them with GET /settings on the game server (name, value, default, scope, version). Change them as an admin screen with the command {type:'settings', op:'set', name:'drop.timerSeconds', value:30} (op get, set, reset, list); anyone who is not an admin is ignored. The reply says whether it applies live or needs a restart or a new world. With BUS set the settings are kept in JetStream (bucket amann_settings, last 5 versions of each), in %CIRCULAR_DATA_DIR%\jetstream; without BUS they live in memory and reset when the game restarts. BUILD 69 NEEDS A FRESH DATA FOLDER (sim.js and sortie.js changed). tools\check-new-numbers.js is the check that stops new bare numbers; see its header.
 
 OLD LAUNCHERS
 The old test launchers and their readmes are in the legacy folder. See legacy\README.txt. You do not need them to play.

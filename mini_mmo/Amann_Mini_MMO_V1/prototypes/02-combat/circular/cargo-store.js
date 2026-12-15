@@ -1,4 +1,5 @@
 'use strict';
+const C=require('../../shared/constants');
 // Isolated harness storage. InventoryStore.operation is the only mutation transaction owner.
 const {InventoryStore}=require('../../shared/inventory/store');
 const {canonical,hash,hid,id,integer,exact,assert,ProtocolError,ok,fail,validateTxn,validateDecision}=require('./protocol');
@@ -6,7 +7,7 @@ const {validateGrant}=require('./contracts');
 const clone=v=>JSON.parse(JSON.stringify(v));
 const components=require('./components');
 let lootCatalogue;function catalogueRoll(economy,serial){try{const F=require('../../shared/components');lootCatalogue=lootCatalogue||F.loadCatalogue();return lootCatalogue.rollLoot('surface-find',require('node:crypto').createHash('sha256').update(economy+':part:'+serial).digest('hex'));}catch{return null;}}
-function openCargoStore(path,{economyId='circular-test-v1',planetId='planet-1',partitionId='cargo-1'}={}) {
+function openCargoStore(path,{economyId='circular-test-v1',planetId='planet-1',partitionId=C.CARGO_PARTITION}={}) {
   [economyId,planetId,partitionId].forEach(id);
   assert(economyId==='circular-test-v1');
   const inventory=new InventoryStore(path),db=inventory.db;

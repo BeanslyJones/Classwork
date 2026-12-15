@@ -8,8 +8,8 @@
 // This is a LOCAL PREVIEW until then: two players' planets only match when started from the same seed at the same time.
 // Messages in:  {type:'start', seed, overrides, msPerStep (optional; default: the game clock), warmup}   {type:'pause', paused}
 // Messages out: {type:'map', map (ArrayBuffer, RAD2), epoch, msPerTick, storms:[[x,y],...]}  (buffer transferred)
-importScripts('rng.js', 'bands.js', 'rad-map.js');
-const SUB = 16, LEAD = 2;
+importScripts('rng.js', 'bands.js', 'rad-map.js', '../setting-defaults.js');
+const SUB = 16, LEAD = AmannSettings.get('weather.leadSteps'); // owner WX-102: one setting for planet weather and Band Lab
 let sim = null, timer = null, ms = 500, paused = false, epoch = 0, nextK = 0;
 function publish() {
   const map = Wx.radMap.encode(Wx.radMap.build(sim, { tick0: nextK * SUB, swapTick: (nextK + 1) * SUB }));

@@ -2,6 +2,7 @@
 // Experimental live gateway adapter: two *actual* authoritative combat processes.
 // Configurable live tick pacing. Weather runs outside the two tick barriers.
 const {spawn}=require('child_process');
+const AMC=require('../shared/constants.js');
 const path=require('path');
 const {randomUUID}=require('node:crypto');
 const {performance}=require('node:perf_hooks');
@@ -10,10 +11,12 @@ const Wx=require('../shared/wx/agents.js');
 const {ROOT,VERSION,topology,readInt}=require('../shared/wx/geo/model.js');
 const {connectBus}=require('../shared/bus-nats.js');
 const {createSystemMetrics}=require('./system-metrics.js');
-const {SEAT_LIMIT,WORKER_COUNT,SHARDS}=require('./circular/scale');
+const {SEAT_LIMIT,WORKER_COUNT,SHARDS,TEAMS}=require('./circular/scale');
+const {teamOfSeat}=require('./ship-store.js'); // build 73: team = seat mod roster.teams (2 = the old seat & 1)
 const base='play.shard.'+process.pid+'.'+Date.now(),shards=WORKER_COUNT;
-if(shards!==2)console.warn(`AMANN_WORKERS=${shards}: only 2 battle workers have been run so far; treat this as an experiment.`);
-const interval=Math.max(50,Math.min(400,+process.env.PLAY_TICK_MS||75));
+if(shards!==2)console.warn(`AMANN_WORKERS=${shards} (setting workers.count): real-game runs have used 2 battle workers; 1 and 3 pass the short restore test (roster-caps.test.js).`);
+const AMS=require('../shared/setting-defaults.js');
+const interval=Math.max(AMS.get('tick.ms.min.conductor'),Math.min(AMS.get('tick.ms.max.conductor'),+process.env.PLAY_TICK_MS||75));
 const recordTimings=process.env.PLAY_TIMING==='1';
 const maxCount=readInt(process.env.PLAY_MAX_COUNT,1000,10,1000);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -38,14 +41,14 @@ SETTLE.validate();
 const {startHeartbeat}=require('./circular/service-beat'); // build 66 (section 9.3): the service table
 if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
 (async()=>{
- const bus=await connectBus(process.env.BUS||'nats://localhost:4222');
+ const bus=await connectBus(process.env.BUS||AMC.BUS_URL);
  const children=[];
  process.on('exit',()=>{for(const c of children)if(c.exitCode===null)c.kill()});
  const durableHost=durableEnabled?await require('./circular/runtime-host').openDurableHost({bus,base,children}):null;
  const storageGuard=durableHost&&process.env.AMANN_MINI_MMO==='1'?require('./circular/storage-guard').createStorageGuard(process.env.CIRCULAR_DATA_DIR,Number(process.env.AMANN_MMO_RESERVE_BYTES||2147483648)):null;
  let storagePaused=false,storageFreeBytes=null;
  let durableNeedsRecovery=!!durableHost?.coordinator.hasWorld(),userPaused=false;
- let tick=0,global=[],deferred=[],seed=4242,mode='skirmish',song='assault',count=Math.min(150,maxCount),overrides={},
+ let tick=0,global=[],deferred=[],seed=4242/* setting name: sim.seed (battle random numbers; not the planet seed) */,mode='skirmish',song='assault',count=Math.min(150,maxCount),overrides={},
      stationaryTest=false,aiEnabled=false,speed=1,paused=false,needsReset=true,forceFull=true;
  let weatherWorld, legacyReset, legacyActive=false, legacyClockAt=0, weatherCycleStart=0;
  bus.subscribe(ROOT+'.world.get',(_m,_s,reply)=>{if(reply&&weatherWorld)bus.publish(reply,weatherWorld)});
@@ -112,14 +115,14 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
  bus.subscribe('sim.keyframe',()=>{forceFull=true});
  bus.subscribe('seat.*',(m,subject)=>{const seat=+subject.split('.')[1];seated[seat]=!!m.human;
    // A seat that leaves also leaves its crew station (build 53): a system command through the same path as cmd.*; the AI takes over if wired.
-   if(m&&m.human===false&&Number.isInteger(seat)){const command={type:'crewRelease',seat,ctl:seat,team:seat&1};
+   if(m&&m.human===false&&Number.isInteger(seat)){const command={type:'crewRelease',seat,ctl:seat,team:teamOfSeat(seat,TEAMS)};
      if(durableHost?.coordinator.hasWorld()){try{durableHost.coordinator.enqueue(command);}catch(e){bus.publish('circular.error',{code:e.code||'INPUT_REJECTED',seat});}}else queue.push(command);}
  });
  const intakeLimits=process.env.AMANN_INTAKE_LIMITS==='1'?require('./circular/intake').createIntakeLimits():null;
  bus.subscribe('cmd.*',(m,subject)=>{const seat=+subject.split('.')[1];if(!seated[seat]||!m||typeof m.type!=='string')return;
    // Per-seat rate limits (economic commands much tighter). Over-limit commands are dropped; the pilot is told at most once a second.
    if(intakeLimits){const lim=intakeLimits.allow(seat,m.type);if(!lim.ok){if(lim.notify)bus.publish('circular.error',{code:'RATE_LIMITED',seat,economic:!!lim.economic});return;}}
-   const command={...m,ctl:seat,team:seat&1};
+   const command={...m,ctl:seat,team:teamOfSeat(seat,TEAMS)};
    if(durableHost?.coordinator.hasWorld()){
      try{durableHost.coordinator.enqueue(command);}catch(e){bus.publish('circular.error',{code:e.code||'INPUT_REJECTED',seat});}
    } else queue.push(command);
@@ -143,7 +146,7 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
  });
  function awaitPhase(phase,tick){const p=new Map();let resolve;p.resolve=()=>resolve();
    const promise=new Promise(r=>resolve=r);const key=`${phase}:${tick}`;acks.set(key,p);
-   return async()=>{const finished=await Promise.race([promise.then(()=>true),sleep(5000).then(()=>false)]);
+   return async()=>{const finished=await Promise.race([promise.then(()=>true),sleep(AMS.get('tick.phaseTimeoutMs.playShard')).then(()=>false)]);
       acks.delete(key);if(!finished||faults.length)throw Error(`Failure ${phase} tick ${tick}: ${JSON.stringify(faults[0])}`);return [...p.values()];};}
  const combatChildren=Array(2).fill(null);
  function spawnCombat(shard){
@@ -157,13 +160,13 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
  for(let shard=0;shard<shards;shard++)spawnCombat(shard);
  async function ensureDurableWorkers(){
    for(let shard=0;shard<shards;shard++)if(combatChildren[shard].exitCode!==null||combatChildren[shard].signalCode)spawnCombat(shard);
-   for(let i=0;i<50&&ready.size!==shards;i++){bus.publish(`${base}.hello`,{});await sleep(100);}
+   for(let i=0,tries=AMS.get('worker.readyWait.recovery.ms')/AMS.get('worker.readyWait.pollMs');i<tries&&ready.size!==shards;i++){bus.publish(`${base}.hello`,{});await sleep(AMS.get('worker.readyWait.pollMs'));}
    if(ready.size!==shards)throw Error('Workers unavailable for recovery');
  }
  let closing=false,stopBeat=()=>{};
  const stop=async()=>{closing=true;stopBeat();try{await durableHost?.coordinator.flushValue();}catch{}for(const c of children)c.kill();durableHost?.close();await bus.close();process.exit()};
  process.once('SIGINT',stop);process.once('SIGTERM',stop);
- for(let j=0;j<70&&ready.size!==shards;j++){bus.publish(`${base}.hello`,{});await sleep(100)}
+ for(let j=0,tries=AMS.get('worker.readyWait.firstStart.ms')/AMS.get('worker.readyWait.pollMs');j<tries&&ready.size!==shards;j++){bus.publish(`${base}.hello`,{});await sleep(AMS.get('worker.readyWait.pollMs'))}
  if(ready.size!==shards)throw Error(shards+' simulation workers failed to start');
  createSystemMetrics(bus,'conductor');publishSettings();
  // Build 66 (section 9.3): the conductor's own heartbeat (newest tick, mean tick time of the last report window, last error).
@@ -204,7 +207,7 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
        const frame=await durableHost.coordinator.step({seats:seated.map((s,i)=>s?i:-1).filter(i=>i>=0),aiEnabled:false});
        tick=durableHost.coordinator.currentTick();
        // Same guarded weather clock as the legacy loop below (this branch ends in `continue`, so it never reached it).
-       if(legacyActive&&Date.now()-legacyClockAt<1800)bus.publish('wx.clock',{t:(tick-weatherCycleStart)/3});
+       if(legacyActive&&Date.now()-legacyClockAt<1800)bus.publish('wx.clock',{t:(tick-weatherCycleStart)/AMC.WX_PER_TICK});
        if(!TICK.CLOCK)bus.publish('state.full',frame); // clock mode: the gateways merge the workers' slices; the conductor builds no frame
        const wall=Number(process.hrtime.bigint()-start)/1e6;
        steps++;totalWall+=wall;maxWall=Math.max(maxWall,wall);if(wall>interval)overBudget++;
@@ -227,7 +230,7 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
      continue;
    }
    if(needsReset)resetWeather();
-   if(legacyActive&&Date.now()-legacyClockAt<1800)bus.publish('wx.clock',{t:(tick-weatherCycleStart)/3});
+   if(legacyActive&&Date.now()-legacyClockAt<1800)bus.publish('wx.clock',{t:(tick-weatherCycleStart)/AMC.WX_PER_TICK});
    const hits=SHARDS.map(()=>[]);for(const h of deferred)hits[h.target%shards].push(h);deferred=[];
    const commands=queue.splice(0);
    const applyStart=performance.now();
@@ -256,8 +259,8 @@ if(durableEnabled)require('./circular/runtime-host').validateDurableConfig();
    const frame=frames[0].head;const proj=frames.flatMap(f=>f.proj),projIdx=frames.flatMap(f=>f.projIdx);
    // Unit events belong to their owner. Both workers can detonate projectiles.
    // Shared events such as beat notes or victory play once, from shard zero.
-   const events = frame.events.concat(frames[1].head.events.filter(event =>
-     event.unit !== undefined || event.type === 'detonation'));
+   const events = frame.events.concat(frames.slice(1).flatMap(f => f.head.events.filter(event =>
+     event.unit !== undefined || event.type === 'detonation'))); // build 73: every other worker, not only worker 1
    bus.publish('state.full',{...frame,events,units,proj,projIdx,count:global.length,full:true,sharded:true});
    const merged=performance.now();
    stageTotals.applySendMs+=applySent-applyStart;stageTotals.applyWaitMs+=calculateStart-applySent;

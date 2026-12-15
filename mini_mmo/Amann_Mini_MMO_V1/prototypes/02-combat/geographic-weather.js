@@ -2,6 +2,8 @@
 // to own movement, energy, hit resolution and rewards.
 'use strict';
 
+const AMC = require('../shared/constants.js');
+const AmannSettings = require('../shared/setting-defaults.js');
 const Wx = require('../shared/wx/agents.js');
 const Equipment = require('./modules/fleet-equipment.js');
 const { ROOT, ZONES, clamp, readInt } = require('../shared/wx/geo/model.js');
@@ -22,7 +24,8 @@ function combatWeather(bus, world, sim) {
     radius: readInt(process.env.WX_INTEREST_RADIUS, 1, 0, 2),
     simulationRate: sim.dt / (world.interval / 1000),
   });
-  let enabled = process.env.WX_GEO === '1', combatActive = false, legacyAvailable = false, legacyReady = false;
+  // Build 70: weather.model 'geo' turns the geo effect on from the start, like WX_GEO=1 (WX_GEO=0 still switches geo off).
+  let enabled = process.env.WX_GEO === '1' || (process.env.WX_GEO !== '0' && AmannSettings.get('weather.model') === 'geo'), combatActive = false, legacyAvailable = false, legacyReady = false;
   let legacyAt = -Infinity, geoSamples = 0, fallbackSamples = 0, hadWeather = false;
   const offLegacy = bus.subscribe('wx.stats', m => {
     legacyAvailable = !!m?.active;
@@ -44,7 +47,7 @@ function combatWeather(bus, world, sim) {
       const localReady = geo?.status().ready === true;
       if (localReady) enabled = true;
       geoSamples = fallbackSamples = 0;
-      legacyReady = legacyAvailable && Date.now() - legacyAt < 1800 && legacy.setTime(sim.tick / 3);
+      legacyReady = legacyAvailable && Date.now() - legacyAt < 1800 && legacy.setTime(sim.tick / AMC.WX_PER_TICK);
       const hasWeather = combatActive && (localReady || legacyReady);
       if (!hasWeather && !hadWeather) return;
       hadWeather = hasWeather;

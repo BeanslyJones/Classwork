@@ -10,12 +10,13 @@
 //       Windows; each timeout then triggered a recovery back to tick 0 that timed out again, so no tick ever completed)
 // Read once from the environment, like recorder-config.js and scale.js, so every process started by one launcher agrees.
 // Nothing here throws on load: call validate() at process start-up (the conductor, the workers and the gateway do).
+const AMS = require('../../shared/setting-defaults.js');
 const MODE = (process.env.AMANN_TICK || 'conductor').toLowerCase();
-const ACK_TIMEOUT_MS = (v => Number.isInteger(v) && v >= 50 && v <= 600000 ? v : 2000)(Number.parseInt(process.env.AMANN_ACK_TIMEOUT_MS, 10));
+const ACK_TIMEOUT_MS = (v => Number.isInteger(v) && v >= 50 && v <= 600000 ? v : AMS.get('tick.phaseTimeoutMs.tickConfig'))(Number.parseInt(process.env.AMANN_ACK_TIMEOUT_MS, 10));
 // Subjects are written without the NATS prefix: the bus adds NATS_PREFIX to every subject it publishes or subscribes to
 // (shared/bus-nats.js), exactly as it does for `${base}.durable.<shard>.<method>`. Durable mode already refuses the default prefix,
 // so two games on one NATS server never share these. Names follow the design, section 3.1.
-const ACK_FIRST_TIMEOUT_MS = (v => Number.isInteger(v) && v >= 50 && v <= 600000 ? v : 30000)(Number.parseInt(process.env.AMANN_ACK_FIRST_TIMEOUT_MS, 10));
+const ACK_FIRST_TIMEOUT_MS = (v => Number.isInteger(v) && v >= 50 && v <= 600000 ? v : AMS.get('tick.phaseTimeoutMs.tickConfigFirst'))(Number.parseInt(process.env.AMANN_ACK_FIRST_TIMEOUT_MS, 10));
 const SUBJECTS = Object.freeze({
   tick: 'combat.sync.tick',
   ack: shard => `combat.sync.ack.worker.${shard}`, acks: 'combat.sync.ack.>',

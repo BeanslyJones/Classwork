@@ -1,6 +1,7 @@
 // EXPERIMENT ONLY: isolated battle shards. No cross-shard projectiles or damage.
 'use strict';
 const { connectBus } = require('../shared/bus-nats.js');
+const AMC=require('../shared/constants.js');
 const { Sim } = require('./sim.js');
 const shard = Number(process.env.SHARD_ID || 0);
 const count = Number(process.env.SHARD_SHIPS || 500);
@@ -8,7 +9,7 @@ const run = process.env.SHARD_RUN;
 const seed = Number(process.env.SHARD_SEED || 4242) + shard;
 if (!run || !Number.isInteger(count) || count < 20 || count > 2000 || count % 2) throw Error('SHARD_RUN required; SHARD_SHIPS even, 20..2000');
 (async () => {
-  const bus = await connectBus(process.env.BUS || 'nats://localhost:4222');
+  const bus = await connectBus(process.env.BUS || AMC.BUS_URL);
   const sim = new Sim(seed, { hazardCount: 0 }, null, { mode: 'stress', count: count / 2 });
   sim.human = [true, true]; // No AI decision maker; gunnery, steering, missiles, collisions still execute.
   sim.profile = true; sim.prof = {};

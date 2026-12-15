@@ -197,12 +197,12 @@ function get(port, path) {
   const plain = await connect(p3);
   const boss = await connect(p3, '?admin=test-admin-token');
   assert(plain.hello.admin === false && boss.hello.admin === true, 'hello tells each screen whether it is an admin');
-  await post(p3, plain.hello.id, { type: 'speed', value: 0.5 });
+  await post(p3, plain.hello.id, { type: 'speed', value: 1.5 });
   await wait(150);
-  assert(!(boss.lobby && boss.lobby.speed === 0.5), 'a non-admin cannot change game speed');
-  await post(p3, boss.hello.id, { type: 'speed', value: 0.5 });
+  assert(!(boss.lobby && boss.lobby.speed === 1.5), 'a non-admin cannot change game speed');
+  await post(p3, boss.hello.id, { type: 'speed', value: 1.5 });
   await wait(150);
-  assert(boss.lobby && boss.lobby.speed === 0.5, 'an admin can change game speed');
+  assert(boss.lobby && boss.lobby.speed === 1.5, 'an admin can change game speed');
   const perf = await new Promise(resolve => {
     const req = http.request({ host: '127.0.0.1', port: p3, path: '/perf-cmd', method: 'POST' }, res => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
     req.end(JSON.stringify({ type: 'pause', value: true }));

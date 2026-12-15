@@ -20,7 +20,7 @@ Words kept apart: an **orbital station** is a service in orbit (market, hangar, 
 | :--- | :--- |
 | **Amann** | The game's money. Everything that pays is in Amann. |
 | **Orbital gateway (crystal gateway)** | A miles-wide ring built of crystal structures in orbit. It is the only way through the outer shell. Ships drop through it and climb back to it. It cannot be attacked or touched. More players means more gateways. |
-| **Orbital window** | The period when a surface area lies under a gateway. It is open for 20 minutes, then closed for 20 minutes (settings). |
+| **Orbital window** | The period when a surface area lies under a drop gate (the gates stay fixed in station orbit and the planet rotates beneath them). It is open for 20 minutes, then closed for 20 minutes (settings: `orbital.window.openMinutes`, `orbital.window.closedMinutes`). The owner keeps this for the push-your-luck feeling (SRT-102). There is no 20-second drop timer (SRT-101); if one is ever wanted it is the setting `drop.timerSeconds`, off by default. |
 | **ETA** | Shown before a drop: the time you have before the window closes and you would be stuck on the planet for the next 20 minutes. |
 | **Landing ring / target rings** | The descent guide only. The rings drawn around your chosen landing point; you steer to stay inside them as you descend. They also show how far you can land and still return on one full energy pool. |
 | **Sortie** | One player's trip from orbit to the planet and back (or not back). Each of the player's ships moves through named stages (section 2). |
@@ -178,8 +178,9 @@ A ship's sortie can also end without extraction: it is destroyed, it runs out of
 Some players may spend their whole career in one layer, for example as upper-air escorts.
 
 ### Windows and timing
-- The planet turns under the gateways. A surface area has its orbital window for **20 minutes**, then waits **20 minutes** for the next (settings).
-- Landing on the far side of the window gives more time, because rotation carries the landing area toward the departure side. Waiting longer is a push-your-luck choice: more time to work, less time to call for help. The exact geometry of a window, and how the ETA is worked out for a given landing point, is open (section 16).
+- The drop gate sits in one spot in station orbit (not geostationary: it does not hover over one patch of ground). The planet rotates under it, so from the station you see the planet spinning beneath the gate; that view is the focus of the screen. The aim is one gate as the focus (X-15, SRT-104). Under heavy load extra gates may open (WO 13r.2, unchanged). A surface area has its orbital window for **20 minutes**, then waits **20 minutes** for the next (settings; the owner is fine with 20/20 for now).
+- **The window size is for a standard dropship (SRT-104).** An atmospheric ship has a much bigger radius and more time; an atmospheric carryall transport, which costs a lot, has a much bigger radius and time again. Radius and time per ship are data.
+- **The landing point changes the ETA (SRT-103).** Landing on the far side of the window gives more time, because rotation carries the landing area toward the departure side. Waiting longer is a push-your-luck choice: more time to work, less time to call for help. The exact geometry, and how the ETA is worked out for a given landing point, is still open (section 16).
 - Enter on one side of the window and leave near the other, before rotation carries the area out.
 - A ship must **reach orbit** before its window closes. Starting the climb in time is not enough.
 - Missing the window leaves you on the planet. You keep manual control and return to the surface, then wait for the next window. Repeated supply deliveries can keep you alive meanwhile.
@@ -369,6 +370,7 @@ Ships come in naval size classes, smallest to largest. The classes are data, so 
 - **The hull is a budget; the loadout is the role:** interceptor, brawler, sniper, artillery, bomber, point defence, anti-air, carrier, miner, salvager, supply, radiation boat, assault ship. Rock-paper-scissors with a cost curve, not a ladder.
 - **The hull is the ship's identity:** its blueprint sets look, outline, fit, power and salvage, with its own silhouette and interior shape. Replacing the core keeps the identity. Existing designs and roster names are kept.
 - Ships are designed for particular regions. Ships without ascent technology must be carried to orbit.
+- **Atmospheric ships are fast, fragile, expensive glass cannons, and the bigger they are the more so (SHP-104).**
 - **Starting loadout:** one fighter, one miner, one dropship and one energy pack. The dropship is decided; the rest is a proposal.
 
 ### Parts and hulls are data

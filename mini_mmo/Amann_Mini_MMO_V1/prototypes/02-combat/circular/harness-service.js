@@ -1,7 +1,8 @@
 'use strict';
+const C=require('../../shared/constants');
 // Bus adapters used by the isolated stores and opt-in durable test launcher.
 const {serve, exact, assert, createAssembler} = require('./protocol');
-function attachHarnessCargo(bus, store, trust, partitionId = 'cargo-1') {
+function attachHarnessCargo(bus, store, trust, partitionId = C.CARGO_PARTITION) {
   assert(/^[a-zA-Z0-9_-]+$/.test(partitionId));
   const off=[];
   const bind=(subject,roles,handler)=>off.push(serve(bus,subject,trust,handler,roles));

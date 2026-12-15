@@ -2,7 +2,7 @@
 
 const { randomUUID } = require('node:crypto');
 const { VERSION, ROOT, TILE_VALUES, clamp, location, vicinity, sampleTile } = require('./model.js');
-const { BATCH, LEASE_MS, fingerprint, tileId } = require('./protocol.js');
+const { batch, LEASE_MS, fingerprint, tileId } = require('./protocol.js');
 
 const HEARTBEAT_MS = 1000;
 const REQUEST_MS = 350;
@@ -149,11 +149,12 @@ function shipWeather(bus, world, {
 
   async function sync() {
     if (!ready || !needed.size) return;
-    const pending = [...needed.keys()].filter(id => refs.has(id)).slice(0, BATCH * 4);
+    const size = batch(); // read once per pass so a live change cannot split a pass
+    const pending = [...needed.keys()].filter(id => refs.has(id)).slice(0, size * 4);
     const expectedEpoch = epoch, requests = [];
-    for (let i = 0; i < pending.length; i += BATCH) {
+    for (let i = 0; i < pending.length; i += size) {
       requests.push(bus.request(ROOT + '.snapshot', { v: VERSION, world: world.id, epoch, worker,
-        ids: pending.slice(i, i + BATCH) }, REQUEST_MS).catch(() => null));
+        ids: pending.slice(i, i + size) }, REQUEST_MS).catch(() => null));
     }
     for (const response of await Promise.all(requests)) {
       if (stopped || expectedEpoch !== epoch || response?.world !== world.id || response.epoch !== epoch) continue;
@@ -175,7 +176,7 @@ function shipWeather(bus, world, {
   async function sendEffects() {
     if (effectFlight) return;
     if (!effectPacket && bufferedEffects.size) {
-      const effects = [...bufferedEffects].slice(0, BATCH);
+      const effects = [...bufferedEffects].slice(0, batch());
       for (const [id] of effects) bufferedEffects.delete(id);
       effectPacket = { v: VERSION, world: world.id, worker, seq: ++effectSeq, effects };
     }

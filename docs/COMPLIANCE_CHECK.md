@@ -13,4 +13,5 @@
    - No new hard-coded number: every count, size, limit, timeout, rate and threshold is a setting with a default (CR 14; `docs/SETTINGS_INVENTORY_2026-12-11.md` is the master list).
    - Value only counts once saved with a unique id (CR 15).
    - Nothing contradicts a current decision in the register.
+   - **MassDrift first (PRC-017, added 2026-12-13):** for every mechanism the build touches (subjects, storage, message format, transport, tick steps, scaling, recovery), the reviewer looks it up in the MassDrift transcripts (`mini_mmo/research/massdrift_transcripts/`, primary; the Grok bible is secondary) and writes one line: matches MassDrift / differs (with the transcript quote) / MassDrift silent. A "differs" passes only if a register row records the owner choosing differently; a `[OURS - gap-fill]` label is not enough where MassDrift shows a method. Our own design brief or register wording is not a MassDrift source.
 4. A FAIL is fixed, or brought to the owner, before the commit. The report is committed with the build.

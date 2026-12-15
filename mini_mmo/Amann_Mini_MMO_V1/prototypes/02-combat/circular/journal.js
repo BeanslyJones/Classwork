@@ -1,4 +1,5 @@
 'use strict';
+const C = require('../../shared/constants.js');
 const { DatabaseSync } = require('node:sqlite');
 const { canonical, hash, hid, id, integer, exact, assert, ProtocolError, ok, fail, validateTxn } = require('./protocol.js');
 // Build 63 (R3): the journal records only ticks that move value, and after a restore from the recorder a world tick can
@@ -6,7 +7,7 @@ const { canonical, hash, hid, id, integer, exact, assert, ProtocolError, ok, fai
 const R3 = require('./recorder-config').R3;
 
 // Single-process durable coordinator journal. Worker restoration is acknowledged by the conductor.
-function openJournal(path, { economyId = 'circular-test-v1', planetId = 'planet-1', partitionId = 'cargo-1' } = {}) {
+function openJournal(path, { economyId = 'circular-test-v1', planetId = 'planet-1', partitionId = C.CARGO_PARTITION } = {}) {
   [economyId, planetId, partitionId].forEach(id);
   assert(economyId === 'circular-test-v1', 'INVALID_ECONOMY');
   const db = new DatabaseSync(path);

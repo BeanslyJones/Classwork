@@ -2,10 +2,11 @@
 // Separates the existing deterministic simulation from the HTTP gateway process.
 'use strict';
 const { connectBus } = require('../shared/bus-nats.js');
+const AMC=require('../shared/constants.js');
 const { createSystemMetrics } = require('./system-metrics.js');
 const { startSimService } = require('./server.js');
 (async () => {
-  const url = process.env.BUS || 'nats://localhost:4222';
+  const url = process.env.BUS || AMC.BUS_URL;
   const bus = await connectBus(url);
   const worker = startSimService(bus, { interestRadius: +(process.env.INTEREST_RADIUS || 0) });
   createSystemMetrics(bus, 'simulation');
