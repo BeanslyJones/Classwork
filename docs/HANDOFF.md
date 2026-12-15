@@ -10,7 +10,8 @@ open, and where every idea came from.
   tablets** (largest browser compatibility matters).
 - **Names:** the project started as **Radiant Warfront**, was also called
   **Directional Front**, and is now **Amann Assault** — all the same game.
-- **Date of this handoff:** 2026-11-22.
+- **Date of this handoff:** 2026-11-22. The story of how it got here, with the owner's
+  feedback in their own words, is in `docs/SESSION_LOG.md`.
 
 ---
 
